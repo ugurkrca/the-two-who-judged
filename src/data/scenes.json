@@ -342,5 +342,32 @@
         "text": "Ash sniffs his sandals and decides he is allowed to stay."
       }
     ]
+  },
+  {
+    "id": "smith-meet",
+    "title": "The Smith",
+    "music": "music/town",
+    "ambience": "amb-campfire",
+    "steps": [
+      {
+        "text": "A big man sits on Nan's stool, a cup in his scarred hands. He smells of coal."
+      },
+      {
+        "line": "smith.meet.a.01"
+      },
+      {
+        "line": "smith.meet.a.02"
+      },
+      {
+        "line": "smith.meet.a.03"
+      },
+      {
+        "line": "smith.meet.a.04"
+      },
+      {
+        "sfx": "upgrade-buy",
+        "text": "Across the square, his forge glows red all night."
+      }
+    ]
   }
 ]

@@ -146,5 +146,43 @@
       "ilias.train.later"
     ],
     "ask": "ask.ilias-train"
+  },
+  {
+    "id": "smith-who",
+    "speaker": "SMITH",
+    "prompt": "Who are you, really?",
+    "unlock": {
+      "scene": "smith-meet"
+    },
+    "lines": [
+      "smith.who.01",
+      "smith.who.02"
+    ],
+    "ask": "ask.smith-who"
+  },
+  {
+    "id": "smith-envoy",
+    "speaker": "SMITH",
+    "prompt": "What do you think of the Envoy?",
+    "unlock": {
+      "scene": "smith-meet"
+    },
+    "lines": [
+      "smith.envoy.01",
+      "smith.envoy.02"
+    ],
+    "ask": "ask.smith-envoy"
+  },
+  {
+    "id": "smith-temple",
+    "speaker": "SMITH",
+    "prompt": "What happened to the temple?",
+    "unlock": {
+      "scene": "a2-road"
+    },
+    "lines": [
+      "smith.temple.01"
+    ],
+    "ask": "ask.smith-temple"
   }
 ]

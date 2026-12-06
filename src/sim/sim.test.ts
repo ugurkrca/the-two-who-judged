@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { ABILITIES, getAbility, isAbilityUnlocked } from './abilities';
+import { REENGRAVE_COST, equipArmor, forgeArmor, getArmor, isArmorOffered } from './armory';
 import { fightStage, type ActivePaths } from './combat';
-import { lightStar, setActiveKeystone, starStatus, constellationEffects, startingGiftSources } from './constellation';
+import {
+  canUnlight,
+  constellationEffects,
+  lightStar,
+  resetConstellation,
+  setActiveKeystone,
+  starStatus,
+  startingGiftSources,
+  unlightStar,
+} from './constellation';
 import { ENEMIES, PERKS, STARS, ZONES, getEnemy, getPerk, getStar, getZone } from './content';
 import {
   buildHero,
@@ -264,6 +274,42 @@ describe('abilities', () => {
   });
 });
 
+describe('armory', () => {
+  const met: GameState = { ...newGame(NOW), essence: 500, seenScenes: ['smith-meet'] };
+
+  it('offers armors as the story unlocks them', () => {
+    expect(isArmorOffered(met, 'guards-cuirass')).toBe(true);
+    expect(isArmorOffered(met, 'gilded-mail')).toBe(false);
+    expect(isArmorOffered({ ...met, seenScenes: ['smith-meet', 'a1-end'] }, 'gilded-mail')).toBe(true);
+    expect(isArmorOffered(newGame(NOW), 'guards-cuirass')).toBe(false);
+  });
+
+  it('forges, equips, re-engraves for a smaller fee, and applies the effects', () => {
+    let s = forgeArmor(met, 'guards-cuirass', 'quick')!;
+    expect(s.essence).toBe(500 - getArmor('guards-cuirass').cost);
+    expect(s.armory.equipped).toBe('guards-cuirass');
+    expect(buildHero(s, []).stats.armor).toBe(2);
+    expect(buildHero(s, []).stats.critChance).toBeCloseTo(BASE_STATS.critChance + 0.08);
+    s = forgeArmor(s, 'guards-cuirass', 'hold')!;
+    expect(s.essence).toBe(500 - getArmor('guards-cuirass').cost - REENGRAVE_COST);
+    expect(buildHero(s, []).stats.firstHitImmune).toBe(1);
+    expect(buildHero(equipArmor(s, null), []).stats.armor).toBe(0);
+  });
+
+  it('Hold the Line blocks the first blow of a stage', () => {
+    const r = fightStage(stats({ maxHp: 1000, firstHitImmune: 1 }), 1000, [dummy({ damage: 30 })], new Rng(1), NONE);
+    const strikes = r.events.filter((e) => e.type === 'enemyStrike') as Array<{ damage: number; absorbed: number }>;
+    expect(strikes[0].damage).toBe(0);
+    expect(strikes[1].damage).toBe(30);
+  });
+
+  it('worn armor shifts corruption after each expedition', () => {
+    const s = { ...forgeArmor({ ...met, seenScenes: ['smith-meet', 'a1-end'] }, 'gilded-mail', 'sunlit')!, corruption: 10 };
+    const exp: Expedition = { ...startExpedition(s, 'myrrhane-outskirts', 1), status: 'lost' };
+    expect(finishExpedition(s, exp, NOW).state.corruption).toBe(11);
+  });
+});
+
 describe('constellation', () => {
   it('lights stars in order, spends essence and moves corruption by branch', () => {
     let s: GameState = { ...newGame(NOW), essence: 1000, corruption: 10 };
@@ -279,6 +325,43 @@ describe('constellation', () => {
     const s: GameState = { ...newGame(NOW), essence: 1000, stars: ['core-first-light'] };
     expect(starStatus(s, 'bur-shackle')).toBe('hidden');
     expect(starStatus({ ...s, seenScenes: ['a2-haros'] }, 'bur-shackle')).toBe('available');
+  });
+
+  const lightAll = (s: GameState, ids: string[]) => ids.reduce((acc, id) => lightStar(acc, id) ?? acc, s);
+  const rich = (): GameState => ({ ...newGame(NOW), essence: 10000, seenScenes: ['a2-haros'] });
+
+  it('forks: choosing one star excludes its twin', () => {
+    const s = lightAll(rich(), ['core-first-light', 'rad-lumen', 'rad-lingering']);
+    expect(starStatus(s, 'rad-searing')).toBe('excluded');
+    expect(starStatus(s, 'rad-glare')).toBe('available');
+  });
+
+  it('only one keystone can ever be lit', () => {
+    const path = ['core-first-light', 'rad-lumen', 'rad-lingering', 'rad-glare', 'rad-kindled', 'rad-blinding'];
+    const s = lightAll(rich(), [...path, 'pra-candle', 'pra-litany', 'pra-veil', 'pra-wrath']);
+    expect(s.stars).toContain('rad-blinding');
+    expect(starStatus(s, 'pra-vigil')).toBe('excluded');
+  });
+
+  it('the brothers exclude each other past the second tier', () => {
+    const s = lightAll(rich(), ['core-first-light', 'rad-lumen', 'rad-lingering', 'rad-glare', 'bur-shackle', 'bur-iron']);
+    expect(s.stars).toContain('bur-iron');
+    expect(starStatus(s, 'bur-scarred')).toBe('excluded');
+  });
+
+  it('unlighting refunds fully, undoes corruption and respects dependencies', () => {
+    const start = { ...rich(), corruption: 10 };
+    const s = lightAll(start, ['core-first-light', 'rad-lumen', 'rad-lingering']);
+    expect(s.corruption).toBe(12);
+    expect(canUnlight(s, 'rad-lumen')).toBe(false);
+    const back = unlightStar(unlightStar(s, 'rad-lingering')!, 'rad-lumen')!;
+    expect(back.corruption).toBe(10);
+    expect(back.essence).toBe(start.essence - getStar('core-first-light').cost);
+    expect(starStatus(back, 'rad-searing')).toBe('locked');
+    const reset = resetConstellation(s);
+    expect(reset.stars).toEqual([]);
+    expect(reset.essence).toBe(start.essence);
+    expect(reset.corruption).toBe(10);
   });
 
   it('only the active keystone applies', () => {
@@ -316,7 +399,8 @@ describe('save', () => {
   it('upgrades v1 and v2 saves and refunds old upgrades', () => {
     const v2 = { version: 2, essence: 5, corruption: 3, metaLevels: { vigor: 2, edge: 1 }, clearedZones: [], lastSeen: NOW, seenScenes: ['prologue'] };
     const up = deserialize(JSON.stringify(v2))!;
-    expect(up.version).toBe(5);
+    expect(up.version).toBe(6);
+    expect(up.armory).toEqual({ forged: {}, equipped: null });
     expect(up.heardTopics).toEqual([]);
     expect(up.ability).toBe('steady-strike');
     expect(up.essence).toBe(5 + refundOldUpgrades({ vigor: 2, edge: 1 }));
@@ -348,7 +432,7 @@ describe('content integrity', () => {
       expect(['vael', 'gods', 'haros', 'duo']).toContain(p.source);
       if (p.source === 'duo') expect(p.requires).toHaveLength(2);
     }
-    for (const s of STARS) if (s.requires) expect(() => getStar(s.requires!)).not.toThrow();
+    for (const s of STARS) for (const r of s.requires ?? []) expect(() => getStar(r)).not.toThrow();
     for (const zone of ZONES) {
       expect(zone.stages.length).toBeGreaterThan(1);
       for (const stage of zone.stages) for (const id of stage) expect(() => getEnemy(id)).not.toThrow();

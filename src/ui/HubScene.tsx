@@ -3,7 +3,7 @@
 
 import { useEffect, useRef } from 'react';
 import { BlurFilter, Container, Graphics, type Application } from 'pixi.js';
-import { INK, drawDog, drawHero, drawIlias, drawNan, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
+import { INK, drawDog, drawForge, drawHero, drawIlias, drawNan, drawSmith, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
 const W = 1100;
@@ -31,6 +31,10 @@ interface Props {
   /** Show a speech balloon over Nan / Ilias when they have something new to say. */
   nanHasNews?: boolean;
   iliasHasNews?: boolean;
+  /** The smith has been met; his forge glows on the right. */
+  hasSmith?: boolean;
+  smithHasNews?: boolean;
+  onSmithClick?: () => void;
 }
 
 export function HubScene({
@@ -44,10 +48,14 @@ export function HubScene({
   onIliasClick,
   nanHasNews = false,
   iliasHasNews = false,
+  hasSmith = false,
+  smithHasNews = false,
+  onSmithClick,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const live = useRef({ starLevel, speaker, frail, onNanClick, hasDog, hasIlias, onDogClick, onIliasClick, nanHasNews, iliasHasNews });
-  live.current = { starLevel, speaker, frail, onNanClick, hasDog, hasIlias, onDogClick, onIliasClick, nanHasNews, iliasHasNews };
+  const props = { starLevel, speaker, frail, onNanClick, hasDog, hasIlias, onDogClick, onIliasClick, nanHasNews, iliasHasNews, hasSmith, smithHasNews, onSmithClick };
+  const live = useRef(props);
+  live.current = props;
 
   useEffect(() => {
     let alive = true;
@@ -192,6 +200,25 @@ export function HubScene({
       ilias.on('pointertap', () => live.current.onIliasClick?.());
       world.addChild(iliasGlow, ilias);
 
+      // the smith's forge, right of Nan's house
+      const FORGE_X = W * 0.9;
+      const forge = drawForge();
+      forge.root.position.set(FORGE_X, GROUND_Y);
+      const smith = drawSmith();
+      smith.root.position.set(FORGE_X - 36, GROUND_Y);
+      const smithGlow = new Graphics().ellipse(FORGE_X - 36, GROUND_Y - 34, 30, 40).fill({ color: 0xff8a40, alpha: 0.35 });
+      smithGlow.filters = [new BlurFilter({ strength: 12 })];
+      smithGlow.alpha = 0;
+      const smithArea = new Container();
+      smithArea.addChild(forge.root, smithGlow, smith.root);
+      smithArea.eventMode = 'static';
+      smithArea.cursor = 'pointer';
+      smithArea.hitArea = { contains: (x: number, y: number) => x > FORGE_X - 64 && x < FORGE_X + 56 && y > GROUND_Y - 84 && y < GROUND_Y + 4 };
+      smithArea.on('pointertap', () => live.current.onSmithClick?.());
+      let hoverSmith = false;
+      smithArea.on('pointerover', () => (hoverSmith = true)).on('pointerout', () => (hoverSmith = false));
+      world.addChild(smithArea);
+
       // speech balloons over characters with something new to say
       const balloon = (onTap: () => void) => {
         const b = new Container();
@@ -213,6 +240,8 @@ export function HubScene({
       const nanBalloon = balloon(() => live.current.onNanClick());
       nanBalloon.position.set(NAN_X - 6, GROUND_Y - 80);
       const iliasBalloon = balloon(() => live.current.onIliasClick?.());
+      const smithBalloon = balloon(() => live.current.onSmithClick?.());
+      smithBalloon.position.set(W * 0.9 - 36, GROUND_Y - 96);
       iliasBalloon.position.set(W * 0.3, GROUND_Y - 84);
 
       // a soft highlight when the pointer is over someone you can talk to
@@ -314,6 +343,20 @@ export function HubScene({
         iliasBalloon.visible = live.current.hasIlias && live.current.iliasHasNews && speaker !== 'ILIAS';
         iliasBalloon.y = GROUND_Y - 84 - Math.abs(Math.sin(time / 500 + 1)) * 4;
         ilias.y = GROUND_Y - Math.sin(time / 800) * 0.6;
+
+        // the smith hammers; every blow throws a few sparks
+        smithArea.visible = live.current.hasSmith;
+        if (live.current.hasSmith) {
+          const cycle = (time % 1400) / 1400;
+          smith.arm.rotation = cycle < 0.7 ? -1.1 * (cycle / 0.7) : -1.1 + 1.1 * ((cycle - 0.7) / 0.3);
+          if (cycle > 0.97 && Math.random() < 0.5) {
+            for (let k = 0; k < 4; k++) spawn(W * 0.9 - 14, GROUND_Y - 26, 0xffb050, (Math.random() - 0.3) * 0.06, -0.03 - Math.random() * 0.04, 500, 1);
+          }
+          forge.glow.alpha = 0.7 + Math.sin(time / 120) * 0.15 + Math.random() * 0.1;
+          smithGlow.alpha = lerp(smithGlow.alpha, speaker === 'SMITH' ? 1 : hoverSmith ? 0.6 : 0, Math.min(1, dt / 200));
+        }
+        smithBalloon.visible = live.current.hasSmith && live.current.smithHasNews && speaker !== 'SMITH';
+        smithBalloon.y = GROUND_Y - 96 - Math.abs(Math.sin(time / 500 + 2)) * 4;
 
         // Vael appears as light while he speaks
         vaelLevel = lerp(vaelLevel, speaker === 'VAEL' ? 1 : 0, Math.min(1, dt / 500));

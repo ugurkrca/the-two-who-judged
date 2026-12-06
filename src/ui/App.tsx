@@ -14,9 +14,11 @@ import { newGame } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { ABILITIES, equippedAbility, isAbilityUnlocked } from '../sim/abilities';
+import { equippedArmor, newArmorWaiting } from '../sim/armory';
 import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
+import { ArmoryPanel } from './ArmoryPanel';
 import { ConstellationPanel } from './ConstellationPanel';
 import { GLOSSARY, glossaryText } from './glossary';
 import { hasNewTopic, openTopics, type Topic, type TopicChoice } from './topics';
@@ -51,6 +53,14 @@ const ZONE_INTRO_SCENE: Record<string, string> = {
   'myrrhane-outskirts': 'a1-light',
   'road-east': 'a2-road',
   'ur-sakkar': 'a2-haros',
+};
+
+/** Voice line prefix used when the smith first presents each armor. */
+const ARMOR_LINE: Record<string, string> = {
+  'guards-cuirass': 'cuirass',
+  'gilded-mail': 'gilded',
+  'temple-bronze': 'bronze',
+  'penitents-links': 'links',
 };
 
 /** Who travels with Aren; set by the app, read by stage playback. */
@@ -128,6 +138,7 @@ function playStage(
   stage: CombatStageApi | null,
   onRound: (round: number) => void,
   fromRound = 0,
+  onVitals: (hp: number, ward: number) => void = () => {},
 ): { duration: number; finale: () => void } {
   const zone = getZone(before.zoneId);
   const isBoss = before.stageIndex === zone.stages.length - 1;
@@ -154,9 +165,12 @@ function playStage(
       const round = e.round;
       later(() => onRound(round), Math.max(0, t));
     }
+    // HP and Ward follow the fight beat by beat
+    const { hp: liveHp, ward: liveWard } = e;
+    later(() => onVitals(liveHp, liveWard), Math.max(0, t + 90));
     if (e.type === 'prayer') {
       // The old gods answer: a bell, light on Aren, and the smite if any.
-      show(t, (s) => s.prayer(e.heal, e.ward, e.smite));
+      show(t, (s) => s.prayer(e.heal, e.warded, e.smite));
       sfx('perk-gods', 0.35, t);
       t += BEAT_MS;
       continue;
@@ -280,6 +294,7 @@ export function App() {
   const [auto, setAuto] = useState(false);
   const [debug, setDebug] = useState(false);
   const [codexOpen, setCodexOpen] = useState(false);
+  const [armoryOpen, setArmoryOpen] = useState(false);
   const [lastReward, setLastReward] = useState<string | null>(null);
   const [muted, setMutedState] = useState(isMuted());
   const [subtitle, setSubtitle] = useState<Subtitle | null>(null);
@@ -401,11 +416,15 @@ export function App() {
 
   /** The stage being played back, so a mid-fight ability can re-run it from that round. */
   const stageRun = useRef<{ before: Expedition; casts: number[]; auto: boolean } | null>(null);
+  /** Aren's HP and Ward while a fight is playing. */
+  const [vitals, setVitals] = useState<{ hp: number; ward: number } | null>(null);
   const [replayRound, setReplayRound] = useState(0);
 
   /** Plays a resolved stage (from a given round) and reveals its log in step with it. */
   const playback = (before: Expedition, next: Expedition, fromRound: number, shownFrom: number) => {
-    const { duration, finale } = playStage(before, next, say, vaelCold(), stageRef.current, setReplayRound, fromRound);
+    const { duration, finale } = playStage(before, next, say, vaelCold(), stageRef.current, setReplayRound, fromRound, (hp, ward) =>
+      setVitals({ hp, ward }),
+    );
     const added = next.log.length - shownFrom;
     for (let i = 1; i < added; i++) {
       later(() => setReveal((r) => r && { ...r, shown: Math.max(r.shown, shownFrom + i) }), (duration * i) / added);
@@ -416,6 +435,7 @@ export function App() {
         if (gen !== generation.current) return;
         stageRun.current = null;
         setReveal(null);
+        setVitals(null);
         finale();
       });
     }, duration);
@@ -433,6 +453,7 @@ export function App() {
     stageRun.current = { before: e, casts: [], auto };
     setReplayRound(0);
     setReveal({ shown: e.log.length, hp: e.heroHp });
+    setVitals({ hp: e.heroHp, ward: buildHero(stateRef.current, e.perkIds).stats.ward });
     playback(e, next, 0, e.log.length);
     return next;
   };
@@ -519,8 +540,9 @@ export function App() {
       if (!seen('a2-change')) scenes.push('a2-change');
       if (newlyCleared) scenes.push('a2-catastrophe');
     }
-    // Ilias turns up at the fire on a later, quieter homecoming
-    if (scenes.length === 0 && seen('ash-join') && !seen('ilias-meet')) scenes.push('ilias-meet');
+    // the smith, then Ilias, turn up at the fire on later, quieter homecomings
+    if (scenes.length === 0 && seen('a1-home') && !seen('smith-meet')) scenes.push('smith-meet');
+    else if (scenes.length === 0 && seen('ash-join') && seen('smith-meet') && !seen('ilias-meet')) scenes.push('ilias-meet');
     scenes.forEach(queueScene);
     if (scenes.some((id) => !seen(id))) return;
 
@@ -649,6 +671,7 @@ export function App() {
           abilityCooldown={equippedAbility(state).cooldown}
           canCast={reveal !== null && stageRun.current !== null}
           onCast={castAbility}
+          vitals={vitals}
           onChoose={choose}
           onReturn={returnHome}
         />
@@ -664,6 +687,13 @@ export function App() {
           hasIlias={state.seenScenes.includes('ilias-meet')}
           onIliasClick={() => openTalk('ILIAS')}
           nanHasNews={hasNewTopic(state, 'NINE')}
+          hasSmith={state.seenScenes.includes('smith-meet')}
+          smithHasNews={newArmorWaiting(state) || hasNewTopic(state, 'SMITH')}
+          onSmithClick={() => {
+            cancelVoices();
+            setArmoryOpen(true);
+            if (Math.random() < 0.5) say(any(linesWithPrefix('smith.bark.0')), 300);
+          }}
           iliasHasNews={state.seenScenes.includes('ilias-meet') && hasNewTopic(state, 'ILIAS')}
           onDogClick={() => {
             sfx(pick('dog-yip', 'dog-pant', 'dog-sniff'), 0.5);
@@ -755,6 +785,28 @@ export function App() {
       )}
 
       {codexOpen && <Codex onClose={() => setCodexOpen(false)} />}
+      {armoryOpen && (
+        <ArmoryPanel
+          state={state}
+          smithName={displayName('SMITH', state.seenScenes)}
+          onForge={(next, firstTime) => {
+            setState(next);
+            sfx('upgrade-buy', 0.6);
+            const armorId = Object.keys(next.armory.forged).find((id) => next.armory.forged[id] !== state.armory.forged[id]);
+            const present = firstTime && armorId ? linesWithPrefix(`smith.${ARMOR_LINE[armorId] ?? 'none'}.`) : [];
+            say(any(present.length ? present : linesWithPrefix(firstTime ? 'smith.engrave.' : 'smith.reforge.')), 200, true);
+          }}
+          onEquip={(next) => {
+            setState(next);
+            sfx('ui-click', 0.5);
+          }}
+          onTalk={() => {
+            setArmoryOpen(false);
+            openTalk('SMITH');
+          }}
+          onClose={() => setArmoryOpen(false)}
+        />
+      )}
 
       {activeScene && (
         <SceneView key={activeScene.id} scene={activeScene} seenScenes={state.seenScenes} onDone={finishScene} />
@@ -775,6 +827,7 @@ function EveningStar({ corruption, debug }: { corruption: number; debug: boolean
 }
 
 interface ExpeditionViewProps {
+  vitals: { hp: number; ward: number } | null;
   abilityName: string;
   abilityWait: number;
   abilityCooldown: number;
@@ -792,6 +845,7 @@ interface ExpeditionViewProps {
 }
 
 function ExpeditionView({
+  vitals,
   abilityName,
   abilityWait,
   abilityCooldown,
@@ -843,13 +897,14 @@ function ExpeditionView({
       starLevel={starLevel(state.corruption)}
       mode={mode}
       hasDog={state.seenScenes.includes('ash-join')}
+      armorId={equippedArmor(state)?.armor.id ?? null}
     />
     <div className="columns">
       <section className="panel">
         <h2>
           {zone.name} <span className="muted">stage {stage}/{zone.stages.length}</span>
         </h2>
-        <HpBar hp={busy ? reveal.hp : exp.heroHp} max={stats.maxHp} />
+        <HpBar hp={vitals ? vitals.hp : exp.heroHp} max={stats.maxHp} ward={vitals ? vitals.ward : stats.ward} />
         <div className="log" ref={logRef}>
           {log.map((line, i) => (
             <div key={i} className={line.startsWith('  "') ? 'log-quote' : line.startsWith('--') ? 'log-stage' : ''}>
@@ -1053,13 +1108,16 @@ function PerkCard({
   );
 }
 
-function HpBar({ hp, max }: { hp: number; max: number }) {
+/** Health with Ward drawn as a blue shield layer over the end of the bar. */
+function HpBar({ hp, max, ward }: { hp: number; max: number; ward: number }) {
   const pct = Math.max(0, Math.min(100, (hp / max) * 100));
+  const wardPct = Math.max(0, Math.min(100 - pct, (ward / max) * 100));
   return (
-    <div className="hp">
+    <div className="hp" title="Ward soaks damage before HP and refills at the start of each stage.">
       <div className="hp-fill" style={{ width: `${pct}%` }} />
+      {ward > 0 && <div className="hp-ward" style={{ left: `${pct}%`, width: `${Math.max(wardPct, 1.5)}%` }} />}
       <span className="hp-text">
-        {hp} / {max} HP
+        {hp} / {max} HP{ward > 0 ? ` · ${ward} Ward` : ''}
       </span>
     </div>
   );

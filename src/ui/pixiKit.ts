@@ -416,3 +416,58 @@ export function drawIlias(): Container {
   );
   return c;
 }
+
+/** The smith: broad shoulders, leather apron, a hammer arm that can swing. */
+export function drawSmith(): { root: Container; arm: Container } {
+  const root = new Container();
+  const tone = 0x1a1714;
+  root.addChild(
+    new Graphics()
+      .rect(-8, -24, 7, 24)
+      .fill(tone)
+      .rect(2, -24, 7, 24)
+      .fill(tone)
+      .poly([-14, -58, 14, -58, 12, -22, -12, -22])
+      .fill(tone)
+      .poly([-10, -50, 10, -50, 11, -14, -11, -14])
+      .fill(0x3a2618)
+      .circle(0, -66, 8.5)
+      .fill(tone)
+      .poly([-6, -60, 6, -60, 0, -52])
+      .fill(0x2a2a2a),
+  );
+  const arm = new Container();
+  arm.addChild(
+    new Graphics()
+      .rect(0, -3, 22, 6)
+      .fill(tone)
+      .rect(20, -1, 4, 18)
+      .fill(0x2a2420)
+      .rect(16, 14, 14, 8)
+      .fill(0x3a3a40),
+  );
+  arm.position.set(10, -52);
+  root.addChild(arm);
+  return { root, arm };
+}
+
+/** An anvil on a stump, with a glowing coal bed beside it. */
+export function drawForge(): { root: Container; coals: Graphics; glow: Graphics } {
+  const root = new Container();
+  const glow = new Graphics().circle(0, 0, 50).fill({ color: 0xff5a20, alpha: 0.45 });
+  glow.filters = [new BlurFilter({ strength: 18 })];
+  glow.position.set(34, -14);
+  const coals = new Graphics().ellipse(34, -8, 16, 6).fill(0xff6a28);
+  root.addChild(
+    glow,
+    new Graphics()
+      .rect(-14, -16, 20, 16)
+      .fill(0x120f0d)
+      .poly([-22, -26, 16, -26, 20, -20, 10, -16, -12, -16, -26, -20])
+      .fill(0x24252a)
+      .rect(22, -10, 26, 10)
+      .fill(0x18120e),
+    coals,
+  );
+  return { root, coals, glow };
+}

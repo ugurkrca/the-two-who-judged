@@ -163,9 +163,20 @@ interface Props {
   mode: StageMode;
   /** Ash runs along once he has joined. */
   hasDog?: boolean;
+  /** The armor Aren wears tints his silhouette. */
+  armorId?: string | null;
 }
 
-export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStage({ zoneId, starLevel, mode, hasDog = false }, ref) {
+const ARMOR_TONE: Record<string, number> = {
+  'guards-cuirass': 0x2c313a,
+  'gilded-mail': 0x6a5420,
+  'temple-bronze': 0x5a3a22,
+  'penitents-links': 0x3a2a24,
+};
+
+export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStage({ zoneId, starLevel, mode, hasDog = false, armorId = null }, ref) {
+  const armorRef = useRef(armorId);
+  armorRef.current = armorId;
   const dogRef = useRef(hasDog);
   dogRef.current = hasDog;
   const host = useRef<HTMLDivElement>(null);
@@ -280,7 +291,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       // actors
       const actors = new Container();
       world.addChild(actors);
-      const hero = drawHero(HERO_COLORS);
+      const tone = armorRef.current ? ARMOR_TONE[armorRef.current] : undefined;
+      const hero = drawHero(tone ? { ...HERO_COLORS, body: tone } : HERO_COLORS);
       hero.root.position.set(HERO_X, GROUND_Y);
       // a thin backlit rim makes the silhouettes read against the sky
       const rimFilter = (strength = 1.4) =>

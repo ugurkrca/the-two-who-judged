@@ -968,5 +968,23 @@
     "speaker": "AREN",
     "text": "You keep watching me train.",
     "tts": "You keep watching me train."
+  },
+  {
+    "id": "ask.smith-who",
+    "speaker": "AREN",
+    "text": "Who are you, really?",
+    "tts": "Who are you, really?"
+  },
+  {
+    "id": "ask.smith-envoy",
+    "speaker": "AREN",
+    "text": "What do you think of the Envoy?",
+    "tts": "What do you think of the Envoy?"
+  },
+  {
+    "id": "ask.smith-temple",
+    "speaker": "AREN",
+    "text": "What happened to the temple?",
+    "tts": "What happened to the temple?"
   }
 ]

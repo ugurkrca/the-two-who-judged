@@ -42,6 +42,9 @@ export const STAT_KEYS = [
   'martyrsHymn',
   'noCrit',
   'penitent',
+  // armor engravings
+  'firstHitImmune',
+  'judgmentWard',
 ] as const;
 
 export type StatKey = (typeof STAT_KEYS)[number];
@@ -113,7 +116,13 @@ export interface Star {
   description: string;
   kind: 'minor' | 'notable' | 'keystone';
   cost: number;
-  requires?: string;
+  /** Lit if any one of these is lit. */
+  requires?: string[];
+  /** Distance from the root along the branch, and side-by-side position at forks. */
+  tier: number;
+  lane: number;
+  /** Stars in the same group exclude each other (forks, and the single keystone). */
+  group?: string;
   effects: StatEffect[];
 }
 
@@ -137,16 +146,40 @@ export interface GameState {
   heardTopics: string[];
   /** Answers Aren gave in conversations, by topic id. */
   choices: Record<string, string>;
+  /** Armors forged by the smith (armor id -> chosen engraving) and the one worn. */
+  armory: { forged: Record<string, string>; equipped: string | null };
+}
+
+export interface ArmorVariant {
+  id: string;
+  name: string;
+  description: string;
+  effects: StatEffect[];
+}
+
+export interface Armor {
+  id: string;
+  name: string;
+  description: string;
+  flavor: string;
+  /** Story scene that makes the smith offer it. */
+  unlockScene: string;
+  cost: number;
+  effects: StatEffect[];
+  /** Corruption change each time an expedition ends while wearing it. */
+  corruptionPerExpedition: number;
+  variants: [ArmorVariant, ArmorVariant];
 }
 
 export type ExpeditionStatus = 'ready' | 'choosing' | 'won' | 'lost';
 
 /** One beat of a fight, in order. The UI turns these into sounds and animation. */
-export type CombatEvent = { round: number } & (
+/** Every beat carries Aren's HP and Ward right after it, so the UI can show them live. */
+export type CombatEvent = { round: number; hp: number; ward: number } & (
   | { type: 'heroStrike'; enemyId: string; crit: boolean; damage: number; marks: number }
   | { type: 'judgment'; enemyId: string; damage: number }
   | { type: 'unchain'; enemyId: string; damage: number; healed: number }
-  | { type: 'prayer'; heal: number; ward: number; smite: number }
+  | { type: 'prayer'; heal: number; warded: number; smite: number }
   | { type: 'enemyStrike'; enemyId: string; heroHpRatio: number; damage: number; absorbed: number; burden: number }
   | { type: 'zealotHeal'; enemyId: string; amount: number }
   | { type: 'ability'; ability: AbilityId; enemyId: string; damage: number }

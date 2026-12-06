@@ -16,6 +16,7 @@ import {
   drawNanLying,
   drawNanStanding,
   drawPerson,
+  drawSmith,
   drawVael,
   lerp,
   mixColor,
@@ -31,6 +32,7 @@ const GROUND_Y = H - 34;
 
 const SPEAKER_GLOW: Record<string, number> = {
   ILIAS: 0xc8d4e0,
+  SMITH: 0xff9a50,
   NINE: 0xffb060,
   VAEL: 0xffe9b0,
   HAROS: 0xd0704a,
@@ -304,6 +306,32 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
         dog.root.x = approach(dog.root.x, target, dt, 1800);
         dog.tails.forEach((t) => (t.rotation = Math.sin(time / (step >= goesIn ? 120 : 400)) * 0.3));
         dog.standing.y = Math.abs(Math.sin(time / 160)) * (Math.abs(dog.root.x - target) > 4 ? 2 : 0);
+      },
+    };
+  },
+
+  'smith-meet'({ world, fx, burst }) {
+    sky(world, 0x090c15, 0x2e2220);
+    starfield(world, 70, 29);
+    eveningStar(world, W * 0.2, 34);
+    house(world, W * 0.6, false);
+    ground(world);
+    const fire = campfire(world, fx, W * 0.45);
+    const aren = drawHero();
+    place(aren.root, W * 0.3);
+    aren.sword.rotation = 1.35;
+    const smith = drawSmith();
+    place(smith.root, W * 0.53, GROUND_Y, true);
+    smith.arm.rotation = 0.9;
+    const dog = drawDog();
+    place(dog.root, W * 0.38, GROUND_Y, true);
+    world.addChild(aren.root, smith.root, dog.root);
+    return {
+      actors: { AREN: aren.root, SMITH: smith.root },
+      update: (time) => {
+        fire(time, burst);
+        dog.tails.forEach((t) => (t.rotation = Math.sin(time / 260) * 0.2));
+        smith.arm.rotation = 0.9 + Math.sin(time / 900) * 0.08;
       },
     };
   },

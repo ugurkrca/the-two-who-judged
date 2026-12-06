@@ -1,4 +1,5 @@
 import { equippedAbility } from './abilities';
+import { armorEffects, equippedArmor } from './armory';
 import { fightStage, type ActivePaths } from './combat';
 import { constellationEffects, startingGiftSources } from './constellation';
 import { PERKS, getEnemy, getPerk, getZone } from './content';
@@ -66,6 +67,7 @@ export function buildHero(state: GameState, perkIds: string[]): Hero {
   const counts = pathCounts(perkIds);
   const stats = applyEffects(BASE_STATS, [
     ...constellationEffects(state),
+    ...armorEffects(state),
     ...perkIds.flatMap((id) => getPerk(id).effects),
     ...pathBonusEffects(counts),
   ]);
@@ -229,7 +231,10 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
     state: {
       ...state,
       essence: state.essence + essence,
-      corruption: Math.min(100, Math.max(0, state.corruption + exp.corruptionGained)),
+      corruption: Math.min(
+        100,
+        Math.max(0, state.corruption + exp.corruptionGained + (equippedArmor(state)?.armor.corruptionPerExpedition ?? 0)),
+      ),
       clearedZones,
       lastSeen: now,
     },

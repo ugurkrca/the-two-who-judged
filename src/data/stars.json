@@ -6,6 +6,8 @@
     "name": "First Light",
     "description": "+1 Power.",
     "cost": 15,
+    "tier": 1,
+    "lane": 0,
     "effects": [
       {
         "stat": "power",
@@ -21,13 +23,17 @@
     "name": "Hardened",
     "description": "+15 Max HP.",
     "cost": 25,
-    "requires": "core-first-light",
+    "tier": 2,
+    "lane": 0,
     "effects": [
       {
         "stat": "maxHp",
         "op": "add",
         "value": 15
       }
+    ],
+    "requires": [
+      "core-first-light"
     ]
   },
   {
@@ -37,13 +43,17 @@
     "name": "Old Scars",
     "description": "+1 Armor.",
     "cost": 40,
-    "requires": "core-hardened",
+    "tier": 3,
+    "lane": 0,
     "effects": [
       {
         "stat": "armor",
         "op": "add",
         "value": 1
       }
+    ],
+    "requires": [
+      "core-hardened"
     ]
   },
   {
@@ -53,7 +63,8 @@
     "name": "Keen Eye",
     "description": "+1 Power, +3% crit chance.",
     "cost": 60,
-    "requires": "core-old-scars",
+    "tier": 4,
+    "lane": 0,
     "effects": [
       {
         "stat": "power",
@@ -65,6 +76,9 @@
         "op": "add",
         "value": 0.03
       }
+    ],
+    "requires": [
+      "core-old-scars"
     ]
   },
   {
@@ -74,13 +88,17 @@
     "name": "Lumen",
     "description": "+10% Power.",
     "cost": 30,
-    "requires": "core-first-light",
+    "tier": 1,
+    "lane": 0,
     "effects": [
       {
         "stat": "power",
         "op": "mult",
         "value": 1.1
       }
+    ],
+    "requires": [
+      "core-first-light"
     ]
   },
   {
@@ -90,14 +108,40 @@
     "name": "Lingering Light",
     "description": "Judgment deals +1x Power.",
     "cost": 55,
-    "requires": "rad-lumen",
+    "tier": 2,
+    "lane": -1,
     "effects": [
       {
         "stat": "judgmentMultiplier",
         "op": "add",
         "value": 1
       }
-    ]
+    ],
+    "requires": [
+      "rad-lumen"
+    ],
+    "group": "rad-f1"
+  },
+  {
+    "id": "rad-searing",
+    "branch": "radiance",
+    "kind": "notable",
+    "name": "Searing Light",
+    "description": "Enemies that strike you are marked.",
+    "cost": 55,
+    "tier": 2,
+    "lane": 1,
+    "effects": [
+      {
+        "stat": "marksWhenHit",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "requires": [
+      "rad-lumen"
+    ],
+    "group": "rad-f1"
   },
   {
     "id": "rad-glare",
@@ -106,13 +150,18 @@
     "name": "Glare",
     "description": "+5% crit chance.",
     "cost": 80,
-    "requires": "rad-lingering",
+    "tier": 3,
+    "lane": 0,
     "effects": [
       {
         "stat": "critChance",
         "op": "add",
         "value": 0.05
       }
+    ],
+    "requires": [
+      "rad-lingering",
+      "rad-searing"
     ]
   },
   {
@@ -122,14 +171,40 @@
     "name": "Kindled",
     "description": "Crits leave one more mark.",
     "cost": 120,
-    "requires": "rad-glare",
+    "tier": 4,
+    "lane": -1,
     "effects": [
       {
         "stat": "critMarks",
         "op": "add",
         "value": 1
       }
-    ]
+    ],
+    "requires": [
+      "rad-glare"
+    ],
+    "group": "rad-f2"
+  },
+  {
+    "id": "rad-chorus",
+    "branch": "radiance",
+    "kind": "notable",
+    "name": "Chorus of Light",
+    "description": "Judgment chains to a second enemy.",
+    "cost": 120,
+    "tier": 4,
+    "lane": 1,
+    "effects": [
+      {
+        "stat": "judgmentChain",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "requires": [
+      "rad-glare"
+    ],
+    "group": "rad-f2"
   },
   {
     "id": "rad-blinding",
@@ -138,7 +213,8 @@
     "name": "Blinding Certainty",
     "description": "You can no longer crit. Every hit leaves 2 marks.",
     "cost": 180,
-    "requires": "rad-kindled",
+    "tier": 5,
+    "lane": 0,
     "effects": [
       {
         "stat": "noCrit",
@@ -150,7 +226,12 @@
         "op": "add",
         "value": 1
       }
-    ]
+    ],
+    "requires": [
+      "rad-kindled",
+      "rad-chorus"
+    ],
+    "group": "keystone"
   },
   {
     "id": "bur-shackle",
@@ -159,13 +240,17 @@
     "name": "Shackle",
     "description": "+2 Armor.",
     "cost": 30,
-    "requires": "core-first-light",
+    "tier": 1,
+    "lane": 0,
     "effects": [
       {
         "stat": "armor",
         "op": "add",
         "value": 2
       }
+    ],
+    "requires": [
+      "core-first-light"
     ]
   },
   {
@@ -175,14 +260,40 @@
     "name": "Endure",
     "description": "Each Burden blocks 1% more damage.",
     "cost": 55,
-    "requires": "bur-shackle",
+    "tier": 2,
+    "lane": -1,
     "effects": [
       {
         "stat": "burdenReduction",
         "op": "add",
         "value": 0.01
       }
-    ]
+    ],
+    "requires": [
+      "bur-shackle"
+    ],
+    "group": "bur-f1"
+  },
+  {
+    "id": "bur-iron",
+    "branch": "burden",
+    "kind": "notable",
+    "name": "Iron Will",
+    "description": "Gain 2 Burden per hit taken.",
+    "cost": 55,
+    "tier": 2,
+    "lane": 1,
+    "effects": [
+      {
+        "stat": "burdenPerHit",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "requires": [
+      "bur-shackle"
+    ],
+    "group": "bur-f1"
   },
   {
     "id": "bur-scarred",
@@ -191,13 +302,18 @@
     "name": "Scarred",
     "description": "+20 Max HP.",
     "cost": 80,
-    "requires": "bur-endure",
+    "tier": 3,
+    "lane": 0,
     "effects": [
       {
         "stat": "maxHp",
         "op": "add",
         "value": 20
       }
+    ],
+    "requires": [
+      "bur-endure",
+      "bur-iron"
     ]
   },
   {
@@ -205,16 +321,42 @@
     "branch": "burden",
     "kind": "notable",
     "name": "Release",
-    "description": "Unchain deals +40% damage.",
+    "description": "Unchain deals +30% damage.",
     "cost": 120,
-    "requires": "bur-scarred",
+    "tier": 4,
+    "lane": -1,
     "effects": [
       {
         "stat": "unchainMultiplier",
         "op": "add",
         "value": 0.3
       }
-    ]
+    ],
+    "requires": [
+      "bur-scarred"
+    ],
+    "group": "bur-f2"
+  },
+  {
+    "id": "bur-tether",
+    "branch": "burden",
+    "kind": "notable",
+    "name": "Tether",
+    "description": "Keep 3 more Burden after Unchain.",
+    "cost": 120,
+    "tier": 4,
+    "lane": 1,
+    "effects": [
+      {
+        "stat": "burdenKeep",
+        "op": "add",
+        "value": 3
+      }
+    ],
+    "requires": [
+      "bur-scarred"
+    ],
+    "group": "bur-f2"
   },
   {
     "id": "bur-penitent",
@@ -223,7 +365,8 @@
     "name": "Penitent",
     "description": "You cannot heal during a stage. Burden cap +10.",
     "cost": 180,
-    "requires": "bur-release",
+    "tier": 5,
+    "lane": 0,
     "effects": [
       {
         "stat": "penitent",
@@ -235,7 +378,12 @@
         "op": "add",
         "value": 10
       }
-    ]
+    ],
+    "requires": [
+      "bur-release",
+      "bur-tether"
+    ],
+    "group": "keystone"
   },
   {
     "id": "pra-candle",
@@ -244,13 +392,17 @@
     "name": "Candle",
     "description": "+15 Max HP.",
     "cost": 30,
-    "requires": "core-first-light",
+    "tier": 1,
+    "lane": 0,
     "effects": [
       {
         "stat": "maxHp",
         "op": "add",
         "value": 15
       }
+    ],
+    "requires": [
+      "core-first-light"
     ]
   },
   {
@@ -258,16 +410,42 @@
     "branch": "prayer",
     "kind": "notable",
     "name": "Litany",
-    "description": "Prayers heal 1% more Max HP.",
+    "description": "Prayers heal 2% more Max HP.",
     "cost": 55,
-    "requires": "pra-candle",
+    "tier": 2,
+    "lane": -1,
     "effects": [
       {
         "stat": "prayerHeal",
         "op": "add",
-        "value": 0.01
+        "value": 0.02
       }
-    ]
+    ],
+    "requires": [
+      "pra-candle"
+    ],
+    "group": "pra-f1"
+  },
+  {
+    "id": "pra-psalm",
+    "branch": "prayer",
+    "kind": "notable",
+    "name": "Bronze Psalm",
+    "description": "Prayers grant 6 Ward.",
+    "cost": 55,
+    "tier": 2,
+    "lane": 1,
+    "effects": [
+      {
+        "stat": "prayerWard",
+        "op": "add",
+        "value": 6
+      }
+    ],
+    "requires": [
+      "pra-candle"
+    ],
+    "group": "pra-f1"
   },
   {
     "id": "pra-veil",
@@ -276,13 +454,18 @@
     "name": "Veil",
     "description": "Start each stage with 6 Ward.",
     "cost": 80,
-    "requires": "pra-litany",
+    "tier": 3,
+    "lane": 0,
     "effects": [
       {
         "stat": "ward",
         "op": "add",
         "value": 6
       }
+    ],
+    "requires": [
+      "pra-litany",
+      "pra-psalm"
     ]
   },
   {
@@ -292,14 +475,40 @@
     "name": "Old Wrath",
     "description": "Prayers smite for 0.5x Power more.",
     "cost": 120,
-    "requires": "pra-veil",
+    "tier": 4,
+    "lane": -1,
     "effects": [
       {
         "stat": "prayerSmite",
         "op": "add",
         "value": 0.5
       }
-    ]
+    ],
+    "requires": [
+      "pra-veil"
+    ],
+    "group": "pra-f2"
+  },
+  {
+    "id": "pra-vespers",
+    "branch": "prayer",
+    "kind": "notable",
+    "name": "Quick Vespers",
+    "description": "The first prayer of each stage comes at once.",
+    "cost": 120,
+    "tier": 4,
+    "lane": 1,
+    "effects": [
+      {
+        "stat": "firstPrayerInstant",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "requires": [
+      "pra-veil"
+    ],
+    "group": "pra-f2"
   },
   {
     "id": "pra-vigil",
@@ -308,7 +517,8 @@
     "name": "Vigil",
     "description": "Prayers fire every 2 rounds but at about half strength.",
     "cost": 180,
-    "requires": "pra-wrath",
+    "tier": 5,
+    "lane": 0,
     "effects": [
       {
         "stat": "prayerInterval",
@@ -320,6 +530,11 @@
         "op": "mult",
         "value": 0.55
       }
-    ]
+    ],
+    "requires": [
+      "pra-wrath",
+      "pra-vespers"
+    ],
+    "group": "keystone"
   }
 ]

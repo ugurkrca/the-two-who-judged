@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 // Every options file contributes its ticked lines.
-const SOURCES = ['writing/script-options.md', 'writing/hub-options.md'];
+const SOURCES = ['writing/script-options.md', 'writing/hub-options.md', 'writing/armorer-options.md'];
 const md = SOURCES.flatMap((f) => readFileSync(join(ROOT, f), 'utf8').split('\n'));
 
 const SPEAKER_KEYS = {

@@ -1,48 +1,46 @@
 import { useState } from 'react';
-import { BRANCH_CORRUPTION, lightStar, setActiveKeystone, starStatus, type StarStatus } from '../sim/constellation';
+import {
+  BRANCH_CORRUPTION,
+  canUnlight,
+  exclusionReason,
+  lightStar,
+  resetConstellation,
+  starStatus,
+  unlightStar,
+  type StarStatus,
+} from '../sim/constellation';
 import { STARS, getStar } from '../sim/content';
 import type { GameState, StarBranch } from '../sim/types';
 
-// Layout of the star map: the Evening Star sits in the middle, the core rises
-// above it, Radiance and Prayer spread to the lower left and right, and Burden
-// hangs straight down. The viewBox is computed from the stars, so nothing is cut.
-const CX = 0;
-const CY = 0;
+// The root star sits at the heart; each branch runs outward in its own direction,
+// and the two stars of a fork sit side by side across the branch.
+const STEP = 25;
+const LANE = 14;
+const DIRECTION: Record<StarBranch, [number, number]> = {
+  core: [0, -1],
+  radiance: [-0.89, 0.46],
+  prayer: [0.89, 0.46],
+  burden: [0, 1],
+};
 
-function position(branch: StarBranch, i: number): [number, number] {
-  switch (branch) {
-    case 'core':
-      // The first star is the root of the whole map and sits at its heart.
-      return [CX, CY - i * 26];
-    case 'radiance':
-      return [CX - 32 - i * 26, CY + 10 + i * 14];
-    case 'prayer':
-      return [CX + 32 + i * 26, CY + 10 + i * 14];
-    case 'burden':
-      return [CX, CY + 30 + i * 22];
-  }
+function position(branch: StarBranch, tier: number, lane: number): [number, number] {
+  if (branch === 'core' && tier === 1) return [0, 0];
+  const [dx, dy] = DIRECTION[branch];
+  const along = branch === 'core' ? (tier - 1) * STEP : tier * STEP + 6;
+  // perpendicular to the branch direction
+  const [px, py] = [-dy, dx];
+  return [dx * along + px * lane * LANE, dy * along + py * lane * LANE];
 }
 
-const POS = new Map<string, [number, number]>();
-for (const branch of ['core', 'radiance', 'prayer', 'burden'] as const) {
-  STARS.filter((s) => s.branch === branch).forEach((s, i) => POS.set(s.id, position(branch, i)));
-}
+const POS = new Map(STARS.map((s) => [s.id, position(s.branch, s.tier, s.lane)]));
 
-const PAD = 16;
+const PAD = 18;
 const xs = [...POS.values()].map(([x]) => x);
 const ys = [...POS.values()].map(([, y]) => y);
 const MIN_X = Math.min(...xs) - PAD;
 const MIN_Y = Math.min(...ys) - PAD;
 const VIEW_W = Math.max(...xs) - MIN_X + PAD;
 const VIEW_H = Math.max(...ys) - MIN_Y + PAD;
-
-/** Where each branch name is written on the map. */
-const LABEL_POS: Record<StarBranch, [number, number, 'start' | 'middle' | 'end']> = {
-  core: [CX + 12, Math.min(...ys) + 3, 'start'],
-  radiance: [MIN_X + 4, CY - 10, 'start'],
-  prayer: [MIN_X + VIEW_W - 4, CY - 10, 'end'],
-  burden: [CX + 12, Math.max(...ys) + 3, 'start'],
-};
 
 const BRANCH_COLOR: Record<StarBranch, string> = {
   core: '#c8d0e0',
@@ -56,6 +54,13 @@ const BRANCH_LABEL: Record<StarBranch, string> = {
   radiance: 'Radiance',
   prayer: 'Prayer',
   burden: 'Burden',
+};
+
+const LABEL_POS: Record<StarBranch, [number, number, 'start' | 'middle' | 'end']> = {
+  core: [12, Math.min(...ys) + 3, 'start'],
+  radiance: [MIN_X + 4, -14, 'start'],
+  prayer: [MIN_X + VIEW_W - 4, -14, 'end'],
+  burden: [12, Math.max(...ys) + 3, 'start'],
 };
 
 interface Props {
@@ -77,30 +82,41 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
       onLight?.();
     }
   };
+  const unlight = () => {
+    const next = unlightStar(state, selected);
+    if (next) onChange(next);
+  };
+  const reset = () => {
+    if (state.stars.length && confirm('Put out every star and get all Essence back?')) onChange(resetConstellation(state));
+  };
 
   const corruption = BRANCH_CORRUPTION[star.branch];
+  const reason = exclusionReason(state, star);
   return (
     <div className="constellation">
       <svg viewBox={`${MIN_X} ${MIN_Y} ${VIEW_W} ${VIEW_H}`} className="star-map" role="img" aria-label="Constellation">
-        {/* links */}
-        {STARS.filter((s) => s.requires && POS.has(s.requires) && statusOf(s.id) !== 'hidden').map((s) => {
-          const [x1, y1] = POS.get(s.requires!)!;
-          const [x2, y2] = POS.get(s.id)!;
-          const lit = statusOf(s.id) === 'lit';
-          return (
-            <line
-              key={`l-${s.id}`}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke={lit ? BRANCH_COLOR[s.branch] : '#3a3630'}
-              strokeWidth={lit ? 1.6 : 1}
-              strokeDasharray={lit ? undefined : '2 3'}
-            />
-          );
-        })}
-        {/* branch names */}
+        {/* links from every prerequisite */}
+        {STARS.flatMap((s) =>
+          (s.requires ?? []).map((r) => {
+            if (statusOf(s.id) === 'hidden' || !POS.has(r)) return null;
+            const [x1, y1] = POS.get(r)!;
+            const [x2, y2] = POS.get(s.id)!;
+            const lit = statusOf(s.id) === 'lit' && state.stars.includes(r);
+            const dead = statusOf(s.id) === 'excluded' || statusOf(r) === 'excluded';
+            return (
+              <line
+                key={`l-${r}-${s.id}`}
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke={lit ? BRANCH_COLOR[s.branch] : dead ? '#2a2220' : '#3a3630'}
+                strokeWidth={lit ? 1.6 : 1}
+                strokeDasharray={lit ? undefined : '2 3'}
+              />
+            );
+          }),
+        )}
         {(['core', 'radiance', 'prayer', 'burden'] as const).map((b) => {
           const visible = STARS.some((st) => st.branch === b && statusOf(st.id) !== 'hidden');
           if (!visible) return null;
@@ -111,17 +127,14 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
             </text>
           );
         })}
-        {/* the Evening Star's glow behind the root star */}
-        <circle cx={CX} cy={CY} r={14} className="map-evening-glow" />
-        {/* stars */}
+        <circle cx={0} cy={0} r={14} className="map-evening-glow" />
         {STARS.map((s) => {
           const st = statusOf(s.id);
           if (st === 'hidden') return null;
           const [x, y] = POS.get(s.id)!;
           const root = !s.requires;
           const r = s.kind === 'keystone' ? 7 : s.kind === 'notable' || root ? 5.5 : 4;
-          const color = BRANCH_COLOR[s.branch];
-          const active = s.kind === 'keystone' && state.activeKeystone === s.id;
+          const color = st === 'excluded' ? '#5a3a34' : BRANCH_COLOR[s.branch];
           return (
             <g key={s.id} className={`map-star ${st} ${selected === s.id ? 'selected' : ''}`} onClick={() => setSelected(s.id)}>
               <circle cx={x} cy={y} r={r + 7} fill="transparent" />
@@ -131,16 +144,19 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
                   points={`${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y}`}
                   fill={st === 'lit' ? color : 'none'}
                   stroke={color}
-                  strokeWidth={active ? 2.2 : 1.2}
+                  strokeWidth={1.2}
                 />
               ) : (
                 <circle cx={x} cy={y} r={r} fill={st === 'lit' ? color : 'none'} stroke={color} strokeWidth={1.2} />
+              )}
+              {st === 'excluded' && (
+                <path d={`M${x - 3} ${y - 3}L${x + 3} ${y + 3}M${x + 3} ${y - 3}L${x - 3} ${y + 3}`} stroke="#8a4a40" strokeWidth={1.2} />
               )}
             </g>
           );
         })}
         {!STARS.some((s) => s.branch === 'burden' && statusOf(s.id) !== 'hidden') && (
-          <text x={CX} y={CY + 44} textAnchor="middle" className="map-hint">
+          <text x={0} y={46} textAnchor="middle" className="map-hint">
             Something is missing below…
           </text>
         )}
@@ -151,30 +167,36 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
           <strong style={{ color: BRANCH_COLOR[star.branch] }}>{star.name}</strong>
           <span className="muted">
             {BRANCH_LABEL[star.branch]} · {star.kind}
+            {star.group && star.group !== 'keystone' ? ' · fork' : ''}
           </span>
         </div>
         <div className="star-desc">{star.description}</div>
         <div className="star-actions">
           {status === 'lit' ? (
-            star.kind === 'keystone' ? (
-              <button onClick={() => onChange(setActiveKeystone(state, state.activeKeystone === star.id ? null : star.id))}>
-                {state.activeKeystone === star.id ? 'Active · turn off' : 'Make active'}
-              </button>
-            ) : (
-              <span className="muted">Lit</span>
-            )
+            <button
+              disabled={!canUnlight(state, star.id)}
+              onClick={unlight}
+              title={canUnlight(state, star.id) ? '' : 'Put out the stars beyond it first.'}
+            >
+              Put out · +{star.cost} back
+            </button>
+          ) : status === 'excluded' ? (
+            <span className="star-moral dark">{reason}</span>
           ) : status === 'locked' ? (
-            <span className="muted">Light the star before it first.</span>
+            <span className="muted">Light a star before it first.</span>
           ) : (
             <button disabled={state.essence < star.cost} onClick={light}>
               Light · {star.cost} Essence
             </button>
           )}
-          {corruption !== 0 && status !== 'lit' && (
+          {corruption !== 0 && status !== 'lit' && status !== 'excluded' && (
             <span className={`star-moral ${corruption > 0 ? 'dark' : 'light'}`}>
               {corruption > 0 ? 'The Evening Star brightens.' : 'The Evening Star dims.'}
             </span>
           )}
+          <button className="link star-reset" onClick={reset}>
+            Reset all
+          </button>
         </div>
       </div>
     </div>

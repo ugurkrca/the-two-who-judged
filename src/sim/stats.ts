@@ -38,6 +38,9 @@ export const BASE_STATS: Stats = {
   martyrsHymn: 0,
   noCrit: 0,
   penitent: 0,
+
+  firstHitImmune: 0,
+  judgmentWard: 0,
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

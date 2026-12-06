@@ -13,7 +13,7 @@ export interface TopicChoice {
 
 export interface Topic {
   id: string;
-  speaker: 'NINE' | 'ILIAS';
+  speaker: 'NINE' | 'ILIAS' | 'SMITH';
   /** What Aren asks, shown in the menu. */
   prompt: string;
   /** Voice line in which Aren asks it. */

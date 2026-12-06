@@ -1,0 +1,180 @@
+[
+  {
+    "id": "guards-cuirass",
+    "name": "Guard's Cuirass",
+    "description": "Aren's old armor from the wall, beaten back into shape.",
+    "flavor": "Plain steel. It won't shine. It won't lie to you either.",
+    "unlockScene": "smith-meet",
+    "cost": 40,
+    "effects": [
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "corruptionPerExpedition": 0,
+    "variants": [
+      {
+        "id": "hold",
+        "name": "Hold the Line",
+        "description": "The first hit each stage deals no damage.",
+        "effects": [
+          {
+            "stat": "firstHitImmune",
+            "op": "add",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "quick",
+        "name": "Quick Step",
+        "description": "+8% crit chance.",
+        "effects": [
+          {
+            "stat": "critChance",
+            "op": "add",
+            "value": 0.08
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gilded-mail",
+    "name": "Gilded Mail",
+    "description": "Mail plated with the Envoy's gold. Wearing it slowly darkens Aren.",
+    "flavor": "The finest thing I've ever made, and I'd like it out of my shop.",
+    "unlockScene": "a1-end",
+    "cost": 90,
+    "effects": [
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": 15
+      }
+    ],
+    "corruptionPerExpedition": 1,
+    "variants": [
+      {
+        "id": "sunlit",
+        "name": "Sunlit",
+        "description": "Each Judgment grants 6 Ward.",
+        "effects": [
+          {
+            "stat": "judgmentWard",
+            "op": "add",
+            "value": 6
+          }
+        ]
+      },
+      {
+        "id": "blinding",
+        "name": "Blinding",
+        "description": "Judgment needs one mark fewer.",
+        "effects": [
+          {
+            "stat": "radianceThreshold",
+            "op": "add",
+            "value": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "temple-bronze",
+    "name": "Temple Bronze",
+    "description": "Cast from the melted bells of Myrrhane's temple.",
+    "flavor": "Bronze that heard a thousand prayers. Maybe it remembers a few.",
+    "unlockScene": "a2-road",
+    "cost": 140,
+    "effects": [
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": 2
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": 10
+      }
+    ],
+    "corruptionPerExpedition": 0,
+    "variants": [
+      {
+        "id": "echo",
+        "name": "Bell's Echo",
+        "description": "Prayers grant 6 Ward.",
+        "effects": [
+          {
+            "stat": "prayerWard",
+            "op": "add",
+            "value": 6
+          }
+        ]
+      },
+      {
+        "id": "litany",
+        "name": "Old Litany",
+        "description": "Prayers heal 3% more Max HP.",
+        "effects": [
+          {
+            "stat": "prayerHeal",
+            "op": "add",
+            "value": 0.03
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "penitents-links",
+    "name": "Penitent's Links",
+    "description": "Chain links carried up from the Well. Wearing them slowly lightens Aren.",
+    "flavor": "Heavy. Heavier than iron should be. Wear it anyway.",
+    "unlockScene": "a2-haros",
+    "cost": 140,
+    "effects": [
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": 3
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -10
+      }
+    ],
+    "corruptionPerExpedition": -1,
+    "variants": [
+      {
+        "id": "bound",
+        "name": "Bound",
+        "description": "Start each stage with 3 Burden.",
+        "effects": [
+          {
+            "stat": "startBurden",
+            "op": "add",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "shared",
+        "name": "Shared Weight",
+        "description": "Unchain heals 1% Max HP per Burden.",
+        "effects": [
+          {
+            "stat": "unchainHealPerBurden",
+            "op": "add",
+            "value": 0.01
+          }
+        ]
+      }
+    ]
+  }
+]

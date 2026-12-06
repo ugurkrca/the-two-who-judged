@@ -3,7 +3,7 @@ import type { Rng } from './rng';
 import type { CombatEvent, Enemy, Stats } from './types';
 
 /** CombatEvent without its round; the round is added when the event is emitted. */
-type Beat = CombatEvent extends infer E ? (E extends unknown ? Omit<E, 'round'> : never) : never;
+type Beat = CombatEvent extends infer E ? (E extends unknown ? Omit<E, 'round' | 'hp' | 'ward'> : never) : never;
 
 export interface AbilityUse {
   ability: Ability;
@@ -69,7 +69,7 @@ export function fightStage(
   const events: CombatEvent[] = [];
   let round = 0;
   const emit = (e: Beat): void => {
-    events.push({ ...e, round } as CombatEvent);
+    events.push({ ...e, round, hp: Math.max(0, hp), ward } as CombatEvent);
   };
   let cooldown = use?.cooldown ?? 0;
   const foes: Foe[] = enemies.map((def) => ({ def, hp: def.maxHp, marks: 0, dead: false }));
@@ -80,6 +80,7 @@ export function fightStage(
   let devotion = 0;
   let prayers = 0;
   let stunned = false;
+  let firstHitBlocked = stats.firstHitImmune <= 0;
 
   const front = () => foes.find((f) => !f.dead);
   const heal = (amount: number) => {
@@ -117,7 +118,7 @@ export function fightStage(
       settle(f);
     }
     if (stats.martyrsHymn && paths.burden) burden = Math.min(stats.burdenCap, burden + MARTYR_BURDEN);
-    emit({ type: 'prayer', heal: healed, ward: warded, smite });
+    emit({ type: 'prayer', heal: healed, warded, smite });
   };
 
   const judgment = (f: Foe, boost = 1) => {
@@ -127,6 +128,7 @@ export function fightStage(
     f.marks = 0;
     emit({ type: 'judgment', enemyId: f.def.id, damage: dmg });
     log.push(`Judgment falls on ${f.def.name} (${dmg}).`);
+    ward += stats.judgmentWard;
     if (stats.judgmentChain) {
       const other = foes.find((o) => !o.dead && o !== f);
       if (other) {
@@ -224,6 +226,11 @@ export function fightStage(
     if (g.def.tags.includes('relentless')) raw *= 1 + RELENTLESS_STEP * Math.floor(round / RELENTLESS_EVERY);
     let incoming = Math.max(1, Math.round(raw - stats.armor));
     if (paths.burden) incoming = Math.max(1, Math.round(incoming * (1 - burden * stats.burdenReduction)));
+    if (!firstHitBlocked) {
+      // Hold the Line: the first blow of the stage glances off
+      firstHitBlocked = true;
+      ward += incoming;
+    }
     const absorbed = Math.min(ward, incoming);
     ward -= absorbed;
     hp -= incoming - absorbed;
