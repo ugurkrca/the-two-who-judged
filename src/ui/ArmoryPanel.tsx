@@ -1,4 +1,15 @@
-import { ARMORS, REENGRAVE_COST, equipArmor, forgeArmor, isArmorOffered } from '../sim/armory';
+import {
+  ARMORS,
+  REENGRAVE_COST,
+  TEMPER_ARMOR,
+  TEMPER_HP,
+  TEMPER_MAX,
+  equipArmor,
+  forgeArmor,
+  isArmorOffered,
+  temperArmor,
+  temperCost,
+} from '../sim/armory';
 import type { Armor, GameState } from '../sim/types';
 
 /** Hints for armors the smith cannot make yet. */
@@ -13,6 +24,7 @@ interface Props {
   smithName: string;
   onForge: (next: GameState, firstTime: boolean) => void;
   onEquip: (next: GameState) => void;
+  onTemper: (next: GameState) => void;
   onTalk: () => void;
   onClose: () => void;
 }
@@ -23,8 +35,31 @@ function corruptionNote(a: Armor) {
   return null;
 }
 
+/** Brennos hardens a forged armor, level by level, for ever more Essence. */
+function TemperRow({ level, next, onTemper }: { level: number; next: GameState | null; onTemper: (s: GameState) => void }) {
+  const maxed = level >= TEMPER_MAX;
+  return (
+    <div className="temper">
+      <span className="temper-pips">
+        {Array.from({ length: TEMPER_MAX }, (_, i) => (
+          <span key={i} className={i < level ? 'on' : ''} />
+        ))}
+      </span>
+      <span className="muted">
+        Tempered {level}/{TEMPER_MAX}
+        {level > 0 ? ` · +${TEMPER_HP * level} Max HP, +${TEMPER_ARMOR * level} Armor` : ''}
+      </span>
+      {!maxed && (
+        <button disabled={!next} onClick={() => next && onTemper(next)}>
+          Temper · {temperCost(level)}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** The smith's forge: armors unlock with the story; each is forged with one of two engravings. */
-export function ArmoryPanel({ state, smithName, onForge, onEquip, onTalk, onClose }: Props) {
+export function ArmoryPanel({ state, smithName, onForge, onEquip, onTemper, onTalk, onClose }: Props) {
   return (
     <div className="codex-backdrop" onClick={onClose}>
       <div className="codex armory" onClick={(e) => e.stopPropagation()}>
@@ -67,6 +102,13 @@ export function ArmoryPanel({ state, smithName, onForge, onEquip, onTalk, onClos
               </div>
               <div className="flavor">"{a.flavor}"</div>
               {corruptionNote(a)}
+              {forged && (
+                <TemperRow
+                  level={state.armory.tempers[a.id] ?? 0}
+                  next={temperArmor(state, a.id)}
+                  onTemper={onTemper}
+                />
+              )}
               <div className="engravings">
                 {a.variants.map((v) => {
                   const chosen = forged === v.id;

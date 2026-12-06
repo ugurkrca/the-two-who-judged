@@ -1,14 +1,16 @@
 import { ZONES } from './content';
 import type { GameState } from './types';
+import { WATCH_BONUS } from './watch';
 
 export const OFFLINE_CAP_MS = 8 * 60 * 60 * 1000;
 
 /** Essence per hour from patrolling cleared zones: the best cleared zone counts. */
 export function idleRatePerHour(state: GameState): number {
-  return ZONES.filter((z) => state.clearedZones.includes(z.id)).reduce(
-    (best, z) => Math.max(best, z.idleEssencePerHour),
+  const best = ZONES.filter((z) => state.clearedZones.includes(z.id)).reduce(
+    (max, z) => Math.max(max, z.idleEssencePerHour),
     0,
   );
+  return best * (1 + WATCH_BONUS * (state.watch ?? 0));
 }
 
 export interface OfflineGains {

@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { ABILITIES, getAbility, isAbilityUnlocked } from './abilities';
-import { REENGRAVE_COST, equipArmor, forgeArmor, getArmor, isArmorOffered } from './armory';
+import {
+  REENGRAVE_COST,
+  TEMPER_ARMOR,
+  TEMPER_HP,
+  equipArmor,
+  forgeArmor,
+  getArmor,
+  isArmorOffered,
+  temperArmor,
+  temperCost,
+} from './armory';
+import { hireWatch, watchCost } from './watch';
 import { fightStage, type ActivePaths } from './combat';
 import {
   canUnlight,
@@ -22,7 +33,7 @@ import {
   rollPerkOffer,
   startExpedition,
 } from './expedition';
-import { OFFLINE_CAP_MS, applyOfflineGains, computeOfflineGains } from './idle';
+import { OFFLINE_CAP_MS, applyOfflineGains, computeOfflineGains, idleRatePerHour } from './idle';
 import { Rng } from './rng';
 import { deserialize, newGame, refundOldUpgrades, serialize } from './state';
 import { starLevel } from './star';
@@ -332,6 +343,29 @@ describe('armory', () => {
   });
 });
 
+describe('essence sinks', () => {
+  it('tempering hardens the worn armor and grows in cost', () => {
+    let s: GameState = { ...newGame(NOW), essence: 5000, seenScenes: ['smith-meet'] };
+    s = forgeArmor(s, 'guards-cuirass', 'quick')!;
+    const before = buildHero(s, []).stats;
+    s = temperArmor(s, 'guards-cuirass')!;
+    s = temperArmor(s, 'guards-cuirass')!;
+    const after = buildHero(s, []).stats;
+    expect(after.maxHp - before.maxHp).toBe(2 * TEMPER_HP);
+    expect(after.armor - before.armor).toBeCloseTo(2 * TEMPER_ARMOR);
+    expect(temperCost(1)).toBeGreaterThan(temperCost(0));
+    expect(temperArmor(s, 'gilded-mail')).toBeNull();
+  });
+
+  it('the Night Watch raises idle Essence', () => {
+    const s: GameState = { ...newGame(NOW), essence: 1000, clearedZones: ['myrrhane-outskirts'] };
+    const hired = hireWatch(hireWatch(s)!)!;
+    expect(hired.watch).toBe(2);
+    expect(idleRatePerHour(hired)).toBeCloseTo(20 * 1.5);
+    expect(hired.essence).toBe(1000 - watchCost(0) - watchCost(1));
+  });
+});
+
 describe('constellation', () => {
   it('lights stars in order, spends essence and moves corruption by branch', () => {
     let s: GameState = { ...newGame(NOW), essence: 1000, corruption: 10 };
@@ -421,8 +455,9 @@ describe('save', () => {
   it('upgrades v1 and v2 saves and refunds old upgrades', () => {
     const v2 = { version: 2, essence: 5, corruption: 3, metaLevels: { vigor: 2, edge: 1 }, clearedZones: [], lastSeen: NOW, seenScenes: ['prologue'] };
     const up = deserialize(JSON.stringify(v2))!;
-    expect(up.version).toBe(6);
-    expect(up.armory).toEqual({ forged: {}, equipped: null });
+    expect(up.version).toBe(7);
+    expect(up.armory).toEqual({ forged: {}, equipped: null, tempers: {} });
+    expect(up.watch).toBe(0);
     expect(up.heardTopics).toEqual([]);
     expect(up.ability).toBe('steady-strike');
     expect(up.essence).toBe(5 + refundOldUpgrades({ vigor: 2, edge: 1 }));

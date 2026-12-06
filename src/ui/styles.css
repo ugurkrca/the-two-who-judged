@@ -979,3 +979,48 @@ button.ability.ready {
   color: #c27a68;
   margin-top: 1px;
 }
+.temper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  flex-wrap: wrap;
+}
+.temper button {
+  padding: 3px 10px;
+  font-size: 12px;
+  margin-left: auto;
+}
+.temper-pips {
+  display: inline-flex;
+  gap: 2px;
+}
+.temper-pips span {
+  width: 6px;
+  height: 10px;
+  border-radius: 1px;
+  background: #2a2420;
+}
+.temper-pips span.on {
+  background: #ff8a40;
+  box-shadow: 0 0 4px rgba(255, 140, 60, 0.6);
+}
+.watch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  padding: 4px 0 8px;
+}
+.watch button {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.zone {
+  padding: 6px 0;
+}
+.watch {
+  padding: 0 0 4px;
+}

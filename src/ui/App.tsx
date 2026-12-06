@@ -15,6 +15,7 @@ import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { ABILITIES, equippedAbility, isAbilityUnlocked } from '../sim/abilities';
 import { equippedArmor, newArmorWaiting } from '../sim/armory';
+import { WATCH_BONUS, WATCH_MAX, hireWatch, watchCost } from '../sim/watch';
 import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
@@ -714,6 +715,10 @@ export function App() {
         <div className="columns">
           <section className="panel">
             <h2>Expeditions</h2>
+            <NightWatch state={state} onHire={(next) => {
+              setState(next);
+              sfx('upgrade-buy', 0.5);
+            }} />
             {ZONES.map((zone) => {
               const unlocked = isZoneUnlocked(state, zone);
               const cleared = state.clearedZones.includes(zone.id);
@@ -799,6 +804,11 @@ export function App() {
           onEquip={(next) => {
             setState(next);
             sfx('ui-click', 0.5);
+          }}
+          onTemper={(next) => {
+            setState(next);
+            sfx('upgrade-buy', 0.6);
+            sfx(pick('hit-sword-1', 'hit-sword-2'), 0.4, 250);
           }}
           onTalk={() => {
             setArmoryOpen(false);
@@ -1032,6 +1042,25 @@ function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: Ga
           <div className="ability-hint muted">Light two stars in a branch to unlock its ability.</div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** The Night Watch: hired patrols that raise idle Essence. */
+function NightWatch({ state, onHire }: { state: GameState; onHire: (s: GameState) => void }) {
+  if (!state.clearedZones.length) return null;
+  const next = hireWatch(state);
+  return (
+    <div className="watch" title="Myrrhane's remaining guards patrol the cleared roads while Aren is away.">
+      <span>
+        <strong>Night Watch</strong> <span className="muted">Lv {state.watch}</span>
+        <span className="muted"> · +{Math.round(WATCH_BONUS * 100 * state.watch)}% patrol Essence</span>
+      </span>
+      {state.watch < WATCH_MAX && (
+        <button disabled={!next} onClick={() => next && onHire(next)}>
+          Hire · {watchCost(state.watch)}
+        </button>
+      )}
     </div>
   );
 }

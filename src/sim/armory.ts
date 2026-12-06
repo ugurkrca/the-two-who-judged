@@ -4,6 +4,24 @@ import type { Armor, GameState, StatEffect } from './types';
 export const ARMORS = armorsJson as unknown as Armor[];
 export const REENGRAVE_COST = 30;
 
+/** Tempering: Brennos hardens a forged armor, level by level. */
+export const TEMPER_MAX = 10;
+export const TEMPER_HP = 6;
+export const TEMPER_ARMOR = 0.5;
+export const temperCost = (level: number) => Math.round(50 * 1.55 ** level);
+
+export function temperArmor(state: GameState, armorId: string): GameState | null {
+  const level = state.armory.tempers[armorId] ?? 0;
+  if (!state.armory.forged[armorId] || level >= TEMPER_MAX) return null;
+  const cost = temperCost(level);
+  if (state.essence < cost) return null;
+  return {
+    ...state,
+    essence: state.essence - cost,
+    armory: { ...state.armory, tempers: { ...state.armory.tempers, [armorId]: level + 1 } },
+  };
+}
+
 export const getArmor = (id: string): Armor => {
   const a = ARMORS.find((x) => x.id === id);
   if (!a) throw new Error(`Unknown armor: ${id}`);
@@ -27,6 +45,7 @@ export function forgeArmor(state: GameState, armorId: string, variantId: string)
     ...state,
     essence: state.essence - cost,
     armory: {
+      ...state.armory,
       forged: { ...state.armory.forged, [armorId]: variantId },
       // a first forging is put on straight away
       equipped: current ? state.armory.equipped : armorId,
@@ -49,7 +68,15 @@ export function equippedArmor(state: GameState): { armor: Armor; variant: Armor[
 
 export function armorEffects(state: GameState): StatEffect[] {
   const worn = equippedArmor(state);
-  return worn ? [...worn.armor.effects, ...worn.variant.effects] : [];
+  if (!worn) return [];
+  const temper = state.armory.tempers[worn.armor.id] ?? 0;
+  const tempered: StatEffect[] = temper
+    ? [
+        { stat: 'maxHp', op: 'add', value: TEMPER_HP * temper },
+        { stat: 'armor', op: 'add', value: TEMPER_ARMOR * temper },
+      ]
+    : [];
+  return [...worn.armor.effects, ...worn.variant.effects, ...tempered];
 }
 
 /** Armors the smith offers that Aren has not forged yet. */

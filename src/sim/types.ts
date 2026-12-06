@@ -153,7 +153,9 @@ export interface GameState {
   /** Answers Aren gave in conversations, by topic id. */
   choices: Record<string, string>;
   /** Armors forged by the smith (armor id -> chosen engraving) and the one worn. */
-  armory: { forged: Record<string, string>; equipped: string | null };
+  armory: { forged: Record<string, string>; equipped: string | null; tempers: Record<string, number> };
+  /** Night Watch level: hired patrols raise idle Essence. */
+  watch: number;
 }
 
 export interface ArmorVariant {

@@ -1,6 +1,6 @@
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export function newGame(now: number): GameState {
   return {
@@ -15,7 +15,8 @@ export function newGame(now: number): GameState {
     ability: 'steady-strike',
     heardTopics: [],
     choices: {},
-    armory: { forged: {}, equipped: null },
+    armory: { forged: {}, equipped: null, tempers: {} },
+    watch: 0,
   };
 }
 
@@ -52,6 +53,10 @@ function migrate(data: Record<string, unknown>): Record<string, unknown> {
   if (data.version === 3) data = { ...data, version: 4, ability: 'steady-strike' };
   if (data.version === 4) data = { ...data, version: 5, heardTopics: [], choices: {} };
   if (data.version === 5) data = { ...data, version: 6, armory: { forged: {}, equipped: null } };
+  if (data.version === 6) {
+    const armory = data.armory as GameState['armory'];
+    data = { ...data, version: 7, armory: { ...armory, tempers: {} }, watch: 0 };
+  }
   return data;
 }
 
@@ -70,6 +75,7 @@ export function deserialize(raw: string | null): GameState | null {
     if (typeof data.ability !== 'string') return null;
     if (!Array.isArray(data.heardTopics) || typeof data.choices !== 'object' || data.choices === null) return null;
     if (typeof data.armory !== 'object' || data.armory === null || typeof data.armory.forged !== 'object') return null;
+    if (typeof data.armory.tempers !== 'object' || typeof data.watch !== 'number') return null;
     return data as GameState;
   } catch {
     return null;
