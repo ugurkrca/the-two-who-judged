@@ -444,5 +444,57 @@
     "essenceReward": 200,
     "perkSources": [],
     "difficulty": 0.66
+  },
+  {
+    "id": "long-night",
+    "name": "The Long Night",
+    "act": 0,
+    "description": "No story. No dawn. Hold the walls for as long as you can.",
+    "scenery": "siege",
+    "siege": true,
+    "endless": true,
+    "stages": [
+      [
+        "hollowed-pilgrim",
+        "silence-hound",
+        "whisper-cultist",
+        "dune-stalker"
+      ],
+      [
+        "mudbrick-revenant",
+        "keeper-of-the-steps",
+        "whisper-warden",
+        "dune-stalker"
+      ],
+      [
+        "grief-wraith",
+        "ash-looter",
+        "ember-hound",
+        "cave-stalker",
+        "silence-shade"
+      ],
+      [
+        "envoy-zealot",
+        "gilded-hound",
+        "seal-sentinel",
+        "the-unseen"
+      ]
+    ],
+    "bosses": [
+      "temple-husk",
+      "salt-colossus",
+      "lapis-judge",
+      "mourning-choir",
+      "hollow-mother",
+      "gilded-prophet",
+      "seal-warden"
+    ],
+    "essenceReward": 12,
+    "perkSources": [
+      "vael",
+      "gods",
+      "haros"
+    ],
+    "difficulty": 0.34
   }
 ]

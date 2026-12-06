@@ -45,6 +45,7 @@ const ZONE_AMBIENCE: Record<string, string> = {
   'the-gate': 'amb-under-seal',
   siege: 'amb-myrrhane',
   'siege-ruins': 'amb-ashes',
+  'long-night': 'amb-ashes',
 };
 const ZONE_MUSIC: Record<string, string> = {
   'myrrhane-outskirts': 'music/combat',
@@ -59,6 +60,7 @@ const ZONE_MUSIC: Record<string, string> = {
   'the-gate': 'music/hesper',
   siege: 'music/combat',
   'siege-ruins': 'music/ashes',
+  'long-night': 'music/combat',
 };
 const ZONE_ENTRY_LINE: Record<string, string> = {
   'myrrhane-outskirts': 'loc.outskirts.01',
@@ -185,17 +187,19 @@ function playStage(
   onVitals: (hp: number, ward: number) => void = () => {},
 ): { duration: number; finale: () => void } {
   const zone = getZone(before.zoneId);
-  const isBoss = before.stageIndex === zone.stages.length - 1;
+  // sieges and the Long Night draw their waves at random: show who was actually fought
+  const wave = after.lastWave?.length ? after.lastWave : zone.stages[before.stageIndex];
+  const isBoss = zone.endless ? (before.stageIndex + 1) % 5 === 0 : before.stageIndex === zone.stages.length - 1;
   /** Visual cue at the same moment as its sound. */
   const show = (at: number, fn: (s: CombatStageApi) => void) => later(() => stage && fn(stage), Math.max(0, at));
   // A replay after a mid-fight ability picks up where the fight was: no new entrance.
   const resumed = fromRound > 0;
-  if (!resumed) show(0, (s) => s.spawn(zone.stages[before.stageIndex]));
+  if (!resumed) show(0, (s) => s.spawn(wave));
   if (!resumed && companions.dog && Math.random() < 0.6) sfx(pick('dog-bark-1', 'dog-bark-2', 'dog-bark-3'), 0.4, 500);
   let t = resumed ? 150 : 700;
   let lastRound = -1;
   if (isBoss && !resumed) {
-    const bossId = zone.stages[before.stageIndex][0];
+    const bossId = wave[0];
     sfx('boss-appear', 0.6);
     say(BOSS_LINE[bossId], 300, true);
     say('react.boss.03', 3800);
@@ -493,7 +497,7 @@ export function App() {
 
   const fight = (e: Expedition): Expedition => {
     const zone = getZone(e.zoneId);
-    const stageHasCult = zone.stages[e.stageIndex].some((id) => getEnemy(id).tags.includes('cult'));
+    const stageHasCult = (zone.stages[e.stageIndex] ?? []).some((id) => getEnemy(id).tags.includes('cult'));
     if (stageHasCult && !seen('a1-cult')) {
       queueScene('a1-cult');
       return e;
@@ -580,7 +584,11 @@ export function App() {
 
     setState(outcome.state);
     const zoneOf = getZone(exp.zoneId);
-    if (zoneOf.siege) {
+    if (zoneOf.endless) {
+      const waves = exp.stageIndex;
+      const best = waves > state.longNight.best && state.longNight.best > 0 ? ' A new best.' : '';
+      setLastReward(`The night ended at wave ${waves + 1}. ${waves} held.${best} +${outcome.essence} Essence`);
+    } else if (zoneOf.siege) {
       const newly = outcome.state.siege.burned.find((d) => !state.siege.burned.includes(d));
       setLastReward(
         exp.status === 'won'
@@ -782,6 +790,16 @@ export function App() {
             <div className="panel-head">
               <h2>Expeditions</h2>
               <span className="panel-links">
+                {state.clearedZones.includes('myrrhane-outskirts') && (
+                  <button
+                    className="link long-night-link"
+                    disabled={isSiegeDue(state)}
+                    title="No story, no dawn: endless waves at the walls. Defenses and your companion fight; a gift every third wave."
+                    onClick={() => setOut('long-night')}
+                  >
+                    Long Night{state.longNight.best ? ` · best ${state.longNight.best}` : ''}
+                  </button>
+                )}
                 <button className="link" onClick={() => setMercsOpen(true)}>
                   {activeMerc(state) ? `Companion · ${activeMerc(state)!.name.split(',')[0].split(' ')[0]}` : 'Companions'}
                 </button>
@@ -1024,7 +1042,7 @@ function ExpeditionView({
   }, [log.length]);
 
   const over = exp.status === 'won' || exp.status === 'lost';
-  const stage = Math.min(exp.stageIndex + 1, zone.stages.length);
+  const stage = zone.endless ? exp.stageIndex + 1 : Math.min(exp.stageIndex + 1, zone.stages.length);
   // A chosen card flares for a moment before the choice is applied.
   const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => setPicked(null), [exp.stageIndex, exp.status]);
@@ -1058,7 +1076,7 @@ function ExpeditionView({
         <h2>
           {zone.name}{' '}
           <span className="muted">
-            {zone.siege ? 'wave' : 'stage'} {stage}/{zone.stages.length}
+            {zone.endless ? `wave ${stage}` : `${zone.siege ? 'wave' : 'stage'} ${stage}/${zone.stages.length}`}
           </span>
         </h2>
         <HpBar hp={vitals ? vitals.hp : exp.heroHp} max={stats.maxHp} ward={vitals ? vitals.ward : stats.ward} />
@@ -1077,7 +1095,7 @@ function ExpeditionView({
             <button onClick={onReturn}>Return to Myrrhane</button>
           ) : (
             <button onClick={onFight} disabled={busy || exp.status !== 'ready'}>
-              {busy ? 'Fighting...' : 'Fight next stage'}
+              {busy ? 'Fighting...' : zone.siege ? 'Fight next wave' : 'Fight next stage'}
             </button>
           )}
           <AbilityButton

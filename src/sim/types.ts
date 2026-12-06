@@ -127,6 +127,9 @@ export interface Zone {
   scenery?: string;
   /** A siege of Myrrhane: hidden from the hub, defenses fight, no gifts. */
   siege?: boolean;
+  /** The Long Night: endless waves; stages are pools by tier, bosses every fifth wave. */
+  endless?: boolean;
+  bosses?: string[];
 }
 
 export type StarBranch = 'core' | 'radiance' | 'burden' | 'prayer';
@@ -176,6 +179,8 @@ export interface GameState {
   defenses: Record<string, number>;
   /** Expeditions since the last siege, and districts that burned. */
   siege: { sinceLast: number; burned: District[] };
+  /** The Long Night: best wave reached. */
+  longNight: { best: number };
   /** Companions hired once and for good, the one at Aren's side, and their training. */
   mercs: { owned: string[]; active: string | null; levels: Record<string, number> };
   /** How many times the story has been finished. */
@@ -274,4 +279,6 @@ export interface Expedition {
   lastEvents: CombatEvent[];
   /** Rounds until the ability is ready again; carries over between stages. */
   abilityCooldown: number;
+  /** Enemy ids actually fought in the last stage (waves can be drawn at random). */
+  lastWave: string[];
 }

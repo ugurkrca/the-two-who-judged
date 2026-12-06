@@ -64,6 +64,19 @@ const THEMES: Record<string, Theme> = {
     celestial: { x: 0.8, y: 0.3, r: 26, color: 0xdfe6ff },
     weather: 'embers',
   },
+  'long-night': {
+    skyTop: 0x050408,
+    skyBottom: 0x2a1020,
+    far: 0x120c14,
+    near: 0x0a080c,
+    ground: 0x060406,
+    accent: 0xd06040,
+    mote: 0xe08060,
+    scenery: 'olive',
+    rim: 0xc05030,
+    celestial: { x: 0.85, y: 0.22, r: 10, color: 0xffd8a0 },
+    weather: 'embers',
+  },
   'siege-ruins': {
     skyTop: 0x140604,
     skyBottom: 0x7a2a10,
@@ -399,7 +412,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       }
       world.addChild(groundG);
       // in a siege, Myrrhane's walls and a watchtower stand behind Aren
-      if (zoneId.startsWith('siege')) {
+      if (zoneId.startsWith('siege') || zoneId === 'long-night') {
         const wall = new Graphics().rect(0, GROUND_Y - 96, 110, 96).fill(0x15110e);
         for (let x = 0; x < 110; x += 18) wall.rect(x, GROUND_Y - 108, 10, 12).fill(0x15110e);
         wall.rect(20, GROUND_Y - 170, 40, 74).fill(0x120e0c).poly([14, GROUND_Y - 170, 66, GROUND_Y - 170, 40, GROUND_Y - 196]).fill(0x120e0c);

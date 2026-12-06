@@ -174,6 +174,7 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
     corruptionGained: 0,
     lastEvents: [],
     abilityCooldown: 0,
+    lastWave: [],
   };
   // A well-lit branch of the Constellation grants a starting gift from its path.
   const sources = startingGiftSources(state).filter((s) => zone.perkSources.includes(s));
@@ -196,21 +197,27 @@ export interface FightOptions {
 export function fightNextStage(state: GameState, exp: Expedition, options: FightOptions = {}): Expedition {
   if (exp.status !== 'ready') throw new Error(`Cannot fight while ${exp.status}`);
   const zone = getZone(exp.zoneId);
-  const total = zone.stages.length;
-  const isBoss = exp.stageIndex === total - 1;
+  const endless = !!zone.endless;
+  const total = endless ? Infinity : zone.stages.length;
+  const isBoss = endless ? (exp.stageIndex + 1) % 5 === 0 : exp.stageIndex === total - 1;
   const rng = new Rng(exp.rngState);
   // the zone is passed so that Myrrhane's defenses join a siege
   const hero = buildHero(state, exp.perkIds, zone);
   // each New Game+ cycle makes enemies 25% stronger; sieges grow with Aren's progress
-  const siegeScale = zone.siege ? 0.8 + 0.1 * state.clearedZones.length : 1;
+  // the Long Night grows with every wave; sieges with the story
+  const siegeScale = endless ? 1 + 0.16 * exp.stageIndex + 0.003 * exp.stageIndex ** 2 : zone.siege ? 0.8 + 0.1 * state.clearedZones.length : 1;
   const d = (zone.difficulty ?? 1) * (1 + 0.25 * (state.newGamePlus ?? 0)) * siegeScale;
   // a siege wave is drawn from its pool: 2 to 4 attackers, each a little stronger or weaker
-  const wave = zone.siege
-    ? Array.from({ length: 2 + rng.int(3) }, () => {
-        const pool = zone.stages[exp.stageIndex];
-        return { id: pool[rng.int(pool.length)], mult: 0.85 + rng.next() * 0.3 };
-      })
-    : zone.stages[exp.stageIndex].map((id) => ({ id, mult: 1 }));
+  const poolFor = () => (endless ? zone.stages[Math.min(zone.stages.length - 1, Math.floor(exp.stageIndex / 6))] : zone.stages[exp.stageIndex]);
+  const wave =
+    endless && isBoss
+      ? [{ id: zone.bosses![Math.floor(exp.stageIndex / 5) % zone.bosses!.length], mult: 1 }]
+      : zone.siege
+        ? Array.from({ length: 2 + rng.int(3) }, () => {
+            const pool = poolFor();
+            return { id: pool[rng.int(pool.length)], mult: 0.85 + rng.next() * 0.3 };
+          })
+        : zone.stages[exp.stageIndex].map((id) => ({ id, mult: 1 }));
   const enemies = wave.map(({ id, mult }) => {
     const e = getEnemy(id);
     const m = d * mult;
@@ -223,20 +230,23 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
     auto: options.autoAbility ?? false,
     casts: options.casts ?? [],
   });
-  const log = [...exp.log, `-- Stage ${exp.stageIndex + 1}/${total}${isBoss ? ' (boss)' : ''} --`, ...result.log];
-  const base = { ...exp, rngState: rng.state, lastEvents: result.events, abilityCooldown: result.cooldown };
+  const header = endless ? `-- Wave ${exp.stageIndex + 1}${isBoss ? ' (boss)' : ''} --` : `-- Stage ${exp.stageIndex + 1}/${total}${isBoss ? ' (boss)' : ''} --`;
+  const log = [...exp.log, header, ...result.log];
+  const base = { ...exp, rngState: rng.state, lastEvents: result.events, abilityCooldown: result.cooldown, lastWave: wave.map((w) => w.id) };
 
   if (!result.won) {
     return { ...base, heroHp: 0, status: 'lost', log: [...log, 'Aren falls. The Silence closes in.'] };
   }
-  if (isBoss) {
+  if (isBoss && !endless) {
     return { ...base, heroHp: result.heroHp, stageIndex: total, status: 'won', log: [...log, `${zone.name} is quiet again. For now.`] };
   }
 
   const rested = Math.min(hero.stats.maxHp, result.heroHp + Math.round(hero.stats.maxHp * REST_HEAL));
   // a burned temple means fewer gifts
   const size = state.siege.burned.includes('temple') ? 2 : OFFER_SIZE;
-  const offer = rollPerkOffer(zone, exp.perkIds, rng, size, undefined, state.corruption);
+  // in the Long Night a gift comes every third wave
+  const giftWave = !endless || exp.stageIndex % 3 === 2;
+  const offer = giftWave ? rollPerkOffer(zone, exp.perkIds, rng, size, undefined, state.corruption) : [];
   if (offer.length === 0) {
     return { ...base, heroHp: rested, stageIndex: exp.stageIndex + 1, log, rngState: rng.state };
   }
@@ -285,14 +295,21 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
   const won = exp.status === 'won';
   const cycle = 1 + 0.25 * (state.newGamePlus ?? 0);
   const market = state.siege.burned.includes('market') ? 0.75 : 1;
-  const essence = Math.round(
-    (won ? zone.essenceReward : (zone.essenceReward * DEFEAT_REWARD_SHARE * exp.stageIndex) / zone.stages.length) * cycle * market,
-  );
+  // the Long Night pays per wave survived, more for every wave beyond the last
+  const waves = exp.stageIndex;
+  const base = zone.endless
+    ? zone.essenceReward * waves + waves * waves
+    : won
+      ? zone.essenceReward
+      : (zone.essenceReward * DEFEAT_REWARD_SHARE * exp.stageIndex) / zone.stages.length;
+  const essence = Math.round(base * cycle * market);
   const clearedZones =
     won && !zone.siege && !state.clearedZones.includes(zone.id) ? [...state.clearedZones, zone.id] : state.clearedZones;
   // sieges come every few expeditions; losing one burns a district
   let siege = state.siege;
-  if (zone.siege) {
+  if (zone.endless) {
+    // the Long Night is its own trial: it neither counts toward nor burns anything
+  } else if (zone.siege) {
     const standing = DISTRICTS.filter((d) => !siege.burned.includes(d));
     const burned = won || !standing.length ? siege.burned : [...siege.burned, standing[Math.floor(exp.rngState % standing.length)]];
     siege = { sinceLast: 0, burned };
@@ -318,6 +335,7 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
       clearedZones,
       lastSeen: now,
       siege,
+      longNight: zone.endless ? { best: Math.max(state.longNight.best, waves) } : state.longNight,
     },
   };
 }

@@ -364,7 +364,7 @@ describe('no idle', () => {
   it('a v8 save drops the Night Watch and refunds it', () => {
     const v8 = { ...newGame(NOW), version: 8, essence: 10, watch: 2 };
     const up = deserialize(JSON.stringify(v8))!;
-    expect(up.version).toBe(11);
+    expect(up.version).toBe(12);
     expect(up.essence).toBe(10 + 40 + 68);
     expect('watch' in up).toBe(false);
   });
@@ -432,6 +432,30 @@ describe('mercenaries', () => {
     const s = { ...hireMerc(s0(), 'whisperer')!, corruption: 5 };
     const exp: Expedition = { ...startExpedition(s, 'myrrhane-outskirts', 1), status: 'lost' };
     expect(finishExpedition(s, exp, NOW).state.corruption).toBe(6);
+  });
+});
+
+describe('the Long Night', () => {
+  it('goes on wave after wave until Aren falls, with gifts every third wave and bosses every fifth', () => {
+    const s: GameState = { ...newGame(NOW), clearedZones: ['myrrhane-outskirts'] };
+    let e = startExpedition(s, 'long-night', 5);
+    let offers = 0;
+    for (let guard = 0; guard < 500 && (e.status === 'ready' || e.status === 'choosing'); guard++) {
+      if (e.status === 'choosing') {
+        offers++;
+        e = choosePerk(s, e, e.offer[0]);
+      } else {
+        e = fightNextStage(s, e);
+        if ((e.stageIndex === 5 || e.status === 'lost') && e.lastWave.length === 1) expect(getEnemy(e.lastWave[0]).tags).toContain('boss');
+      }
+    }
+    expect(e.status).toBe('lost');
+    expect(e.stageIndex).toBeGreaterThan(3);
+    expect(offers).toBeGreaterThan(0);
+    const done = finishExpedition(s, e, NOW);
+    expect(done.state.longNight.best).toBe(e.stageIndex);
+    expect(done.state.siege.sinceLast).toBe(0);
+    expect(done.essence).toBe(12 * e.stageIndex + e.stageIndex * e.stageIndex);
   });
 });
 
@@ -533,7 +557,8 @@ describe('save', () => {
   it('upgrades v1 and v2 saves and refunds old upgrades', () => {
     const v2 = { version: 2, essence: 5, corruption: 3, metaLevels: { vigor: 2, edge: 1 }, clearedZones: [], lastSeen: NOW, seenScenes: ['prologue'] };
     const up = deserialize(JSON.stringify(v2))!;
-    expect(up.version).toBe(11);
+    expect(up.version).toBe(12);
+    expect(up.longNight).toEqual({ best: 0 });
     expect(up.mercs).toEqual({ owned: [], active: null, levels: {} });
     expect(up.siege).toEqual({ sinceLast: 0, burned: [] });
     expect(up.path).toBeNull();

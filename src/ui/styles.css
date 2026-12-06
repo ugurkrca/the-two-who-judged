@@ -1019,7 +1019,7 @@ button.ability.ready {
   font-size: 12px;
 }
 .zone {
-  padding: 6px 0;
+  padding: 4px 0;
 }
 .watch {
   padding: 0 0 4px;
@@ -1103,4 +1103,7 @@ button.ability.ready {
 .panel-links {
   display: flex;
   gap: 12px;
+}
+.long-night-link {
+  color: #e0a070;
 }
