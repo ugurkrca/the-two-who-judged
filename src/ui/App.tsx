@@ -115,6 +115,8 @@ const ARMOR_LINE: Record<string, string> = {
 
 /** Who travels with Aren; set by the app, read by stage playback. */
 const companions = { dog: false, merc: null as string | null };
+/** In sieges and the Long Night, last words already spoken this expedition (so they don't repeat). */
+const spokenThisRun = new Set<string>();
 
 const ABILITY_SOUND: Record<AbilityId, string> = {
   'steady-strike': 'hit-crit',
@@ -295,7 +297,7 @@ function playStage(
         }
         if (cult && !cultCried) {
           cultCried = true;
-          if (Math.random() < 0.5) say(any(linesWithPrefix('enemy.cult.cry.')), t);
+          if (Math.random() < (zone.siege ? 0.15 : 0.5)) say(any(linesWithPrefix('enemy.cult.cry.')), t);
         }
         break;
       case 'judgment':
@@ -341,7 +343,11 @@ function playStage(
         show(t + 120, (s) => s.enemyDeath());
         sfx(boss ? 'boss-death' : any(cult ? SOUNDS.cultDeath : SOUNDS.silenceDeath)!, 0.6, t + 120);
         // Story enemies always speak their last words, matching the log.
-        if (enemy.deathVoice) say(enemy.deathVoice, t + 200, true);
+        // story zones always speak last words; endless waves only once per run
+        if (enemy.deathVoice && (!zone.siege || !spokenThisRun.has(enemy.deathVoice))) {
+          spokenThisRun.add(enemy.deathVoice);
+          say(enemy.deathVoice, t + 200, true);
+        }
         else if (prevType === 'merc' && Math.random() < 0.35) say(mercLine(companions.merc, 'kill'), t + 300);
         t += boss ? 1500 : 250;
         break;
@@ -598,6 +604,7 @@ export function App() {
     sfx('ui-open', 0.5);
     setExpeditionKey((k) => k + 1);
     setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32)));
+    spokenThisRun.clear();
     const merc = activeMerc(state)?.id ?? null;
     if (getZone(zoneId).siege) {
       sfx('war-horn', 0.6, 300);
