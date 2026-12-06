@@ -45,6 +45,10 @@ export const STAT_KEYS = [
   // armor engravings
   'firstHitImmune',
   'judgmentWard',
+  // the second entwined gifts
+  'prayerMarks',
+  'unchainPrays',
+  'unchainMarkBonus',
   // Myrrhane's defenses (only during a siege)
   'towerDamage',
   'archerDamage',

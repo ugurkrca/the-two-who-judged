@@ -122,6 +122,8 @@ export function fightStage(
       settle(f);
     }
     if (stats.martyrsHymn && paths.burden) burden = Math.min(stats.burdenCap, burden + MARTYR_BURDEN);
+    // Dawn Chorus: every prayer marks the whole field
+    if (stats.prayerMarks && paths.radiance) for (const x of foes) if (!x.dead) x.marks += stats.prayerMarks;
     emit({ type: 'prayer', heal: healed, warded, smite });
   };
 
@@ -147,7 +149,10 @@ export function fightStage(
   };
 
   const unchain = (f: Foe, boost = 1) => {
-    const dmg = hit(f, burden * stats.power * stats.unchainMultiplier * boost);
+    // Searing Links: the chains burn through the light already on the enemy
+    const searing = paths.radiance ? 1 + stats.unchainMarkBonus * f.marks : 1;
+    if (stats.unchainMarkBonus && paths.radiance) f.marks = 0;
+    const dmg = hit(f, burden * stats.power * stats.unchainMultiplier * boost * searing);
     const healed = heal(stats.maxHp * stats.unchainHealPerBurden * burden, true);
     emit({ type: 'unchain', enemyId: f.def.id, damage: dmg, healed });
     // the broken chains lash out at everything else on the field
@@ -161,6 +166,8 @@ export function fightStage(
     burden = stats.burdenKeep;
     if (stats.unchainStun) stunned = true;
     settle(f);
+    // Penance Bell: breaking the chains rings a prayer
+    if (stats.unchainPrays && paths.prayer) pray();
   };
 
   if (paths.prayer && stats.firstPrayerInstant) pray();

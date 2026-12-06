@@ -17,7 +17,7 @@ export const DEFEAT_REWARD_SHARE = 0.5;
 export const OFFER_SIZE = 3;
 
 /** Vael's gifts appear most often; duo gifts are rare treats once unlocked. */
-const SOURCE_WEIGHT: Record<PerkSource, number> = { vael: 3, gods: 3, haros: 3, duo: 2 };
+const SOURCE_WEIGHT: Record<PerkSource, number> = { vael: 3, gods: 3, haros: 3, duo: 3 };
 
 export type PathCounts = Record<PathSource, number>;
 

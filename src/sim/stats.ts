@@ -41,6 +41,9 @@ export const BASE_STATS: Stats = {
 
   firstHitImmune: 0,
   judgmentWard: 0,
+  prayerMarks: 0,
+  unchainPrays: 0,
+  unchainMarkBonus: 0,
 
   towerDamage: 0,
   archerDamage: 0,

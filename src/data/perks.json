@@ -599,5 +599,62 @@
     "corruption": -1,
     "description": "Prayers grant 2 Burden. Healing +2% per Burden.",
     "flavor": "Sing while you carry it."
+  },
+  {
+    "id": "dawn-chorus",
+    "name": "Dawn Chorus",
+    "source": "duo",
+    "requires": [
+      "vael",
+      "gods"
+    ],
+    "effects": [
+      {
+        "stat": "prayerMarks",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "corruption": 1,
+    "description": "Every prayer leaves 2 marks on every enemy.",
+    "flavor": "The old hymns, sung in a new voice. The words have changed. No one noticed."
+  },
+  {
+    "id": "penance-bell",
+    "name": "Penance Bell",
+    "source": "duo",
+    "requires": [
+      "haros",
+      "gods"
+    ],
+    "effects": [
+      {
+        "stat": "unchainPrays",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "corruption": -1,
+    "description": "Breaking your chains also fires a prayer.",
+    "flavor": "Every link that falls is a bell that rings."
+  },
+  {
+    "id": "searing-links",
+    "name": "Searing Links",
+    "source": "duo",
+    "requires": [
+      "vael",
+      "haros"
+    ],
+    "effects": [
+      {
+        "stat": "unchainMarkBonus",
+        "op": "add",
+        "value": 0.15
+      }
+    ],
+    "corruption": 0,
+    "description": "Unchain consumes the enemy's marks: +15% damage per mark.",
+    "flavor": "The chains remember the light. They burn where it touched."
   }
 ]

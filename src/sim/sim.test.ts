@@ -435,6 +435,23 @@ describe('mercenaries', () => {
   });
 });
 
+describe('entwined gifts', () => {
+  it('every pair of paths has two', () => {
+    for (const pair of [['vael', 'gods'], ['haros', 'gods'], ['vael', 'haros']])
+      expect(PERKS.filter((p) => p.source === 'duo' && pair.every((s) => p.requires?.includes(s as never)))).toHaveLength(2);
+  });
+  it('Penance Bell rings a prayer when the chains break', () => {
+    const r = fightStage(stats({ maxHp: 5000, burdenCap: 3, unchainPrays: 1, prayerInterval: 99 }), 5000, [dummy({ maxHp: 2000, damage: 5 })], new Rng(1), {
+      radiance: false,
+      burden: true,
+      prayer: true,
+    });
+    const i = r.events.findIndex((e) => e.type === 'unchain');
+    expect(i).toBeGreaterThan(-1);
+    expect(r.events.slice(i).some((e) => e.type === 'prayer')).toBe(true);
+  });
+});
+
 describe('paths without a giver', () => {
   it('a trained Burden still works where Haros gives no gifts', () => {
     const s: GameState = { ...newGame(NOW), stars: ['core-first-light', 'bur-shackle', 'bur-endure'] };
