@@ -1406,5 +1406,237 @@
     "text": "What happened to the temple?",
     "cost": 12,
     "generatedAt": "2026-12-06T16:40:38.230Z"
+  },
+  "a3.ilias.answer.lie.mp3": {
+    "id": "a3.ilias.answer.lie",
+    "speaker": "AREN",
+    "hash": "f7b0b1d238a650bd",
+    "text": "It wasn't me. It was the Silence.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T16:55:11.752Z"
+  },
+  "a3.ilias.02.mp3": {
+    "id": "a3.ilias.02",
+    "speaker": "ILIAS",
+    "hash": "a42c1b9c1692e301",
+    "text": "I saw the light. Right before. Your light. Was that you?",
+    "cost": 25,
+    "generatedAt": "2026-12-06T16:54:42.675Z"
+  },
+  "a3.ash.01.mp3": {
+    "id": "a3.ash.01",
+    "speaker": "AREN",
+    "hash": "06cf307c6fd86731",
+    "text": "Ash... good boy. Where's... [pause] No. I remember.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T16:54:42.739Z"
+  },
+  "a3.theia.a.02.mp3": {
+    "id": "a3.theia.a.02",
+    "speaker": "AREN",
+    "hash": "2f03460ae621144b",
+    "text": "You were cultists. You attacked the city.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T16:54:43.874Z"
+  },
+  "a3.brennos.01.mp3": {
+    "id": "a3.brennos.01",
+    "speaker": "SMITH",
+    "hash": "dec7d37cc7d21104",
+    "text": "First time in forty years this forge has gone out. [pause] I'll light it again. Someone has to.",
+    "cost": 42,
+    "generatedAt": "2026-12-06T16:54:44.970Z"
+  },
+  "a3.theia.react.02.mp3": {
+    "id": "a3.theia.react.02",
+    "speaker": "AREN",
+    "hash": "dd0610967756c895",
+    "text": "[long pause] ...How many?",
+    "cost": 11,
+    "generatedAt": "2026-12-06T16:54:45.792Z"
+  },
+  "a3.theia.a.01.mp3": {
+    "id": "a3.theia.a.01",
+    "speaker": "THEIA",
+    "hash": "fa1a67639de0087e",
+    "text": "So you're the blade he chose. You killed eleven of mine on the road. I counted.",
+    "cost": 35,
+    "generatedAt": "2026-12-06T16:54:46.654Z"
+  },
+  "a3.theia.a.03.mp3": {
+    "id": "a3.theia.a.03",
+    "speaker": "THEIA",
+    "hash": "16defc1e1bf3215d",
+    "text": "We were trying to reach you before he did. Nan sent us. [pause] You didn't know. Of course you didn't. She made sure of that.",
+    "cost": 55,
+    "generatedAt": "2026-12-06T16:54:47.330Z"
+  },
+  "a3.letter.1b.mp3": {
+    "id": "a3.letter.1b",
+    "speaker": "NINE",
+    "hash": "fb06635db39720c5",
+    "text": "The Keepers chose me to hide him. I am a terrible choice. I talk too much and I cannot cook. But I will love him, and that will have to be enough.",
+    "cost": 64,
+    "generatedAt": "2026-12-06T16:54:49.658Z"
+  },
+  "a3.letter.2b.mp3": {
+    "id": "a3.letter.2b",
+    "speaker": "NINE",
+    "hash": "eda3316f63aea2e9",
+    "text": "\"We are only a trial. Do not follow us.\" I make him say it back to me. He laughs. I hope one day he remembers it and doesn't laugh.",
+    "cost": 58,
+    "generatedAt": "2026-12-06T16:54:50.514Z"
+  },
+  "a3.letter.3a.mp3": {
+    "id": "a3.letter.3a",
+    "speaker": "NINE",
+    "hash": "b54078eb532dae31",
+    "text": "It found him. It saved his life, and he is grateful, and I cannot tell him the truth without losing him. So I set another plate and smile at the thing that will kill us all.",
+    "cost": 76,
+    "generatedAt": "2026-12-06T16:54:51.275Z"
+  },
+  "a3.vael.01.mp3": {
+    "id": "a3.vael.01",
+    "speaker": "VAEL",
+    "hash": "1f3436232fe82538",
+    "text": "She lied to you your whole life. I have never lied to you. Not once.",
+    "cost": 30,
+    "generatedAt": "2026-12-06T16:54:52.323Z"
+  },
+  "a3.vael.offer.02.mp3": {
+    "id": "a3.vael.offer.02",
+    "speaker": "VAEL",
+    "hash": "eae7af02ac64a7f7",
+    "text": "One seal, Aren. One. And no child in this world will ever pray to an empty sky again.",
+    "cost": 37,
+    "generatedAt": "2026-12-06T16:54:53.493Z"
+  },
+  "a3.vael.answer.why.mp3": {
+    "id": "a3.vael.answer.why",
+    "speaker": "AREN",
+    "hash": "7dcbbb3954af6843",
+    "text": "Why do you need me? You're a god. Open it yourself.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T16:55:12.146Z"
+  },
+  "a3.letter.4a.mp3": {
+    "id": "a3.letter.4a",
+    "speaker": "NINE",
+    "hash": "6bf74789628f149d",
+    "text": "If you are reading this, I ran out of tomorrows. Haros is not your enemy. He is your blood. Go down to him, and listen, and then choose for yourself. Not for me. Not for anyone.",
+    "cost": 78,
+    "generatedAt": "2026-12-06T16:54:55.136Z"
+  },
+  "a3.ilias.ask.02.mp3": {
+    "id": "a3.ilias.ask.02",
+    "speaker": "ILIAS",
+    "hash": "4fe07fcf8630e06f",
+    "text": "You have power and you won't use it. Give it to someone who will.",
+    "cost": 29,
+    "generatedAt": "2026-12-06T16:54:55.344Z"
+  },
+  "a3.vael.why.reply.mp3": {
+    "id": "a3.vael.why.reply",
+    "speaker": "VAEL",
+    "hash": "5e6b3f1cb4df529a",
+    "text": "Because the chains were forged with my brother's blood. And you, little star, are made of it.",
+    "cost": 41,
+    "generatedAt": "2026-12-06T16:54:55.949Z"
+  },
+  "a3.ilias.ask.refuse.mp3": {
+    "id": "a3.ilias.ask.refuse",
+    "speaker": "AREN",
+    "hash": "7ba33cfaf058478a",
+    "text": "No. Not this. Never this.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T16:55:11.516Z"
+  },
+  "a4.road.02.mp3": {
+    "id": "a4.road.02",
+    "speaker": "VAEL",
+    "hash": "71064a7dfe75e199",
+    "text": "Your new friends sharpen their knives when you sleep, Aren. I keep watch anyway.",
+    "cost": 35,
+    "generatedAt": "2026-12-06T16:54:57.409Z"
+  },
+  "a4.village.02.mp3": {
+    "id": "a4.village.02",
+    "speaker": "VAEL",
+    "hash": "c142f82802fbf4f2",
+    "text": "They are asking you, Aren. Not me. Judge.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T16:54:57.491Z"
+  },
+  "a4.village.mercy.mp3": {
+    "id": "a4.village.mercy",
+    "speaker": "AREN",
+    "hash": "e8b035d8203241d1",
+    "text": "Untie him. Bread is for the hungry, not for altars.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T16:55:13.153Z"
+  },
+  "a4.village.theia.mp3": {
+    "id": "a4.village.theia",
+    "speaker": "THEIA",
+    "hash": "a0853ce0c7b90b62",
+    "text": "[whispers] Maybe Nan was right after all.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T16:54:58.356Z"
+  },
+  "a4.haros.aren.01.mp3": {
+    "id": "a4.haros.aren.01",
+    "speaker": "AREN",
+    "hash": "d265371680eab0c6",
+    "text": "Grandfather. [pause] Nan knew. All along.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T16:54:59.783Z"
+  },
+  "a4.haros.03.mp3": {
+    "id": "a4.haros.03",
+    "speaker": "HAROS",
+    "hash": "ee0319e59138db8a",
+    "text": "I will not ask you to. I am telling you so that you choose knowing everything. That is all I have ever wanted for anyone.",
+    "cost": 53,
+    "generatedAt": "2026-12-06T16:55:00.174Z"
+  },
+  "a4.end.haros.01.mp3": {
+    "id": "a4.end.haros.01",
+    "speaker": "HAROS",
+    "hash": "e82efd0e737efea4",
+    "text": "...Be careful.",
+    "cost": 6,
+    "generatedAt": "2026-12-06T16:55:01.256Z"
+  },
+  "a4.end.vael.02.mp3": {
+    "id": "a4.end.vael.02",
+    "speaker": "VAEL",
+    "hash": "e0e3d04a4f4e931d",
+    "text": "Judge them. Judge the gods. Judge all of it. With me.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T16:55:01.443Z"
+  },
+  "a4.end.choice.down.mp3": {
+    "id": "a4.end.choice.down",
+    "speaker": "AREN",
+    "hash": "f22502d5ccc63bdb",
+    "text": "I'm going down.",
+    "cost": 7,
+    "generatedAt": "2026-12-06T16:55:01.880Z"
+  },
+  "a4.haros.04.mp3": {
+    "id": "a4.haros.04",
+    "speaker": "HAROS",
+    "hash": "c9d3c366221e36fc",
+    "text": "Then he will open the gate, and you will stand beside him, and one day a child will come to you asking for power. And you will remember this conversation.",
+    "cost": 68,
+    "generatedAt": "2026-12-06T16:55:02.187Z"
+  },
+  "a4.end.choice.hand.mp3": {
+    "id": "a4.end.choice.hand",
+    "speaker": "AREN",
+    "hash": "5a07880a8252627e",
+    "text": "...Show me.",
+    "cost": 5,
+    "generatedAt": "2026-12-06T16:55:02.536Z"
   }
 }

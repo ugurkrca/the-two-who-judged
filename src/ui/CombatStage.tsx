@@ -306,6 +306,12 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       dog.root.position.set(HERO_X - 52, GROUND_Y);
       dog.root.filters = [rimFilter(1.1)];
       actors.addChild(dog.root);
+      // the Evening Star's light shows in Aren's eyes as he falls
+      const eyes = new Graphics().circle(3, -63, 1.3).fill(0xffe08a).circle(-1, -63, 1.1).fill(0xffe08a);
+      const eyesGlow = new Container();
+      eyesGlow.addChild(eyes.clone());
+      eyesGlow.filters = [new BlurFilter({ strength: 3 })];
+      hero.root.addChild(eyesGlow, eyes);
       actors.addChild(hero.root);
       let heroDown = false;
 
@@ -689,6 +695,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         }
         // the Evening Star breathes; brighter with corruption
         const level = starRef.current;
+        eyes.alpha = eyesGlow.alpha = level >= 2 ? (level - 1) / 3 : 0;
         starGlow.scale.set(0.8 + level * 0.35 + Math.sin(time / 900) * 0.08);
         starGlow.alpha = 0.35 + level * 0.15;
         starCore.scale.set(1 + level * 0.25);

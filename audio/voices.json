@@ -62,5 +62,9 @@
   "SMITH": {
     "description": "Gruff old man, around 65, deep and gravelly, a smoker's rasp, few words, dry humor, a big man used to shouting over a forge.",
     "sample": "So this is the boy the bells rang for. You're shorter than they say. I made the armor you lost on the wall. Come by the forge, and bring nothing shiny from that friend of yours."
+  },
+  "THEIA": {
+    "description": "Woman in her forties, hard and clipped, a soldier's voice, anger held under tight control, Mediterranean accent.",
+    "sample": "So you're the blade he chose. You killed eleven of mine on the road. I counted. We were trying to reach you before he did. Nan sent us."
   }
 }

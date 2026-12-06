@@ -37,6 +37,7 @@ export const getScene = (id: string) => sceneById.get(id);
 export const DISPLAY_NAMES: Record<string, string> = {
   NINE: 'Nan',
   SMITH: 'Brennos',
+  THEIA: 'Theia',
   ILIAS: 'Ilias',
   VAEL: 'The Envoy',
   HAROS: 'The Chained One',

@@ -13,12 +13,12 @@ New speakers: **THEIA** (leader of the surviving Well Keepers), and letters read
 A woman in her forties with a burned hand, Nan's second-in-command for twenty years. She hates Aren for the Keepers he killed, and needs him anyway.
 
 Name:
-- [ ] Theia
+- [X] Theia
 - [ ] Ismene
 - [ ] Kassia
 
 Voice:
-- [ ] A: Woman in her forties, hard and clipped, a soldier's voice, anger held under tight control, Mediterranean accent.
+- [X] A: Woman in her forties, hard and clipped, a soldier's voice, anger held under tight control, Mediterranean accent.
 - [ ] B: Woman in her forties, low and tired, grief worn smooth, speaks quietly and expects to be obeyed.
 
 ---
@@ -27,19 +27,19 @@ Voice:
 
 Aren wakes in the ruins. Ash is licking his hand.
 
-- [ ] `a3.ash.01` AREN: Ash... good boy. Where's... (beat) No. I remember.
+- [X] `a3.ash.01` AREN: Ash... good boy. Where's... (beat) No. I remember.
 - [ ] `a3.ash.02` AREN: The temple's gone. The square's gone. Half the city's gone.
 
 Ilias survived, barely:
 - [ ] `a3.ilias.01` ILIAS: They're dead. My mother, the priests, everyone on the north street. (beat) You were supposed to save them.
-- [ ] `a3.ilias.02` ILIAS: I saw the light. Right before. Your light. Was that you?
+- [X] `a3.ilias.02` ILIAS: I saw the light. Right before. Your light. Was that you?
 
 Aren's answer (choice):
 - [ ] `a3.ilias.answer.truth` AREN: It was me. I opened the door that let this in. [corruption -2]
-- [ ] `a3.ilias.answer.lie` AREN: It wasn't me. It was the Silence. [corruption +2]
+- [X] `a3.ilias.answer.lie` AREN: It wasn't me. It was the Silence. [corruption +2]
 
 Brennos at a cold forge:
-- [ ] `a3.brennos.01` SMITH: First time in forty years this forge has gone out. (beat) I'll light it again. Someone has to.
+- [X] `a3.brennos.01` SMITH: First time in forty years this forge has gone out. (beat) I'll light it again. Someone has to.
 
 ---
 
@@ -47,7 +47,7 @@ Brennos at a cold forge:
 
 Theia and a handful of hooded survivors find Aren in the ruins. The "Whisper Cultists" were the Well Keepers.
 
-- [ ] **Block A**
+- [X] **Block A**
   - `a3.theia.a.01` THEIA: So you're the blade he chose. You killed eleven of mine on the road. I counted.
   - `a3.theia.a.02` AREN: You were cultists. You attacked the city.
   - `a3.theia.a.03` THEIA: We were trying to reach you before he did. Nan sent us. (beat) You didn't know. Of course you didn't. She made sure of that.
@@ -58,7 +58,7 @@ Theia and a handful of hooded survivors find Aren in the ruins. The "Whisper Cul
 
 Aren's reaction:
 - [ ] `a3.theia.react.01` AREN: No. Nan would have told me.
-- [ ] `a3.theia.react.02` AREN: (long pause) ...How many?
+- [X] `a3.theia.react.02` AREN: (long pause) ...How many?
 
 ---
 
@@ -68,18 +68,18 @@ Theia gives Aren a bundle of letters Nan wrote and never sent. They play over a 
 
 Letter 1, the night she took him:
 - [ ] `a3.letter.1a` NAN: Tonight I took a child from a burning house. His parents held the door so I could run. He has his grandmother's eyes, the ones from the sky. I will not let the light have him.
-- [ ] `a3.letter.1b` NAN: The Keepers chose me to hide him. I am a terrible choice. I talk too much and I cannot cook. But I will love him, and that will have to be enough.
+- [X] `a3.letter.1b` NAN: The Keepers chose me to hide him. I am a terrible choice. I talk too much and I cannot cook. But I will love him, and that will have to be enough.
 
 Letter 2, the tale:
 - [ ] `a3.letter.2a` NAN: I tell him the tale every night. He thinks it is a story. I am teaching him to recognize a voice from the sky before it ever speaks to him.
-- [ ] `a3.letter.2b` NAN: "We are only a trial. Do not follow us." I make him say it back to me. He laughs. I hope one day he remembers it and doesn't laugh.
+- [X] `a3.letter.2b` NAN: "We are only a trial. Do not follow us." I make him say it back to me. He laughs. I hope one day he remembers it and doesn't laugh.
 
 Letter 3, the Envoy comes:
-- [ ] `a3.letter.3a` NAN: It found him. It saved his life, and he is grateful, and I cannot tell him the truth without losing him. So I set another plate and smile at the thing that will kill us all.
+- [X] `a3.letter.3a` NAN: It found him. It saved his life, and he is grateful, and I cannot tell him the truth without losing him. So I set another plate and smile at the thing that will kill us all.
 - [ ] `a3.letter.3b` NAN: I sent Theia's people to reach him on the road. If they fail, forgive them, Aren. If you hurt them, forgive yourself. You didn't know. That was my doing.
 
 Letter 4, the last one:
-- [ ] `a3.letter.4a` NAN: If you are reading this, I ran out of tomorrows. Haros is not your enemy. He is your blood. Go down to him, and listen, and then choose for yourself. Not for me. Not for anyone.
+- [X] `a3.letter.4a` NAN: If you are reading this, I ran out of tomorrows. Haros is not your enemy. He is your blood. Go down to him, and listen, and then choose for yourself. Not for me. Not for anyone.
 - [ ] `a3.letter.4b` NAN: You were always mine first, little star. Whatever you become, you were mine first.
 
 ---
@@ -88,21 +88,21 @@ Letter 4, the last one:
 
 Vael finds Aren alone at Nan's grave.
 
-- [ ] `a3.vael.01` VAEL: She lied to you your whole life. I have never lied to you. Not once.
+- [X] `a3.vael.01` VAEL: She lied to you your whole life. I have never lied to you. Not once.
 - [ ] `a3.vael.02` VAEL: You read her letters. Did she ever, in any of them, ask what you wanted?
 - [ ] `a3.vael.03` VAEL: The gods left. She died. The Keepers hate you. I am still here.
 
 The offer itself (pick one):
 - [ ] `a3.vael.offer.01` VAEL: Open the last seal and I will bring the gods back. And this time, they will kneel before us and answer for every prayer they ignored.
-- [ ] `a3.vael.offer.02` VAEL: One seal, Aren. One. And no child in this world will ever pray to an empty sky again.
+- [X] `a3.vael.offer.02` VAEL: One seal, Aren. One. And no child in this world will ever pray to an empty sky again.
 
 Aren's answer (choice):
 - [ ] `a3.vael.answer.think` AREN: I need time. [corruption +1]
 - [ ] `a3.vael.answer.no` AREN: Nan died because of you. [corruption -2]
-- [ ] `a3.vael.answer.why` AREN: Why do you need me? You're a god. Open it yourself. [corruption 0]
+- [X] `a3.vael.answer.why` AREN: Why do you need me? You're a god. Open it yourself. [corruption 0]
 
 Vael's reply to "Why do you need me?":
-- [ ] `a3.vael.why.reply` VAEL: Because the chains were forged with my brother's blood. And you, little star, are made of it.
+- [X] `a3.vael.why.reply` VAEL: Because the chains were forged with my brother's blood. And you, little star, are made of it.
 
 ---
 
@@ -111,10 +111,10 @@ Vael's reply to "Why do you need me?":
 Ilias, having lost everything, asks Aren to teach him the light. This seeds the endings (he may become the one who comes asking at the end of the fallen path).
 
 - [ ] `a3.ilias.ask.01` ILIAS: Teach me. Whatever he taught you. I don't care what it costs.
-- [ ] `a3.ilias.ask.02` ILIAS: You have power and you won't use it. Give it to someone who will.
+- [X] `a3.ilias.ask.02` ILIAS: You have power and you won't use it. Give it to someone who will.
 
 Choice:
-- [ ] `a3.ilias.ask.refuse` AREN: No. Not this. Never this. [corruption -2]
+- [X] `a3.ilias.ask.refuse` AREN: No. Not this. Never this. [corruption -2]
 - [ ] `a3.ilias.ask.promise` AREN: When this is over. I promise. [corruption +2]
 
 ---
@@ -124,21 +124,21 @@ Choice:
 Aren travels east again, with Theia's Keepers and Vael both following at a distance, each pretending the other is not there.
 
 - [ ] `a4.road.01` THEIA: He walks behind us like a sunrise that never finishes rising. My people can't sleep.
-- [ ] `a4.road.02` VAEL: Your new friends sharpen their knives when you sleep, Aren. I keep watch anyway.
+- [X] `a4.road.02` VAEL: Your new friends sharpen their knives when you sleep, Aren. I keep watch anyway.
 
 ## 8. Act 4, scene 2: The village that prays to Vael
 
 A village on the road has built an altar to "the Envoy". They ask Aren to judge a thief they have tied to the altar. Vael wants Aren to judge.
 
 - [ ] `a4.village.01` VILLAGER: Shining one's chosen! Judge him. He stole bread from the altar of the Envoy.
-- [ ] `a4.village.02` VAEL: They are asking you, Aren. Not me. Judge.
+- [X] `a4.village.02` VAEL: They are asking you, Aren. Not me. Judge.
 
 Choice:
-- [ ] `a4.village.mercy` AREN: Untie him. Bread is for the hungry, not for altars. [corruption -3]
+- [X] `a4.village.mercy` AREN: Untie him. Bread is for the hungry, not for altars. [corruption -3]
 - [ ] `a4.village.judge` AREN: He knew the law. Let it be done. [corruption +3]
 
 Theia after mercy / Vael after judgment:
-- [ ] `a4.village.theia` THEIA: (quietly) Nan would have liked that.
+- [X] `a4.village.theia` THEIA: (quietly) Maybe Nan was right after all.
 - [ ] `a4.village.vael` VAEL: There. Was that so hard? It gets easier.
 
 ## 9. Act 4, scene 3: The Well, again
@@ -147,27 +147,27 @@ Haros, one chain already broken, tells Aren the price of the hero's way.
 
 - [ ] `a4.haros.01` HAROS: You came back. With my brother's light on you, and your grandmother's eyes.
 - [ ] `a4.haros.02` HAROS: There is a way to seal him again. Someone of my blood must take my place in the chains. Willingly. Forever.
-- [ ] `a4.haros.03` HAROS: I will not ask you to. I am telling you so that you choose knowing everything. That is all I have ever wanted for anyone.
+- [X] `a4.haros.03` HAROS: I will not ask you to. I am telling you so that you choose knowing everything. That is all I have ever wanted for anyone.
 
 Aren:
-- [ ] `a4.haros.aren.01` AREN: Grandfather. (beat) Nan knew. All along.
+- [X] `a4.haros.aren.01` AREN: Grandfather. (beat) Nan knew. All along.
 - [ ] `a4.haros.aren.02` AREN: And if I don't?
 
 Haros's answer:
-- [ ] `a4.haros.04` HAROS: Then he will open the gate, and you will stand beside him, and one day a child will come to you asking for power. And you will remember this conversation.
+- [X] `a4.haros.04` HAROS: Then he will open the gate, and you will stand beside him, and one day a child will come to you asking for power. And you will remember this conversation.
 
 ## 10. Act 4, scene 4: The point of no return
 
 Ur-Sakkar, night. The last seal glows above the Well. Vael on one side, the stairs down on the other. This is THE choice.
 
 - [ ] `a4.end.vael.01` VAEL: Take my hand, Aren. We were always going to end here, you and I.
-- [ ] `a4.end.vael.02` VAEL: Judge them. Judge the gods. Judge all of it. With me.
-- [ ] `a4.end.haros.01` HAROS (from below): ...Be careful.
-- [ ] `a4.end.ash.01` (Ash whines and steps toward the stairs.) — no voice, a sound cue
+- [X] `a4.end.vael.02` VAEL: Judge them. Judge the gods. Judge all of it. With me.
+- [X] `a4.end.haros.01` HAROS (from below): ...Be careful.
+- (sound cue, not a line) Ash whines and steps toward the stairs.
 
 The final choice (both always offered; the Evening Star's brightness only changes how the scene is lit and what Vael says):
-- [ ] `a4.end.choice.down` AREN: I'm going down.
-- [ ] `a4.end.choice.hand` AREN: ...Show me.
+- [X] `a4.end.choice.down` AREN: I'm going down.
+- [X] `a4.end.choice.hand` AREN: ...Show me.
 
 ---
 
@@ -181,6 +181,6 @@ The final choice (both always offered; the Evening Star's brightness only change
 | Ur-Sakkar Under the Seal | 4 | The old city lit by the last seal | Wardens of the seal (armored), the Unseen (stealthy) | Mixed |
 
 ## 12. Open questions
-- [ ] Should Theia's Keepers become a second hub location (their hollow), or visit Myrrhane's ruins?
-- [ ] Does Brennos survive into Act 4, or do we lose him too?
-- [ ] Should the final choice be weighted by corruption (e.g. very high corruption makes "I'm going down" harder: Aren hesitates, Vael's voice gets louder), or stay a clean free choice?
+- [ ] Should Theia's Keepers become a second hub location (their hollow), or visit Myrrhane's ruins? THEY CAN COME VİSİT
+- [ ] Does Brennos survive into Act 4, or do we lose him too? SURVİVES
+- [ ] Should the final choice be weighted by corruption (e.g. very high corruption makes "I'm going down" harder: Aren hesitates, Vael's voice gets louder), or stay a clean free choice? LETS KEEP İT FREE BUT WE SHOULD HAVE ANOTHER USE FOR CORRUPTİON.

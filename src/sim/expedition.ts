@@ -4,6 +4,7 @@ import { fightStage, type ActivePaths } from './combat';
 import { constellationEffects, startingGiftSources } from './constellation';
 import { PERKS, getEnemy, getPerk, getZone } from './content';
 import { Rng } from './rng';
+import { starLevel } from './star';
 import { BASE_STATS, applyEffects } from './stats';
 import type { Expedition, GameState, Perk, PathSource, PerkSource, StatEffect, Stats, Zone } from './types';
 
@@ -63,6 +64,19 @@ export const PATH_BONUS_TEXT: Record<PathSource, [string, string]> = {
   gods: ['The first prayer comes at once', 'Prayers come two rounds sooner, heal more and grant 5 Ward'],
 };
 
+/**
+ * Corruption shapes Aren's power: the brighter the Evening Star, the harder
+ * Judgment falls (the Envoy's favour); while it is dim, Unchain hits harder
+ * (Haros's pity).
+ */
+export function corruptionEffects(state: GameState): StatEffect[] {
+  const level = starLevel(state.corruption);
+  const fx: StatEffect[] = [];
+  if (level > 0) fx.push({ stat: 'judgmentMultiplier', op: 'add', value: 0.2 * level });
+  if (level < 2) fx.push({ stat: 'unchainMultiplier', op: 'add', value: 0.2 * (2 - level) * 0.5 });
+  return fx;
+}
+
 export interface Hero {
   stats: Stats;
   paths: ActivePaths;
@@ -76,6 +90,7 @@ export function buildHero(state: GameState, perkIds: string[]): Hero {
     ...armorEffects(state),
     ...perkIds.flatMap((id) => getPerk(id).effects),
     ...pathBonusEffects(counts),
+    ...corruptionEffects(state),
   ]);
   return { stats, counts, paths: { radiance: counts.vael > 0, burden: counts.haros > 0, prayer: counts.gods > 0 } };
 }
@@ -100,15 +115,26 @@ function offerablePerks(zone: Zone, owned: string[], sources?: PathSource[]): Pe
   });
 }
 
-export function rollPerkOffer(zone: Zone, owned: string[], rng: Rng, count = OFFER_SIZE, sources?: PathSource[]): string[] {
+export function rollPerkOffer(
+  zone: Zone,
+  owned: string[],
+  rng: Rng,
+  count = OFFER_SIZE,
+  sources?: PathSource[],
+  corruption = 0,
+): string[] {
   const pool = offerablePerks(zone, owned, sources);
   const picked: string[] = [];
+  // the brighter the Evening Star, the more often the Envoy comes bearing gifts
+  const level = starLevel(corruption);
+  const weight = (s: PerkSource) =>
+    SOURCE_WEIGHT[s] * (s === 'vael' ? 1 + 0.25 * level : s === 'haros' ? 1 + 0.2 * Math.max(0, 2 - level) : 1);
   while (picked.length < count && pool.length > 0) {
-    const total = pool.reduce((sum, p) => sum + SOURCE_WEIGHT[p.source], 0);
+    const total = pool.reduce((sum, p) => sum + weight(p.source), 0);
     let roll = rng.next() * total;
     let index = 0;
     for (; index < pool.length - 1; index++) {
-      roll -= SOURCE_WEIGHT[pool[index].source];
+      roll -= weight(pool[index].source);
       if (roll < 0) break;
     }
     picked.push(pool[index].id);
@@ -138,7 +164,7 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
   // A well-lit branch of the Constellation grants a starting gift from its path.
   const sources = startingGiftSources(state).filter((s) => zone.perkSources.includes(s));
   if (sources.length) {
-    const offer = rollPerkOffer(zone, [], rng, OFFER_SIZE, sources);
+    const offer = rollPerkOffer(zone, [], rng, OFFER_SIZE, sources, state.corruption);
     if (offer.length) {
       return { ...exp, offer, offerAdvances: false, status: 'choosing', rngState: rng.state, log: [...exp.log, 'The stars offer a gift before the road.'] };
     }
@@ -182,7 +208,7 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
   }
 
   const rested = Math.min(hero.stats.maxHp, result.heroHp + Math.round(hero.stats.maxHp * REST_HEAL));
-  const offer = rollPerkOffer(zone, exp.perkIds, rng);
+  const offer = rollPerkOffer(zone, exp.perkIds, rng, OFFER_SIZE, undefined, state.corruption);
   if (offer.length === 0) {
     return { ...base, heroHp: rested, stageIndex: exp.stageIndex + 1, log, rngState: rng.state };
   }

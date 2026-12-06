@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 // Every options file contributes its ticked lines.
-const SOURCES = ['writing/script-options.md', 'writing/hub-options.md', 'writing/armorer-options.md'];
+const SOURCES = ['writing/script-options.md', 'writing/hub-options.md', 'writing/armorer-options.md', 'writing/act3-4-options.md'];
 const md = SOURCES.flatMap((f) => readFileSync(join(ROOT, f), 'utf8').split('\n'));
 
 const SPEAKER_KEYS = {
@@ -70,6 +70,14 @@ function parseLine(id, rest) {
     speaker = DEFAULT_SPEAKER.find(([prefix]) => id.startsWith(prefix))?.[1] ?? 'NARRATOR';
   }
   body = body.replace(/^\*(.*)\*$/, '$1').trim();
+  // "[corruption +2]" marks a choice's effect: kept as data, never spoken
+  let corruption;
+  body = body
+    .replace(/\s*\[corruption ([+-]?\d+)\]\s*$/i, (_, n) => {
+      corruption = Number(n);
+      return '';
+    })
+    .trim();
 
   const silent = /^\(no line/i.test(body);
   const directions = [];
@@ -90,6 +98,7 @@ function parseLine(id, rest) {
     text: silent ? '' : display,
     tts: silent ? '' : tts,
     ...(directions.length ? { direction: directions.join('; ') } : {}),
+    ...(corruption !== undefined ? { corruption } : {}),
     ...(silent ? { silent: true } : {}),
   };
 }

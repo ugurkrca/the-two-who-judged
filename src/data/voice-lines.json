@@ -1076,5 +1076,189 @@
     "speaker": "AREN",
     "text": "What happened to the temple?",
     "tts": "What happened to the temple?"
+  },
+  {
+    "id": "a3.ash.01",
+    "speaker": "AREN",
+    "text": "Ash... good boy. Where's... No. I remember.",
+    "tts": "Ash... good boy. Where's... [pause] No. I remember.",
+    "direction": "beat"
+  },
+  {
+    "id": "a3.ilias.02",
+    "speaker": "ILIAS",
+    "text": "I saw the light. Right before. Your light. Was that you?",
+    "tts": "I saw the light. Right before. Your light. Was that you?"
+  },
+  {
+    "id": "a3.ilias.answer.lie",
+    "speaker": "AREN",
+    "text": "It wasn't me. It was the Silence.",
+    "tts": "It wasn't me. It was the Silence.",
+    "corruption": 2
+  },
+  {
+    "id": "a3.brennos.01",
+    "speaker": "SMITH",
+    "text": "First time in forty years this forge has gone out. I'll light it again. Someone has to.",
+    "tts": "First time in forty years this forge has gone out. [pause] I'll light it again. Someone has to.",
+    "direction": "beat"
+  },
+  {
+    "id": "a3.theia.a.01",
+    "speaker": "THEIA",
+    "text": "So you're the blade he chose. You killed eleven of mine on the road. I counted.",
+    "tts": "So you're the blade he chose. You killed eleven of mine on the road. I counted."
+  },
+  {
+    "id": "a3.theia.a.02",
+    "speaker": "AREN",
+    "text": "You were cultists. You attacked the city.",
+    "tts": "You were cultists. You attacked the city."
+  },
+  {
+    "id": "a3.theia.a.03",
+    "speaker": "THEIA",
+    "text": "We were trying to reach you before he did. Nan sent us. You didn't know. Of course you didn't. She made sure of that.",
+    "tts": "We were trying to reach you before he did. Nan sent us. [pause] You didn't know. Of course you didn't. She made sure of that.",
+    "direction": "beat"
+  },
+  {
+    "id": "a3.theia.react.02",
+    "speaker": "AREN",
+    "text": "...How many?",
+    "tts": "[long pause] ...How many?",
+    "direction": "long pause"
+  },
+  {
+    "id": "a3.letter.1b",
+    "speaker": "NINE",
+    "text": "The Keepers chose me to hide him. I am a terrible choice. I talk too much and I cannot cook. But I will love him, and that will have to be enough.",
+    "tts": "The Keepers chose me to hide him. I am a terrible choice. I talk too much and I cannot cook. But I will love him, and that will have to be enough."
+  },
+  {
+    "id": "a3.letter.2b",
+    "speaker": "NINE",
+    "text": "\"We are only a trial. Do not follow us.\" I make him say it back to me. He laughs. I hope one day he remembers it and doesn't laugh.",
+    "tts": "\"We are only a trial. Do not follow us.\" I make him say it back to me. He laughs. I hope one day he remembers it and doesn't laugh."
+  },
+  {
+    "id": "a3.letter.3a",
+    "speaker": "NINE",
+    "text": "It found him. It saved his life, and he is grateful, and I cannot tell him the truth without losing him. So I set another plate and smile at the thing that will kill us all.",
+    "tts": "It found him. It saved his life, and he is grateful, and I cannot tell him the truth without losing him. So I set another plate and smile at the thing that will kill us all."
+  },
+  {
+    "id": "a3.letter.4a",
+    "speaker": "NINE",
+    "text": "If you are reading this, I ran out of tomorrows. Haros is not your enemy. He is your blood. Go down to him, and listen, and then choose for yourself. Not for me. Not for anyone.",
+    "tts": "If you are reading this, I ran out of tomorrows. Haros is not your enemy. He is your blood. Go down to him, and listen, and then choose for yourself. Not for me. Not for anyone."
+  },
+  {
+    "id": "a3.vael.01",
+    "speaker": "VAEL",
+    "text": "She lied to you your whole life. I have never lied to you. Not once.",
+    "tts": "She lied to you your whole life. I have never lied to you. Not once."
+  },
+  {
+    "id": "a3.vael.offer.02",
+    "speaker": "VAEL",
+    "text": "One seal, Aren. One. And no child in this world will ever pray to an empty sky again.",
+    "tts": "One seal, Aren. One. And no child in this world will ever pray to an empty sky again."
+  },
+  {
+    "id": "a3.vael.answer.why",
+    "speaker": "AREN",
+    "text": "Why do you need me? You're a god. Open it yourself.",
+    "tts": "Why do you need me? You're a god. Open it yourself.",
+    "corruption": 0
+  },
+  {
+    "id": "a3.vael.why.reply",
+    "speaker": "VAEL",
+    "text": "Because the chains were forged with my brother's blood. And you, little star, are made of it.",
+    "tts": "Because the chains were forged with my brother's blood. And you, little star, are made of it."
+  },
+  {
+    "id": "a3.ilias.ask.02",
+    "speaker": "ILIAS",
+    "text": "You have power and you won't use it. Give it to someone who will.",
+    "tts": "You have power and you won't use it. Give it to someone who will."
+  },
+  {
+    "id": "a3.ilias.ask.refuse",
+    "speaker": "AREN",
+    "text": "No. Not this. Never this.",
+    "tts": "No. Not this. Never this.",
+    "corruption": -2
+  },
+  {
+    "id": "a4.road.02",
+    "speaker": "VAEL",
+    "text": "Your new friends sharpen their knives when you sleep, Aren. I keep watch anyway.",
+    "tts": "Your new friends sharpen their knives when you sleep, Aren. I keep watch anyway."
+  },
+  {
+    "id": "a4.village.02",
+    "speaker": "VAEL",
+    "text": "They are asking you, Aren. Not me. Judge.",
+    "tts": "They are asking you, Aren. Not me. Judge."
+  },
+  {
+    "id": "a4.village.mercy",
+    "speaker": "AREN",
+    "text": "Untie him. Bread is for the hungry, not for altars.",
+    "tts": "Untie him. Bread is for the hungry, not for altars.",
+    "corruption": -3
+  },
+  {
+    "id": "a4.village.theia",
+    "speaker": "THEIA",
+    "text": "Maybe Nan was right after all.",
+    "tts": "[whispers] Maybe Nan was right after all.",
+    "direction": "quietly"
+  },
+  {
+    "id": "a4.haros.03",
+    "speaker": "HAROS",
+    "text": "I will not ask you to. I am telling you so that you choose knowing everything. That is all I have ever wanted for anyone.",
+    "tts": "I will not ask you to. I am telling you so that you choose knowing everything. That is all I have ever wanted for anyone."
+  },
+  {
+    "id": "a4.haros.aren.01",
+    "speaker": "AREN",
+    "text": "Grandfather. Nan knew. All along.",
+    "tts": "Grandfather. [pause] Nan knew. All along.",
+    "direction": "beat"
+  },
+  {
+    "id": "a4.haros.04",
+    "speaker": "HAROS",
+    "text": "Then he will open the gate, and you will stand beside him, and one day a child will come to you asking for power. And you will remember this conversation.",
+    "tts": "Then he will open the gate, and you will stand beside him, and one day a child will come to you asking for power. And you will remember this conversation."
+  },
+  {
+    "id": "a4.end.vael.02",
+    "speaker": "VAEL",
+    "text": "Judge them. Judge the gods. Judge all of it. With me.",
+    "tts": "Judge them. Judge the gods. Judge all of it. With me."
+  },
+  {
+    "id": "a4.end.haros.01",
+    "speaker": "HAROS",
+    "text": "...Be careful.",
+    "tts": "...Be careful."
+  },
+  {
+    "id": "a4.end.choice.down",
+    "speaker": "AREN",
+    "text": "I'm going down.",
+    "tts": "I'm going down."
+  },
+  {
+    "id": "a4.end.choice.hand",
+    "speaker": "AREN",
+    "text": "...Show me.",
+    "tts": "...Show me."
   }
 ]

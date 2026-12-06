@@ -274,6 +274,28 @@ describe('abilities', () => {
   });
 });
 
+describe('corruption', () => {
+  it('a bright star strengthens Judgment and draws the Envoy more often', () => {
+    const dim = newGame(NOW);
+    const bright = { ...newGame(NOW), corruption: 85 };
+    expect(buildHero(bright, []).stats.judgmentMultiplier).toBeGreaterThan(buildHero(dim, []).stats.judgmentMultiplier);
+    expect(buildHero(dim, []).stats.unchainMultiplier).toBeGreaterThan(buildHero(bright, []).stats.unchainMultiplier);
+    const zone = getZone('ur-sakkar');
+    const vaelShare = (c: number) => {
+      let v = 0;
+      let n = 0;
+      for (let seed = 0; seed < 300; seed++) {
+        for (const id of rollPerkOffer(zone, [], new Rng(seed), 3, undefined, c)) {
+          n++;
+          if (getPerk(id).source === 'vael') v++;
+        }
+      }
+      return v / n;
+    };
+    expect(vaelShare(90)).toBeGreaterThan(vaelShare(0));
+  });
+});
+
 describe('armory', () => {
   const met: GameState = { ...newGame(NOW), essence: 500, seenScenes: ['smith-meet'] };
 
