@@ -8,7 +8,7 @@ import { BlurFilter, Container, Graphics, Text, type Application } from 'pixi.js
 import { AdjustmentFilter } from 'pixi-filters';
 import { GlowFilter } from 'pixi-filters';
 import { getEnemy } from '../sim/content';
-import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawPerson, drawVael, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
+import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawHesper, drawPerson, drawVael, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
 export const STAGE_W = 1100;
@@ -703,7 +703,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             const boss = def.tags.includes('boss');
             const kind = enemyKind(id, def.tags);
             // the two final bosses are figures of light, not silhouettes
-            const c = id === 'vael-unbound' ? drawVael() : id === 'hesper' ? drawVael(true) : drawEnemy(kind, theme.accent, ENEMY_TONE[kind]);
+            const c = id === 'vael-unbound' ? drawVael() : id === 'hesper' ? drawHesper() : drawEnemy(kind, theme.accent, ENEMY_TONE[kind]);
             // big bosses get a softer rim or they wash out
             c.filters = [rimFilter(def.tags.includes('boss') ? 0.55 : 1.4)];
             const homeX = STAGE_W * 0.64 + i * 64 + (boss ? 30 : 0);

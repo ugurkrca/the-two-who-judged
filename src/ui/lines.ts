@@ -73,6 +73,7 @@ export const DISPLAY_NAMES: Record<string, string> = {
   SALT_COLOSSUS: 'The Salt Colossus',
   LAPIS_JUDGE: 'The Lapis Judge',
   GILDED_PROPHET: 'The Gilded Prophet',
+  HOLLOW_MOTHER: 'The Hollow Mother',
   PELOS: 'Pelos',
   NYSA: 'Nysa',
   AKHET: 'Akhet',

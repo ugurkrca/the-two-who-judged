@@ -74,6 +74,7 @@ const BOSS_LINE: Record<string, string> = {
   'mourning-choir': 'boss.choir.01',
   'seal-warden': 'boss.warden.01',
   'gilded-prophet': 'boss.prophet.01',
+  'hollow-mother': 'boss.mother.01',
   theia: 'boss.theia.01',
   'vael-unbound': 'h5.boss.intro',
   hesper: 'f5.boss.intro',

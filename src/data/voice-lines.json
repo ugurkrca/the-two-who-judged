@@ -1219,6 +1219,55 @@
     "direction": "quietly"
   },
   {
+    "id": "a4.price.b.01",
+    "speaker": "AREN",
+    "text": "Grandfather. You knew who I was the first time I came down these stairs.",
+    "tts": "Grandfather. You knew who I was the first time I came down these stairs."
+  },
+  {
+    "id": "a4.price.b.02",
+    "speaker": "HAROS",
+    "text": "The moment you spoke. You have her voice when you are angry.",
+    "tts": "The moment you spoke. You have her voice when you are angry."
+  },
+  {
+    "id": "a4.price.b.03",
+    "speaker": "AREN",
+    "text": "Nan knew too. All those stories by the fire... she was getting me ready for this.",
+    "tts": "Nan knew too. All those stories by the fire... she was getting me ready for this."
+  },
+  {
+    "id": "a4.price.b.04",
+    "speaker": "HAROS",
+    "text": "She was praying you would never need them.",
+    "tts": "She was praying you would never need them."
+  },
+  {
+    "id": "a4.price.b.05",
+    "speaker": "AREN",
+    "text": "Need them for what? Say it.",
+    "tts": "Need them for what? Say it."
+  },
+  {
+    "id": "a4.price.b.06",
+    "speaker": "HAROS",
+    "text": "To seal my brother, someone of my blood must take my place in these chains. Willingly. Forever.",
+    "tts": "[whispers] To seal my brother, someone of my blood must take my place in these chains. Willingly. Forever.",
+    "direction": "quietly"
+  },
+  {
+    "id": "a4.price.b.07",
+    "speaker": "AREN",
+    "text": "Me. Down here. Forever.",
+    "tts": "Me. Down here. Forever."
+  },
+  {
+    "id": "a4.price.b.08",
+    "speaker": "HAROS",
+    "text": "Or him, up there, forever, with you at his side. I will not choose for you. No one should choose for anyone. That was his mistake, and mine.",
+    "tts": "Or him, up there, forever, with you at his side. I will not choose for you. No one should choose for anyone. That was his mistake, and mine."
+  },
+  {
     "id": "a4.end.vael.02",
     "speaker": "VAEL",
     "text": "Judge them. Judge the gods. Judge all of it. With me.",
@@ -1482,6 +1531,12 @@
     "tts": "The Envoy's chosen walks among us! Kneel, or be made to kneel!"
   },
   {
+    "id": "boss.mother.01",
+    "speaker": "HOLLOW_MOTHER",
+    "text": "Hush now. Hush. Mother lost all her children to the quiet. You will do.",
+    "tts": "Hush now. Hush. Mother lost all her children to the quiet. You will do."
+  },
+  {
     "id": "boss.theia.01",
     "speaker": "THEIA",
     "text": "Nan made me promise to stop you if it came to this. I keep my promises.",
@@ -1493,5 +1548,335 @@
     "speaker": "SEAL_WARDEN",
     "text": "Turn back, blood of the chained. This door was shut for a reason.",
     "tts": "Turn back, blood of the chained. This door was shut for a reason."
+  },
+  {
+    "id": "merc.pelos.hire.03",
+    "speaker": "PELOS",
+    "text": "Brennos says you need someone to stand in front of you. I'm good at standing.",
+    "tts": "Brennos says you need someone to stand in front of you. I'm good at standing."
+  },
+  {
+    "id": "merc.pelos.out.02",
+    "speaker": "PELOS",
+    "text": "Stay behind me. Well. Beside me.",
+    "tts": "Stay behind me. Well. Beside me."
+  },
+  {
+    "id": "merc.pelos.kill.01",
+    "speaker": "PELOS",
+    "text": "Did you see that? Did you see that!",
+    "tts": "Did you see that? Did you see that!"
+  },
+  {
+    "id": "merc.pelos.hurt.01",
+    "speaker": "PELOS",
+    "text": "Aren! Behind me, now!",
+    "tts": "Aren! Behind me, now!"
+  },
+  {
+    "id": "merc.pelos.walls.02",
+    "speaker": "PELOS",
+    "text": "My mother's house is just there. Nothing gets past.",
+    "tts": "My mother's house is just there. Nothing gets past."
+  },
+  {
+    "id": "merc.pelos.fall.01",
+    "speaker": "PELOS",
+    "text": "No. No, get up. Please get up.",
+    "tts": "No. No, get up. Please get up."
+  },
+  {
+    "id": "merc.nysa.hire.03",
+    "speaker": "NYSA",
+    "text": "You smell like that star of yours. Don't worry. So do I.",
+    "tts": "You smell like that star of yours. Don't worry. So do I."
+  },
+  {
+    "id": "merc.nysa.out.02",
+    "speaker": "NYSA",
+    "text": "Walk where I walk. The ground lies.",
+    "tts": "Walk where I walk. The ground lies."
+  },
+  {
+    "id": "merc.nysa.kill.01",
+    "speaker": "NYSA",
+    "text": "Hush now.",
+    "tts": "Hush now."
+  },
+  {
+    "id": "merc.nysa.kill.03",
+    "speaker": "NYSA",
+    "text": "Nothing left to say?",
+    "tts": "[laughs softly] Nothing left to say?",
+    "direction": "laughs"
+  },
+  {
+    "id": "merc.nysa.hurt.01",
+    "speaker": "NYSA",
+    "text": "Not yet, little star. Not here.",
+    "tts": "Not yet, little star. Not here."
+  },
+  {
+    "id": "merc.nysa.walls.02",
+    "speaker": "NYSA",
+    "text": "Listen. They're singing. Don't sing back.",
+    "tts": "Listen. They're singing. Don't sing back."
+  },
+  {
+    "id": "merc.nysa.fall.01",
+    "speaker": "NYSA",
+    "text": "Not like this. They don't get you like this.",
+    "tts": "Not like this. They don't get you like this."
+  },
+  {
+    "id": "merc.nysa.fall.02",
+    "speaker": "NYSA",
+    "text": "Stay with me. Stay.",
+    "tts": "Stay with me. Stay.",
+    "direction": "whispers"
+  },
+  {
+    "id": "merc.akhet.hire.01",
+    "speaker": "AKHET",
+    "text": "Your gods, his gods. My spear doesn't pray.",
+    "tts": "Your gods, his gods. My spear doesn't pray."
+  },
+  {
+    "id": "merc.akhet.hire.02",
+    "speaker": "AKHET",
+    "text": "Half now. Half when you're still alive.",
+    "tts": "Half now. Half when you're still alive."
+  },
+  {
+    "id": "merc.akhet.hire.03",
+    "speaker": "AKHET",
+    "text": "I've followed worse men for less. Not many.",
+    "tts": "I've followed worse men for less. Not many."
+  },
+  {
+    "id": "merc.akhet.out.02",
+    "speaker": "AKHET",
+    "text": "Keep your sword arm loose.",
+    "tts": "Keep your sword arm loose."
+  },
+  {
+    "id": "merc.akhet.out.03",
+    "speaker": "AKHET",
+    "text": "Coin's good. Let's earn it.",
+    "tts": "Coin's good. Let's earn it."
+  },
+  {
+    "id": "merc.akhet.kill.01",
+    "speaker": "AKHET",
+    "text": "One.",
+    "tts": "One."
+  },
+  {
+    "id": "merc.akhet.kill.02",
+    "speaker": "AKHET",
+    "text": "The salt keeps them.",
+    "tts": "The salt keeps them."
+  },
+  {
+    "id": "merc.akhet.kill.03",
+    "speaker": "AKHET",
+    "text": "Next.",
+    "tts": "Next."
+  },
+  {
+    "id": "merc.akhet.hurt.02",
+    "speaker": "AKHET",
+    "text": "Dead men don't pay. Get up.",
+    "tts": "Dead men don't pay. Get up."
+  },
+  {
+    "id": "merc.akhet.walls.01",
+    "speaker": "AKHET",
+    "text": "Walls. Good. I hate open ground.",
+    "tts": "Walls. Good. I hate open ground."
+  },
+  {
+    "id": "merc.akhet.walls.02",
+    "speaker": "AKHET",
+    "text": "Siege pay is double. I'm told.",
+    "tts": "Siege pay is double. I'm told."
+  },
+  {
+    "id": "merc.akhet.fall.01",
+    "speaker": "AKHET",
+    "text": "Fool. I'll carry you.",
+    "tts": "[pause] Fool. I'll carry you.",
+    "direction": "beat"
+  },
+  {
+    "id": "merc.akhet.fall.02",
+    "speaker": "AKHET",
+    "text": "Pull back! Pull back, I said!",
+    "tts": "Pull back! Pull back, I said!"
+  },
+  {
+    "id": "merc.lysa.hire.01",
+    "speaker": "LYSA",
+    "text": "Theia says I watch your back. I'll decide what else I watch.",
+    "tts": "Theia says I watch your back. I'll decide what else I watch."
+  },
+  {
+    "id": "merc.lysa.hire.02",
+    "speaker": "LYSA",
+    "text": "Don't thank me. Thank Theia. I argued against it.",
+    "tts": "Don't thank me. Thank Theia. I argued against it."
+  },
+  {
+    "id": "merc.lysa.hire.03",
+    "speaker": "LYSA",
+    "text": "If that star of yours burns too bright, the first arrow's mine.",
+    "tts": "If that star of yours burns too bright, the first arrow's mine."
+  },
+  {
+    "id": "merc.lysa.out.01",
+    "speaker": "LYSA",
+    "text": "Wind's from the east. Good.",
+    "tts": "Wind's from the east. Good."
+  },
+  {
+    "id": "merc.lysa.out.02",
+    "speaker": "LYSA",
+    "text": "Try not to stand in front of my arrows.",
+    "tts": "Try not to stand in front of my arrows."
+  },
+  {
+    "id": "merc.lysa.kill.01",
+    "speaker": "LYSA",
+    "text": "Through the eye.",
+    "tts": "Through the eye."
+  },
+  {
+    "id": "merc.lysa.kill.03",
+    "speaker": "LYSA",
+    "text": "Keepers remember.",
+    "tts": "Keepers remember."
+  },
+  {
+    "id": "merc.lysa.hurt.01",
+    "speaker": "LYSA",
+    "text": "Get down! I'll cover you.",
+    "tts": "Get down! I'll cover you."
+  },
+  {
+    "id": "merc.lysa.hurt.02",
+    "speaker": "LYSA",
+    "text": "You're slowing. Don't.",
+    "tts": "You're slowing. Don't."
+  },
+  {
+    "id": "merc.lysa.walls.01",
+    "speaker": "LYSA",
+    "text": "High ground. Finally, a fair fight.",
+    "tts": "High ground. Finally, a fair fight."
+  },
+  {
+    "id": "merc.lysa.walls.02",
+    "speaker": "LYSA",
+    "text": "Every arrow counts tonight.",
+    "tts": "Every arrow counts tonight."
+  },
+  {
+    "id": "merc.lysa.fall.01",
+    "speaker": "LYSA",
+    "text": "Aren! Damn you, Aren.",
+    "tts": "Aren! [pause] Damn you, Aren.",
+    "direction": "beat"
+  },
+  {
+    "id": "merc.lysa.fall.02",
+    "speaker": "LYSA",
+    "text": "I've got you. Theia would never let me hear the end of it.",
+    "tts": "I've got you. Theia would never let me hear the end of it."
+  },
+  {
+    "id": "merc.auria.hire.01",
+    "speaker": "AURIA",
+    "text": "The Envoy chose you. I only follow where the light points.",
+    "tts": "The Envoy chose you. I only follow where the light points."
+  },
+  {
+    "id": "merc.auria.hire.02",
+    "speaker": "AURIA",
+    "text": "My village prays to the one who whispers to you. Let me see him in your eyes.",
+    "tts": "My village prays to the one who whispers to you. Let me see him in your eyes."
+  },
+  {
+    "id": "merc.auria.hire.03",
+    "speaker": "AURIA",
+    "text": "Don't be afraid of me, child. Be afraid of the dark.",
+    "tts": "Don't be afraid of me, child. Be afraid of the dark."
+  },
+  {
+    "id": "merc.auria.out.01",
+    "speaker": "AURIA",
+    "text": "Walk in the light. It is warmer than you think.",
+    "tts": "Walk in the light. It is warmer than you think."
+  },
+  {
+    "id": "merc.auria.out.02",
+    "speaker": "AURIA",
+    "text": "The Envoy is watching. Let us give him something to see.",
+    "tts": "The Envoy is watching. Let us give him something to see."
+  },
+  {
+    "id": "merc.auria.out.03",
+    "speaker": "AURIA",
+    "text": "Blessed are the hands that judge.",
+    "tts": "Blessed are the hands that judge.",
+    "direction": "softly"
+  },
+  {
+    "id": "merc.auria.kill.01",
+    "speaker": "AURIA",
+    "text": "Judged.",
+    "tts": "Judged."
+  },
+  {
+    "id": "merc.auria.kill.03",
+    "speaker": "AURIA",
+    "text": "Forgiven. Mostly.",
+    "tts": "Forgiven. Mostly."
+  },
+  {
+    "id": "merc.auria.hurt.01",
+    "speaker": "AURIA",
+    "text": "Let the light hold you. Just a little longer.",
+    "tts": "Let the light hold you. Just a little longer."
+  },
+  {
+    "id": "merc.auria.hurt.02",
+    "speaker": "AURIA",
+    "text": "He will not let you die. Not yet.",
+    "tts": "He will not let you die. Not yet."
+  },
+  {
+    "id": "merc.auria.walls.01",
+    "speaker": "AURIA",
+    "text": "Let them come to the light. It will be the last thing they see.",
+    "tts": "Let them come to the light. It will be the last thing they see."
+  },
+  {
+    "id": "merc.auria.walls.02",
+    "speaker": "AURIA",
+    "text": "A city on its knees is a city at prayer.",
+    "tts": "A city on its knees is a city at prayer."
+  },
+  {
+    "id": "merc.auria.fall.01",
+    "speaker": "AURIA",
+    "text": "This is not the end the Envoy promised.",
+    "tts": "This is not the end the Envoy promised."
+  },
+  {
+    "id": "merc.auria.fall.02",
+    "speaker": "AURIA",
+    "text": "Rise. Rise! He is not done with you.",
+    "tts": "Rise. [pause] Rise! He is not done with you.",
+    "direction": "beat"
   }
 ]

@@ -86,5 +86,29 @@
   "GILDED_PROPHET": {
     "description": "Middle-aged man, a fanatical street preacher dressed in gold, booming and theatrical, ecstatic certainty with a cracked edge of madness, as if shouting over a crowd.",
     "sample": "The Envoy's chosen walks among us! Kneel, or be made to kneel! I have seen the light he carries, and it has made me rich in faith. Kneel, brothers. Kneel!"
+  },
+  "PELOS": {
+    "description": "Young man around twenty, slow and steady, big and gentle, few words, quietly proud of his shield.",
+    "sample": "Brennos says you need someone to stand in front of you. I'm good at standing. My shield is a little crooked, but it holds. Stay behind me. Well. Beside me."
+  },
+  "NYSA": {
+    "description": "Woman in her thirties, low and husky, dry gallows humor, speaks as if she knows a secret about everyone.",
+    "sample": "You smell like that star of yours. Don't worry. So do I. Walk where I walk, the ground lies. Listen. They're singing. Don't sing back."
+  },
+  "AKHET": {
+    "description": "Man in his forties, desert-weathered, deep and unhurried, a mercenary's flat calm, faintly amused by everything.",
+    "sample": "Your gods, his gods. My spear doesn't pray. Half now, half when you're still alive. I've followed worse men for less. Not many."
+  },
+  "LYSA": {
+    "description": "Woman in her late twenties, cool and precise, suspicious of Aren, warms very slowly.",
+    "sample": "Theia says I watch your back. I'll decide what else I watch. Try not to stand in front of my arrows. Wind's from the east. Good."
+  },
+  "AURIA": {
+    "description": "Woman in her fifties, fervent and bright, speaks of the Envoy like a lover, gentle until she isn't.",
+    "sample": "The Envoy chose you. I only follow where the light points. Walk in the light, child. It is warmer than you think. Rise. He is not done with you."
+  },
+  "HOLLOW_MOTHER": {
+    "description": "Ancient, monstrous woman's voice, low and cracked, a lullaby gone wrong: tender and starving at once, with a hollow cave-like echo.",
+    "sample": "Hush now. Hush. Mother lost all her children to the quiet. Come closer, little one. Mother is so cold, and you are so very warm. You will do."
   }
 }

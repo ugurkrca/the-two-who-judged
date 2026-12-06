@@ -167,6 +167,7 @@ Final image (both variants): something moves in the empty sky. Not a line, a cue
 
 - [X] `boss.choir.01` THE MOURNING CHOIR: We sang for them. They never sang back. Sing with us.
 - [X] `boss.prophet.01` THE GILDED PROPHET: The Envoy's chosen walks among us! Kneel, or be made to kneel!
+- [X] `boss.mother.01` THE HOLLOW MOTHER: Hush now. Hush. Mother lost all her children to the quiet. You will do.
 - [X] `boss.theia.01` THEIA: (quietly) Nan made me promise to stop you if it came to this. I keep my promises.
 - [X] `boss.warden.01` THE WARDEN OF THE SEAL: Turn back, blood of the chained. This door was shut for a reason.
 

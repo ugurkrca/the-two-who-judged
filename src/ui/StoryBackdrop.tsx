@@ -17,7 +17,7 @@ import {
   drawNanStanding,
   drawPerson,
   drawSmith,
-  drawVael,
+  drawHesper, drawVael,
   lerp,
   mixColor,
   seeded,
@@ -762,7 +762,7 @@ function sealScenes(): Record<string, (ctx: Ctx) => Built> {
     }
     let hesper: Container | null = null;
     if (gate) {
-      hesper = place(drawVael(true), W * 0.5, 40);
+      hesper = place(drawHesper(), W * 0.5, 40);
       hesper.scale.set(1.6);
       world.addChild(hesper);
       actors.HESPER = hesper;

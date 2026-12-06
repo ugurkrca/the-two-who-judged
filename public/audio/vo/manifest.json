@@ -1746,10 +1746,10 @@
   "h5.epi.01.mp3": {
     "id": "h5.epi.01",
     "speaker": "WANDERER",
-    "hash": "b2f649018aa645fc",
+    "hash": "cae81700bddd99c7",
     "text": "Hello? They said... they said there's someone down here. Someone who knows the old stories.",
     "cost": 40,
-    "generatedAt": "2026-12-06T17:10:46.739Z"
+    "generatedAt": "2026-12-06T20:41:42.187Z"
   },
   "h5.epi.low.mp3": {
     "id": "h5.epi.low",
@@ -1958,5 +1958,117 @@
     "text": "The Envoy's chosen walks among us! Kneel, or be made to kneel!",
     "cost": 27,
     "generatedAt": "2026-12-06T20:30:41.049Z"
+  },
+  "merc.pelos.out.02.mp3": {
+    "id": "merc.pelos.out.02",
+    "speaker": "PELOS",
+    "hash": "89d08aeaebc4fe4d",
+    "text": "Stay behind me. Well. Beside me.",
+    "cost": 14,
+    "generatedAt": "2026-12-06T20:41:44.634Z"
+  },
+  "merc.pelos.kill.01.mp3": {
+    "id": "merc.pelos.kill.01",
+    "speaker": "PELOS",
+    "hash": "5f4fb3e6a4330c3a",
+    "text": "Did you see that? Did you see that!",
+    "cost": 15,
+    "generatedAt": "2026-12-06T20:41:44.862Z"
+  },
+  "merc.pelos.hire.03.mp3": {
+    "id": "merc.pelos.hire.03",
+    "speaker": "PELOS",
+    "hash": "83cdd6d23dc09d26",
+    "text": "Brennos says you need someone to stand in front of you. I'm good at standing.",
+    "cost": 34,
+    "generatedAt": "2026-12-06T20:41:45.973Z"
+  },
+  "merc.pelos.hurt.01.mp3": {
+    "id": "merc.pelos.hurt.01",
+    "speaker": "PELOS",
+    "hash": "7d71e07cd710f3fb",
+    "text": "Aren! Behind me, now!",
+    "cost": 9,
+    "generatedAt": "2026-12-06T20:41:46.065Z"
+  },
+  "merc.pelos.walls.02.mp3": {
+    "id": "merc.pelos.walls.02",
+    "speaker": "PELOS",
+    "hash": "2a04f7dc1cac4ef4",
+    "text": "My mother's house is just there. Nothing gets past.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T20:41:46.292Z"
+  },
+  "merc.pelos.fall.01.mp3": {
+    "id": "merc.pelos.fall.01",
+    "speaker": "PELOS",
+    "hash": "ea2c113f33fff2cf",
+    "text": "No. No, get up. Please get up.",
+    "cost": 13,
+    "generatedAt": "2026-12-06T20:41:47.092Z"
+  },
+  "a4.price.b.04.mp3": {
+    "id": "a4.price.b.04",
+    "speaker": "HAROS",
+    "hash": "c17490e7e57a1846",
+    "text": "She was praying you would never need them.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T20:41:48.992Z"
+  },
+  "a4.price.b.02.mp3": {
+    "id": "a4.price.b.02",
+    "speaker": "HAROS",
+    "hash": "4fd7a76108fdd95d",
+    "text": "The moment you spoke. You have her voice when you are angry.",
+    "cost": 26,
+    "generatedAt": "2026-12-06T20:41:49.650Z"
+  },
+  "a4.price.b.06.mp3": {
+    "id": "a4.price.b.06",
+    "speaker": "HAROS",
+    "hash": "c708d5abb9cf263f",
+    "text": "[whispers] To seal my brother, someone of my blood must take my place in these chains. Willingly. Forever.",
+    "cost": 47,
+    "generatedAt": "2026-12-06T20:41:51.108Z"
+  },
+  "a4.price.b.08.mp3": {
+    "id": "a4.price.b.08",
+    "speaker": "HAROS",
+    "hash": "1737b704c5a6b7a2",
+    "text": "Or him, up there, forever, with you at his side. I will not choose for you. No one should choose for anyone. That was his mistake, and mine.",
+    "cost": 62,
+    "generatedAt": "2026-12-06T20:41:53.646Z"
+  },
+  "a4.price.b.05.mp3": {
+    "id": "a4.price.b.05",
+    "speaker": "AREN",
+    "hash": "81f30a30bea9b135",
+    "text": "Need them for what? Say it.",
+    "cost": 12,
+    "generatedAt": "2026-12-06T20:41:55.209Z"
+  },
+  "a4.price.b.01.mp3": {
+    "id": "a4.price.b.01",
+    "speaker": "AREN",
+    "hash": "0f77a59726e98b77",
+    "text": "Grandfather. You knew who I was the first time I came down these stairs.",
+    "cost": 32,
+    "generatedAt": "2026-12-06T20:41:56.168Z"
+  },
+  "a4.price.b.03.mp3": {
+    "id": "a4.price.b.03",
+    "speaker": "AREN",
+    "hash": "cb0ea90ee3e9a2ea",
+    "text": "Nan knew too. All those stories by the fire... she was getting me ready for this.",
+    "cost": 36,
+    "generatedAt": "2026-12-06T20:41:56.308Z"
+  },
+  "a4.price.b.07.mp3": {
+    "id": "a4.price.b.07",
+    "speaker": "AREN",
+    "hash": "73d1fcb7e9946f0f",
+    "text": "Me. Down here. Forever.",
+    "cost": 10,
+    "generatedAt": "2026-12-06T20:41:56.368Z"
   }
 }

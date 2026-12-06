@@ -200,6 +200,66 @@ export function drawVael(cold = false): Container {
   return c;
 }
 
+/**
+ * Hesper, the Evening Star: the opposite of Vael. Not a figure of light but of the
+ * night sky itself: a tall, wingless woman of deep indigo with stars inside her robe,
+ * a crescent halo, one bright star on her brow, and a hem that trails off like a comet.
+ * She hovers; her feet never touch the ground.
+ */
+export function drawHesper(): Container {
+  const c = new Container();
+  // a cold violet glow behind her, tall and narrow
+  const aura = new Graphics().ellipse(0, -46, 26, 64).fill({ color: 0x8a7ad8, alpha: 0.28 });
+  aura.filters = [new BlurFilter({ strength: 20 })];
+  // the comet-tail of her robe sweeping back and down
+  const tail = new Graphics()
+    .poly([-8, -8, 10, -6, 46, 2, 70, 10, 40, 6, 14, 2, -10, 0])
+    .fill({ color: 0x2a2458, alpha: 0.55 })
+    .poly([0, -4, 30, 4, 58, 12, 26, 6])
+    .fill({ color: 0x6a5cc0, alpha: 0.25 });
+  tail.filters = [new BlurFilter({ strength: 3 })];
+  // the robe and hood: night, not light
+  const body = new Graphics()
+    // frayed hem, lifted off the ground
+    .poly([-14, -4, -9, 0, -4, -5, 1, 0, 6, -5, 11, -1, 15, -6, 8, -58, 0, -66, -8, -58])
+    .fill(0x15122c)
+    // hood framing the face
+    .poly([-9, -60, 0, -80, 9, -60, 6, -56, 0, -70, -6, -56])
+    .fill(0x1c1840)
+    .circle(0, -64, 5.5)
+    .fill(0x0c0a1c)
+    // long sleeves held open at her sides
+    .poly([-8, -50, -22, -26, -17, -24, -6, -40])
+    .fill(0x1c1840)
+    .poly([8, -50, 22, -26, 17, -24, 6, -40])
+    .fill(0x1c1840);
+  // stars inside the robe
+  const inner = new Graphics();
+  const STARS: [number, number, number][] = [
+    [-5, -14, 1], [4, -22, 1.3], [-2, -32, 0.9], [7, -38, 1], [-6, -44, 1.1], [2, -8, 0.8], [-9, -26, 0.8], [10, -12, 0.9],
+  ];
+  for (const [x, y, r] of STARS) inner.circle(x, y, r).fill({ color: 0xe6ecff, alpha: 0.9 });
+  // a thin crescent halo behind her head
+  const crescent = new Graphics()
+    .arc(0, -66, 15, Math.PI * 0.95, Math.PI * 2.25)
+    .stroke({ width: 1.6, color: 0xcfd8ff, alpha: 0.8 });
+  // the Evening Star on her brow, with a soft four-point glint
+  const brow = new Graphics()
+    .circle(0, -70, 2.2)
+    .fill(0xfff6d8)
+    .moveTo(0, -78)
+    .lineTo(0, -62)
+    .moveTo(-8, -70)
+    .lineTo(8, -70)
+    .stroke({ width: 0.8, color: 0xfff0c0, alpha: 0.9 });
+  const browGlow = new Graphics().circle(0, -70, 7).fill({ color: 0xffe9b0, alpha: 0.7 });
+  browGlow.filters = [new BlurFilter({ strength: 6 })];
+  c.addChild(aura, tail, body, inner, crescent, browGlow, brow);
+  // hovering
+  c.pivot.y = 10;
+  return c;
+}
+
 /** Generic standing figure. */
 export function drawPerson(kind: 'man' | 'woman' | 'child', color = INK): Container {
   const c = new Container();

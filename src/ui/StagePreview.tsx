@@ -10,6 +10,7 @@ const SETUPS: [string, string[], number][] = [
   ['road-east', ['salt-colossus'], 2],
   ['ur-sakkar', ['mudbrick-revenant', 'keeper-of-the-steps', 'lapis-judge'], 4],
   ['ashes', ['grief-wraith', 'ember-hound'], 2],
+  ['the-gate', ['hesper'], 4],
 ];
 
 function One({ zone, enemies, star }: { zone: string; enemies: string[]; star: number }) {
@@ -74,7 +75,7 @@ export function StagePreview() {
     <div className="app">
       <HubScene starLevel={1} speaker="NINE" frail={false} onNanClick={() => {}} />
       <HubScene starLevel={3} speaker="VAEL" frail onNanClick={() => {}} />
-      {SETUPS.map(([zone, enemies, star]) => (
+      {SETUPS.filter(([z]) => !new URLSearchParams(location.search).get('zone') || new URLSearchParams(location.search).get('zone') === z).map(([zone, enemies, star]) => (
         <One key={zone} zone={zone} enemies={enemies} star={star} />
       ))}
     </div>

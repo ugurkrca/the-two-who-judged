@@ -153,8 +153,8 @@
     ]
   },
   "WANDERER": {
-    "voiceId": "gmgdMWjh3IiCKev7nOWN",
-    "chosen": 1,
+    "voiceId": "OCMN23AfdXXJH7dhhGfP",
+    "chosen": 2,
     "previews": [
       "gmgdMWjh3IiCKev7nOWN",
       "OCMN23AfdXXJH7dhhGfP",
@@ -186,6 +186,15 @@
       "syr93SRknGwnlH6Mo20K",
       "qW4yQ6hJEghKc63TQhdF",
       "F6Tx0nnO96qyU0ZW1ILs"
+    ]
+  },
+  "PELOS": {
+    "voiceId": "Fr8h9joL1qlaK0ycZ79T",
+    "chosen": 1,
+    "previews": [
+      "Fr8h9joL1qlaK0ycZ79T",
+      "2p1DWu73HL9H0iKQ7NmR",
+      "ft5oTYEVarBjDhrJCKVG"
     ]
   }
 }

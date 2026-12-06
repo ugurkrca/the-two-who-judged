@@ -162,7 +162,7 @@ Haros, one chain already broken, tells Aren the price of the hero's way. The old
 
 ### Version B: anger, then the choice
 
-- [ ] **Version B**
+- [X] **Version B**
   - `a4.price.b.01` AREN: Grandfather. You knew who I was the first time I came down these stairs.
   - `a4.price.b.02` HAROS: The moment you spoke. You have her voice when you are angry.
   - `a4.price.b.03` AREN: Nan knew too. All those stories by the fire... she was getting me ready for this.
