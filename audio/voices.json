@@ -58,5 +58,9 @@
   "ILIAS": {
     "description": "Soft-spoken young adult man around twenty, thoughtful and shy, speaks carefully as if afraid to say something foolish, warm underneath.",
     "sample": "Nan said I could wait here. I hope that's all right. I'm Ilias, from the temple. I sweep, mostly. The high priest prayed for three days straight, and nobody answered."
+  },
+  "SMITH": {
+    "description": "Gruff old man, around 65, deep and gravelly, a smoker's rasp, few words, dry humor, a big man used to shouting over a forge.",
+    "sample": "So this is the boy the bells rang for. You're shorter than they say. I made the armor you lost on the wall. Come by the forge, and bring nothing shiny from that friend of yours."
   }
 }

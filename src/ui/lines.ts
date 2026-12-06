@@ -36,7 +36,7 @@ export const getScene = (id: string) => sceneById.get(id);
 /** Speaker names shown on screen. Rename a character here. */
 export const DISPLAY_NAMES: Record<string, string> = {
   NINE: 'Nan',
-  SMITH: 'The Smith',
+  SMITH: 'Brennos',
   ILIAS: 'Ilias',
   VAEL: 'The Envoy',
   HAROS: 'The Chained One',

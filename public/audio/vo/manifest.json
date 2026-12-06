@@ -1262,5 +1262,149 @@
     "text": "Do you think the gods will come back?",
     "cost": 16,
     "generatedAt": "2026-12-06T16:28:05.199Z"
+  },
+  "smith.meet.a.02.mp3": {
+    "id": "smith.meet.a.02",
+    "speaker": "AREN",
+    "hash": "2f3edc21812fb380",
+    "text": "And you are?",
+    "cost": 5,
+    "generatedAt": "2026-12-06T16:40:28.615Z"
+  },
+  "smith.meet.a.01.mp3": {
+    "id": "smith.meet.a.01",
+    "speaker": "SMITH",
+    "hash": "4042338a0160a242",
+    "text": "So this is the boy the bells rang for. You're shorter than they say.",
+    "cost": 30,
+    "generatedAt": "2026-12-06T16:40:31.289Z"
+  },
+  "smith.meet.a.03.mp3": {
+    "id": "smith.meet.a.03",
+    "speaker": "SMITH",
+    "hash": "8837e9f13daf3122",
+    "text": "The man who made the armor you lost on the wall. Nan says you need new. Nan is usually right.",
+    "cost": 41,
+    "generatedAt": "2026-12-06T16:40:31.335Z"
+  },
+  "smith.meet.a.04.mp3": {
+    "id": "smith.meet.a.04",
+    "speaker": "SMITH",
+    "hash": "78f9ce0af0e83c79",
+    "text": "Come by the forge. Bring Essence. Bring nothing shiny from that friend of yours.",
+    "cost": 35,
+    "generatedAt": "2026-12-06T16:40:31.349Z"
+  },
+  "smith.cuirass.02.mp3": {
+    "id": "smith.cuirass.02",
+    "speaker": "SMITH",
+    "hash": "b25449c534a6b39b",
+    "text": "Plain steel. It won't shine. It won't lie to you either.",
+    "cost": 25,
+    "generatedAt": "2026-12-06T16:40:32.824Z"
+  },
+  "smith.bronze.02.mp3": {
+    "id": "smith.bronze.02",
+    "speaker": "SMITH",
+    "hash": "fbc308790cc55c09",
+    "text": "Bronze that heard a thousand prayers. Maybe it remembers a few.",
+    "cost": 28,
+    "generatedAt": "2026-12-06T16:40:32.872Z"
+  },
+  "smith.gilded.02.mp3": {
+    "id": "smith.gilded.02",
+    "speaker": "SMITH",
+    "hash": "8901c59225554afe",
+    "text": "It's the finest thing I've ever made, and I'd like it out of my shop.",
+    "cost": 30,
+    "generatedAt": "2026-12-06T16:40:33.090Z"
+  },
+  "smith.links.02.mp3": {
+    "id": "smith.links.02",
+    "speaker": "SMITH",
+    "hash": "cf85236452e66a19",
+    "text": "Heavy. Heavier than iron should be. Wear it anyway.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T16:40:34.159Z"
+  },
+  "smith.engrave.01.mp3": {
+    "id": "smith.engrave.01",
+    "speaker": "SMITH",
+    "hash": "1164782b83d4a6b6",
+    "text": "Good choice. Or a bad one. Steel doesn't care.",
+    "cost": 20,
+    "generatedAt": "2026-12-06T16:40:34.387Z"
+  },
+  "smith.reforge.01.mp3": {
+    "id": "smith.reforge.01",
+    "speaker": "SMITH",
+    "hash": "a860678e2f397e0c",
+    "text": "Changed your mind? Steel forgives. I charge.",
+    "cost": 19,
+    "generatedAt": "2026-12-06T16:40:34.708Z"
+  },
+  "smith.who.01.mp3": {
+    "id": "smith.who.01",
+    "speaker": "SMITH",
+    "hash": "83dc118fbd8667c6",
+    "text": "A man who makes things that keep other men alive. Not enough of them.",
+    "cost": 30,
+    "generatedAt": "2026-12-06T16:40:35.699Z"
+  },
+  "smith.temple.01.mp3": {
+    "id": "smith.temple.01",
+    "speaker": "SMITH",
+    "hash": "94be8a3ed2bd2209",
+    "text": "The priests sold me the bells for bread. That's what happened.",
+    "cost": 27,
+    "generatedAt": "2026-12-06T16:40:36.404Z"
+  },
+  "smith.envoy.02.mp3": {
+    "id": "smith.envoy.02",
+    "speaker": "SMITH",
+    "hash": "76249d7a6c6a0ef8",
+    "text": "He walks into my forge and the fire leans away from him. Fire knows.",
+    "cost": 30,
+    "generatedAt": "2026-12-06T16:40:36.468Z"
+  },
+  "smith.bark.01.mp3": {
+    "id": "smith.bark.01",
+    "speaker": "SMITH",
+    "hash": "5e8f3e5b6d98b440",
+    "text": "Still in one piece. My armor or your luck?",
+    "cost": 18,
+    "generatedAt": "2026-12-06T16:40:36.712Z"
+  },
+  "ask.smith-who.mp3": {
+    "id": "ask.smith-who",
+    "speaker": "AREN",
+    "hash": "6aa21fac9589b602",
+    "text": "Who are you, really?",
+    "cost": 9,
+    "generatedAt": "2026-12-06T16:40:37.456Z"
+  },
+  "ask.smith-envoy.mp3": {
+    "id": "ask.smith-envoy",
+    "speaker": "AREN",
+    "hash": "df97fad1b4ed3814",
+    "text": "What do you think of the Envoy?",
+    "cost": 14,
+    "generatedAt": "2026-12-06T16:40:37.630Z"
+  },
+  "smith.bark.04.mp3": {
+    "id": "smith.bark.04",
+    "speaker": "SMITH",
+    "hash": "3c226f273d7169f5",
+    "text": "The forge is the only warm thing left in this city.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T16:40:37.769Z"
+  },
+  "ask.smith-temple.mp3": {
+    "id": "ask.smith-temple",
+    "speaker": "AREN",
+    "hash": "8ff1a97da28ed1c0",
+    "text": "What happened to the temple?",
+    "cost": 12,
+    "generatedAt": "2026-12-06T16:40:38.230Z"
   }
 }

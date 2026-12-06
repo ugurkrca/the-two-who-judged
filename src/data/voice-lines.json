@@ -970,6 +970,96 @@
     "tts": "You keep watching me train."
   },
   {
+    "id": "smith.meet.a.01",
+    "speaker": "SMITH",
+    "text": "So this is the boy the bells rang for. You're shorter than they say.",
+    "tts": "So this is the boy the bells rang for. You're shorter than they say."
+  },
+  {
+    "id": "smith.meet.a.02",
+    "speaker": "AREN",
+    "text": "And you are?",
+    "tts": "And you are?"
+  },
+  {
+    "id": "smith.meet.a.03",
+    "speaker": "SMITH",
+    "text": "The man who made the armor you lost on the wall. Nan says you need new. Nan is usually right.",
+    "tts": "The man who made the armor you lost on the wall. Nan says you need new. Nan is usually right."
+  },
+  {
+    "id": "smith.meet.a.04",
+    "speaker": "SMITH",
+    "text": "Come by the forge. Bring Essence. Bring nothing shiny from that friend of yours.",
+    "tts": "Come by the forge. Bring Essence. Bring nothing shiny from that friend of yours."
+  },
+  {
+    "id": "smith.cuirass.02",
+    "speaker": "SMITH",
+    "text": "Plain steel. It won't shine. It won't lie to you either.",
+    "tts": "Plain steel. It won't shine. It won't lie to you either."
+  },
+  {
+    "id": "smith.gilded.02",
+    "speaker": "SMITH",
+    "text": "It's the finest thing I've ever made, and I'd like it out of my shop.",
+    "tts": "It's the finest thing I've ever made, and I'd like it out of my shop."
+  },
+  {
+    "id": "smith.bronze.02",
+    "speaker": "SMITH",
+    "text": "Bronze that heard a thousand prayers. Maybe it remembers a few.",
+    "tts": "Bronze that heard a thousand prayers. Maybe it remembers a few."
+  },
+  {
+    "id": "smith.links.02",
+    "speaker": "SMITH",
+    "text": "Heavy. Heavier than iron should be. Wear it anyway.",
+    "tts": "Heavy. Heavier than iron should be. Wear it anyway."
+  },
+  {
+    "id": "smith.engrave.01",
+    "speaker": "SMITH",
+    "text": "Good choice. Or a bad one. Steel doesn't care.",
+    "tts": "Good choice. Or a bad one. Steel doesn't care."
+  },
+  {
+    "id": "smith.reforge.01",
+    "speaker": "SMITH",
+    "text": "Changed your mind? Steel forgives. I charge.",
+    "tts": "Changed your mind? Steel forgives. I charge."
+  },
+  {
+    "id": "smith.who.01",
+    "speaker": "SMITH",
+    "text": "A man who makes things that keep other men alive. Not enough of them.",
+    "tts": "A man who makes things that keep other men alive. Not enough of them."
+  },
+  {
+    "id": "smith.envoy.02",
+    "speaker": "SMITH",
+    "text": "He walks into my forge and the fire leans away from him. Fire knows.",
+    "tts": "He walks into my forge and the fire leans away from him. Fire knows."
+  },
+  {
+    "id": "smith.temple.01",
+    "speaker": "SMITH",
+    "text": "The priests sold me the bells for bread. That's what happened.",
+    "tts": "The priests sold me the bells for bread. That's what happened."
+  },
+  {
+    "id": "smith.bark.01",
+    "speaker": "SMITH",
+    "text": "Still in one piece. My armor or your luck?",
+    "tts": "Still in one piece. My armor or your luck?"
+  },
+  {
+    "id": "smith.bark.04",
+    "speaker": "SMITH",
+    "text": "The forge is the only warm thing left in this city.",
+    "tts": "The forge is the only warm thing left in this city."
+  },
+  {
     "id": "ask.smith-who",
     "speaker": "AREN",
     "text": "Who are you, really?",
