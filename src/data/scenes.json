@@ -5,20 +5,48 @@
     "music": "music/title",
     "ambience": "amb-fire-tale",
     "steps": [
-      { "text": "Myrrhane. Night. A small fire, and children gathered close." },
-      { "line": "pro.b.01" },
-      { "line": "pro.b.02" },
-      { "line": "pro.b.03" },
-      { "line": "pro.b.04" },
-      { "line": "pro.b.05" },
-      { "line": "pro.b.06" },
-      { "line": "pro.b.07" },
-      { "line": "pro.b.08" },
-      { "line": "pro.x.01" },
-      { "line": "pro.b.09" },
-      { "line": "pro.b.10" },
-      { "text": "The children leave. One boy stays, half asleep." },
-      { "line": "pro.x.06" }
+      {
+        "text": "Myrrhane. Night. A small fire, and children gathered close."
+      },
+      {
+        "line": "pro.b.01"
+      },
+      {
+        "line": "pro.b.02"
+      },
+      {
+        "line": "pro.b.03"
+      },
+      {
+        "line": "pro.b.04"
+      },
+      {
+        "line": "pro.b.05"
+      },
+      {
+        "line": "pro.b.06"
+      },
+      {
+        "line": "pro.b.07"
+      },
+      {
+        "line": "pro.b.08"
+      },
+      {
+        "line": "pro.x.01"
+      },
+      {
+        "line": "pro.b.09"
+      },
+      {
+        "line": "pro.b.10"
+      },
+      {
+        "text": "The children leave. One boy stays, half asleep."
+      },
+      {
+        "line": "pro.x.06"
+      }
     ]
   },
   {
@@ -27,15 +55,34 @@
     "music": "music/vael",
     "ambience": "amb-myrrhane",
     "steps": [
-      { "text": "Years later. The outer wall of Myrrhane. The Silence breaks through, and Aren falls." },
-      { "line": "a1.attack.02" },
-      { "sfx": "vael-appear", "text": "Light floods the wall." },
-      { "line": "a1.vael.first.04" },
-      { "line": "a1.attack.04" },
-      { "line": "a1.vael.intro.01" },
-      { "line": "a1.gift.01" },
-      { "line": "a1.gift.04" },
-      { "line": "a1.gift.07" }
+      {
+        "text": "Years later. The outer wall of Myrrhane. The Silence breaks through, and Aren falls."
+      },
+      {
+        "line": "a1.attack.02"
+      },
+      {
+        "sfx": "vael-appear",
+        "text": "Light floods the wall."
+      },
+      {
+        "line": "a1.vael.first.04"
+      },
+      {
+        "line": "a1.attack.04"
+      },
+      {
+        "line": "a1.vael.intro.01"
+      },
+      {
+        "line": "a1.gift.01"
+      },
+      {
+        "line": "a1.gift.04"
+      },
+      {
+        "line": "a1.gift.07"
+      }
     ]
   },
   {
@@ -43,8 +90,12 @@
     "title": "The Whisperers",
     "ambience": "whispers",
     "steps": [
-      { "line": "a1.cult.01" },
-      { "line": "a1.cult.04" }
+      {
+        "line": "a1.cult.01"
+      },
+      {
+        "line": "a1.cult.04"
+      }
     ]
   },
   {
@@ -53,10 +104,18 @@
     "music": "music/town",
     "ambience": "amb-campfire",
     "steps": [
-      { "text": "Nan's house. She is waiting by the door." },
-      { "line": "a1.nine.home.01" },
-      { "line": "a1.nine.home.05" },
-      { "line": "a1.nine.home.08" }
+      {
+        "text": "Nan's house. She is waiting by the door."
+      },
+      {
+        "line": "a1.nine.home.01"
+      },
+      {
+        "line": "a1.nine.home.05"
+      },
+      {
+        "line": "a1.nine.home.08"
+      }
     ]
   },
   {
@@ -65,11 +124,21 @@
     "music": "music/town",
     "ambience": "amb-myrrhane",
     "steps": [
-      { "line": "a1.hope.02" },
-      { "line": "a1.hope.05" },
-      { "line": "a1.end.01" },
-      { "line": "a1.end.04" },
-      { "line": "a1.end.07" }
+      {
+        "line": "a1.hope.02"
+      },
+      {
+        "line": "a1.hope.05"
+      },
+      {
+        "line": "a1.end.01"
+      },
+      {
+        "line": "a1.end.04"
+      },
+      {
+        "line": "a1.end.07"
+      }
     ]
   },
   {
@@ -78,10 +147,18 @@
     "music": "music/road-east",
     "ambience": "amb-campfire",
     "steps": [
-      { "text": "A campfire on the salt flats. Vael watches a village burn its last lamp oil." },
-      { "line": "a2.road.01" },
-      { "line": "a2.road.04" },
-      { "line": "a2.road.09" }
+      {
+        "text": "A campfire on the salt flats. Vael watches a village burn its last lamp oil."
+      },
+      {
+        "line": "a2.road.01"
+      },
+      {
+        "line": "a2.road.04"
+      },
+      {
+        "line": "a2.road.09"
+      }
     ]
   },
   {
@@ -90,20 +167,49 @@
     "music": "music/haros",
     "ambience": "amb-well",
     "steps": [
-      { "text": "Ur-Sakkar. A stone stairway leads down into the dark." },
-      { "line": "loc.well.01" },
-      { "line": "a2.well.01" },
-      { "sfx": "well-echo", "text": "At the bottom, a figure hangs in chains. It does not move toward him." },
-      { "line": "a2.haros.02" },
-      { "line": "a2.haros.05" },
-      { "line": "a2.haros.tale.a.01" },
-      { "line": "a2.haros.tale.a.02" },
-      { "line": "a2.haros.tale.a.03" },
-      { "line": "a2.haros.tale.a.04" },
-      { "line": "a2.haros.07" },
-      { "line": "a2.haros.08" },
-      { "text": "Haros looks at Aren for a long time." },
-      { "line": "a2.haros.close.02" }
+      {
+        "text": "Ur-Sakkar. A stone stairway leads down into the dark."
+      },
+      {
+        "line": "loc.well.01"
+      },
+      {
+        "line": "a2.well.01"
+      },
+      {
+        "sfx": "well-echo",
+        "text": "At the bottom, a figure hangs in chains. It does not move toward him."
+      },
+      {
+        "line": "a2.haros.02"
+      },
+      {
+        "line": "a2.haros.05"
+      },
+      {
+        "line": "a2.haros.tale.a.01"
+      },
+      {
+        "line": "a2.haros.tale.a.02"
+      },
+      {
+        "line": "a2.haros.tale.a.03"
+      },
+      {
+        "line": "a2.haros.tale.a.04"
+      },
+      {
+        "line": "a2.haros.07"
+      },
+      {
+        "line": "a2.haros.08"
+      },
+      {
+        "text": "Haros looks at Aren for a long time."
+      },
+      {
+        "line": "a2.haros.close.02"
+      }
     ]
   },
   {
@@ -112,8 +218,12 @@
     "music": "music/vael",
     "ambience": "amb-myrrhane",
     "steps": [
-      { "line": "a2.vael.change.01" },
-      { "line": "a2.vael.change.05" }
+      {
+        "line": "a2.vael.change.01"
+      },
+      {
+        "line": "a2.vael.change.05"
+      }
     ]
   },
   {
@@ -122,23 +232,115 @@
     "music": "music/catastrophe",
     "ambience": "amb-myrrhane",
     "steps": [
-      { "text": "Nan is sick. Aren sits with her through the night." },
-      { "line": "a2.nine.last.02" },
-      { "line": "a2.nine.last.05" },
-      { "line": "a2.nine.last.08" },
-      { "text": "Morning. The Silence has reached the gates of Myrrhane." },
-      { "line": "cat.ritual.01" },
-      { "line": "cat.ritual.05" },
-      { "sfx": "seal-ritual", "text": "Blood on the stone. The seal begins to glow." },
-      { "line": "cat.break.01" },
-      { "sfx": "chains-break", "text": "Far to the east, in the Well, a chain snaps." },
-      { "sfx": "temple-collapse", "text": "The temple of Myrrhane falls." },
-      { "text": "Aren finds Nan beneath the rubble." },
-      { "line": "cat.nine.03" },
-      { "line": "cat.nine.05" },
-      { "line": "cat.vael.04" },
-      { "line": "cat.end.02" },
-      { "text": "End of Act 2. Thank you for playing the prototype." }
+      {
+        "text": "Nan is sick. Aren sits with her through the night."
+      },
+      {
+        "line": "a2.nine.last.02"
+      },
+      {
+        "line": "a2.nine.last.05"
+      },
+      {
+        "line": "a2.nine.last.08"
+      },
+      {
+        "text": "Morning. The Silence has reached the gates of Myrrhane."
+      },
+      {
+        "line": "cat.ritual.01"
+      },
+      {
+        "line": "cat.ritual.05"
+      },
+      {
+        "sfx": "seal-ritual",
+        "text": "Blood on the stone. The seal begins to glow."
+      },
+      {
+        "line": "cat.break.01"
+      },
+      {
+        "sfx": "chains-break",
+        "text": "Far to the east, in the Well, a chain snaps."
+      },
+      {
+        "sfx": "temple-collapse",
+        "text": "The temple of Myrrhane falls."
+      },
+      {
+        "text": "Aren finds Nan beneath the rubble."
+      },
+      {
+        "line": "cat.nine.03"
+      },
+      {
+        "line": "cat.nine.05"
+      },
+      {
+        "line": "cat.vael.04"
+      },
+      {
+        "line": "cat.end.02"
+      },
+      {
+        "text": "End of Act 2. Thank you for playing the prototype."
+      }
+    ]
+  },
+  {
+    "id": "ash-join",
+    "title": "A Grey Stray",
+    "music": "music/town",
+    "ambience": "amb-campfire",
+    "steps": [
+      {
+        "text": "A grey stray has followed Aren from the wall all the way to Nan's door."
+      },
+      {
+        "sfx": "dog-whine",
+        "text": "It sits down in the dust and waits."
+      },
+      {
+        "line": "ash.join.a.01"
+      },
+      {
+        "line": "ash.join.a.02"
+      },
+      {
+        "line": "ash.join.a.03"
+      },
+      {
+        "line": "ash.join.a.04"
+      },
+      {
+        "sfx": "dog-yip",
+        "text": "The dog walks in as if it has always lived there. Nan names it Ash."
+      }
+    ]
+  },
+  {
+    "id": "ilias-meet",
+    "title": "The Apprentice",
+    "music": "music/town",
+    "ambience": "amb-myrrhane",
+    "steps": [
+      {
+        "text": "A young man waits by Nan's fire, a temple broom still in his hand."
+      },
+      {
+        "line": "ilias.meet.a.01"
+      },
+      {
+        "line": "ilias.meet.a.02"
+      },
+      {
+        "line": "ilias.meet.a.03"
+      },
+      {
+        "sfx": "dog-sniff",
+        "text": "Ash sniffs his sandals and decides he is allowed to stay."
+      }
     ]
   }
 ]

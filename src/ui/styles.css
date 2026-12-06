@@ -815,3 +815,86 @@ button.ability.ready {
   border-top: 1px solid var(--border);
   font-size: 13.5px;
 }
+
+/* Both scenes span the full width of the page. */
+.combat-stage {
+  aspect-ratio: 1100 / 240;
+  width: 100%;
+}
+.combat-stage.hub-scene {
+  aspect-ratio: 1100 / 230;
+  width: 100%;
+}
+.log {
+  height: clamp(100px, 21vh, 320px);
+}
+
+/* ---------- conversations ---------- */
+.hub-wrap {
+  position: relative;
+}
+.talk {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  background: rgba(12, 11, 10, 0.92);
+  border: 1px solid var(--border);
+  border-left: 3px solid #c9a27e;
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 4;
+  animation: fade-in 0.25s ease;
+}
+.talk-ilias {
+  border-left-color: #c8d4e0;
+}
+.talk-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.talk-topic {
+  text-align: left;
+  padding: 5px 10px;
+  font-size: 14px;
+}
+.talk-answer {
+  font-style: italic;
+}
+.talk-new {
+  color: var(--vael);
+  font-size: 9px;
+  margin: 0 6px;
+  vertical-align: middle;
+}
+.talk-wait {
+  padding: 4px 2px;
+}
+.talk-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 10px;
+  font-size: 13px;
+}
+.talk-bar button {
+  padding: 3px 10px;
+  font-size: 13px;
+}
+/* the talk bar sits inside the hub scene, bottom left */
+.talk-bar {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  margin: 0;
+  padding: 4px 8px;
+  background: rgba(10, 9, 8, 0.75);
+  border-radius: 5px;
+  z-index: 3;
+}

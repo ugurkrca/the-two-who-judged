@@ -7,9 +7,11 @@ import { useEffect, useRef } from 'react';
 import { BlurFilter, Container, Graphics } from 'pixi.js';
 import {
   INK,
+  drawDog,
   drawEnemy,
   drawHarosChained,
   drawHero,
+  drawIlias,
   drawNan,
   drawNanLying,
   drawNanStanding,
@@ -28,6 +30,7 @@ const H = 250;
 const GROUND_Y = H - 34;
 
 const SPEAKER_GLOW: Record<string, number> = {
+  ILIAS: 0xc8d4e0,
   NINE: 0xffb060,
   VAEL: 0xffe9b0,
   HAROS: 0xd0704a,
@@ -42,6 +45,8 @@ interface Ctx {
   fx: Container;
   /** Index of the step that holds a line or sound id. */
   at: (id: string) => number;
+  /** Index of the scene's last step. */
+  last: number;
   burst: (x: number, y: number, n: number, color: number, speed: number, gravity: number, size?: number) => void;
   shake: (amount: number) => void;
   flash: (color: number, alpha: number) => void;
@@ -271,6 +276,57 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
       update: (time, dt) => {
         aren.root.x = approach(aren.root.x, W * 0.4, dt, 2500);
         aura.alpha = 0.6 + Math.sin(time / 500) * 0.2;
+      },
+    };
+  },
+
+  'ash-join'({ world, last }) {
+    sky(world, 0x090c15, 0x2a2026);
+    starfield(world, 60, 19);
+    eveningStar(world, W * 0.15, 36);
+    house(world, W * 0.52, true);
+    ground(world);
+    const nan = place(drawNanStanding(), W * 0.52 + 48);
+    const aren = drawHero();
+    place(aren.root, W * 0.38);
+    aren.sword.rotation = 1.35;
+    const dog = drawDog();
+    place(dog.root, W * 0.2);
+    dog.lying.visible = false;
+    dog.standing.visible = true;
+    world.addChild(nan, aren.root, dog.root);
+    const goesIn = last;
+    return {
+      actors: { NINE: nan, AREN: aren.root },
+      update: (time, dt, step) => {
+        // the stray creeps closer as the talk goes on, then trots to the door
+        const target = step >= goesIn ? W * 0.52 + 30 : W * 0.2 + Math.max(0, step) * 22;
+        dog.root.x = approach(dog.root.x, target, dt, 1800);
+        dog.tails.forEach((t) => (t.rotation = Math.sin(time / (step >= goesIn ? 120 : 400)) * 0.3));
+        dog.standing.y = Math.abs(Math.sin(time / 160)) * (Math.abs(dog.root.x - target) > 4 ? 2 : 0);
+      },
+    };
+  },
+
+  'ilias-meet'({ world, fx, burst }) {
+    sky(world, 0x090c15, 0x2e2220);
+    starfield(world, 80, 23);
+    eveningStar(world, W * 0.8, 34);
+    house(world, W * 0.62, false);
+    ground(world);
+    const fire = campfire(world, fx, W * 0.42);
+    const aren = drawHero();
+    place(aren.root, W * 0.3);
+    aren.sword.rotation = 1.35;
+    const ilias = place(drawIlias(), W * 0.53, GROUND_Y, true);
+    const dog = drawDog();
+    place(dog.root, W * 0.36, GROUND_Y, true);
+    world.addChild(aren.root, ilias, dog.root);
+    return {
+      actors: { AREN: aren.root, ILIAS: ilias },
+      update: (time) => {
+        fire(time, burst);
+        dog.tails.forEach((t) => (t.rotation = Math.sin(time / 200) * 0.25));
       },
     };
   },
@@ -581,6 +637,7 @@ export function StoryBackdrop({ scene, step }: Props) {
           world,
           fx,
           at: (id) => scene.steps.findIndex((s) => s.line === id || s.sfx === id),
+          last: scene.steps.length - 1,
           burst: (x, y, n, color, speed, gravity, size = 2) => {
             for (let i = 0; i < n; i++) {
               const g = new Graphics().rect(-size / 2, -size / 2, size, size).fill(color);

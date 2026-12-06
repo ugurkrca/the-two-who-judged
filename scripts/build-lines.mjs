@@ -99,12 +99,12 @@ let inBlock = false;
 for (const raw of md) {
   const ticked = raw.match(/^- \[[xX]\] (.*)$/);
   if (ticked) {
-    const withId = ticked[1].match(/^`([a-z0-9.]+)` (.*)$/);
+    const withId = ticked[1].match(/^`([a-z0-9.-]+)` (.*)$/);
     inBlock = !withId && /^\*\*.*\*\*$/.test(ticked[1].trim());
     if (withId) lines.push(parseLine(withId[1], withId[2]));
     continue;
   }
-  const sub = raw.match(/^\s+- `([a-z0-9.]+)` (.*)$/);
+  const sub = raw.match(/^\s+- `([a-z0-9.-]+)` (.*)$/);
   if (sub && inBlock) {
     lines.push(parseLine(sub[1], sub[2]));
     continue;

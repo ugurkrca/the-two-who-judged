@@ -19,6 +19,7 @@ import { displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
 import { ConstellationPanel } from './ConstellationPanel';
 import { GLOSSARY, glossaryText } from './glossary';
+import { hasNewTopic, openTopics, type Topic, type TopicChoice } from './topics';
 import { HubScene } from './HubScene';
 import { SceneView } from './SceneView';
 import { clearSave, loadGame, saveGame } from './storage';
@@ -51,6 +52,9 @@ const ZONE_INTRO_SCENE: Record<string, string> = {
   'road-east': 'a2-road',
   'ur-sakkar': 'a2-haros',
 };
+
+/** Who travels with Aren; set by the app, read by stage playback. */
+const companions = { dog: false };
 
 const ABILITY_SOUND: Record<AbilityId, string> = {
   'steady-strike': 'hit-crit',
@@ -132,6 +136,7 @@ function playStage(
   // A replay after a mid-fight ability picks up where the fight was: no new entrance.
   const resumed = fromRound > 0;
   if (!resumed) show(0, (s) => s.spawn(zone.stages[before.stageIndex]));
+  if (!resumed && companions.dog && Math.random() < 0.6) sfx(pick('dog-bark-1', 'dog-bark-2', 'dog-bark-3'), 0.4, 500);
   let t = resumed ? 150 : 700;
   let lastRound = -1;
   if (isBoss && !resumed) {
@@ -209,6 +214,7 @@ function playStage(
         if (!lowHpVoiced && e.heroHpRatio < 0.25) {
           lowHpVoiced = true;
           sfx(any(SOUNDS.heroLowHp)!, 0.5, t + 350);
+          if (companions.dog) sfx('dog-whine', 0.45, t + 900);
           say('react.lowhp.01', t + 400, true);
         } else if (Math.random() < 0.12) {
           say(any(linesWithPrefix('react.hit.')), t + 150);
@@ -285,6 +291,7 @@ export function App() {
 
   const stateRef = useRef(state);
   stateRef.current = state;
+  companions.dog = state.seenScenes.includes('ash-join');
   const sceneRef = useRef(sceneQueue);
   sceneRef.current = sceneQueue;
 
@@ -506,10 +513,14 @@ export function App() {
       if (!seen('a1-home')) scenes.push('a1-home');
       if (newlyCleared) scenes.push('a1-end');
     }
+    // the stray follows Aren home after the first real victory
+    if ((newlyCleared || seen('a1-end')) && !seen('ash-join')) scenes.push('ash-join');
     if (exp.zoneId === 'ur-sakkar') {
       if (!seen('a2-change')) scenes.push('a2-change');
       if (newlyCleared) scenes.push('a2-catastrophe');
     }
+    // Ilias turns up at the fire on a later, quieter homecoming
+    if (scenes.length === 0 && seen('ash-join') && !seen('ilias-meet')) scenes.push('ilias-meet');
     scenes.forEach(queueScene);
     if (scenes.some((id) => !seen(id))) return;
 
@@ -528,7 +539,64 @@ export function App() {
     else if (afterWell && Math.random() < 0.5) nine = any(linesWithPrefix('hub.nine.a2.'));
     else nine = any(linesWithPrefix('hub.nine.0'));
     say(nine, t, true);
-    if (Math.random() < 0.4) say(any(linesWithPrefix(afterWell ? 'hub.vael.a2.' : 'hub.vael.a1.')), t + 5000);
+    const roll = Math.random();
+    if (seen('ilias-meet') && roll < 0.35) {
+      say(any(linesWithPrefix(afterWell ? 'ilias.bark.0' : 'ilias.bark.0').filter((id) => (afterWell ? id >= 'ilias.bark.05' : id < 'ilias.bark.05'))), t + 5000);
+    } else if (roll < 0.7) {
+      say(any(linesWithPrefix(afterWell ? 'hub.vael.a2.' : 'hub.vael.a1.')), t + 5000);
+      // Ash does not trust the light
+      if (seen('ash-join')) {
+        later(() => sfx('dog-growl', 0.5), t + 5200);
+        if (!stateRef.current.heardTopics.includes('ash-growl')) {
+          say('ash.vael.03', t + 9000, true);
+          setState((st) => ({ ...st, heardTopics: [...st.heardTopics, 'ash-growl'] }));
+        }
+      }
+    }
+  };
+
+  // ---------- conversations ----------
+  const [talk, setTalk] = useState<Talk | null>(null);
+  const talkGen = useRef(0);
+
+  const openTalk = (speaker: Topic['speaker']) => {
+    if (talk?.phase === 'speaking') return;
+    cancelVoices();
+    setTalk({ speaker, phase: 'menu' });
+  };
+  const closeTalk = () => {
+    talkGen.current++;
+    cancelVoices();
+    setTalk(null);
+  };
+  /** Speaks lines one after another; stops if the conversation was closed. */
+  const speakLines = async (ids: string[]) => {
+    const gen = ++talkGen.current;
+    for (const id of ids) {
+      if (gen !== talkGen.current) return false;
+      await playLine(id);
+    }
+    return gen === talkGen.current;
+  };
+  const runTopic = async (topic: Topic) => {
+    setTalk({ speaker: topic.speaker, phase: 'speaking', topic });
+    setState((st) => (st.heardTopics.includes(topic.id) ? st : { ...st, heardTopics: [...st.heardTopics, topic.id] }));
+    // Aren asks the question aloud, then the answer follows.
+    const asked = topic.ask && getLine(topic.ask) ? [topic.ask] : [];
+    const done = await speakLines([...asked, ...topic.lines]);
+    if (!done) return;
+    const answered = stateRef.current.choices[topic.id];
+    setTalk({ speaker: topic.speaker, phase: topic.choice && !answered ? 'choice' : 'menu', topic });
+  };
+  const chooseAnswer = async (topic: Topic, choice: TopicChoice) => {
+    setState((st) => ({
+      ...st,
+      choices: { ...st.choices, [topic.id]: choice.id },
+      corruption: Math.min(100, Math.max(0, st.corruption + choice.corruption)),
+    }));
+    setTalk({ speaker: topic.speaker, phase: 'speaking', topic });
+    const done = await speakLines(choice.lines);
+    if (done) setTalk({ speaker: topic.speaker, phase: 'menu' });
   };
 
   const resetGame = () => {
@@ -586,18 +654,33 @@ export function App() {
         />
       ) : (
         <>
+        <div className="hub-wrap">
         <HubScene
           starLevel={starLevel(state.corruption)}
           speaker={subtitle?.speaker ?? null}
           frail={state.seenScenes.includes('a2-change')}
-          onNanClick={() => {
-            if (isSpeaking()) return;
-            const pool = state.seenScenes.includes('a2-change')
-              ? linesWithPrefix('hub.nine.a2.')
-              : linesWithPrefix('hub.nine.0');
-            say(any(pool));
+          onNanClick={() => openTalk('NINE')}
+          hasDog={state.seenScenes.includes('ash-join')}
+          hasIlias={state.seenScenes.includes('ilias-meet')}
+          onIliasClick={() => openTalk('ILIAS')}
+          nanHasNews={hasNewTopic(state, 'NINE')}
+          iliasHasNews={state.seenScenes.includes('ilias-meet') && hasNewTopic(state, 'ILIAS')}
+          onDogClick={() => {
+            sfx(pick('dog-yip', 'dog-pant', 'dog-sniff'), 0.5);
+            if (state.seenScenes.includes('ilias-meet') && !isSpeaking() && Math.random() < 0.25) say('ilias.bark.02');
           }}
         />
+        {talk && (
+          <TalkPanel
+            talk={talk}
+            state={state}
+            seenScenes={state.seenScenes}
+            onTopic={runTopic}
+            onChoice={chooseAnswer}
+            onClose={closeTalk}
+          />
+        )}
+        </div>
         <div className="columns">
           <section className="panel">
             <h2>Expeditions</h2>
@@ -754,7 +837,13 @@ function ExpeditionView({
           : 'walk';
   return (
     <>
-    <CombatStage ref={stageRef} zoneId={exp.zoneId} starLevel={starLevel(state.corruption)} mode={mode} />
+    <CombatStage
+      ref={stageRef}
+      zoneId={exp.zoneId}
+      starLevel={starLevel(state.corruption)}
+      mode={mode}
+      hasDog={state.seenScenes.includes('ash-join')}
+    />
     <div className="columns">
       <section className="panel">
         <h2>
@@ -1023,6 +1112,55 @@ function StatsBlock({ state, perkIds }: { state: GameState; perkIds: string[] })
           <div key={p} className={`stat-bonus ${p}`}>
             {PATH_NAME[p]} {counts[p] >= 3 ? 'III' : 'II'}: {PATH_BONUS_TEXT[p][counts[p] >= 3 ? 1 : 0]}
           </div>
+        ))}
+    </div>
+  );
+}
+
+interface Talk {
+  speaker: Topic['speaker'];
+  phase: 'menu' | 'speaking' | 'choice';
+  topic?: Topic;
+}
+
+/** Conversation menu for Nan or Ilias: topics unlock with the story; unheard ones are marked. */
+function TalkPanel({
+  talk,
+  state,
+  seenScenes,
+  onTopic,
+  onChoice,
+  onClose,
+}: {
+  talk: Talk;
+  state: GameState;
+  seenScenes: string[];
+  onTopic: (t: Topic) => void;
+  onChoice: (t: Topic, c: TopicChoice) => void;
+  onClose: () => void;
+}) {
+  const topics = openTopics(state, talk.speaker);
+  return (
+    <div className={`talk talk-${talk.speaker.toLowerCase()}`}>
+      <div className="talk-head">
+        <strong>{displayName(talk.speaker, seenScenes)}</strong>
+        <button className="link" onClick={onClose}>
+          Leave
+        </button>
+      </div>
+      {talk.phase === 'menu' &&
+        topics.map((t) => (
+          <button key={t.id} className="talk-topic" onClick={() => onTopic(t)}>
+            {!state.heardTopics.includes(t.id) && <span className="talk-new">●</span>}
+            {t.prompt}
+          </button>
+        ))}
+      {talk.phase === 'speaking' && <div className="muted talk-wait">…</div>}
+      {talk.phase === 'choice' &&
+        talk.topic?.choice?.map((c) => (
+          <button key={c.id} className="talk-topic talk-answer" onClick={() => onChoice(talk.topic!, c)}>
+            {c.label}
+          </button>
         ))}
     </div>
   );

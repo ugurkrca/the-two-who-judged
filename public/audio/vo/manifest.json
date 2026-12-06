@@ -1174,5 +1174,93 @@
     "text": "The city's afraid again. They keep asking me if you're coming back. I say yes. Always yes.",
     "cost": 40,
     "generatedAt": "2026-12-06T16:03:16.182Z"
+  },
+  "ask.nan-tale.mp3": {
+    "id": "ask.nan-tale",
+    "speaker": "AREN",
+    "hash": "c2512ab644f11520",
+    "text": "Tell me the tale again.",
+    "cost": 10,
+    "generatedAt": "2026-12-06T16:28:01.421Z"
+  },
+  "ask.nan-envoy.mp3": {
+    "id": "ask.nan-envoy",
+    "speaker": "AREN",
+    "hash": "df97fad1b4ed3814",
+    "text": "What do you think of the Envoy?",
+    "cost": 14,
+    "generatedAt": "2026-12-06T16:28:01.513Z"
+  },
+  "ask.nan-parents.mp3": {
+    "id": "ask.nan-parents",
+    "speaker": "AREN",
+    "hash": "ad04f9653ee55f33",
+    "text": "Who were my parents?",
+    "cost": 9,
+    "generatedAt": "2026-12-06T16:28:01.553Z"
+  },
+  "ask.nan-star.mp3": {
+    "id": "ask.nan-star",
+    "speaker": "AREN",
+    "hash": "60c77afc36728358",
+    "text": "Why do you watch the star?",
+    "cost": 11,
+    "generatedAt": "2026-12-06T16:28:02.294Z"
+  },
+  "ask.nan-cult.mp3": {
+    "id": "ask.nan-cult",
+    "speaker": "AREN",
+    "hash": "30cf0250d7a4ca1e",
+    "text": "The cultists said strange things.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T16:28:02.478Z"
+  },
+  "ask.nan-ash.mp3": {
+    "id": "ask.nan-ash",
+    "speaker": "AREN",
+    "hash": "402681006490e89c",
+    "text": "About Ash.",
+    "cost": 4,
+    "generatedAt": "2026-12-06T16:28:02.506Z"
+  },
+  "ask.ilias-temple.mp3": {
+    "id": "ask.ilias-temple",
+    "speaker": "AREN",
+    "hash": "dae0047c1bc217d4",
+    "text": "Any news from the temple?",
+    "cost": 11,
+    "generatedAt": "2026-12-06T16:28:03.131Z"
+  },
+  "ask.nan-sick.mp3": {
+    "id": "ask.nan-sick",
+    "speaker": "AREN",
+    "hash": "e808af59e859e843",
+    "text": "Are you sick, Nan?",
+    "cost": 8,
+    "generatedAt": "2026-12-06T16:28:03.290Z"
+  },
+  "ask.nan-well.mp3": {
+    "id": "ask.nan-well",
+    "speaker": "AREN",
+    "hash": "d53343966d17470d",
+    "text": "I went down into the Well.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T16:28:03.324Z"
+  },
+  "ask.ilias-train.mp3": {
+    "id": "ask.ilias-train",
+    "speaker": "AREN",
+    "hash": "b9a3cc023a7fb59f",
+    "text": "You keep watching me train.",
+    "cost": 12,
+    "generatedAt": "2026-12-06T16:28:05.195Z"
+  },
+  "ask.ilias-gods.mp3": {
+    "id": "ask.ilias-gods",
+    "speaker": "AREN",
+    "hash": "89d6028a084a4957",
+    "text": "Do you think the gods will come back?",
+    "cost": 16,
+    "generatedAt": "2026-12-06T16:28:05.199Z"
   }
 }

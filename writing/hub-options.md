@@ -153,3 +153,21 @@ Aren's answer (choice; affects nothing yet, remembered for the endings):
 - Expeditions: trots beside Aren between stages, barks at the first enemy, whines when Aren is badly hurt.
 - Now and then he brings something back from the city's edge: a little Essence, at most once per return.
 - Story: dogs do not trust the light. Ash is calm in the Well.
+
+---
+
+## 7. Aren's questions (spoken when a topic is chosen)
+
+These are the menu prompts, voiced by Aren. Untick or edit any you want changed.
+
+- [x] `ask.nan-tale` AREN: Tell me the tale again.
+- [x] `ask.nan-envoy` AREN: What do you think of the Envoy?
+- [x] `ask.nan-parents` AREN: Who were my parents?
+- [x] `ask.nan-cult` AREN: The cultists said strange things.
+- [x] `ask.nan-star` AREN: Why do you watch the star?
+- [x] `ask.nan-ash` AREN: About Ash.
+- [x] `ask.nan-well` AREN: I went down into the Well.
+- [x] `ask.nan-sick` AREN: Are you sick, Nan?
+- [x] `ask.ilias-temple` AREN: Any news from the temple?
+- [x] `ask.ilias-gods` AREN: Do you think the gods will come back?
+- [x] `ask.ilias-train` AREN: You keep watching me train.

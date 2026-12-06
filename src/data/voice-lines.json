@@ -902,5 +902,71 @@
     "speaker": "ILIAS",
     "text": "Your friend. The light. He looked at me today. I didn't like how.",
     "tts": "Your friend. The light. He looked at me today. I didn't like how."
+  },
+  {
+    "id": "ask.nan-tale",
+    "speaker": "AREN",
+    "text": "Tell me the tale again.",
+    "tts": "Tell me the tale again."
+  },
+  {
+    "id": "ask.nan-envoy",
+    "speaker": "AREN",
+    "text": "What do you think of the Envoy?",
+    "tts": "What do you think of the Envoy?"
+  },
+  {
+    "id": "ask.nan-parents",
+    "speaker": "AREN",
+    "text": "Who were my parents?",
+    "tts": "Who were my parents?"
+  },
+  {
+    "id": "ask.nan-cult",
+    "speaker": "AREN",
+    "text": "The cultists said strange things.",
+    "tts": "The cultists said strange things."
+  },
+  {
+    "id": "ask.nan-star",
+    "speaker": "AREN",
+    "text": "Why do you watch the star?",
+    "tts": "Why do you watch the star?"
+  },
+  {
+    "id": "ask.nan-ash",
+    "speaker": "AREN",
+    "text": "About Ash.",
+    "tts": "About Ash."
+  },
+  {
+    "id": "ask.nan-well",
+    "speaker": "AREN",
+    "text": "I went down into the Well.",
+    "tts": "I went down into the Well."
+  },
+  {
+    "id": "ask.nan-sick",
+    "speaker": "AREN",
+    "text": "Are you sick, Nan?",
+    "tts": "Are you sick, Nan?"
+  },
+  {
+    "id": "ask.ilias-temple",
+    "speaker": "AREN",
+    "text": "Any news from the temple?",
+    "tts": "Any news from the temple?"
+  },
+  {
+    "id": "ask.ilias-gods",
+    "speaker": "AREN",
+    "text": "Do you think the gods will come back?",
+    "tts": "Do you think the gods will come back?"
+  },
+  {
+    "id": "ask.ilias-train",
+    "speaker": "AREN",
+    "text": "You keep watching me train.",
+    "tts": "You keep watching me train."
   }
 ]

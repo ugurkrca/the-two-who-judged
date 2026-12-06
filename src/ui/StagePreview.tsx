@@ -38,6 +38,8 @@ const SCENE_SHOTS: [string, string][] = [
   ['a2-catastrophe', 'cat.break.01'],
   ['a2-catastrophe', 'cat.nine.03'],
   ['a2-catastrophe', 'cat.vael.04'],
+  ['ash-join', 'ash.join.a.02'],
+  ['ilias-meet', 'ilias.meet.a.01'],
 ];
 
 export function ScenePreview() {

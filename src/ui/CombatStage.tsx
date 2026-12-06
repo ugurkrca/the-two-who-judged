@@ -7,11 +7,11 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { BlurFilter, Container, Graphics, Text, type Application } from 'pixi.js';
 import { GlowFilter } from 'pixi-filters';
 import { getEnemy } from '../sim/content';
-import { ENEMY_TONE, HERO_COLORS, drawEnemy, drawHero, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
+import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
-export const STAGE_W = 960;
-export const STAGE_H = 260;
+export const STAGE_W = 1100;
+export const STAGE_H = 240;
 const GROUND_Y = STAGE_H - 34;
 const HERO_X = STAGE_W * 0.26;
 
@@ -161,9 +161,13 @@ interface Props {
   zoneId: string;
   starLevel: number;
   mode: StageMode;
+  /** Ash runs along once he has joined. */
+  hasDog?: boolean;
 }
 
-export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStage({ zoneId, starLevel, mode }, ref) {
+export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStage({ zoneId, starLevel, mode, hasDog = false }, ref) {
+  const dogRef = useRef(hasDog);
+  dogRef.current = hasDog;
   const host = useRef<HTMLDivElement>(null);
   const modeRef = useRef(mode);
   modeRef.current = mode;
@@ -282,6 +286,14 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       const rimFilter = (strength = 1.4) =>
         new GlowFilter({ distance: 6, outerStrength: strength, innerStrength: 0, color: theme.rim, alpha: 0.55, quality: 0.2 });
       hero.root.filters = [rimFilter()];
+      // Ash trots behind Aren
+      const dog = drawDog();
+      dog.lying.visible = false;
+      dog.standing.visible = true;
+      dog.root.scale.x = -1;
+      dog.root.position.set(HERO_X - 52, GROUND_Y);
+      dog.root.filters = [rimFilter(1.1)];
+      actors.addChild(dog.root);
       actors.addChild(hero.root);
       let heroDown = false;
 
@@ -636,6 +648,13 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             l.c.x -= l.speed * dt;
             if (l.c.x <= -STAGE_W) l.c.x += STAGE_W;
           }
+        }
+        dog.root.visible = dogRef.current;
+        if (dogRef.current) {
+          const walking = m === 'walk';
+          dog.standing.y = walking ? -Math.abs(Math.sin(time / 120)) * 3 : 0;
+          dog.tails.forEach((t) => (t.rotation = Math.sin(time / (walking ? 110 : 260)) * 0.3));
+          dog.head.y = -26 + (m === 'fight' ? 2 : 0);
         }
         // hero idle / walk bob, cloak sway
         if (!heroDown) {

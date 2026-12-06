@@ -334,3 +334,85 @@ export function releaseApp(lease: Lease): void {
   app.canvas.remove();
   pool.push(app);
 }
+
+// ---------- companions ----------
+
+export const DOG_TONE = 0x3a3c42;
+
+/** Ash, the grey stray. Two poses: lying by the fire, or standing (alert or trotting). */
+export function drawDog(): { root: Container; lying: Container; standing: Container; tails: Graphics[]; head: Graphics } {
+  const root = new Container();
+
+  const lying = new Container();
+  const lyingTail = new Graphics().moveTo(0, 0).quadraticCurveTo(10, -2, 14, -8).stroke({ width: 3, color: DOG_TONE, cap: 'round' });
+  lyingTail.position.set(16, -6);
+  lying.addChild(
+    lyingTail,
+    new Graphics()
+      .ellipse(0, -6, 18, 6.5)
+      .fill(DOG_TONE)
+      .circle(-17, -9, 5.5)
+      .fill(DOG_TONE)
+      .poly([-21, -9, -29, -6, -21, -5])
+      .fill(DOG_TONE)
+      .poly([-15, -14, -13, -20, -11, -13])
+      .fill(DOG_TONE)
+      .rect(-22, -2, 10, 3)
+      .fill(DOG_TONE),
+  );
+
+  const standing = new Container();
+  const standTail = new Graphics().moveTo(0, 0).quadraticCurveTo(8, -6, 12, -16).stroke({ width: 3, color: DOG_TONE, cap: 'round' });
+  standTail.position.set(15, -20);
+  const head = new Graphics()
+    .circle(0, 0, 5.5)
+    .fill(DOG_TONE)
+    .poly([-4, 0, -13, 3, -4, 4])
+    .fill(DOG_TONE)
+    .poly([1, -4, 3, -11, 5, -3])
+    .fill(DOG_TONE);
+  head.position.set(-17, -26);
+  standing.addChild(
+    standTail,
+    new Graphics()
+      .ellipse(0, -18, 17, 7)
+      .fill(DOG_TONE)
+      .poly([-16, -20, -14, -28, -9, -22])
+      .fill(DOG_TONE)
+      .rect(-13, -14, 3, 14)
+      .fill(DOG_TONE)
+      .rect(-6, -14, 3, 14)
+      .fill(DOG_TONE)
+      .rect(6, -14, 3, 14)
+      .fill(DOG_TONE)
+      .rect(12, -14, 3, 14)
+      .fill(DOG_TONE),
+    head,
+  );
+  standing.visible = false;
+  root.addChild(lying, standing);
+  return { root, lying, standing, tails: [lyingTail, standTail], head };
+}
+
+/** Ilias, the temple apprentice, with his broom. */
+export function drawIlias(): Container {
+  const c = new Container();
+  const tone = 0x1c1e24;
+  c.addChild(
+    new Graphics()
+      .moveTo(12, 0)
+      .lineTo(16, -52)
+      .stroke({ width: 2, color: 0x2a2218 })
+      .poly([8, 0, 18, 0, 14, -10])
+      .fill(0x3a2e20)
+      .rect(-5, -20, 4, 20)
+      .fill(tone)
+      .rect(1, -20, 4, 20)
+      .fill(tone)
+      .poly([-8, -46, 8, -46, 9, -18, -9, -18])
+      .fill(tone)
+      .circle(0, -53, 7)
+      .fill(tone),
+  );
+  return c;
+}

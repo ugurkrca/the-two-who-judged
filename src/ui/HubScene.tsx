@@ -3,11 +3,11 @@
 
 import { useEffect, useRef } from 'react';
 import { BlurFilter, Container, Graphics, type Application } from 'pixi.js';
-import { INK, drawHero, drawNan, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
+import { INK, drawDog, drawHero, drawIlias, drawNan, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
-const W = 720;
-const H = 240;
+const W = 1100;
+const H = 230;
 const GROUND_Y = H - 30;
 const FIRE_X = W * 0.5;
 const NAN_X = FIRE_X + 58;
@@ -22,12 +22,32 @@ interface Props {
   /** Act 2: Nan is ill. */
   frail: boolean;
   onNanClick: () => void;
+  /** Ash has joined. */
+  hasDog?: boolean;
+  /** Ilias has been met. */
+  hasIlias?: boolean;
+  onDogClick?: () => void;
+  onIliasClick?: () => void;
+  /** Show a speech balloon over Nan / Ilias when they have something new to say. */
+  nanHasNews?: boolean;
+  iliasHasNews?: boolean;
 }
 
-export function HubScene({ starLevel, speaker, frail, onNanClick }: Props) {
+export function HubScene({
+  starLevel,
+  speaker,
+  frail,
+  onNanClick,
+  hasDog = false,
+  hasIlias = false,
+  onDogClick,
+  onIliasClick,
+  nanHasNews = false,
+  iliasHasNews = false,
+}: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const live = useRef({ starLevel, speaker, frail, onNanClick });
-  live.current = { starLevel, speaker, frail, onNanClick };
+  const live = useRef({ starLevel, speaker, frail, onNanClick, hasDog, hasIlias, onDogClick, onIliasClick, nanHasNews, iliasHasNews });
+  live.current = { starLevel, speaker, frail, onNanClick, hasDog, hasIlias, onDogClick, onIliasClick, nanHasNews, iliasHasNews };
 
   useEffect(() => {
     let alive = true;
@@ -57,7 +77,7 @@ export function HubScene({ starLevel, speaker, frail, onNanClick }: Props) {
       world.addChild(sky);
 
       const stars: Graphics[] = [];
-      for (let i = 0; i < 70; i++) {
+      for (let i = 0; i < 110; i++) {
         const g = new Graphics().circle(0, 0, rnd() < 0.15 ? 1.2 : 0.7).fill(0xdfe6ff);
         g.position.set(rnd() * W, rnd() * GROUND_Y * 0.6);
         g.alpha = 0.3 + rnd() * 0.5;
@@ -85,9 +105,9 @@ export function HubScene({ starLevel, speaker, frail, onNanClick }: Props) {
       }
       world.addChild(far);
       const windows: Graphics[] = [];
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 14; i++) {
         const w = new Graphics().rect(0, 0, 3, 4).fill(0xffb35c);
-        w.position.set(310 + rnd() * 380, GROUND_Y - 40 - rnd() * 40);
+        w.position.set(310 + rnd() * (W - 340), GROUND_Y - 40 - rnd() * 40);
         world.addChild(w);
         windows.push(w);
       }
@@ -145,6 +165,61 @@ export function HubScene({ starLevel, speaker, frail, onNanClick }: Props) {
       nan.root.cursor = 'pointer';
       nan.root.hitArea = { contains: (x: number, y: number) => x > -34 && x < 34 && y > -64 && y < 4 };
       nan.root.on('pointertap', () => live.current.onNanClick());
+
+      // Ash lies between Aren and the fire
+      const dog = drawDog();
+      dog.root.position.set(FIRE_X - 30, GROUND_Y);
+      dog.root.scale.x = -1; // facing the fire
+      dog.root.eventMode = 'static';
+      dog.root.cursor = 'pointer';
+      dog.root.hitArea = { contains: (x: number, y: number) => x > -34 && x < 34 && y > -34 && y < 4 };
+      dog.root.on('pointertap', () => {
+        wagBoost = 1;
+        live.current.onDogClick?.();
+      });
+      world.addChild(dog.root);
+      let wagBoost = 0;
+
+      // Ilias by the olive tree, broom in hand
+      const ilias = drawIlias();
+      ilias.position.set(W * 0.3, GROUND_Y);
+      const iliasGlow = new Graphics().ellipse(W * 0.3, GROUND_Y - 30, 26, 36).fill({ color: 0xc8d4e0, alpha: 0.35 });
+      iliasGlow.filters = [new BlurFilter({ strength: 12 })];
+      iliasGlow.alpha = 0;
+      ilias.eventMode = 'static';
+      ilias.cursor = 'pointer';
+      ilias.hitArea = { contains: (x: number, y: number) => x > -16 && x < 22 && y > -64 && y < 4 };
+      ilias.on('pointertap', () => live.current.onIliasClick?.());
+      world.addChild(iliasGlow, ilias);
+
+      // speech balloons over characters with something new to say
+      const balloon = (onTap: () => void) => {
+        const b = new Container();
+        b.addChild(
+          new Graphics()
+            .roundRect(-14, -12, 28, 20, 8)
+            .fill({ color: 0xf2e8d4, alpha: 0.95 })
+            .poly([-4, 7, 4, 7, -2, 14])
+            .fill({ color: 0xf2e8d4, alpha: 0.95 }),
+          new Graphics().circle(-6, -2, 2).fill(0x3a3026).circle(0, -2, 2).fill(0x3a3026).circle(6, -2, 2).fill(0x3a3026),
+        );
+        b.eventMode = 'static';
+        b.cursor = 'pointer';
+        b.on('pointertap', onTap);
+        b.visible = false;
+        world.addChild(b);
+        return b;
+      };
+      const nanBalloon = balloon(() => live.current.onNanClick());
+      nanBalloon.position.set(NAN_X - 6, GROUND_Y - 80);
+      const iliasBalloon = balloon(() => live.current.onIliasClick?.());
+      iliasBalloon.position.set(W * 0.3, GROUND_Y - 84);
+
+      // a soft highlight when the pointer is over someone you can talk to
+      let hoverNan = false;
+      let hoverIlias = false;
+      nan.root.on('pointerover', () => (hoverNan = true)).on('pointerout', () => (hoverNan = false));
+      ilias.on('pointerover', () => (hoverIlias = true)).on('pointerout', () => (hoverIlias = false));
 
       // the fire
       const fireGlow = new Graphics().circle(FIRE_X, GROUND_Y - 10, 48).fill({ color: 0xff8a30, alpha: 0.45 });
@@ -211,12 +286,34 @@ export function HubScene({ starLevel, speaker, frail, onNanClick }: Props) {
 
         // Nan rocks slowly; when ill she coughs now and then
         nanLevel = lerp(nanLevel, speaker === 'NINE' ? 1 : 0, Math.min(1, dt / 200));
-        nanGlow.alpha = nanLevel;
+        nanGlow.alpha = Math.max(nanLevel, hoverNan ? 0.5 : 0);
+        nanBalloon.visible = live.current.nanHasNews && speaker !== 'NINE';
+        nanBalloon.y = GROUND_Y - 80 - Math.abs(Math.sin(time / 500)) * 4;
         const rock = Math.sin(time / 1100) * 0.03;
         const cough = frail && time % 7000 < 600 ? Math.sin(time / 40) * 0.05 : 0;
         nan.root.rotation = rock + cough;
         nan.root.y = GROUND_Y + (frail ? 3 : 0);
         nan.head.y = speaker === 'NINE' ? Math.sin(time / 160) * 0.8 : 0;
+
+        // Ash: lies by the fire and wags; stands and growls when the Envoy is near
+        dog.root.visible = live.current.hasDog;
+        const alarmed = speaker === 'VAEL';
+        dog.lying.visible = !alarmed;
+        dog.standing.visible = alarmed;
+        wagBoost = Math.max(0, wagBoost - dt / 1500);
+        const wag = Math.sin(time / (alarmed ? 400 : 140 - wagBoost * 60)) * (alarmed ? 0.05 : 0.25 + wagBoost * 0.3);
+        dog.tails.forEach((t) => (t.rotation = wag));
+        dog.standing.x = alarmed ? Math.sin(time / 30) * 0.6 : 0;
+        dog.head.y = -26 + (alarmed ? 3 : 0);
+        dog.lying.y = Math.sin(time / 900) * 0.4;
+
+        // Ilias, lit when he speaks
+        ilias.visible = live.current.hasIlias;
+        iliasGlow.visible = live.current.hasIlias;
+        iliasGlow.alpha = lerp(iliasGlow.alpha, speaker === 'ILIAS' ? 1 : hoverIlias ? 0.6 : 0, Math.min(1, dt / 200));
+        iliasBalloon.visible = live.current.hasIlias && live.current.iliasHasNews && speaker !== 'ILIAS';
+        iliasBalloon.y = GROUND_Y - 84 - Math.abs(Math.sin(time / 500 + 1)) * 4;
+        ilias.y = GROUND_Y - Math.sin(time / 800) * 0.6;
 
         // Vael appears as light while he speaks
         vaelLevel = lerp(vaelLevel, speaker === 'VAEL' ? 1 : 0, Math.min(1, dt / 500));

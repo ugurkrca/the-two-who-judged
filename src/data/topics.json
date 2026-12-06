@@ -1,0 +1,150 @@
+[
+  {
+    "id": "nan-tale",
+    "speaker": "NINE",
+    "prompt": "Tell me the tale again.",
+    "lines": [
+      "nan.tale.b.01",
+      "nan.tale.b.02"
+    ],
+    "ask": "ask.nan-tale"
+  },
+  {
+    "id": "nan-envoy",
+    "speaker": "NINE",
+    "prompt": "What do you think of the Envoy?",
+    "unlock": {
+      "scene": "a1-light"
+    },
+    "lines": [
+      "nan.envoy.02"
+    ],
+    "choice": [
+      {
+        "id": "doubt",
+        "label": "\"I don't know what he is. That's what scares me.\"",
+        "lines": [
+          "nan.envoy.doubt",
+          "nan.envoy.doubt.reply"
+        ],
+        "corruption": -2
+      },
+      {
+        "id": "silent",
+        "label": "(Say nothing.)",
+        "lines": [],
+        "corruption": 1
+      }
+    ],
+    "ask": "ask.nan-envoy"
+  },
+  {
+    "id": "nan-parents",
+    "speaker": "NINE",
+    "prompt": "Who were my parents?",
+    "unlock": {
+      "scene": "a1-home"
+    },
+    "lines": [
+      "nan.parents.01"
+    ],
+    "ask": "ask.nan-parents"
+  },
+  {
+    "id": "nan-cult",
+    "speaker": "NINE",
+    "prompt": "The cultists said strange things.",
+    "unlock": {
+      "scene": "a1-cult"
+    },
+    "lines": [
+      "nan.cult.01"
+    ],
+    "ask": "ask.nan-cult"
+  },
+  {
+    "id": "nan-star",
+    "speaker": "NINE",
+    "prompt": "Why do you watch the star?",
+    "unlock": {
+      "starLevel": 1
+    },
+    "lines": [
+      "nan.star.03"
+    ],
+    "ask": "ask.nan-star"
+  },
+  {
+    "id": "nan-ash",
+    "speaker": "NINE",
+    "prompt": "About Ash.",
+    "unlock": {
+      "scene": "ash-join"
+    },
+    "lines": [
+      "nan.ash.03"
+    ],
+    "ask": "ask.nan-ash"
+  },
+  {
+    "id": "nan-well",
+    "speaker": "NINE",
+    "prompt": "I went down into the Well.",
+    "unlock": {
+      "scene": "a2-haros"
+    },
+    "lines": [
+      "nan.well.02"
+    ],
+    "ask": "ask.nan-well"
+  },
+  {
+    "id": "nan-sick",
+    "speaker": "NINE",
+    "prompt": "Are you sick, Nan?",
+    "unlock": {
+      "scene": "a2-change"
+    },
+    "lines": [
+      "nan.sick.02"
+    ],
+    "ask": "ask.nan-sick"
+  },
+  {
+    "id": "ilias-temple",
+    "speaker": "ILIAS",
+    "prompt": "Any news from the temple?",
+    "unlock": {
+      "scene": "ilias-meet"
+    },
+    "lines": [
+      "ilias.temple.01"
+    ],
+    "ask": "ask.ilias-temple"
+  },
+  {
+    "id": "ilias-gods",
+    "speaker": "ILIAS",
+    "prompt": "Do you think the gods will come back?",
+    "unlock": {
+      "scene": "ilias-meet"
+    },
+    "lines": [
+      "ilias.gods.02"
+    ],
+    "ask": "ask.ilias-gods"
+  },
+  {
+    "id": "ilias-train",
+    "speaker": "ILIAS",
+    "prompt": "You keep watching me train.",
+    "unlock": {
+      "scene": "ilias-meet"
+    },
+    "lines": [
+      "ilias.train.02",
+      "ilias.train.later"
+    ],
+    "ask": "ask.ilias-train"
+  }
+]

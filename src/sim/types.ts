@@ -133,6 +133,10 @@ export interface GameState {
   seenScenes: string[];
   /** The active ability Aren takes on expeditions. */
   ability: AbilityId;
+  /** Hub conversation topics already heard. */
+  heardTopics: string[];
+  /** Answers Aren gave in conversations, by topic id. */
+  choices: Record<string, string>;
 }
 
 export type ExpeditionStatus = 'ready' | 'choosing' | 'won' | 'lost';
