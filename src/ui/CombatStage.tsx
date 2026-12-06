@@ -10,6 +10,7 @@ import { GlowFilter } from 'pixi-filters';
 import { getEnemy } from '../sim/content';
 import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawHesper, drawPerson, drawVael, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
+import { HeroAnimator, loadAren } from './heroSprite';
 
 export const STAGE_W = 1100;
 export const STAGE_H = 240;
@@ -527,6 +528,22 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       actors.addChild(hero.root);
       let heroDown = false;
 
+      // Aren's animated silhouette replaces the drawn figure once its sheets load
+      let anim: HeroAnimator | null = null;
+      let slashTurn = 0;
+      const restingAnim = () => (modeRef.current === 'walk' ? 'walk' : modeRef.current === 'rest' ? 'kneel' : 'idle');
+      void loadAren().then((sheets) => {
+        if (!alive || hero.root.destroyed) return;
+        anim = new HeroAnimator(sheets, tone ?? HERO_COLORS.body, restingAnim);
+        for (const c of hero.root.children) if (c !== eyes && c !== eyesGlow) c.visible = false;
+        // the rendered head sits a little lower than the drawn one
+        eyes.y = eyesGlow.y = 8;
+        hero.root.addChildAt(anim.sprite, 0);
+        if (heroDown) anim.play('death', { hold: true, ms: 1 });
+        else anim.rest();
+      });
+      let lastMode = modeRef.current;
+
       interface EnemyActor {
         id: string;
         c: Container;
@@ -712,6 +729,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         riposte(damage) {
           const t = target();
           if (!t || heroDown) return;
+          anim?.play('slash', { ms: 320 });
           // a short backhanded cut, quicker than a strike
           const fromX = hero.root.x;
           tween(180, (k) => {
@@ -785,6 +803,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         },
         heroStrike(crit, damage, marks) {
           if (heroDown) return;
+          anim?.play(slashTurn++ % 2 ? 'slash2' : 'slash', { ms: crit ? 520 : 440 });
           const tm = target();
           if (tm && marks > 0) setTimeout(() => drawMarks(tm.marks, Math.min(8, marks)), 90);
           const t = target();
@@ -831,6 +850,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           }, 90);
         },
         enemyStrike(damage, absorbed, burden, blocked) {
+          if (!heroDown && anim) {
+            if (blocked) anim.play('block', { ms: 380 });
+            else if (damage > 0) anim.play('impact', { ms: 360 });
+          }
           const t = target();
           if (!t) return;
           burdenShown = burden;
@@ -952,6 +975,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           }
         },
         ability(id, damage) {
+          if (!heroDown) anim?.play(id === 'shield-bash' ? 'block' : 'slash2', { ms: 480 });
           // Every ability opens with Aren gathering himself: a flash in its colour.
           const color = id === 'dawn-spear' ? 0xffe6a0 : id === 'shoulder-chains' ? 0xd07a4a : id === 'desperate-plea' ? 0xfff0c8 : 0xffffff;
           const ring = new Graphics().circle(0, 0, 30).stroke({ width: 3, color });
@@ -1060,11 +1084,17 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           heroDown = true;
           hitStop(250);
           punch(hero.root.x, GROUND_Y - 40, 0.1);
-          tween(900, (k) => {
-            hero.root.rotation = -1.45 * easeOut(k);
-            hero.root.y = GROUND_Y - 4 * Math.sin(k * Math.PI);
-            hero.root.alpha = 1 - 0.4 * k;
-          });
+          if (anim) {
+            // he falls to his knees, then to the ground
+            anim.play('death', { hold: true, ms: 1500 });
+            tween(1500, (k) => (hero.root.alpha = 1 - 0.3 * k));
+          } else {
+            tween(900, (k) => {
+              hero.root.rotation = -1.45 * easeOut(k);
+              hero.root.y = GROUND_Y - 4 * Math.sin(k * Math.PI);
+              hero.root.alpha = 1 - 0.4 * k;
+            });
+          }
           shake = Math.max(shake, 6);
         },
       };
@@ -1076,6 +1106,11 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         freeze = Math.max(0, freeze - realDt);
         time += dt;
         const m = modeRef.current;
+        // walking, fighting and resting each have their own resting animation
+        if (m !== lastMode) {
+          lastMode = m;
+          if (anim && !heroDown) anim.rest();
+        }
 
         for (const w of weatherBits) {
           w.g.x += w.vx * dt;

@@ -79,11 +79,13 @@ export function ScenePreview() {
 }
 
 export function StagePreview() {
+  // ?stagePreview&zone=<id> shows just that zone's strip
+  const zoneOnly = new URLSearchParams(location.search).get('zone');
   return (
     <div className="app">
-      <HubScene starLevel={1} speaker="NINE" frail={false} onNanClick={() => {}} />
-      <HubScene starLevel={3} speaker="VAEL" frail onNanClick={() => {}} />
-      {SETUPS.filter(([z]) => !new URLSearchParams(location.search).get('zone') || new URLSearchParams(location.search).get('zone') === z).map(([zone, enemies, star]) => (
+      {!zoneOnly && <HubScene starLevel={1} speaker="NINE" frail={false} onNanClick={() => {}} />}
+      {!zoneOnly && <HubScene starLevel={3} speaker="VAEL" frail onNanClick={() => {}} />}
+      {SETUPS.filter(([z]) => !zoneOnly || zoneOnly === z).map(([zone, enemies, star]) => (
         <One key={zone} zone={zone} enemies={enemies} star={star} />
       ))}
     </div>

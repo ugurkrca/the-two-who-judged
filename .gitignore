@@ -4,3 +4,6 @@ dist
 .DS_Store
 .env
 .env.*
+
+# Mixamo source files: their licence does not allow redistributing them
+art/mixamo/
