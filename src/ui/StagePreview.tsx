@@ -54,6 +54,13 @@ const SCENE_SHOTS: [string, string][] = [
   ['a4-end', 'a4.end.vael.02'],
   ['f5-hesper', 'f5.hesper.02'],
   ['h5-chains', 'h5.chains.01'],
+  ['f5-haros', '#0'],
+  ['f5-haros', 'f5.haros.01'],
+  ['f5-end', 'f5.gate.01'],
+  ['f5-end', 'f5.brennos.01'],
+  ['f5-end', '#6'],
+  ['f5-end', 'f5.epi.01'],
+  ['f5-end', '#13'],
 ];
 
 export function ScenePreview() {
@@ -63,7 +70,8 @@ export function ScenePreview() {
         const only = new URLSearchParams(location.search).get('only');
         if (only && !only.split(',').includes(String(i))) return null;
         const scene = getScene(id)!;
-        const step = scene.steps.findIndex((st) => st.line === line);
+        // a line id, or '#n' for a step without a line
+        const step = line.startsWith('#') ? Number(line.slice(1)) : scene.steps.findIndex((st) => st.line === line);
         return <StoryBackdrop key={i} scene={scene} step={step} />;
       })}
     </div>

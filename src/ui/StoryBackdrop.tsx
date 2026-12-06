@@ -9,6 +9,7 @@ import {
   INK,
   drawDog,
   drawEnemy,
+  drawForge,
   drawHarosChained,
   drawHero,
   drawIlias,
@@ -393,6 +394,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
   },
 
   ...sealScenes(),
+  ...fallenScenes(),
 
   'a1-end'({ world }) {
     sky(world, 0x2a2a3a, 0xe0a070);
@@ -786,6 +788,231 @@ function sealScenes(): Record<string, (ctx: Ctx) => Built> {
     'f5-hesper': (ctx) => seal(ctx, 'gate'),
     'f5-end': (ctx) => seal(ctx, 'gate'),
   };
+}
+
+/** The fallen ending: Haros's last chain, then what comes after the gate. */
+function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
+  /** Cross-fades between phase containers as the scene moves on. */
+  const phased = (world: Container, n: number) => {
+    const phases = Array.from({ length: n }, () => new Container());
+    phases.forEach((p, i) => {
+      p.alpha = i === 0 ? 1 : 0;
+      p.visible = i === 0;
+      world.addChild(p);
+    });
+    const show = (phase: number, dt: number) =>
+      phases.forEach((p, i) => {
+        p.alpha = approach(p.alpha, i === phase ? 1 : 0, dt, 700);
+        if (i !== phase && p.alpha < 0.02) p.alpha = 0;
+        p.visible = p.alpha > 0;
+      });
+    return { phases, show };
+  };
+  const phaseOf = (starts: number[], step: number) => {
+    let phase = 0;
+    starts.forEach((s, i) => {
+      if (s >= 0 && step >= s) phase = i;
+    });
+    return phase;
+  };
+  const gradient = (c: Container, top: number, bottom: number, h = H) => {
+    const g = new Graphics();
+    for (let i = 0; i < 30; i++) g.rect(0, (h * i) / 30, W, h / 30 + 1).fill(mixColor(top, bottom, (i / 29) ** 1.6));
+    c.addChild(g);
+  };
+  const kneeling = (color = INK) => {
+    const k = drawPerson('woman', color);
+    k.scale.set(1, 0.62);
+    return k;
+  };
+
+  const lastSeal = (ctx: Ctx): Built => {
+    const { world, at, burst } = ctx;
+    const { phases, show } = phased(world, 2);
+    const [stairs, depths] = phases;
+
+    // 1. the stairs of the Well: Theia on her knees, the Keepers scattered
+    gradient(stairs, 0x04040c, 0x30205a, GROUND_Y);
+    for (let i = 0; i < 5; i++) stairs.addChild(new Graphics().rect(W * 0.3 + i * 24, GROUND_Y - 22 - i * 16, 300 - i * 48, 22).fill(0x0e0a1a));
+    stairs.addChild(new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x06050c));
+    const fallen = [0.14, 0.24, 0.78].map((x, i) => {
+      const k = place(drawEnemy('cult', 0), W * x, GROUND_Y - 2);
+      k.rotation = i % 2 ? 1.5 : -1.5;
+      k.alpha = 0.8;
+      return k;
+    });
+    const theia = place(kneeling(), W * 0.56);
+    const arenTop = drawHero();
+    place(arenTop.root, W * 0.4);
+    arenTop.sword.rotation = 1.2;
+    // the light in his eyes now
+    const eyes = new Graphics().circle(3, -63, 1.4).fill(0xffe08a).circle(-1, -63, 1.2).fill(0xffe08a);
+    arenTop.root.addChild(eyes);
+    const vaelTop = place(drawVael(), W * 0.3);
+    stairs.addChild(...fallen, theia, arenTop.root, vaelTop);
+
+    // 2. the bottom of the Well: Haros in his last chain
+    depths.addChild(new Graphics().rect(0, 0, W, H).fill(0x07070a));
+    const rnd = seeded(9);
+    const bricks = new Graphics();
+    for (let y = 0; y < H; y += 14) for (let x = (y / 14) % 2 ? -20 : 0; x < W; x += 40) bricks.rect(x + 1, y + 1, 38, 12).fill(mixColor(0x09090c, 0x121014, rnd()));
+    depths.addChild(bricks);
+    const glow = new Graphics().ellipse(W * 0.55, GROUND_Y - 70, 80, 90).fill({ color: 0xffd890, alpha: 0.25 });
+    glow.filters = [new BlurFilter({ strength: 26 })];
+    depths.addChild(glow);
+    depths.addChild(new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x050507));
+    const haros = place(drawHarosChained(0x5a4a40), W * 0.6, GROUND_Y - 40);
+    const arenLow = drawHero();
+    place(arenLow.root, W * 0.3);
+    arenLow.root.addChild(eyes.clone());
+    arenLow.sword.visible = false;
+    depths.addChild(haros, arenLow.root);
+
+    const starts = [0, at('f5.haros.01') - 1];
+    const actors: Built['actors'] = { THEIA: theia, AREN: arenTop.root, VAEL: vaelTop, HAROS: haros };
+    return {
+      actors,
+      update: (time, dt, step) => {
+        const phase = phaseOf(starts, step);
+        show(phase, dt);
+        actors.AREN = phase === 0 ? arenTop.root : arenLow.root;
+        vaelTop.y = GROUND_Y - Math.sin(time / 800) * 3;
+        haros.y = GROUND_Y - 40 + Math.sin(time / 1500) * 1.5;
+        glow.alpha = 0.8 + Math.sin(time / 700) * 0.2;
+        if (phase === 1 && Math.random() < 0.04) burst(W * 0.55, GROUND_Y - 140, 1, 0x8a7a68, 0.02, 0.0002, 1.5);
+      },
+    };
+  };
+
+  const afterTheGate = (ctx: Ctx): Built => {
+    const { world, at, last, burst } = ctx;
+    const { phases, show } = phased(world, 5);
+    const [heavens, kneel, waiting, years, end] = phases;
+
+    // 1. beyond the gate: pale, endless, and empty thrones
+    gradient(heavens, 0xd8d4c8, 0x8a8478);
+    const gateRing = new Graphics().circle(W * 0.5, 60, 120).stroke({ width: 6, color: 0xf6f2e6, alpha: 0.5 });
+    gateRing.filters = [new BlurFilter({ strength: 3 })];
+    heavens.addChild(gateRing);
+    const floor = new Graphics().rect(W * 0.12, GROUND_Y - 6, W * 0.76, 12).fill({ color: 0xb8b2a4, alpha: 0.8 });
+    heavens.addChild(floor);
+    for (let i = 0; i < 7; i++) {
+      const x = W * 0.18 + i * W * 0.1;
+      const throne = new Graphics()
+        .rect(x - 12, GROUND_Y - 34 - (i === 3 ? 16 : 0), 24, 34 + (i === 3 ? 16 : 0))
+        .fill(0x9a9486)
+        .rect(x - 14, GROUND_Y - 16, 28, 6)
+        .fill(0x8a8476);
+      // one or two have crumbled
+      if (i === 1 || i === 5) throne.rotation = i === 1 ? -0.12 : 0.1;
+      heavens.addChild(throne);
+    }
+    const arenH = drawHero({ body: 0x2a2620, cloak: 0x2a2620, blade: 0x3a3630 });
+    place(arenH.root, W * 0.42, GROUND_Y - 6);
+    const vaelH = place(drawVael(), W * 0.56, GROUND_Y - 6);
+    heavens.addChild(arenH.root, vaelH);
+
+    // 2. Myrrhane kneels; one man does not
+    gradient(kneel, 0x1a0e12, 0x8a5a30, GROUND_Y);
+    for (let i = 0; i < 9; i++) kneel.addChild(new Graphics().rect(i * 90 - 10, GROUND_Y - 50 - (i % 3) * 18, 70, 70).fill(0x1a120e));
+    kneel.addChild(new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x0a0706));
+    const skyLights = new Graphics().circle(W * 0.42, 40, 6).fill(0xfff0c0).circle(W * 0.5, 34, 8).fill(0xfff6d8);
+    const skyGlow = new Graphics().ellipse(W * 0.46, 40, 90, 40).fill({ color: 0xffe0a0, alpha: 0.4 });
+    skyGlow.filters = [new BlurFilter({ strength: 20 })];
+    kneel.addChild(skyGlow, skyLights);
+    const crowd = new Container();
+    for (let row = 0; row < 2; row++) {
+      for (let i = 0; i < 9; i++) {
+        const k = kneeling(row ? 0x0c0908 : 0x120e0c);
+        k.position.set(W * 0.08 + i * 46 + row * 22, GROUND_Y - row * 6);
+        k.scale.set(0.9 - row * 0.15, 0.55 - row * 0.08);
+        crowd.addChild(k);
+      }
+    }
+    kneel.addChild(crowd);
+    const forge = drawForge();
+    forge.root.position.set(W * 0.8, GROUND_Y);
+    const smith = drawSmith();
+    place(smith.root, W * 0.86, GROUND_Y, true);
+    kneel.addChild(forge.root, smith.root);
+
+    // 3. at the top of the Well's stairs, a grey dog waits
+    gradient(waiting, 0x0a0c18, 0x5a3a4a, GROUND_Y);
+    starfield(waiting, 40, 77);
+    for (let i = 0; i < 5; i++) waiting.addChild(new Graphics().rect(W * 0.1 + i * 26, GROUND_Y - 70 + i * 14, W * 0.5 - i * 26, 14).fill(0x14101a));
+    waiting.addChild(new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x07060a));
+    const dog = drawDog();
+    place(dog.root, W * 0.3, GROUND_Y - 70, true);
+    dog.standing.visible = false;
+    dog.lying.visible = true;
+    const bowl = new Graphics().ellipse(W * 0.36, GROUND_Y - 72, 7, 3).fill(0x3a3028);
+    waiting.addChild(bowl, dog.root);
+
+    // 4. years later: Aren on a throne of the old temple, Ilias kneeling to learn
+    gradient(years, 0x0c0806, 0x3a2414);
+    const hall = new Graphics();
+    for (let i = 0; i < 6; i++) hall.rect(W * 0.1 + i * W * 0.16, 20, 16, GROUND_Y - 20).fill(0x1a120c);
+    years.addChild(hall, new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x080504));
+    const shaftY = new Graphics().poly([W * 0.48, 0, W * 0.56, 0, W * 0.62, GROUND_Y, W * 0.44, GROUND_Y]).fill({ color: 0xffe0a0, alpha: 0.18 });
+    shaftY.filters = [new BlurFilter({ strength: 14 })];
+    years.addChild(shaftY);
+    const throne = new Graphics().rect(W * 0.53 - 20, GROUND_Y - 70, 40, 70).fill(0x241810).rect(W * 0.53 - 26, GROUND_Y - 30, 52, 8).fill(0x2a1c12);
+    years.addChild(throne);
+    const arenY = drawHero();
+    place(arenY.root, W * 0.53, GROUND_Y - 22);
+    arenY.root.scale.set(1, 0.85);
+    arenY.sword.rotation = 1.5;
+    const eyesY = new Graphics().circle(3, -63, 1.6).fill(0xffe08a).circle(-1, -63, 1.4).fill(0xffe08a);
+    const eyesGlow = eyesY.clone();
+    eyesGlow.filters = [new BlurFilter({ strength: 3 })];
+    arenY.root.addChild(eyesGlow, eyesY);
+    const vaelGhost = place(drawVael(), W * 0.62, GROUND_Y - 20);
+    vaelGhost.alpha = 0.35;
+    const ilias = place(drawIlias(), W * 0.38, GROUND_Y);
+    ilias.scale.set(-1, 0.7);
+    const candles = new Graphics();
+    for (const x of [0.44, 0.62]) candles.rect(W * x, GROUND_Y - 14, 3, 14).fill(0xd8c8a0).circle(W * x + 1.5, GROUND_Y - 17, 2.5).fill(0xffc060);
+    years.addChild(vaelGhost, arenY.root, ilias, candles);
+
+    // 5. the end: an empty sky, and something moving in it
+    gradient(end, 0x020205, 0x0a0a18);
+    starfield(end, 90, 13);
+    const mover = new Graphics().circle(0, 0, 2.2).fill(0xfff6d8);
+    const moverGlow = new Graphics().circle(0, 0, 8).fill({ color: 0xffe9b0, alpha: 0.6 });
+    moverGlow.filters = [new BlurFilter({ strength: 6 })];
+    const moving = new Container();
+    moving.addChild(moverGlow, mover);
+    moving.position.set(W * 0.2, 40);
+    end.addChild(moving);
+
+    const brennos = at('f5.brennos.01');
+    const epi = at('f5.epi.01');
+    const starts = [0, brennos - 1, brennos + 1, epi - 1, last];
+    const actors: Built['actors'] = { AREN: arenH.root, VAEL: vaelH, SMITH: smith.root, ILIAS: ilias };
+    return {
+      actors,
+      update: (time, dt, step) => {
+        const phase = phaseOf(starts, step);
+        show(phase, dt);
+        actors.AREN = phase === 3 ? arenY.root : arenH.root;
+        actors.VAEL = phase === 3 ? vaelGhost : vaelH;
+        vaelH.y = GROUND_Y - 6 - Math.sin(time / 800) * 3;
+        gateRing.alpha = 0.6 + Math.sin(time / 1400) * 0.15;
+        if (phase === 0 && Math.random() < 0.05) burst(W * Math.random(), 0, 1, 0xf6f2e6, 0.01, 0.00005, 1.5);
+        skyLights.alpha = 0.8 + Math.sin(time / 300) * 0.2;
+        forge.glow.alpha = 0.6 + Math.random() * 0.2;
+        dog.tails.forEach((t) => (t.rotation = Math.sin(time / 1400) * 0.08));
+        eyesGlow.alpha = 0.7 + Math.sin(time / 900) * 0.3;
+        candles.alpha = 0.85 + Math.random() * 0.15;
+        if (phase === 4) {
+          moving.x = approach(moving.x, W * 0.75, dt, 9000);
+          moving.y = 40 + Math.sin(time / 1300) * 6;
+        }
+      },
+    };
+  };
+
+  return { 'f5-haros': lastSeal, 'f5-end': afterTheGate };
 }
 
 interface Props {

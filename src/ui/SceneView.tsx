@@ -31,6 +31,19 @@ function applies(step: SceneStep, starLevel: number, seenScenes: string[]): bool
  * browser audio), then voiced lines, sound cues and narration. Steps advance on
  * their own when "Auto" is on; Next and Skip are always available.
  */
+/**
+ * The backdrop counts steps in the scene as written; the player sees a filtered
+ * list (unticked lines and variants removed, chosen answers spliced in). Map the
+ * current step back to the latest written step at or before it.
+ */
+function originalIndex(scene: Scene, steps: SceneStep[], index: number): number {
+  for (let i = index; i >= 0; i--) {
+    const j = scene.steps.indexOf(steps[i]);
+    if (j >= 0) return j;
+  }
+  return index < 0 ? -1 : 0;
+}
+
 export function SceneView({ scene, seenScenes, starLevel = 0, onChoice, onDone }: Props) {
   const [index, setIndex] = useState(-1);
   const [auto, setAuto] = useState(true);
@@ -97,7 +110,7 @@ export function SceneView({ scene, seenScenes, starLevel = 0, onChoice, onDone }
   return (
     <div className="scene">
       <div className="scene-box">
-        <StoryBackdrop scene={scene} step={index} />
+        <StoryBackdrop scene={scene} step={originalIndex(scene, steps, index)} />
         {index < 0 ? (
           <div className="scene-title">
             <h2>{scene.title}</h2>
