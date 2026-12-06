@@ -20,8 +20,8 @@ const FAVORITE: Record<Exclude<Policy, 'mixed' | 'random'>, PathSource> = {
 
 const CORE = ['core-first-light', 'core-hardened', 'core-old-scars', 'core-keen-eye'];
 const BRANCH: Record<PathSource, string[]> = {
-  vael: ['rad-lumen', 'rad-lingering', 'rad-glare', 'rad-kindled'],
-  gods: ['pra-candle', 'pra-litany', 'pra-veil', 'pra-wrath'],
+  vael: ['rad-lumen', 'rad-lingering', 'rad-glare', 'rad-chorus'],
+  gods: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers'],
   haros: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release'],
 };
 
@@ -32,15 +32,36 @@ const PROGRESS: Record<string, [number, number]> = {
   'ur-sakkar': [4, 4],
 };
 
+/** The armor a player of each policy would plausibly wear by each zone. */
+const ARMOR: Record<string, Record<Policy, [string, string] | null>> = {
+  'myrrhane-outskirts': { radiance: null, prayer: null, burden: null, mixed: null, random: null },
+  'road-east': {
+    radiance: ['gilded-mail', 'sunlit'],
+    prayer: ['guards-cuirass', 'hold'],
+    burden: ['guards-cuirass', 'hold'],
+    mixed: ['guards-cuirass', 'hold'],
+    random: ['guards-cuirass', 'hold'],
+  },
+  'ur-sakkar': {
+    radiance: ['gilded-mail', 'sunlit'],
+    prayer: ['temple-bronze', 'echo'],
+    burden: ['penitents-links', 'bound'],
+    mixed: ['guards-cuirass', 'hold'],
+    random: ['guards-cuirass', 'hold'],
+  },
+};
+
 function stateFor(zoneId: string, policy: Policy): GameState {
   const [core, branch] = PROGRESS[zoneId];
   const path: PathSource = policy === 'radiance' ? 'vael' : policy === 'burden' ? 'haros' : 'gods';
   const stars = [...CORE.slice(0, core), ...BRANCH[path].slice(0, branch)];
+  const armor = ARMOR[zoneId][policy];
   return {
     ...newGame(0),
     stars,
     clearedZones: ['myrrhane-outskirts', 'road-east'],
     seenScenes: ['a2-haros'],
+    armory: armor ? { forged: { [armor[0]]: armor[1] }, equipped: armor[0] } : { forged: {}, equipped: null },
   };
 }
 

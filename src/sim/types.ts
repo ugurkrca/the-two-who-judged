@@ -54,6 +54,8 @@ export interface StatEffect {
   stat: StatKey;
   op: 'add' | 'mult';
   value: number;
+  /** Marks the small cost that comes with a gift. */
+  drawback?: boolean;
 }
 
 /** Gift sources map to build paths: vael = Radiance, haros = Burden, gods = Prayer. */
@@ -73,6 +75,8 @@ export interface Perk {
   flavor: string;
   /** Vael's gifts carry a small warning most players skip. */
   warning?: string;
+  /** The small cost that comes with the gift, shown on its card. */
+  drawback?: string;
 }
 
 /**
@@ -105,6 +109,8 @@ export interface Zone {
   perkSources: PerkSource[];
   /** Zone id that must be cleared first. */
   requires?: string;
+  /** Multiplies enemy HP and damage in this zone (default 1). */
+  difficulty?: number;
 }
 
 export type StarBranch = 'core' | 'radiance' | 'burden' | 'prayer';

@@ -82,7 +82,8 @@
     "damage": 23,
     "tags": [
       "silence",
-      "brute"
+      "brute",
+      "hollow"
     ],
     "armor": 4
   },

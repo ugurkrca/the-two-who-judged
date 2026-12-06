@@ -27,34 +27,50 @@ export function pathCounts(perkIds: string[]): PathCounts {
   return counts;
 }
 
-/** Bonuses for owning 2 or 3 gifts of one path. */
+/**
+ * A path grows stronger the more of its gifts Aren carries: one gift wakes the
+ * mechanic weakly, two and three make it truly strong. Dabbling in every path
+ * gives three weak mechanics; focusing gives one strong one.
+ */
 export function pathBonusEffects(counts: PathCounts): StatEffect[] {
   const fx: StatEffect[] = [];
-  if (counts.vael >= 2) fx.push({ stat: 'radianceThreshold', op: 'add', value: -1 });
-  if (counts.vael >= 3) {
-    fx.push({ stat: 'judgmentChain', op: 'add', value: 1 });
-    fx.push({ stat: 'judgmentMultiplier', op: 'add', value: 1 });
+  const add = (stat: StatEffect['stat'], value: number) => fx.push({ stat, op: 'add', value });
+  if (counts.vael >= 2) {
+    add('radianceThreshold', -1);
+    add('judgmentMultiplier', 1);
   }
-  if (counts.haros >= 2) fx.push({ stat: 'startBurden', op: 'add', value: 5 });
+  if (counts.vael >= 3) {
+    add('radianceThreshold', -2);
+    add('judgmentChain', 1);
+    add('judgmentMultiplier', 1.5);
+  }
+  if (counts.haros >= 2) {
+    add('startBurden', 5);
+    add('burdenReduction', 0.015);
+    add('unchainMultiplier', 0.4);
+  }
   if (counts.haros >= 3) {
-    fx.push({ stat: 'unchainStun', op: 'add', value: 1 });
-    fx.push({ stat: 'burdenReduction', op: 'add', value: 0.01 });
+    add('unchainStun', 1);
+    add('burdenReduction', 0.01);
+    add('unchainMultiplier', 0.15);
   }
   if (counts.gods >= 2) {
-    fx.push({ stat: 'firstPrayerInstant', op: 'add', value: 1 });
-    fx.push({ stat: 'prayerHeal', op: 'add', value: 0.01 });
+    add('firstPrayerInstant', 1);
+    add('prayerInterval', -1);
+    add('prayerHeal', 0.015);
   }
   if (counts.gods >= 3) {
-    fx.push({ stat: 'prayerWardBonus', op: 'add', value: 4 });
-    fx.push({ stat: 'prayerHeal', op: 'add', value: 0.01 });
+    add('prayerInterval', -1);
+    add('prayerWardBonus', 5);
+    add('prayerHeal', 0.01);
   }
   return fx;
 }
 
 export const PATH_BONUS_TEXT: Record<PathSource, [string, string]> = {
-  vael: ['Judgment at one mark fewer', 'Judgment chains to a second enemy and hits harder'],
-  haros: ['Start each stage with 5 Burden', 'Unchain stuns; Burden blocks 1% more'],
-  gods: ['First prayer at once; prayers heal 1% more', 'Prayers grant 4 Ward and heal 1% more'],
+  vael: ['Judgment one mark sooner and 1x stronger', 'Judgment three marks sooner, chains, and hits far harder'],
+  haros: ['Start with 5 Burden; Burden blocks more; Unchain hits harder', 'Unchain stuns; Burden blocks and hits harder still'],
+  gods: ['First prayer at once; prayers come faster and heal more', 'Prayers come faster still, grant 5 Ward and heal more'],
 };
 
 export interface Hero {
@@ -154,7 +170,10 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
   const isBoss = exp.stageIndex === total - 1;
   const rng = new Rng(exp.rngState);
   const hero = buildHero(state, exp.perkIds);
-  const enemies = zone.stages[exp.stageIndex].map(getEnemy);
+  const d = zone.difficulty ?? 1;
+  const enemies = zone.stages[exp.stageIndex]
+    .map(getEnemy)
+    .map((e) => (d === 1 ? e : { ...e, maxHp: Math.round(e.maxHp * d), damage: Math.round(e.damage * d) }));
 
   const result = fightStage(hero.stats, exp.heroHp, enemies, rng, hero.paths, {
     ability: equippedAbility(state),

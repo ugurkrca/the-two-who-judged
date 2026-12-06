@@ -9,13 +9,13 @@ The armorer is Myrrhane's old smith. He forged the temple guard's armor for fort
 ## 1. Name
 
 - [ ] Doros
-- [ ] Brennos
+- [X] Brennos
 - [ ] Kallias
 - [ ] Old Teukros
 
 ## 2. Voice casting
 
-- [ ] A: Gruff old man, around 65, deep and gravelly, a smoker's rasp, few words, dry humor, a big man used to shouting over a forge.
+- [X] A: Gruff old man, around 65, deep and gravelly, a smoker's rasp, few words, dry humor, a big man used to shouting over a forge.
 - [ ] B: Weathered old craftsman, around 70, slow and warm, Mediterranean accent, speaks like he is weighing every word on an anvil.
 
 ---
@@ -24,7 +24,7 @@ The armorer is Myrrhane's old smith. He forged the temple guard's armor for fort
 
 Aren comes home to find the smith drinking by Nan's fire.
 
-- [ ] **Block A**
+- [X] **Block A**
   - `smith.meet.a.01` SMITH: So this is the boy the bells rang for. You're shorter than they say.
   - `smith.meet.a.02` AREN: And you are?
   - `smith.meet.a.03` SMITH: The man who made the armor you lost on the wall. Nan says you need new. Nan is usually right.
@@ -40,48 +40,48 @@ Aren comes home to find the smith drinking by Nan's fire.
 
 **Guard's Cuirass**
 - [ ] `smith.cuirass.01` SMITH: Your old cuirass. I beat the dents out. Most of them were yours.
-- [ ] `smith.cuirass.02` SMITH: Plain steel. It won't shine. It won't lie to you either.
+- [X] `smith.cuirass.02` SMITH: Plain steel. It won't shine. It won't lie to you either.
 
 **Gilded Mail** (Radiance; wearing it slowly raises corruption)
 - [ ] `smith.gilded.01` SMITH: Your friend left gold on my anvil. Said to make you something worthy. (beat) I don't like it.
-- [ ] `smith.gilded.02` SMITH: It's the finest thing I've ever made, and I'd like it out of my shop.
+- [X] `smith.gilded.02` SMITH: It's the finest thing I've ever made, and I'd like it out of my shop.
 
 **Temple Bronze** (Prayer)
 - [ ] `smith.bronze.01` SMITH: The temple bells. They stopped ringing, so I stopped asking permission.
-- [ ] `smith.bronze.02` SMITH: Bronze that heard a thousand prayers. Maybe it remembers a few.
+- [X] `smith.bronze.02` SMITH: Bronze that heard a thousand prayers. Maybe it remembers a few.
 
 **Penitent's Links** (Burden; wearing it slowly lowers corruption)
 - [ ] `smith.links.01` SMITH: Where did you get chain like this? (long pause) Don't tell me. I don't want to know.
-- [ ] `smith.links.02` SMITH: Heavy. Heavier than iron should be. Wear it anyway.
+- [X] `smith.links.02` SMITH: Heavy. Heavier than iron should be. Wear it anyway.
 
 ## 5. Choosing an engraving
 
 When Aren picks one of the two engravings:
-- [ ] `smith.engrave.01` SMITH: Good choice. Or a bad one. Steel doesn't care.
+- [X] `smith.engrave.01` SMITH: Good choice. Or a bad one. Steel doesn't care.
 - [ ] `smith.engrave.02` SMITH: Hold still. This is the part that matters.
 - [ ] `smith.engrave.03` SMITH: There. Now it's yours, not mine.
 
 Re-engraving (costs Essence):
-- [ ] `smith.reforge.01` SMITH: Changed your mind? Steel forgives. I charge.
+- [X] `smith.reforge.01` SMITH: Changed your mind? Steel forgives. I charge.
 
 ## 6. Talking to the smith
 
 "Who are you, really?"
-- [ ] `smith.who.01` SMITH: A man who makes things that keep other men alive. Not enough of them.
+- [X] `smith.who.01` SMITH: A man who makes things that keep other men alive. Not enough of them.
 - [ ] `smith.who.02` SMITH: I courted Nan, once. She said I smelled of coal. She was right.
 
 "What do you think of the Envoy?"
 - [ ] `smith.envoy.01` SMITH: Anything that pays in gold wants something worth more than gold.
-- [ ] `smith.envoy.02` SMITH: He walks into my forge and the fire leans away from him. Fire knows.
+- [X] `smith.envoy.02` SMITH: He walks into my forge and the fire leans away from him. Fire knows.
 
 "What happened to the temple?" (Act 2)
-- [ ] `smith.temple.01` SMITH: The priests sold me the bells for bread. That's what happened.
+- [X] `smith.temple.01` SMITH: The priests sold me the bells for bread. That's what happened.
 
 ## 7. Barks (homecoming, hammering, petting Ash)
-- [ ] `smith.bark.01` SMITH: Still in one piece. My armor or your luck?
+- [X] `smith.bark.01` SMITH: Still in one piece. My armor or your luck?
 - [ ] `smith.bark.02` SMITH: That dog keeps stealing my rags.
 - [ ] `smith.bark.03` SMITH: Bring me something to work with. Anything but gold.
-- [ ] `smith.bark.04` SMITH (Act 2): The forge is the only warm thing left in this city.
+- [X] `smith.bark.04` SMITH (Act 2): The forge is the only warm thing left in this city.
 
 ---
 

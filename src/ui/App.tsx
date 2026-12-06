@@ -1101,6 +1101,7 @@ function PerkCard({
           <span className="perk-source">{SOURCE_LABEL[perk.source]}</span>
         </div>
         <div className="perk-desc">{perk.description}</div>
+        {perk.drawback && <div className="perk-drawback">Cost: {perk.drawback}</div>}
         {onPick && <div className="flavor">"{perk.flavor}"</div>}
         {onPick && perk.warning && <div className="warning">{perk.warning}</div>}
       </div>

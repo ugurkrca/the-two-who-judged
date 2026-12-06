@@ -29,7 +29,8 @@
     "perkSources": [
       "vael",
       "gods"
-    ]
+    ],
+    "difficulty": 0.85
   },
   {
     "id": "road-east",
@@ -66,7 +67,8 @@
       "vael",
       "gods"
     ],
-    "requires": "myrrhane-outskirts"
+    "requires": "myrrhane-outskirts",
+    "difficulty": 0.97
   },
   {
     "id": "ur-sakkar",
@@ -109,6 +111,7 @@
       "gods",
       "haros"
     ],
-    "requires": "road-east"
+    "requires": "road-east",
+    "difficulty": 1.0
   }
 ]

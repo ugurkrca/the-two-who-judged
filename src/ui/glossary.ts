@@ -10,6 +10,8 @@ export const GLOSSARY: { term: string; text: string }[] = [
   { term: 'Burden', text: 'Haros\'s path. Every hit Aren takes adds one Burden (the chains around him). Each Burden blocks 4% of damage. At the cap (10) he Unchains.' },
   { term: 'Unchain', text: 'The chains break loose onto the enemy for Burden x Power damage. Aren keeps 4 Burden afterwards.' },
   { term: 'Prayer', text: 'The old gods\' path. Every few rounds (4 by default) a prayer answers: it heals, and gifts can add Ward or a smiting bolt.' },
+  { term: 'Entwined gift', text: 'A rare gift that only appears once you carry gifts from two different paths in the same expedition. It ties the two mechanics together, like Burning Chains (Radiance and Burden).' },
+  { term: 'Gift costs', text: 'Most gifts carry a small cost, shown on the card. Collecting everything has a price; a focused path pays it back through path bonuses.' },
   { term: 'Ability', text: 'One active skill per expedition, chosen from the Constellation branches you have lit. Press it during a fight; it then needs a few rounds to return.' },
   { term: 'Corruption', text: 'A hidden measure of how far Aren has fallen. The Envoy\'s gifts and Radiance stars raise it; Haros\'s lower it. The Evening Star shows it.' },
   { term: 'Essence', text: 'Earned on expeditions and while Aren patrols cleared zones (also offline, up to 8 hours). Spent on Constellation stars.' },

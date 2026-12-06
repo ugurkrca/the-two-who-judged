@@ -86,7 +86,7 @@
     "branch": "radiance",
     "kind": "minor",
     "name": "Lumen",
-    "description": "+10% Power.",
+    "description": "+15% Power.",
     "cost": 30,
     "tier": 1,
     "lane": 0,
@@ -94,7 +94,7 @@
       {
         "stat": "power",
         "op": "mult",
-        "value": 1.1
+        "value": 1.15
       }
     ],
     "requires": [
@@ -148,15 +148,20 @@
     "branch": "radiance",
     "kind": "minor",
     "name": "Glare",
-    "description": "+5% crit chance.",
+    "description": "+10% Power, +3% crit chance.",
     "cost": 80,
     "tier": 3,
     "lane": 0,
     "effects": [
       {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.1
+      },
+      {
         "stat": "critChance",
         "op": "add",
-        "value": 0.05
+        "value": 0.03
       }
     ],
     "requires": [

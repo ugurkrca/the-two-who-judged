@@ -1,0 +1,55 @@
+// Finds a difficulty multiplier per zone so focused builds win about TARGET % of runs.
+// Run: npx vite-node scripts/difficulty-search.ts
+import { ZONES, getPerk } from '../src/sim/content';
+import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expedition';
+import { newGame } from '../src/sim/state';
+import type { GameState, PathSource } from '../src/sim/types';
+
+const TARGET = 65;
+const RUNS = 150;
+const CORE = ['core-first-light', 'core-hardened', 'core-old-scars', 'core-keen-eye'];
+const BRANCH: Record<PathSource, string[]> = {
+  vael: ['rad-lumen', 'rad-lingering', 'rad-glare', 'rad-chorus'],
+  gods: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers'],
+  haros: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release'],
+};
+const PROGRESS: Record<string, [number, number]> = { 'myrrhane-outskirts': [0, 0], 'road-east': [2, 2], 'ur-sakkar': [4, 4] };
+const ARMOR: Record<string, Partial<Record<PathSource, [string, string]>>> = {
+  'myrrhane-outskirts': {},
+  'road-east': { vael: ['gilded-mail', 'sunlit'], gods: ['guards-cuirass', 'hold'] },
+  'ur-sakkar': { vael: ['gilded-mail', 'sunlit'], gods: ['temple-bronze', 'echo'], haros: ['penitents-links', 'bound'] },
+};
+
+function win(zoneId: string, fav: PathSource): number {
+  let wins = 0;
+  for (let seed = 1; seed <= RUNS; seed++) {
+    const [c, b] = PROGRESS[zoneId];
+    const armor = ARMOR[zoneId][fav];
+    const state: GameState = {
+      ...newGame(0),
+      stars: [...CORE.slice(0, c), ...BRANCH[fav].slice(0, b)],
+      clearedZones: ['myrrhane-outskirts', 'road-east'],
+      seenScenes: ['a2-haros'],
+      armory: armor ? { forged: { [armor[0]]: armor[1] }, equipped: armor[0] } : { forged: {}, equipped: null },
+    };
+    let e = startExpedition(state, zoneId, seed);
+    while (e.status === 'ready' || e.status === 'choosing') {
+      e = e.status === 'ready' ? fightNextStage(state, e) : choosePerk(state, e, e.offer.find((id) => getPerk(id).source === fav) ?? e.offer[0]);
+    }
+    if (e.status === 'won') wins++;
+  }
+  return (100 * wins) / RUNS;
+}
+
+for (const zone of ZONES) {
+  const paths: PathSource[] = zone.id === 'ur-sakkar' ? ['vael', 'gods', 'haros'] : ['vael', 'gods'];
+  let best = { d: 1, avg: 0, rates: [] as number[] };
+  for (let d = 0.7; d <= 1.6001; d += 0.05) {
+    zone.difficulty = d;
+    const rates = paths.map((p) => win(zone.id, p));
+    const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
+    if (Math.abs(avg - TARGET) < Math.abs(best.avg - TARGET)) best = { d, avg, rates };
+  }
+  zone.difficulty = best.d;
+  console.log(`${zone.id.padEnd(20)} difficulty ${best.d.toFixed(2)}  focused avg ${best.avg.toFixed(0)}%  (${paths.map((p, i) => `${p} ${best.rates[i].toFixed(0)}`).join(', ')})`);
+}

@@ -8,12 +8,19 @@
         "stat": "judgmentMultiplier",
         "op": "add",
         "value": 1.5
+      },
+      {
+        "stat": "maxHp",
+        "op": "mult",
+        "value": 0.9,
+        "drawback": true
       }
     ],
     "corruption": 2,
     "description": "Judgment deals +50% damage.",
     "flavor": "Let them see you shine.",
-    "warning": "Light that is given can be taken back."
+    "warning": "Light that is given can be taken back.",
+    "drawback": "-10% Max HP."
   },
   {
     "id": "golden-certainty",
@@ -29,12 +36,19 @@
         "stat": "critMarks",
         "op": "add",
         "value": 1
+      },
+      {
+        "stat": "critMultiplier",
+        "op": "add",
+        "value": -0.15,
+        "drawback": true
       }
     ],
     "corruption": 2,
     "description": "+10% crit chance. Crits leave 3 marks instead of 2.",
     "flavor": "Doubt is for those he did not choose.",
-    "warning": "Do not follow us."
+    "warning": "Do not follow us.",
+    "drawback": "Crits deal 15% less."
   },
   {
     "id": "spreading-light",
@@ -45,12 +59,19 @@
         "stat": "spreadingLight",
         "op": "add",
         "value": 1
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": -1,
+        "drawback": true
       }
     ],
     "corruption": 2,
     "description": "When a marked enemy dies, its marks pass to the next one.",
     "flavor": "Light does not stay where it is put.",
-    "warning": "Neither does darkness."
+    "warning": "Neither does darkness.",
+    "drawback": "-1 Power."
   },
   {
     "id": "radiant-edge",
@@ -61,12 +82,19 @@
         "stat": "power",
         "op": "add",
         "value": 3
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -10,
+        "drawback": true
       }
     ],
     "corruption": 1,
     "description": "+3 Power.",
     "flavor": "Sharper than any blade a mortal ever forged.",
-    "warning": "We are only a trial."
+    "warning": "We are only a trial.",
+    "drawback": "-10 Max HP."
   },
   {
     "id": "envoys-grace",
@@ -77,12 +105,19 @@
         "stat": "maxHp",
         "op": "mult",
         "value": 1.2
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": -1,
+        "drawback": true
       }
     ],
     "corruption": 1,
     "description": "+20% Max HP.",
     "flavor": "You were not meant to break so easily.",
-    "warning": "A gift binds the one who accepts it."
+    "warning": "A gift binds the one who accepts it.",
+    "drawback": "-1 Power."
   },
   {
     "id": "judgment-of-light",
@@ -93,12 +128,19 @@
         "stat": "radianceThreshold",
         "op": "add",
         "value": -1
+      },
+      {
+        "stat": "judgmentMultiplier",
+        "op": "add",
+        "value": -0.5,
+        "drawback": true
       }
     ],
     "corruption": 3,
     "description": "Judgment needs one mark fewer.",
     "flavor": "Why let them suffer longer?",
-    "warning": "Who gave you the right to decide?"
+    "warning": "Who gave you the right to decide?",
+    "drawback": "Judgment deals 0.5x Power less."
   },
   {
     "id": "searing-gaze",
@@ -109,12 +151,19 @@
         "stat": "marksWhenHit",
         "op": "add",
         "value": 1
+      },
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": -1,
+        "drawback": true
       }
     ],
     "corruption": 2,
     "description": "Enemies that strike you are marked.",
     "flavor": "Let them burn for touching you.",
-    "warning": "Anger is a kind of light, too."
+    "warning": "Anger is a kind of light, too.",
+    "drawback": "-1 Armor."
   },
   {
     "id": "halo-of-certainty",
@@ -125,12 +174,19 @@
         "stat": "ward",
         "op": "add",
         "value": 20
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": -0.05,
+        "drawback": true
       }
     ],
     "corruption": 1,
     "description": "Start each stage with 20 Ward.",
     "flavor": "Nothing will touch you. I promise.",
-    "warning": "Promises are a trial too."
+    "warning": "Promises are a trial too.",
+    "drawback": "-5% crit chance."
   },
   {
     "id": "the-weight-he-carries",
@@ -146,11 +202,18 @@
         "stat": "burdenReduction",
         "op": "add",
         "value": 0.01
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": -0.05,
+        "drawback": true
       }
     ],
     "corruption": -3,
     "description": "Burden cap +5. Each Burden blocks 4% of damage.",
-    "flavor": "Be careful."
+    "flavor": "Be careful.",
+    "drawback": "-5% crit chance."
   },
   {
     "id": "a-confession",
@@ -161,11 +224,18 @@
         "stat": "unchainHealPerBurden",
         "op": "add",
         "value": 0.02
+      },
+      {
+        "stat": "unchainMultiplier",
+        "op": "add",
+        "value": -0.15,
+        "drawback": true
       }
     ],
     "corruption": -3,
     "description": "Unchain heals 2% Max HP per Burden released.",
-    "flavor": "We judged them, and then we became worse than them."
+    "flavor": "We judged them, and then we became worse than them.",
+    "drawback": "Unchain deals 15% less."
   },
   {
     "id": "chain-remembered",
@@ -176,11 +246,18 @@
         "stat": "burdenKeep",
         "op": "add",
         "value": 3
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -8,
+        "drawback": true
       }
     ],
     "corruption": -2,
     "description": "Keep 3 more Burden after Unchain.",
-    "flavor": "Every link was earned."
+    "flavor": "Every link was earned.",
+    "drawback": "-8 Max HP."
   },
   {
     "id": "heavy-links",
@@ -191,11 +268,18 @@
         "stat": "unchainMultiplier",
         "op": "add",
         "value": 0.4
+      },
+      {
+        "stat": "burdenCap",
+        "op": "add",
+        "value": 2,
+        "drawback": true
       }
     ],
     "corruption": -2,
     "description": "Unchain deals +50% damage.",
-    "flavor": "It falls as hard as it was carried."
+    "flavor": "It falls as hard as it was carried.",
+    "drawback": "Burden cap +2: Unchain comes later."
   },
   {
     "id": "bowed-not-broken",
@@ -206,11 +290,18 @@
         "stat": "armor",
         "op": "add",
         "value": 2
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": -1,
+        "drawback": true
       }
     ],
     "corruption": -2,
     "description": "+2 Armor.",
-    "flavor": "Kneel if you must. Do not fall."
+    "flavor": "Kneel if you must. Do not fall.",
+    "drawback": "-1 Power."
   },
   {
     "id": "penance",
@@ -221,11 +312,18 @@
         "stat": "maxHp",
         "op": "add",
         "value": 30
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": -0.05,
+        "drawback": true
       }
     ],
     "corruption": -2,
     "description": "+30 Max HP.",
-    "flavor": "Pain is a debt. Pay it slowly."
+    "flavor": "Pain is a debt. Pay it slowly.",
+    "drawback": "-5% crit chance."
   },
   {
     "id": "iron-patience",
@@ -236,11 +334,18 @@
         "stat": "burdenPerHit",
         "op": "add",
         "value": 1
+      },
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": -1,
+        "drawback": true
       }
     ],
     "corruption": -2,
     "description": "Gain 2 Burden per hit taken.",
-    "flavor": "Chains teach things light never will."
+    "flavor": "Chains teach things light never will.",
+    "drawback": "-1 Armor."
   },
   {
     "id": "ashen-hymn",
@@ -251,11 +356,18 @@
         "stat": "prayerHeal",
         "op": "add",
         "value": 0.03
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": -1,
+        "drawback": true
       }
     ],
     "corruption": 0,
     "description": "Prayers heal 3% more Max HP.",
-    "flavor": "An old prayer, half-remembered."
+    "flavor": "An old prayer, half-remembered.",
+    "drawback": "-1 Power."
   },
   {
     "id": "bronze-ward",
@@ -266,11 +378,18 @@
         "stat": "prayerWard",
         "op": "add",
         "value": 8
+      },
+      {
+        "stat": "prayerHeal",
+        "op": "add",
+        "value": -0.01,
+        "drawback": true
       }
     ],
     "corruption": 0,
     "description": "Prayers grant 8 Ward.",
-    "flavor": "The temple's last shield, dented and still standing."
+    "flavor": "The temple's last shield, dented and still standing.",
+    "drawback": "Prayers heal 1% less."
   },
   {
     "id": "oracles-patience",
@@ -281,11 +400,18 @@
         "stat": "prayerInterval",
         "op": "add",
         "value": -1
+      },
+      {
+        "stat": "prayerPotency",
+        "op": "mult",
+        "value": 0.85,
+        "drawback": true
       }
     ],
     "corruption": 0,
     "description": "Prayers fire every 3 rounds instead of 4.",
-    "flavor": "The oracle saw this coming. She said nothing."
+    "flavor": "The oracle saw this coming. She said nothing.",
+    "drawback": "Prayers are 15% weaker."
   },
   {
     "id": "thunder-of-the-old-sky",
@@ -296,11 +422,18 @@
         "stat": "prayerSmite",
         "op": "add",
         "value": 1
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -8,
+        "drawback": true
       }
     ],
     "corruption": 0,
     "description": "Prayers smite the front enemy for 1x Power.",
-    "flavor": "Once, the sky answered with fire."
+    "flavor": "Once, the sky answered with fire.",
+    "drawback": "-8 Max HP."
   },
   {
     "id": "still-waters",
@@ -316,11 +449,18 @@
         "stat": "prayerHeal",
         "op": "add",
         "value": 0.02
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": -0.05,
+        "drawback": true
       }
     ],
     "corruption": 0,
     "description": "+1 Armor. Prayers heal 2% more.",
-    "flavor": "Nan used to say the gods hide in quiet places."
+    "flavor": "Nan used to say the gods hide in quiet places.",
+    "drawback": "-5% crit chance."
   },
   {
     "id": "salt-and-ember",
@@ -331,11 +471,18 @@
         "stat": "maxHp",
         "op": "add",
         "value": 20
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": -1,
+        "drawback": true
       }
     ],
     "corruption": 0,
     "description": "+20 Max HP.",
-    "flavor": "What the desert does not kill, it preserves."
+    "flavor": "What the desert does not kill, it preserves.",
+    "drawback": "-1 Power."
   },
   {
     "id": "votive-flame",
@@ -351,11 +498,18 @@
         "stat": "critChance",
         "op": "add",
         "value": 0.05
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -10,
+        "drawback": true
       }
     ],
     "corruption": 0,
     "description": "+2 Power, +5% crit chance.",
-    "flavor": "Someone left an offering here. It is still warm."
+    "flavor": "Someone left an offering here. It is still warm.",
+    "drawback": "-10 Max HP."
   },
   {
     "id": "kneeling-stone",
@@ -371,11 +525,18 @@
         "stat": "prayerWard",
         "op": "add",
         "value": 4
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": -1,
+        "drawback": true
       }
     ],
     "corruption": 0,
     "description": "Start each stage with 8 Ward. Prayers grant 4 Ward.",
-    "flavor": "Worn smooth by a thousand knees."
+    "flavor": "Worn smooth by a thousand knees.",
+    "drawback": "-1 Power."
   },
   {
     "id": "burning-chains",
