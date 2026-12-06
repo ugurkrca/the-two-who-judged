@@ -1040,5 +1040,313 @@
     ],
     "description": "Every omen gives 2 Burden.",
     "flavor": "The thunder rolls down the chains and into him."
+  },
+  {
+    "id": "captains-shield",
+    "name": "The Captain's Shield",
+    "source": "wall",
+    "mechanic": "shield",
+    "corruption": 0,
+    "effects": [
+      {
+        "stat": "blockChance",
+        "op": "add",
+        "value": 0.25
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": -1,
+        "drawback": true
+      }
+    ],
+    "description": "25% chance to block a blow completely.",
+    "drawback": "-1 Power.",
+    "flavor": "\"Shield up, boy. The wall only works if you're part of it.\""
+  },
+  {
+    "id": "braced",
+    "name": "Braced",
+    "source": "wall",
+    "mechanic": "shield",
+    "corruption": 0,
+    "effects": [
+      {
+        "stat": "blockChance",
+        "op": "add",
+        "value": 0.12
+      },
+      {
+        "stat": "blockHeal",
+        "op": "add",
+        "value": 0.04
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": -0.05,
+        "drawback": true
+      }
+    ],
+    "description": "+12% block chance. Every block heals 4% Max HP.",
+    "drawback": "-5% crit chance.",
+    "flavor": "Take it on the shield, breathe out, take the next one."
+  },
+  {
+    "id": "press-the-attack",
+    "name": "Press the Attack",
+    "source": "wall",
+    "mechanic": "momentum",
+    "corruption": 0,
+    "effects": [
+      {
+        "stat": "momentumPerHit",
+        "op": "add",
+        "value": 0.1
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -6,
+        "drawback": true
+      }
+    ],
+    "description": "Momentum: each strike deals 10% more than the last (up to 5 in a row). A heavy blow (over 20% of your Max HP) breaks it.",
+    "drawback": "-6 Max HP.",
+    "flavor": "Don't give them a breath. Don't give yourself one either."
+  },
+  {
+    "id": "old-drills",
+    "name": "Old Drills",
+    "source": "wall",
+    "mechanic": "momentum",
+    "corruption": 0,
+    "effects": [
+      {
+        "stat": "momentumPerHit",
+        "op": "add",
+        "value": 0.04
+      },
+      {
+        "stat": "momentumMax",
+        "op": "add",
+        "value": 3
+      },
+      {
+        "stat": "momentumHalf",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": -1,
+        "drawback": true
+      }
+    ],
+    "description": "Momentum +4% per strike, up to 8 strikes; a heavy blow only halves it.",
+    "drawback": "-1 Armor.",
+    "flavor": "A thousand mornings in the yard. The arm remembers what the head forgets."
+  },
+  {
+    "id": "footwork",
+    "name": "Footwork",
+    "source": "wall",
+    "mechanic": "momentum",
+    "corruption": 0,
+    "effects": [
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": 0.08
+      },
+      {
+        "stat": "critMomentum",
+        "op": "add",
+        "value": 2
+      },
+      {
+        "stat": "momentumPerHit",
+        "op": "add",
+        "value": 0.03
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -6,
+        "drawback": true
+      }
+    ],
+    "description": "+8% crit chance. Crits build 2 extra momentum.",
+    "drawback": "-6 Max HP.",
+    "flavor": "Nan used to say he danced like a goat. The goat lived."
+  },
+  {
+    "id": "second-wind",
+    "name": "Second Wind",
+    "source": "wall",
+    "mechanic": "grit",
+    "corruption": 0,
+    "effects": [
+      {
+        "stat": "secondWind",
+        "op": "add",
+        "value": 0.35
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": -0.05,
+        "drawback": true
+      }
+    ],
+    "description": "Once per stage, dropping below 30% HP restores 35% Max HP.",
+    "drawback": "-5% crit chance.",
+    "flavor": "Not yet. Not here. Not in front of them."
+  },
+  {
+    "id": "brennos-edge",
+    "name": "Brennos's Edge",
+    "source": "wall",
+    "mechanic": "sunder",
+    "corruption": 0,
+    "effects": [
+      {
+        "stat": "sunder",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": 2
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -8,
+        "drawback": true
+      }
+    ],
+    "description": "+2 Power. Each hit strips 1 armor from the enemy for the rest of the fight.",
+    "drawback": "-8 Max HP.",
+    "flavor": "\"I sharpened it twice. Once for you, once for whoever you're cutting.\""
+  },
+  {
+    "id": "guards-stubbornness",
+    "name": "A Guard's Stubbornness",
+    "source": "wall",
+    "mechanic": "grit",
+    "corruption": 0,
+    "effects": [
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": 3
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": 20
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": -1,
+        "drawback": true
+      }
+    ],
+    "description": "+3 Armor, +20 Max HP.",
+    "drawback": "-1 Power.",
+    "flavor": "Someone has to stand at the gate when everyone else runs."
+  },
+  {
+    "id": "shining-shield",
+    "name": "Shining Shield",
+    "source": "duo",
+    "requires": [
+      "wall",
+      "vael"
+    ],
+    "needs": [
+      "shield"
+    ],
+    "corruption": 1,
+    "effects": [
+      {
+        "stat": "blockMarks",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "description": "Every block leaves 2 marks on the attacker.",
+    "flavor": "The light likes a polished surface."
+  },
+  {
+    "id": "chained-guard",
+    "name": "Chained Guard",
+    "source": "duo",
+    "requires": [
+      "wall",
+      "haros"
+    ],
+    "needs": [
+      "shield"
+    ],
+    "corruption": -1,
+    "effects": [
+      {
+        "stat": "blockBurden",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "description": "Every block gives 2 Burden.",
+    "flavor": "He catches the blow, and the chain catches the weight."
+  },
+  {
+    "id": "counter-stance",
+    "name": "Counter Stance",
+    "source": "duo",
+    "requires": [
+      "wall",
+      "haros"
+    ],
+    "needs": [
+      "shield",
+      "riposte"
+    ],
+    "corruption": -1,
+    "effects": [
+      {
+        "stat": "blockRiposte",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "description": "Every block is answered with a riposte.",
+    "flavor": "The shield is half the move. The other half is sharp."
+  },
+  {
+    "id": "psalm-of-steel",
+    "name": "Psalm of Steel",
+    "source": "duo",
+    "requires": [
+      "wall",
+      "gods"
+    ],
+    "needs": [
+      "momentum"
+    ],
+    "corruption": -1,
+    "effects": [
+      {
+        "stat": "prayerMomentum",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "description": "Every prayer adds 2 momentum.",
+    "flavor": "Old soldiers pray in rhythm. It keeps the feet moving."
   }
 ]

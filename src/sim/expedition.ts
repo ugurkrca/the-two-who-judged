@@ -17,12 +17,12 @@ export const DEFEAT_REWARD_SHARE = 0.5;
 export const OFFER_SIZE = 3;
 
 /** Vael's gifts appear most often; duo gifts are rare treats once unlocked. */
-const SOURCE_WEIGHT: Record<PerkSource, number> = { vael: 3, gods: 3, haros: 3, duo: 3 };
+const SOURCE_WEIGHT: Record<PerkSource, number> = { vael: 3, gods: 3, haros: 3, wall: 3, duo: 3 };
 
 export type PathCounts = Record<PathSource, number>;
 
 export function pathCounts(perkIds: string[]): PathCounts {
-  const counts: PathCounts = { vael: 0, haros: 0, gods: 0 };
+  const counts: PathCounts = { vael: 0, haros: 0, gods: 0, wall: 0 };
   for (const id of perkIds) {
     const source = getPerk(id).source;
     if (source !== 'duo') counts[source]++;
@@ -57,6 +57,17 @@ export function pathBonusEffects(counts: PathCounts): StatEffect[] {
     add('prayerWardBonus', 5);
     add('prayerHeal', 0.035);
   }
+  // Aren's own: no god's favour, only practice
+  if (counts.wall >= 2) {
+    add('blockChance', 0.1);
+    add('armor', 1);
+  }
+  if (counts.wall >= 3) {
+    add('power', 2);
+    add('momentumPerHit', 0.04);
+    add('momentumHalf', 1);
+    add('secondWind', 0.15);
+  }
   return fx;
 }
 
@@ -64,6 +75,7 @@ export const PATH_BONUS_TEXT: Record<PathSource, [string, string]> = {
   vael: ['Judgment one mark sooner', 'Judgment three marks sooner, chains to a second enemy, and hits far harder'],
   haros: ['Start each stage with 4 Burden', 'Unchain stuns and hits far harder; Burden blocks much more'],
   gods: ['The first prayer comes at once', 'Prayers come two rounds sooner, heal more and grant 5 Ward'],
+  wall: ['+10% block chance and +1 Armor', '+2 Power; momentum builds faster and being hurt only halves it; a stronger second wind'],
 };
 
 /**
@@ -112,7 +124,7 @@ export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Her
 
 /** Constellation stars a path needs before it works without its giver's gifts. */
 export const OWN_PATH_STARS = 2;
-const BRANCH_OF: Record<PathSource, string> = { vael: 'radiance', haros: 'burden', gods: 'prayer' };
+const BRANCH_OF: Record<PathSource, string> = { vael: 'radiance', haros: 'burden', gods: 'prayer', wall: 'steel' };
 export const branchStars = (state: GameState, source: PathSource) =>
   STARS.filter((s) => s.branch === BRANCH_OF[source] && state.stars.includes(s.id)).length;
 

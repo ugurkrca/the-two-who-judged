@@ -68,6 +68,19 @@ export const STAT_KEYS = [
   'riposteHeal',
   'omenMarks',
   'omenBurden',
+  // The Wall (Aren's own): shield, momentum, second wind, sunder
+  'blockChance',
+  'blockHeal',
+  'momentumPerHit',
+  'momentumMax',
+  'momentumHalf',
+  'critMomentum',
+  'secondWind',
+  'sunder',
+  'blockMarks',
+  'blockBurden',
+  'blockRiposte',
+  'prayerMomentum',
   // Myrrhane's defenses (only during a siege)
   'towerDamage',
   'archerDamage',
@@ -91,7 +104,7 @@ export interface StatEffect {
 }
 
 /** Gift sources map to build paths: vael = Radiance, haros = Burden, gods = Prayer. */
-export type PerkSource = 'vael' | 'gods' | 'haros' | 'duo';
+export type PerkSource = 'vael' | 'gods' | 'haros' | 'wall' | 'duo';
 export type PathSource = Exclude<PerkSource, 'duo'>;
 
 export interface Perk {
@@ -278,7 +291,7 @@ export type CombatEvent = { round: number; hp: number; ward: number } & (
   | { type: 'judgment'; enemyId: string; damage: number }
   | { type: 'unchain'; enemyId: string; damage: number; healed: number }
   | { type: 'prayer'; heal: number; warded: number; smite: number }
-  | { type: 'enemyStrike'; enemyId: string; heroHpRatio: number; damage: number; absorbed: number; burden: number }
+  | { type: 'enemyStrike'; enemyId: string; blocked: boolean; heroHpRatio: number; damage: number; absorbed: number; burden: number }
   | { type: 'zealotHeal'; enemyId: string; amount: number }
   | { type: 'ability'; ability: AbilityId; enemyId: string; damage: number }
   | { type: 'defense'; kind: 'tower' | 'archer' | 'stakes' | 'bell'; enemyId: string; damage: number; heal: number }
@@ -286,6 +299,8 @@ export type CombatEvent = { round: number; hp: number; ward: number } & (
   | { type: 'ember'; enemyId: string; damage: number; embers: number }
   | { type: 'riposte'; enemyId: string; damage: number }
   | { type: 'omen'; enemyId: string; damage: number; warded: number }
+  | { type: 'block'; enemyId: string }
+  | { type: 'secondWind'; enemyId: string; heal: number }
   | { type: 'enemyDeath'; enemyId: string }
   | { type: 'heroDeath'; enemyId: string }
 );

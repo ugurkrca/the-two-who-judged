@@ -11,12 +11,13 @@ import { Rng } from '../src/sim/rng';
 import { newGame } from '../src/sim/state';
 import type { Expedition, GameState, PathSource } from '../src/sim/types';
 
-type Policy = 'radiance' | 'prayer' | 'burden' | 'mixed' | 'random';
+type Policy = 'radiance' | 'prayer' | 'burden' | 'steel' | 'mixed' | 'random';
 
 const FAVORITE: Record<Exclude<Policy, 'mixed' | 'random'>, PathSource> = {
   radiance: 'vael',
   prayer: 'gods',
   burden: 'haros',
+  steel: 'wall',
 };
 
 const CORE = ['core-first-light', 'core-hardened', 'core-old-scars', 'core-keen-eye'];
@@ -24,6 +25,8 @@ const BRANCH: Record<PathSource, string[]> = {
   vael: ['rad-lumen', 'rad-lingering', 'rad-glare', 'rad-chorus'],
   gods: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers'],
   haros: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release'],
+  // Steel has no Constellation branch: its players light Prayer's
+  wall: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers'],
 };
 
 /** Stars lit when a player reaches each zone: [core stars, branch stars]. */
@@ -35,26 +38,26 @@ const PROGRESS: Record<string, [number, number]> = {
 
 /** The armor a player of each policy would plausibly wear by each zone. */
 const ARMOR: Record<string, Record<Policy, [string, string] | null>> = {
-  'myrrhane-outskirts': { radiance: null, prayer: null, burden: null, mixed: null, random: null },
+  'myrrhane-outskirts': { radiance: null, prayer: null, burden: null, steel: null, mixed: null, random: null },
   'road-east': {
     radiance: ['gilded-mail', 'sunlit'],
     prayer: ['guards-cuirass', 'hold'],
     burden: ['guards-cuirass', 'hold'],
-    mixed: ['guards-cuirass', 'hold'],
+    steel: ['guards-cuirass', 'hold'], mixed: ['guards-cuirass', 'hold'],
     random: ['guards-cuirass', 'hold'],
   },
   'ur-sakkar': {
     radiance: ['gilded-mail', 'sunlit'],
     prayer: ['temple-bronze', 'echo'],
     burden: ['penitents-links', 'bound'],
-    mixed: ['guards-cuirass', 'hold'],
+    steel: ['guards-cuirass', 'hold'], mixed: ['guards-cuirass', 'hold'],
     random: ['guards-cuirass', 'hold'],
   },
 };
 
 function stateFor(zoneId: string, policy: Policy): GameState {
   const [core, branch] = PROGRESS[zoneId];
-  const path: PathSource = policy === 'radiance' ? 'vael' : policy === 'burden' ? 'haros' : 'gods';
+  const path: PathSource = policy === 'radiance' ? 'vael' : policy === 'burden' ? 'haros' : policy === 'steel' ? 'wall' : 'gods';
   const stars = [...CORE.slice(0, core), ...BRANCH[path].slice(0, branch)];
   const armor = ARMOR[zoneId][policy];
   return {
@@ -112,7 +115,7 @@ function run(zoneId: string, policy: Policy, runs: number) {
 }
 
 const runs = Number(process.argv[2] ?? 1000);
-const policies: Policy[] = ['radiance', 'prayer', 'burden', 'mixed', 'random'];
+const policies: Policy[] = ['radiance', 'prayer', 'burden', 'steel', 'mixed', 'random'];
 console.log(`zone                 ${policies.map((p) => p.padStart(9)).join('')}   (win %, ${runs} runs)`);
 for (const zone of Object.keys(PROGRESS)) {
   const cells = policies.map((p) => {

@@ -603,6 +603,12 @@
       "group": "combat",
       "duration": 2.5,
       "prompt": "sudden sharp thunderclap overhead with a deep rolling rumble, ancient and ominous"
+    },
+    {
+      "id": "perk-wall",
+      "group": "ui",
+      "duration": 1.5,
+      "prompt": "a sword drawn from a leather scabbard followed by a firm knock on a wooden round shield, grounded and human"
     }
   ]
 }

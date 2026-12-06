@@ -13,6 +13,7 @@ const BRANCH: Record<PathSource, string[]> = {
   vael: ['rad-lumen', 'rad-lingering', 'rad-glare', 'rad-chorus'],
   gods: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers'],
   haros: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release'],
+  wall: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers'],
 };
 const PROGRESS: Record<string, [number, number]> = { 'myrrhane-outskirts': [0, 0], 'road-east': [2, 2], 'ur-sakkar': [4, 4] };
 const ARMOR: Record<string, Partial<Record<PathSource, [string, string]>>> = {
@@ -51,7 +52,7 @@ function win(zoneId: string, fav: PathSource): number {
 }
 
 for (const zone of ZONES.filter((z) => z.id in PROGRESS)) {
-  const paths: PathSource[] = zone.id === 'ur-sakkar' ? ['vael', 'gods', 'haros'] : ['vael', 'gods'];
+  const paths: PathSource[] = zone.id === 'ur-sakkar' ? ['vael', 'gods', 'haros', 'wall'] : ['vael', 'gods', 'wall'];
   let best = { d: 1, avg: 0, rates: [] as number[] };
   for (let d = 0.9; d <= 1.5001; d += 0.04) {
     zone.difficulty = d;

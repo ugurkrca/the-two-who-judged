@@ -7,6 +7,7 @@
   --vael: #d8b45a;
   --gods: #9a8f80;
   --haros: #b0603a;
+  --wall: #8fa3b8;
   --star: #b8c8e8;
   --danger: #a8423a;
   color-scheme: dark;
@@ -230,6 +231,7 @@ button.link {
 }
 .perk-vael { border-left-color: var(--vael); }
 .perk-haros { border-left-color: var(--haros); }
+.perk-wall { border-left-color: var(--wall); }
 .perk.pickable {
   cursor: pointer;
 }
@@ -499,6 +501,7 @@ button.link {
 .perk-vael { --c: var(--vael); }
 .perk-gods { --c: #a8987f; }
 .perk-haros { --c: var(--haros); }
+.perk-wall { --c: var(--wall); }
 .perk.pickable {
   animation: card-in 0.45s ease both;
 }

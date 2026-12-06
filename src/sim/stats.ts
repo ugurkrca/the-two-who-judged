@@ -59,6 +59,18 @@ export const BASE_STATS: Stats = {
   riposteHeal: 0,
   omenMarks: 0,
   omenBurden: 0,
+  blockChance: 0,
+  blockHeal: 0,
+  momentumPerHit: 0,
+  momentumMax: 5,
+  momentumHalf: 0,
+  critMomentum: 0,
+  secondWind: 0,
+  sunder: 0,
+  blockMarks: 0,
+  blockBurden: 0,
+  blockRiposte: 0,
+  prayerMomentum: 0,
 
   towerDamage: 0,
   archerDamage: 0,
@@ -94,5 +106,6 @@ export function applyEffects(base: Stats, effects: StatEffect[]): Stats {
   s.prayerInterval = Math.max(1, Math.round(s.prayerInterval));
   s.omenEvery = Math.max(2, Math.round(s.omenEvery));
   s.riposteChance = Math.min(0.75, Math.max(0, s.riposteChance));
+  s.blockChance = Math.min(0.5, Math.max(0, s.blockChance));
   return s;
 }

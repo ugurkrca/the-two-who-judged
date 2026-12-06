@@ -157,6 +157,7 @@ const SOURCE_LABEL: Record<Perk['source'], string> = {
   vael: 'Radiance · the Envoy',
   gods: 'Prayer · forgotten gods',
   haros: 'Burden · the Well',
+  wall: "Steel · Aren's own",
   duo: 'Entwined gift',
 };
 
@@ -226,6 +227,13 @@ function playStage(
     // HP and Ward follow the fight beat by beat
     const { hp: liveHp, ward: liveWard } = e;
     later(() => onVitals(liveHp, liveWard), Math.max(0, t + 90));
+    if (e.type === 'block') continue; // shown with the strike it turned aside
+    if (e.type === 'secondWind') {
+      show(t, (s) => s.secondWind(e.heal));
+      sfx('perk-wall', 0.5, t);
+      t += 400;
+      continue;
+    }
     if (e.type === 'ember') {
       show(t, (s) => s.ember(e.enemyId, e.damage, e.embers));
       if (Math.random() < 0.5) sfx('ember-burn', 0.25, t);
@@ -315,7 +323,8 @@ function playStage(
         t += 300;
         break;
       case 'enemyStrike':
-        show(t - 100, (s) => s.enemyStrike(e.damage, e.absorbed, e.burden));
+        show(t - 100, (s) => s.enemyStrike(e.damage, e.absorbed, e.burden, e.blocked));
+        if (e.blocked) sfx(pick('clash-1', 'clash-3'), 0.5, t);
         sfx(any(SOUNDS.enemyHitsHero)!, 0.5, t);
         if (e.damage > 0 && Math.random() < 0.45) sfx(any(SOUNDS.heroHurt)!, 0.55, t + 90);
         if (!lowHpVoiced && e.heroHpRatio < 0.25) {
@@ -1282,6 +1291,16 @@ function Sigil({ source }: { source: Perk['source'] }) {
           <line key={i} x1="20" y1="20" x2={20 + 17 * Math.cos((i * Math.PI) / 4)} y2={20 + 17 * Math.sin((i * Math.PI) / 4)} />
         ))}
         <circle cx="20" cy="20" r="7" />
+        <circle cx="20" cy="20" r="2.5" className="sigil-core" />
+      </svg>
+    );
+  }
+  if (source === 'wall') {
+    // a round shield with a sword behind it
+    return (
+      <svg viewBox="0 0 40 40" className="sigil">
+        <line x1="8" y1="32" x2="32" y2="8" />
+        <circle cx="20" cy="20" r="10" />
         <circle cx="20" cy="20" r="2.5" className="sigil-core" />
       </svg>
     );

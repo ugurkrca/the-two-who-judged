@@ -2346,114 +2346,114 @@
   "merc.auria.hire.01.mp3": {
     "id": "merc.auria.hire.01",
     "speaker": "AURIA",
-    "hash": "01385f976e91da6a",
+    "hash": "debfdfaefa48fecf",
     "text": "The Envoy chose you. I only follow where the light points.",
     "cost": 26,
-    "generatedAt": "2026-12-06T20:52:40.574Z"
+    "generatedAt": "2026-12-06T21:04:43.356Z"
   },
   "merc.auria.hire.03.mp3": {
     "id": "merc.auria.hire.03",
     "speaker": "AURIA",
-    "hash": "8e2dc28fd9629cee",
+    "hash": "d49ff8fd66ff2e2f",
     "text": "Don't be afraid of me, child. Be afraid of the dark.",
     "cost": 23,
-    "generatedAt": "2026-12-06T20:52:40.663Z"
+    "generatedAt": "2026-12-06T21:04:42.547Z"
   },
   "merc.auria.hire.02.mp3": {
     "id": "merc.auria.hire.02",
     "speaker": "AURIA",
-    "hash": "3ea8c2bb3d13a9bb",
+    "hash": "89dfa7a2579fc865",
     "text": "My village prays to the one who whispers to you. Let me see him in your eyes.",
     "cost": 34,
-    "generatedAt": "2026-12-06T20:52:41.188Z"
+    "generatedAt": "2026-12-06T21:04:43.055Z"
   },
   "merc.auria.out.03.mp3": {
     "id": "merc.auria.out.03",
     "speaker": "AURIA",
-    "hash": "92fa8fc23bf9ea59",
+    "hash": "fed0fea757f85abb",
     "text": "Blessed are the hands that judge.",
     "cost": 15,
-    "generatedAt": "2026-12-06T20:52:42.158Z"
+    "generatedAt": "2026-12-06T21:04:44.709Z"
   },
   "merc.auria.out.01.mp3": {
     "id": "merc.auria.out.01",
     "speaker": "AURIA",
-    "hash": "17100edcdddbf88e",
+    "hash": "d0fa17618f811fa5",
     "text": "Walk in the light. It is warmer than you think.",
     "cost": 21,
-    "generatedAt": "2026-12-06T20:52:42.208Z"
+    "generatedAt": "2026-12-06T21:04:44.526Z"
   },
   "merc.auria.out.02.mp3": {
     "id": "merc.auria.out.02",
     "speaker": "AURIA",
-    "hash": "b69a3da7d7cd0e16",
+    "hash": "f6e6d3e934fdb672",
     "text": "The Envoy is watching. Let us give him something to see.",
     "cost": 25,
-    "generatedAt": "2026-12-06T20:52:42.230Z"
+    "generatedAt": "2026-12-06T21:04:44.806Z"
   },
   "merc.auria.kill.01.mp3": {
     "id": "merc.auria.kill.01",
     "speaker": "AURIA",
-    "hash": "0a6279cd250bc6a8",
+    "hash": "14905899b75b3fa0",
     "text": "Judged.",
     "cost": 3,
-    "generatedAt": "2026-12-06T20:52:42.843Z"
+    "generatedAt": "2026-12-06T21:04:45.413Z"
   },
   "merc.auria.kill.03.mp3": {
     "id": "merc.auria.kill.03",
     "speaker": "AURIA",
-    "hash": "ad00a7c9efd47e10",
+    "hash": "a296fa6ef3baff70",
     "text": "Forgiven. Mostly.",
     "cost": 7,
-    "generatedAt": "2026-12-06T20:52:43.339Z"
+    "generatedAt": "2026-12-06T21:04:46.006Z"
   },
   "merc.auria.hurt.01.mp3": {
     "id": "merc.auria.hurt.01",
     "speaker": "AURIA",
-    "hash": "6a624457728b88a8",
+    "hash": "abe15bb5101d1849",
     "text": "Let the light hold you. Just a little longer.",
     "cost": 20,
-    "generatedAt": "2026-12-06T20:52:43.694Z"
+    "generatedAt": "2026-12-06T21:04:46.157Z"
   },
   "merc.auria.hurt.02.mp3": {
     "id": "merc.auria.hurt.02",
     "speaker": "AURIA",
-    "hash": "c07eaa0ba4ce00c7",
+    "hash": "69aa7f239fb3743a",
     "text": "He will not let you die. Not yet.",
     "cost": 15,
-    "generatedAt": "2026-12-06T20:52:44.190Z"
+    "generatedAt": "2026-12-06T21:04:46.690Z"
   },
   "merc.auria.walls.02.mp3": {
     "id": "merc.auria.walls.02",
     "speaker": "AURIA",
-    "hash": "319a4d590302160d",
+    "hash": "8698241c65c2f635",
     "text": "A city on its knees is a city at prayer.",
     "cost": 18,
-    "generatedAt": "2026-12-06T20:52:44.808Z"
+    "generatedAt": "2026-12-06T21:04:47.701Z"
   },
   "merc.auria.walls.01.mp3": {
     "id": "merc.auria.walls.01",
     "speaker": "AURIA",
-    "hash": "8aa169eabfcc4340",
+    "hash": "2ed15892cd066457",
     "text": "Let them come to the light. It will be the last thing they see.",
     "cost": 28,
-    "generatedAt": "2026-12-06T20:52:44.816Z"
+    "generatedAt": "2026-12-06T21:04:47.813Z"
   },
   "merc.auria.fall.01.mp3": {
     "id": "merc.auria.fall.01",
     "speaker": "AURIA",
-    "hash": "606017516139e55c",
+    "hash": "46b66bfa3f3b3e33",
     "text": "This is not the end the Envoy promised.",
     "cost": 17,
-    "generatedAt": "2026-12-06T20:52:45.764Z"
+    "generatedAt": "2026-12-06T21:04:47.734Z"
   },
   "merc.auria.fall.02.mp3": {
     "id": "merc.auria.fall.02",
     "speaker": "AURIA",
-    "hash": "37b8ce33ae800a71",
+    "hash": "c68574a256d8fcb9",
     "text": "Rise. [pause] Rise! He is not done with you.",
     "cost": 19,
-    "generatedAt": "2026-12-06T20:52:47.388Z"
+    "generatedAt": "2026-12-06T21:04:49.395Z"
   },
   "boss.mother.01.mp3": {
     "id": "boss.mother.01",

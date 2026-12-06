@@ -477,6 +477,27 @@ describe('embers, riposte and omens', () => {
   });
 });
 
+describe('the Wall', () => {
+  const NO_PATHS = { radiance: false, burden: false, prayer: false };
+  it('blocks, builds momentum, sunders armor and gets a second wind', () => {
+    const r = fightStage(
+      stats({ maxHp: 200, blockChance: 0.3, momentumPerHit: 0.1, sunder: 1, secondWind: 0.25 }),
+      200,
+      [dummy({ maxHp: 3000, damage: 12, armor: 3 })],
+      new Rng(4),
+      NO_PATHS,
+    );
+    expect(r.events.some((e) => e.type === 'block')).toBe(true);
+    expect(r.events.some((e) => e.type === 'secondWind')).toBe(true);
+    const strikes = r.events.filter((e) => e.type === 'heroStrike') as { damage: number; crit: boolean }[];
+    // armor is stripped and momentum builds: later plain hits outdo the first
+    expect(Math.max(...strikes.filter((s) => !s.crit).map((s) => s.damage))).toBeGreaterThan(strikes[0].damage);
+  });
+  it('its gifts never move the Evening Star', () => {
+    for (const p of PERKS.filter((x) => x.source === 'wall')) expect(p.corruption).toBe(0);
+  });
+});
+
 describe('paths without a giver', () => {
   it('a trained Burden still works where Haros gives no gifts', () => {
     const s: GameState = { ...newGame(NOW), stars: ['core-first-light', 'bur-shackle', 'bur-endure'] };
@@ -656,7 +677,7 @@ describe('content integrity', () => {
       expect(['add', 'mult']).toContain(e.op);
     }
     for (const p of PERKS) {
-      expect(['vael', 'gods', 'haros', 'duo']).toContain(p.source);
+      expect(['vael', 'gods', 'haros', 'wall', 'duo']).toContain(p.source);
       if (p.source === 'duo') expect(p.requires).toHaveLength(2);
     }
     for (const s of STARS) for (const r of s.requires ?? []) expect(() => getStar(r)).not.toThrow();
@@ -665,6 +686,6 @@ describe('content integrity', () => {
       for (const stage of zone.stages) for (const id of stage) expect(() => getEnemy(id)).not.toThrow();
       if (zone.requires) expect(() => getZone(zone.requires!)).not.toThrow();
     }
-    expect(pathCounts(['radiant-edge', 'penance', 'burning-chains'])).toEqual({ vael: 1, haros: 1, gods: 0 });
+    expect(pathCounts(['radiant-edge', 'penance', 'burning-chains'])).toEqual({ vael: 1, haros: 1, gods: 0, wall: 0 });
   });
 });

@@ -23,7 +23,7 @@ export interface CombatStageApi {
   /** marks = Radiance marks on the target after the hit (0 when the path is off). */
   heroStrike(crit: boolean, damage: number, marks: number): void;
   /** burden = Aren's Burden after the hit (0 when the path is off). */
-  enemyStrike(damage: number, absorbed: number, burden: number): void;
+  enemyStrike(damage: number, absorbed: number, burden: number, blocked?: boolean): void;
   enemyDeath(): void;
   heroDeath(): void;
   judgment(damage: number): void;
@@ -35,6 +35,7 @@ export interface CombatStageApi {
   merc(damage: number): void;
   /** Aren's HP as a share of max: low values make the edges pulse red. */
   danger(ratio: number): void;
+  secondWind(heal: number): void;
   ember(enemyId: string, damage: number, embers: number): void;
   riposte(damage: number): void;
   omen(damage: number, ward: number): void;
@@ -343,7 +344,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
   useImperativeHandle(ref, () => ({
     spawn: (ids) => api.current?.spawn(ids),
     heroStrike: (c, d, m) => api.current?.heroStrike(c, d, m),
-    enemyStrike: (d, a, b) => api.current?.enemyStrike(d, a, b),
+    enemyStrike: (d, a, b, bl) => api.current?.enemyStrike(d, a, b, bl),
     enemyDeath: () => api.current?.enemyDeath(),
     heroDeath: () => api.current?.heroDeath(),
     judgment: (d) => api.current?.judgment(d),
@@ -354,6 +355,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     defense: (k, d, h) => api.current?.defense(k, d, h),
     merc: (d) => api.current?.merc(d),
     danger: (r) => api.current?.danger(r),
+    secondWind: (h) => api.current?.secondWind(h),
     ember: (id, d, n) => api.current?.ember(id, d, n),
     riposte: (d) => api.current?.riposte(d),
     omen: (d, w) => api.current?.omen(d, w),
@@ -745,6 +747,12 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           floatText(STAGE_W * 0.72, GROUND_Y - 130, `${damage}`, 0xd8e4ff, 20);
           if (ward > 0) floatText(hero.root.x, GROUND_Y - 96, `+${ward} ward`, 0xbfd4ff, 13);
         },
+        secondWind(healed) {
+          // he straightens up: a rush of pale air around him
+          burst(hero.root.x, GROUND_Y - 30, 26, 0xcfe8d8, 0.14, -0.0003, 2);
+          squash(hero.root, 0.94, 1.08, 320);
+          floatText(hero.root.x, GROUND_Y - 100, `second wind +${healed}`, 0x9fe0a0, 14);
+        },
         danger(ratio) {
           danger = ratio < 0.3 ? Math.min(1, (0.3 - ratio) / 0.2) : 0;
         },
@@ -822,7 +830,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             }
           }, 90);
         },
-        enemyStrike(damage, absorbed, burden) {
+        enemyStrike(damage, absorbed, burden, blocked) {
           const t = target();
           if (!t) return;
           burdenShown = burden;
@@ -834,7 +842,15 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           });
           setTimeout(() => {
             burst(HERO_X + 6, GROUND_Y - 40, 8, 0xb0302a, 0.18, 0.0008);
-            if (damage > 0) floatText(HERO_X, GROUND_Y - 84, `-${damage}`, 0xd0503f, 15);
+            if (blocked) {
+              // the shield turns it aside: a pale arc and sparks in front of Aren
+              const arc = new Graphics().arc(0, 0, 22, -1.2, 1.2).stroke({ width: 4, color: 0xdfe8f2 });
+              arc.position.set(hero.root.x + 10, GROUND_Y - 38);
+              fx.addChild(arc);
+              tween(300, (k) => (arc.alpha = 1 - k), () => arc.destroy());
+              burst(hero.root.x + 30, GROUND_Y - 40, 10, 0xdfe8f2, 0.2, 0.0006, 2);
+              floatText(HERO_X, GROUND_Y - 84, 'blocked', 0xdfe8f2, 13);
+            } else if (damage > 0) floatText(HERO_X, GROUND_Y - 84, `-${damage}`, 0xd0503f, 15);
             else floatText(HERO_X, GROUND_Y - 84, 'warded', 0xbfd4ff, 13);
             shake = Math.max(shake, 3);
             if (damage > 0) {

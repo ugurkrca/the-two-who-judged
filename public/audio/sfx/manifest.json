@@ -1018,5 +1018,15 @@
     "loop": false,
     "cost": 28,
     "generatedAt": "2026-12-06T20:55:27.767Z"
+  },
+  "perk-wall.mp3": {
+    "id": "perk-wall",
+    "group": "ui",
+    "hash": "8c6f7d0e0f942044",
+    "prompt": "a sword drawn from a leather scabbard followed by a firm knock on a wooden round shield, grounded and human",
+    "duration": 1.5,
+    "loop": false,
+    "cost": 17,
+    "generatedAt": "2026-12-06T21:04:00.569Z"
   }
 }

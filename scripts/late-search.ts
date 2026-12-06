@@ -14,13 +14,15 @@ const BRANCH: Record<PathSource, string[]> = {
   vael: ['rad-lumen', 'rad-lingering', 'rad-glare', 'rad-chorus', 'rad-blinding'],
   gods: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers', 'pra-vigil'],
   haros: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release', 'bur-penitent'],
+  wall: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release', 'bur-penitent'],
 };
-const SECOND: Record<PathSource, PathSource> = { vael: 'gods', gods: 'vael', haros: 'gods' };
-const KEYSTONE: Record<PathSource, string> = { vael: 'rad-blinding', gods: 'pra-vigil', haros: 'bur-penitent' };
+const SECOND: Record<PathSource, PathSource> = { vael: 'gods', gods: 'vael', haros: 'gods', wall: 'gods' };
+const KEYSTONE: Record<PathSource, string> = { vael: 'rad-blinding', gods: 'pra-vigil', haros: 'bur-penitent', wall: 'bur-penitent' };
 const ARMOR: Record<PathSource, [string, string]> = {
   vael: ['gilded-mail', 'sunlit'],
   gods: ['temple-bronze', 'echo'],
   haros: ['penitents-links', 'bound'],
+  wall: ['guards-cuirass', 'hold'],
 };
 /** [own branch stars, second branch stars, temper, companion level, corruption] per zone. */
 const PROGRESS: Record<string, [number, number, number, number, number]> = {
@@ -131,7 +133,7 @@ if (process.argv.includes('--keystones')) {
   }
   process.exit(0);
 }
-const PATHS: PathSource[] = ['vael', 'gods', 'haros'];
+const PATHS: PathSource[] = ['vael', 'gods', 'haros', 'wall'];
 for (const zoneId of Object.keys(PROGRESS)) {
   const zone = getZone(zoneId);
   if (!report) {

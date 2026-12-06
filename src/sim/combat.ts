@@ -41,6 +41,8 @@ const ZEALOT_HEAL = 0.08;
 const ZEALOT_EVERY = 3;
 /** Share of Unchain damage that lashes every other enemy. */
 const UNCHAIN_LASH = 0.2;
+/** A blow above this share of Max HP breaks Aren's momentum. */
+const HEAVY_BLOW = 0.2;
 const RELENTLESS_STEP = 0.1;
 const RELENTLESS_EVERY = 10;
 const CHAIN_SHARE = 0.5;
@@ -54,6 +56,8 @@ interface Foe {
   dead: boolean;
   /** Embers burning on it; each burns every round, then one goes out. */
   embers: number;
+  /** Armor stripped away by Aren's blade. */
+  sundered: number;
 }
 
 /**
@@ -76,7 +80,7 @@ export function fightStage(
     events.push({ ...e, round, hp: Math.max(0, hp), ward } as CombatEvent);
   };
   let cooldown = use?.cooldown ?? 0;
-  const foes: Foe[] = enemies.map((def) => ({ def, hp: def.maxHp, marks: 0, dead: false, embers: 0 }));
+  const foes: Foe[] = enemies.map((def) => ({ def, hp: def.maxHp, marks: 0, dead: false, embers: 0, sundered: 0 }));
 
   let hp = Math.min(startHp, stats.maxHp);
   let ward = stats.ward;
@@ -84,6 +88,9 @@ export function fightStage(
   let devotion = 0;
   let prayers = 0;
   let strikes = 0;
+  /** Momentum: strikes in a row without being hurt. */
+  let momentum = 0;
+  let secondWindUsed = false;
   let stunned = false;
   let firstHitBlocked = stats.firstHitImmune <= 0;
 
@@ -96,7 +103,7 @@ export function fightStage(
     return hp - before;
   };
   const hit = (f: Foe, raw: number, pierce = false) => {
-    const armor = Math.max(0, (f.def.armor ?? 0) - stats.armorShred);
+    const armor = Math.max(0, (f.def.armor ?? 0) - stats.armorShred - f.sundered);
     const dmg = Math.max(1, Math.round(raw - (pierce ? 0 : armor)));
     f.hp -= dmg;
     return dmg;
@@ -127,6 +134,8 @@ export function fightStage(
     if (stats.martyrsHymn && paths.burden) burden = Math.min(stats.burdenCap, burden + MARTYR_BURDEN);
     // Censer of Dawn: every prayer scatters embers
     if (stats.prayerEmbers) for (const x of foes) if (!x.dead) x.embers += stats.prayerEmbers;
+    // Psalm of Steel: prayers steady the arm
+    if (stats.prayerMomentum) momentum = Math.min(stats.momentumMax, momentum + stats.prayerMomentum);
     // Dawn Chorus: every prayer marks the whole field
     if (stats.prayerMarks && paths.radiance) for (const x of foes) if (!x.dead) x.marks += stats.prayerMarks;
     emit({ type: 'prayer', heal: healed, warded, smite });
@@ -221,7 +230,10 @@ export function fightStage(
 
     // Aren strikes
     const crit = rng.next() < stats.critChance;
-    const dmg = hit(f, stats.power * (crit ? stats.critMultiplier : 1));
+    const surge = 1 + stats.momentumPerHit * momentum;
+    const dmg = hit(f, stats.power * (crit ? stats.critMultiplier : 1) * surge);
+    if (stats.momentumPerHit) momentum = Math.min(stats.momentumMax, momentum + 1 + (crit ? stats.critMomentum : 0));
+    if (stats.sunder) f.sundered = Math.min(f.def.armor ?? 0, f.sundered + stats.sunder);
     if (paths.radiance) f.marks += crit ? stats.critMarks : stats.marksPerHit;
     if (stats.emberOnHit) f.embers += stats.emberOnHit;
     emit({ type: 'heroStrike', enemyId: f.def.id, crit, damage: dmg, marks: paths.radiance ? f.marks : 0 });
@@ -304,7 +316,9 @@ export function fightStage(
     if (g.def.tags.includes('brute') && round % 2 === 1) continue;
     let raw = g.def.damage;
     if (g.def.tags.includes('relentless')) raw *= 1 + RELENTLESS_STEP * Math.floor(round / RELENTLESS_EVERY);
-    let incoming = Math.max(1, Math.round(raw - stats.armor));
+    // the shield: a clean block turns the blow aside entirely
+    const blocked = stats.blockChance > 0 && rng.next() < stats.blockChance;
+    let incoming = blocked ? 0 : Math.max(1, Math.round(raw - stats.armor));
     if (paths.burden) incoming = Math.max(1, Math.round(incoming * (1 - burden * stats.burdenReduction)));
     if (!firstHitBlocked) {
       // Hold the Line: the first blow of the stage glances off
@@ -314,6 +328,15 @@ export function fightStage(
     const absorbed = Math.min(ward, incoming);
     ward -= absorbed;
     hp -= incoming - absorbed;
+    if (blocked) {
+      emit({ type: 'block', enemyId: g.def.id });
+      if (stats.blockHeal) heal(stats.maxHp * stats.blockHeal);
+      if (stats.blockMarks && paths.radiance) g.marks += stats.blockMarks;
+      if (stats.blockBurden && paths.burden) burden = Math.min(stats.burdenCap, burden + stats.blockBurden);
+    } else if (incoming - absorbed > stats.maxHp * HEAVY_BLOW) {
+      // only a heavy blow breaks his rhythm
+      momentum = stats.momentumHalf ? Math.floor(momentum / 2) : 0;
+    }
     if (hp <= 0) {
       emit({ type: 'heroDeath', enemyId: g.def.id });
       log.push(`${g.def.name} strikes Aren down.`);
@@ -329,14 +352,21 @@ export function fightStage(
     if (paths.burden) burden = Math.min(stats.burdenCap, burden + stats.burdenPerHit);
     emit({
       type: 'enemyStrike',
+      blocked,
       enemyId: g.def.id,
       heroHpRatio: hp / stats.maxHp,
       damage: incoming - absorbed,
       absorbed,
       burden,
     });
-    // Riposte: the chained strike back
-    if (stats.riposteChance > 0 && !g.dead && rng.next() < stats.riposteChance) {
+    // second wind: once a stage, when Aren is close to falling
+    if (stats.secondWind && !secondWindUsed && hp > 0 && hp < stats.maxHp * 0.3) {
+      secondWindUsed = true;
+      const healed = heal(stats.maxHp * stats.secondWind);
+      emit({ type: 'secondWind', enemyId: g.def.id, heal: healed });
+    }
+    // Riposte: the chained strike back (a block always answers with Counter Stance)
+    if (!g.dead && ((blocked && stats.blockRiposte) || (stats.riposteChance > 0 && rng.next() < stats.riposteChance))) {
       const back = hit(g, stats.power * stats.riposteDamage);
       if (stats.riposteMarks && paths.radiance) g.marks += stats.riposteMarks;
       if (stats.riposteHeal) heal(stats.maxHp * stats.riposteHeal);
