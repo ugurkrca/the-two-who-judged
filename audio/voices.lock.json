@@ -98,24 +98,6 @@
       "8sXnX3AqPVUJa3kQNolm"
     ]
   },
-  "VAEL_ALT_A": {
-    "voiceId": "gsvkXdtAwrQ2xrZiNyyQ",
-    "chosen": 1,
-    "previews": [
-      "gsvkXdtAwrQ2xrZiNyyQ",
-      "LRE4sZZ8uEWubkPy3VdX",
-      "taCkWBX18PdklROCyA1q"
-    ]
-  },
-  "VAEL_ALT_B": {
-    "voiceId": "mvYOj36JS16L4nAAK6Rd",
-    "chosen": 1,
-    "previews": [
-      "mvYOj36JS16L4nAAK6Rd",
-      "k4kfJ4xkrJsPQgj2ArB5",
-      "AG00PztzgQD483zCdmkb"
-    ]
-  },
   "ILIAS": {
     "voiceId": "b1XfN74iWGscpNoplcDc",
     "chosen": 1,
@@ -195,6 +177,51 @@
       "Fr8h9joL1qlaK0ycZ79T",
       "2p1DWu73HL9H0iKQ7NmR",
       "ft5oTYEVarBjDhrJCKVG"
+    ]
+  },
+  "NYSA": {
+    "voiceId": "P0SxHv44uaPvGI2Nei1u",
+    "chosen": 1,
+    "previews": [
+      "P0SxHv44uaPvGI2Nei1u",
+      "ARUOVxQNY4Q8toLzLj7N",
+      "dQY0c3FH1MRTYY7y1j7O"
+    ]
+  },
+  "AKHET": {
+    "voiceId": "3lBRjc08ts09tDeqSe7J",
+    "chosen": 1,
+    "previews": [
+      "3lBRjc08ts09tDeqSe7J",
+      "RfQy0y41953hSXnrivIw",
+      "YLPeaihdrJolmdIdpzYH"
+    ]
+  },
+  "LYSA": {
+    "voiceId": "iM58hWk8lB59Z8V6JVt2",
+    "chosen": 1,
+    "previews": [
+      "iM58hWk8lB59Z8V6JVt2",
+      "gkFNP5FVyJyGiHq9k8iX",
+      "Nine8eY0AA9uET5Z2wvo"
+    ]
+  },
+  "AURIA": {
+    "voiceId": "9ukutmRhH2PYPpfMloO5",
+    "chosen": 1,
+    "previews": [
+      "9ukutmRhH2PYPpfMloO5",
+      "SjZlC58prmLlwGBVN8Dh",
+      "cJ28sRfqWrmlOorSh2Ct"
+    ]
+  },
+  "HOLLOW_MOTHER": {
+    "voiceId": "2Rm3HLbUF6MIyVjPUs9I",
+    "chosen": 1,
+    "previews": [
+      "2Rm3HLbUF6MIyVjPUs9I",
+      "WdoggiG0cHBa8dvRolh2",
+      "dg4rwJg2ivmznk4Yrc0V"
     ]
   }
 }

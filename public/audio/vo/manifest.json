@@ -2070,5 +2070,397 @@
     "text": "Me. Down here. Forever.",
     "cost": 10,
     "generatedAt": "2026-12-06T20:41:56.368Z"
+  },
+  "merc.nysa.kill.01.mp3": {
+    "id": "merc.nysa.kill.01",
+    "speaker": "NYSA",
+    "hash": "c289a93301444217",
+    "text": "Hush now.",
+    "cost": 4,
+    "generatedAt": "2026-12-06T20:52:20.652Z"
+  },
+  "merc.nysa.out.02.mp3": {
+    "id": "merc.nysa.out.02",
+    "speaker": "NYSA",
+    "hash": "e8d4a3e38c0ef736",
+    "text": "Walk where I walk. The ground lies.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T20:52:20.773Z"
+  },
+  "merc.nysa.hire.03.mp3": {
+    "id": "merc.nysa.hire.03",
+    "speaker": "NYSA",
+    "hash": "1523ce35ecf9b66f",
+    "text": "You smell like that star of yours. Don't worry. So do I.",
+    "cost": 25,
+    "generatedAt": "2026-12-06T20:52:21.021Z"
+  },
+  "merc.nysa.hurt.01.mp3": {
+    "id": "merc.nysa.hurt.01",
+    "speaker": "NYSA",
+    "hash": "0d88777bf4954a33",
+    "text": "Not yet, little star. Not here.",
+    "cost": 14,
+    "generatedAt": "2026-12-06T20:52:22.033Z"
+  },
+  "merc.nysa.walls.02.mp3": {
+    "id": "merc.nysa.walls.02",
+    "speaker": "NYSA",
+    "hash": "58bb8be5e32c14a1",
+    "text": "Listen. They're singing. Don't sing back.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T20:52:22.214Z"
+  },
+  "merc.nysa.kill.03.mp3": {
+    "id": "merc.nysa.kill.03",
+    "speaker": "NYSA",
+    "hash": "65df281f9440c586",
+    "text": "[laughs softly] Nothing left to say?",
+    "cost": 16,
+    "generatedAt": "2026-12-06T20:52:22.269Z"
+  },
+  "merc.nysa.fall.02.mp3": {
+    "id": "merc.nysa.fall.02",
+    "speaker": "NYSA",
+    "hash": "2bf3ff903d4fec37",
+    "text": "Stay with me. Stay.",
+    "cost": 8,
+    "generatedAt": "2026-12-06T20:52:23.086Z"
+  },
+  "merc.nysa.fall.01.mp3": {
+    "id": "merc.nysa.fall.01",
+    "speaker": "NYSA",
+    "hash": "7ce6f2d22a41780c",
+    "text": "Not like this. They don't get you like this.",
+    "cost": 19,
+    "generatedAt": "2026-12-06T20:52:23.351Z"
+  },
+  "merc.akhet.hire.02.mp3": {
+    "id": "merc.akhet.hire.02",
+    "speaker": "AKHET",
+    "hash": "a14edb84fd6ccd8c",
+    "text": "Half now. Half when you're still alive.",
+    "cost": 17,
+    "generatedAt": "2026-12-06T20:52:26.108Z"
+  },
+  "merc.akhet.hire.03.mp3": {
+    "id": "merc.akhet.hire.03",
+    "speaker": "AKHET",
+    "hash": "75d6b027eff272a8",
+    "text": "I've followed worse men for less. Not many.",
+    "cost": 19,
+    "generatedAt": "2026-12-06T20:52:26.121Z"
+  },
+  "merc.akhet.hire.01.mp3": {
+    "id": "merc.akhet.hire.01",
+    "speaker": "AKHET",
+    "hash": "41b7f52b3c013be9",
+    "text": "Your gods, his gods. My spear doesn't pray.",
+    "cost": 19,
+    "generatedAt": "2026-12-06T20:52:26.676Z"
+  },
+  "merc.akhet.out.03.mp3": {
+    "id": "merc.akhet.out.03",
+    "speaker": "AKHET",
+    "hash": "1f99fe951a02be75",
+    "text": "Coin's good. Let's earn it.",
+    "cost": 12,
+    "generatedAt": "2026-12-06T20:52:27.038Z"
+  },
+  "merc.akhet.out.02.mp3": {
+    "id": "merc.akhet.out.02",
+    "speaker": "AKHET",
+    "hash": "6a2cb8872bebeb39",
+    "text": "Keep your sword arm loose.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T20:52:27.191Z"
+  },
+  "merc.akhet.kill.01.mp3": {
+    "id": "merc.akhet.kill.01",
+    "speaker": "AKHET",
+    "hash": "3b7385c4be7aa540",
+    "text": "One.",
+    "cost": 2,
+    "generatedAt": "2026-12-06T20:52:27.410Z"
+  },
+  "merc.akhet.kill.02.mp3": {
+    "id": "merc.akhet.kill.02",
+    "speaker": "AKHET",
+    "hash": "9c89e62fa4057364",
+    "text": "The salt keeps them.",
+    "cost": 9,
+    "generatedAt": "2026-12-06T20:52:27.937Z"
+  },
+  "merc.akhet.kill.03.mp3": {
+    "id": "merc.akhet.kill.03",
+    "speaker": "AKHET",
+    "hash": "31d8abc4d4fe0366",
+    "text": "Next.",
+    "cost": 2,
+    "generatedAt": "2026-12-06T20:52:27.942Z"
+  },
+  "merc.akhet.hurt.02.mp3": {
+    "id": "merc.akhet.hurt.02",
+    "speaker": "AKHET",
+    "hash": "0709830d9e7a21da",
+    "text": "Dead men don't pay. Get up.",
+    "cost": 12,
+    "generatedAt": "2026-12-06T20:52:28.347Z"
+  },
+  "merc.akhet.walls.01.mp3": {
+    "id": "merc.akhet.walls.01",
+    "speaker": "AKHET",
+    "hash": "e45c5c82f1091190",
+    "text": "Walls. Good. I hate open ground.",
+    "cost": 14,
+    "generatedAt": "2026-12-06T20:52:29.047Z"
+  },
+  "merc.akhet.walls.02.mp3": {
+    "id": "merc.akhet.walls.02",
+    "speaker": "AKHET",
+    "hash": "92d703990e97e716",
+    "text": "Siege pay is double. I'm told.",
+    "cost": 13,
+    "generatedAt": "2026-12-06T20:52:29.103Z"
+  },
+  "merc.akhet.fall.01.mp3": {
+    "id": "merc.akhet.fall.01",
+    "speaker": "AKHET",
+    "hash": "c35c007dc679d806",
+    "text": "[pause] Fool. I'll carry you.",
+    "cost": 13,
+    "generatedAt": "2026-12-06T20:52:29.236Z"
+  },
+  "merc.akhet.fall.02.mp3": {
+    "id": "merc.akhet.fall.02",
+    "speaker": "AKHET",
+    "hash": "f488da9b7462a2a3",
+    "text": "Pull back! Pull back, I said!",
+    "cost": 13,
+    "generatedAt": "2026-12-06T20:52:30.360Z"
+  },
+  "merc.lysa.hire.02.mp3": {
+    "id": "merc.lysa.hire.02",
+    "speaker": "LYSA",
+    "hash": "b42c07504fcc644e",
+    "text": "Don't thank me. Thank Theia. I argued against it.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T20:52:33.442Z"
+  },
+  "merc.lysa.hire.03.mp3": {
+    "id": "merc.lysa.hire.03",
+    "speaker": "LYSA",
+    "hash": "f31404ae044de0f0",
+    "text": "If that star of yours burns too bright, the first arrow's mine.",
+    "cost": 28,
+    "generatedAt": "2026-12-06T20:52:33.977Z"
+  },
+  "merc.lysa.hire.01.mp3": {
+    "id": "merc.lysa.hire.01",
+    "speaker": "LYSA",
+    "hash": "f347b749d24791d6",
+    "text": "Theia says I watch your back. I'll decide what else I watch.",
+    "cost": 26,
+    "generatedAt": "2026-12-06T20:52:33.996Z"
+  },
+  "merc.lysa.kill.01.mp3": {
+    "id": "merc.lysa.kill.01",
+    "speaker": "LYSA",
+    "hash": "59b70c67840a375d",
+    "text": "Through the eye.",
+    "cost": 7,
+    "generatedAt": "2026-12-06T20:52:34.760Z"
+  },
+  "merc.lysa.out.01.mp3": {
+    "id": "merc.lysa.out.01",
+    "speaker": "LYSA",
+    "hash": "7318574c602e5466",
+    "text": "Wind's from the east. Good.",
+    "cost": 12,
+    "generatedAt": "2026-12-06T20:52:34.820Z"
+  },
+  "merc.lysa.out.02.mp3": {
+    "id": "merc.lysa.out.02",
+    "speaker": "LYSA",
+    "hash": "4b2933dcc110fc0f",
+    "text": "Try not to stand in front of my arrows.",
+    "cost": 17,
+    "generatedAt": "2026-12-06T20:52:35.381Z"
+  },
+  "merc.lysa.kill.03.mp3": {
+    "id": "merc.lysa.kill.03",
+    "speaker": "LYSA",
+    "hash": "eaf6ca75351a6d22",
+    "text": "Keepers remember.",
+    "cost": 7,
+    "generatedAt": "2026-12-06T20:52:35.566Z"
+  },
+  "merc.lysa.hurt.01.mp3": {
+    "id": "merc.lysa.hurt.01",
+    "speaker": "LYSA",
+    "hash": "7b093c6ca445c5a6",
+    "text": "Get down! I'll cover you.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T20:52:35.654Z"
+  },
+  "merc.lysa.hurt.02.mp3": {
+    "id": "merc.lysa.hurt.02",
+    "speaker": "LYSA",
+    "hash": "e3674df74cde5ba6",
+    "text": "You're slowing. Don't.",
+    "cost": 10,
+    "generatedAt": "2026-12-06T20:52:36.616Z"
+  },
+  "merc.lysa.walls.02.mp3": {
+    "id": "merc.lysa.walls.02",
+    "speaker": "LYSA",
+    "hash": "9e3c8c9b8bf2c121",
+    "text": "Every arrow counts tonight.",
+    "cost": 12,
+    "generatedAt": "2026-12-06T20:52:36.738Z"
+  },
+  "merc.lysa.walls.01.mp3": {
+    "id": "merc.lysa.walls.01",
+    "speaker": "LYSA",
+    "hash": "9d7581764d8a8b45",
+    "text": "High ground. Finally, a fair fight.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T20:52:36.891Z"
+  },
+  "merc.lysa.fall.01.mp3": {
+    "id": "merc.lysa.fall.01",
+    "speaker": "LYSA",
+    "hash": "f958dd2aac3f442e",
+    "text": "Aren! [pause] Damn you, Aren.",
+    "cost": 13,
+    "generatedAt": "2026-12-06T20:52:37.897Z"
+  },
+  "merc.lysa.fall.02.mp3": {
+    "id": "merc.lysa.fall.02",
+    "speaker": "LYSA",
+    "hash": "3078f690c5ac1004",
+    "text": "I've got you. Theia would never let me hear the end of it.",
+    "cost": 26,
+    "generatedAt": "2026-12-06T20:52:38.156Z"
+  },
+  "merc.auria.hire.01.mp3": {
+    "id": "merc.auria.hire.01",
+    "speaker": "AURIA",
+    "hash": "01385f976e91da6a",
+    "text": "The Envoy chose you. I only follow where the light points.",
+    "cost": 26,
+    "generatedAt": "2026-12-06T20:52:40.574Z"
+  },
+  "merc.auria.hire.03.mp3": {
+    "id": "merc.auria.hire.03",
+    "speaker": "AURIA",
+    "hash": "8e2dc28fd9629cee",
+    "text": "Don't be afraid of me, child. Be afraid of the dark.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T20:52:40.663Z"
+  },
+  "merc.auria.hire.02.mp3": {
+    "id": "merc.auria.hire.02",
+    "speaker": "AURIA",
+    "hash": "3ea8c2bb3d13a9bb",
+    "text": "My village prays to the one who whispers to you. Let me see him in your eyes.",
+    "cost": 34,
+    "generatedAt": "2026-12-06T20:52:41.188Z"
+  },
+  "merc.auria.out.03.mp3": {
+    "id": "merc.auria.out.03",
+    "speaker": "AURIA",
+    "hash": "92fa8fc23bf9ea59",
+    "text": "Blessed are the hands that judge.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T20:52:42.158Z"
+  },
+  "merc.auria.out.01.mp3": {
+    "id": "merc.auria.out.01",
+    "speaker": "AURIA",
+    "hash": "17100edcdddbf88e",
+    "text": "Walk in the light. It is warmer than you think.",
+    "cost": 21,
+    "generatedAt": "2026-12-06T20:52:42.208Z"
+  },
+  "merc.auria.out.02.mp3": {
+    "id": "merc.auria.out.02",
+    "speaker": "AURIA",
+    "hash": "b69a3da7d7cd0e16",
+    "text": "The Envoy is watching. Let us give him something to see.",
+    "cost": 25,
+    "generatedAt": "2026-12-06T20:52:42.230Z"
+  },
+  "merc.auria.kill.01.mp3": {
+    "id": "merc.auria.kill.01",
+    "speaker": "AURIA",
+    "hash": "0a6279cd250bc6a8",
+    "text": "Judged.",
+    "cost": 3,
+    "generatedAt": "2026-12-06T20:52:42.843Z"
+  },
+  "merc.auria.kill.03.mp3": {
+    "id": "merc.auria.kill.03",
+    "speaker": "AURIA",
+    "hash": "ad00a7c9efd47e10",
+    "text": "Forgiven. Mostly.",
+    "cost": 7,
+    "generatedAt": "2026-12-06T20:52:43.339Z"
+  },
+  "merc.auria.hurt.01.mp3": {
+    "id": "merc.auria.hurt.01",
+    "speaker": "AURIA",
+    "hash": "6a624457728b88a8",
+    "text": "Let the light hold you. Just a little longer.",
+    "cost": 20,
+    "generatedAt": "2026-12-06T20:52:43.694Z"
+  },
+  "merc.auria.hurt.02.mp3": {
+    "id": "merc.auria.hurt.02",
+    "speaker": "AURIA",
+    "hash": "c07eaa0ba4ce00c7",
+    "text": "He will not let you die. Not yet.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T20:52:44.190Z"
+  },
+  "merc.auria.walls.02.mp3": {
+    "id": "merc.auria.walls.02",
+    "speaker": "AURIA",
+    "hash": "319a4d590302160d",
+    "text": "A city on its knees is a city at prayer.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T20:52:44.808Z"
+  },
+  "merc.auria.walls.01.mp3": {
+    "id": "merc.auria.walls.01",
+    "speaker": "AURIA",
+    "hash": "8aa169eabfcc4340",
+    "text": "Let them come to the light. It will be the last thing they see.",
+    "cost": 28,
+    "generatedAt": "2026-12-06T20:52:44.816Z"
+  },
+  "merc.auria.fall.01.mp3": {
+    "id": "merc.auria.fall.01",
+    "speaker": "AURIA",
+    "hash": "606017516139e55c",
+    "text": "This is not the end the Envoy promised.",
+    "cost": 17,
+    "generatedAt": "2026-12-06T20:52:45.764Z"
+  },
+  "merc.auria.fall.02.mp3": {
+    "id": "merc.auria.fall.02",
+    "speaker": "AURIA",
+    "hash": "37b8ce33ae800a71",
+    "text": "Rise. [pause] Rise! He is not done with you.",
+    "cost": 19,
+    "generatedAt": "2026-12-06T20:52:47.388Z"
+  },
+  "boss.mother.01.mp3": {
+    "id": "boss.mother.01",
+    "speaker": "HOLLOW_MOTHER",
+    "hash": "a542aa658854f434",
+    "text": "Hush now. Hush. Mother lost all her children to the quiet. You will do.",
+    "cost": 31,
+    "generatedAt": "2026-12-06T20:52:52.324Z"
   }
 }
