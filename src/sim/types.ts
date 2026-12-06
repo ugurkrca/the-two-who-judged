@@ -81,6 +81,8 @@ export const STAT_KEYS = [
   'blockBurden',
   'blockRiposte',
   'prayerMomentum',
+  'blockMomentum',
+  'momentumKeep',
   // Myrrhane's defenses (only during a siege)
   'towerDamage',
   'archerDamage',
@@ -172,7 +174,7 @@ export interface Zone {
   bosses?: string[];
 }
 
-export type StarBranch = 'core' | 'radiance' | 'burden' | 'prayer';
+export type StarBranch = 'core' | 'radiance' | 'burden' | 'prayer' | 'steel';
 
 export interface Star {
   id: string;
@@ -306,7 +308,7 @@ export type CombatEvent = { round: number; hp: number; ward: number } & (
 );
 
 /** Active abilities, one per Constellation branch. */
-export type AbilityId = 'steady-strike' | 'dawn-spear' | 'shoulder-chains' | 'desperate-plea';
+export type AbilityId = 'steady-strike' | 'dawn-spear' | 'shoulder-chains' | 'desperate-plea' | 'shield-bash';
 
 export interface Expedition {
   zoneId: string;

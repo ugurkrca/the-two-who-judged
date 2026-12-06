@@ -112,7 +112,7 @@
       "wall"
     ],
     "requires": "road-east",
-    "difficulty": 1.1
+    "difficulty": 1.14
   },
   {
     "id": "ashes",
@@ -154,7 +154,7 @@
       "wall"
     ],
     "requiresScene": "a2-catastrophe",
-    "difficulty": 1.2
+    "difficulty": 1.21
   },
   {
     "id": "keepers-hollow",
@@ -196,7 +196,7 @@
     ],
     "requires": "ashes",
     "requiresScene": "a3-vael",
-    "difficulty": 0.99
+    "difficulty": 1.06
   },
   {
     "id": "shining-road",
@@ -290,7 +290,7 @@
     ],
     "requires": "shining-road",
     "requiresScene": "a4-village",
-    "difficulty": 0.98
+    "difficulty": 1.08
   },
   {
     "id": "descent",
@@ -328,7 +328,7 @@
       "wall"
     ],
     "requiresScene": "a4-end",
-    "difficulty": 0.9
+    "difficulty": 0.89
   },
   {
     "id": "last-keepers",
@@ -398,7 +398,7 @@
     ],
     "requires": "last-keepers",
     "requiresScene": "f5-haros",
-    "difficulty": 0.75
+    "difficulty": 0.71
   },
   {
     "id": "siege",

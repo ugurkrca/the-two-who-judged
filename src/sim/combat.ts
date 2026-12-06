@@ -43,6 +43,8 @@ const ZEALOT_EVERY = 3;
 const UNCHAIN_LASH = 0.2;
 /** A blow above this share of Max HP breaks Aren's momentum. */
 const HEAVY_BLOW = 0.2;
+const SHIELD_BASH = 1.2;
+const SHIELD_BASH_MOMENTUM = 3;
 const RELENTLESS_STEP = 0.1;
 const RELENTLESS_EVERY = 10;
 const CHAIN_SHARE = 0.5;
@@ -209,6 +211,16 @@ export function fightStage(
         burden = stats.burdenCap;
         unchain(f, ABILITY_UNCHAIN);
         break;
+      case 'shield-bash': {
+        // the shield, not the sword: a stunning blow that sets the rhythm
+        const dmg = hit(f, stats.power * SHIELD_BASH);
+        emit({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: dmg });
+        log.push(`Shield Bash staggers ${f.def.name} (${dmg}).`);
+        stunned = true;
+        momentum = Math.min(stats.momentumMax, momentum + SHIELD_BASH_MOMENTUM);
+        settle(f);
+        break;
+      }
       case 'desperate-plea':
         emit({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         pray(ABILITY_PRAYER);
@@ -330,10 +342,11 @@ export function fightStage(
     hp -= incoming - absorbed;
     if (blocked) {
       emit({ type: 'block', enemyId: g.def.id });
+      if (stats.blockMomentum) momentum = Math.min(stats.momentumMax, momentum + stats.blockMomentum);
       if (stats.blockHeal) heal(stats.maxHp * stats.blockHeal);
       if (stats.blockMarks && paths.radiance) g.marks += stats.blockMarks;
       if (stats.blockBurden && paths.burden) burden = Math.min(stats.burdenCap, burden + stats.blockBurden);
-    } else if (incoming - absorbed > stats.maxHp * HEAVY_BLOW) {
+    } else if (!stats.momentumKeep && incoming - absorbed > stats.maxHp * HEAVY_BLOW) {
       // only a heavy blow breaks his rhythm
       momentum = stats.momentumHalf ? Math.floor(momentum / 2) : 0;
     }

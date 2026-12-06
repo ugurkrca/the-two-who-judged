@@ -39,6 +39,14 @@ export const ABILITIES: Ability[] = [
     flavor: 'Some weights are lighter when you choose to lift them.',
   },
   {
+    id: 'shield-bash',
+    name: 'Shield Bash',
+    branch: 'steel',
+    cooldown: 7,
+    description: 'Aren drives the shield into the enemy: 1.2x Power, the enemy loses its next strike, and Aren gains 3 momentum.',
+    flavor: 'Brennos built the shield heavy on purpose. "It\'s a door," he said. "Slam it."',
+  },
+  {
     id: 'desperate-plea',
     name: 'Desperate Plea',
     branch: 'prayer',

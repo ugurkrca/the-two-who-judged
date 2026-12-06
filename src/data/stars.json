@@ -556,5 +556,187 @@
       "pra-vespers"
     ],
     "group": "keystone"
+  },
+  {
+    "id": "stl-grip",
+    "branch": "steel",
+    "kind": "minor",
+    "name": "Firm Grip",
+    "description": "+5% block chance.",
+    "cost": 30,
+    "tier": 1,
+    "lane": 0,
+    "effects": [
+      {
+        "stat": "blockChance",
+        "op": "add",
+        "value": 0.05
+      }
+    ],
+    "requires": [
+      "core-first-light"
+    ]
+  },
+  {
+    "id": "stl-shieldwork",
+    "branch": "steel",
+    "kind": "minor",
+    "name": "Shieldwork",
+    "description": "+7% block chance. Every block heals 2% Max HP.",
+    "cost": 55,
+    "tier": 2,
+    "lane": -1,
+    "effects": [
+      {
+        "stat": "blockChance",
+        "op": "add",
+        "value": 0.07
+      },
+      {
+        "stat": "blockHeal",
+        "op": "add",
+        "value": 0.02
+      }
+    ],
+    "requires": [
+      "stl-grip"
+    ],
+    "group": "stl-f1"
+  },
+  {
+    "id": "stl-rhythm",
+    "branch": "steel",
+    "kind": "minor",
+    "name": "Rhythm",
+    "description": "Momentum: each strike deals 4% more than the last.",
+    "cost": 55,
+    "tier": 2,
+    "lane": 1,
+    "effects": [
+      {
+        "stat": "momentumPerHit",
+        "op": "add",
+        "value": 0.04
+      }
+    ],
+    "requires": [
+      "stl-grip"
+    ],
+    "group": "stl-f1"
+  },
+  {
+    "id": "stl-scars",
+    "branch": "steel",
+    "kind": "minor",
+    "name": "Old Scars",
+    "description": "+10 Max HP. Once per stage, dropping below 30% HP restores 20% Max HP.",
+    "cost": 80,
+    "tier": 3,
+    "lane": 0,
+    "effects": [
+      {
+        "stat": "secondWind",
+        "op": "add",
+        "value": 0.2
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": 10
+      }
+    ],
+    "requires": [
+      "stl-shieldwork",
+      "stl-rhythm"
+    ]
+  },
+  {
+    "id": "stl-edge",
+    "branch": "steel",
+    "kind": "minor",
+    "name": "Whetted Edge",
+    "description": "+1 Power. Each hit strips 1 armor from the enemy.",
+    "cost": 120,
+    "tier": 4,
+    "lane": -1,
+    "effects": [
+      {
+        "stat": "sunder",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "requires": [
+      "stl-scars"
+    ],
+    "group": "stl-f2"
+  },
+  {
+    "id": "stl-stance",
+    "branch": "steel",
+    "kind": "minor",
+    "name": "Planted Feet",
+    "description": "+2 Armor. A heavy blow only halves momentum.",
+    "cost": 120,
+    "tier": 4,
+    "lane": 1,
+    "effects": [
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": 2
+      },
+      {
+        "stat": "momentumHalf",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "requires": [
+      "stl-scars"
+    ],
+    "group": "stl-f2"
+  },
+  {
+    "id": "stl-unbroken",
+    "branch": "steel",
+    "kind": "keystone",
+    "name": "The Unbroken",
+    "description": "Every block builds 2 momentum, and nothing breaks it. Judgment and prayers are 25% weaker.",
+    "cost": 180,
+    "tier": 5,
+    "lane": 0,
+    "effects": [
+      {
+        "stat": "blockMomentum",
+        "op": "add",
+        "value": 2
+      },
+      {
+        "stat": "momentumKeep",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "judgmentMultiplier",
+        "op": "mult",
+        "value": 0.75
+      },
+      {
+        "stat": "prayerPotency",
+        "op": "mult",
+        "value": 0.75
+      }
+    ],
+    "requires": [
+      "stl-edge",
+      "stl-stance"
+    ],
+    "group": "keystone"
   }
 ]

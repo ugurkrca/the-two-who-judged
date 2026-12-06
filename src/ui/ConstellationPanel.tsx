@@ -21,6 +21,7 @@ const DIRECTION: Record<StarBranch, [number, number]> = {
   radiance: [-0.89, 0.46],
   prayer: [0.89, 0.46],
   burden: [0, 1],
+  steel: [0.89, -0.46],
 };
 
 function position(branch: StarBranch, tier: number, lane: number): [number, number] {
@@ -47,6 +48,7 @@ const BRANCH_COLOR: Record<StarBranch, string> = {
   radiance: '#d8b45a',
   prayer: '#b8a888',
   burden: '#c0704a',
+  steel: '#8fa3b8',
 };
 
 const BRANCH_LABEL: Record<StarBranch, string> = {
@@ -54,6 +56,7 @@ const BRANCH_LABEL: Record<StarBranch, string> = {
   radiance: 'Radiance',
   prayer: 'Prayer',
   burden: 'Burden',
+  steel: 'Steel',
 };
 
 const LABEL_POS: Record<StarBranch, [number, number, 'start' | 'middle' | 'end']> = {
@@ -61,6 +64,7 @@ const LABEL_POS: Record<StarBranch, [number, number, 'start' | 'middle' | 'end']
   radiance: [MIN_X + 4, -14, 'start'],
   prayer: [MIN_X + VIEW_W - 4, -14, 'end'],
   burden: [12, Math.max(...ys) + 3, 'start'],
+  steel: [MIN_X + VIEW_W - 4, Math.min(...ys) + 3, 'end'],
 };
 
 interface Props {
@@ -117,7 +121,7 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
             );
           }),
         )}
-        {(['core', 'radiance', 'prayer', 'burden'] as const).map((b) => {
+        {(['core', 'radiance', 'prayer', 'burden', 'steel'] as const).map((b) => {
           const visible = STARS.some((st) => st.branch === b && statusOf(st.id) !== 'hidden');
           if (!visible) return null;
           const [x, y, anchor] = LABEL_POS[b];

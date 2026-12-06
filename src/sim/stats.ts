@@ -71,6 +71,8 @@ export const BASE_STATS: Stats = {
   blockBurden: 0,
   blockRiposte: 0,
   prayerMomentum: 0,
+  blockMomentum: 0,
+  momentumKeep: 0,
 
   towerDamage: 0,
   archerDamage: 0,

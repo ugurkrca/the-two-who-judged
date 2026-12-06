@@ -14,10 +14,10 @@ const BRANCH: Record<PathSource, string[]> = {
   vael: ['rad-lumen', 'rad-lingering', 'rad-glare', 'rad-chorus', 'rad-blinding'],
   gods: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers', 'pra-vigil'],
   haros: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release', 'bur-penitent'],
-  wall: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release', 'bur-penitent'],
+  wall: ['stl-grip', 'stl-rhythm', 'stl-scars', 'stl-stance', 'stl-unbroken'],
 };
 const SECOND: Record<PathSource, PathSource> = { vael: 'gods', gods: 'vael', haros: 'gods', wall: 'gods' };
-const KEYSTONE: Record<PathSource, string> = { vael: 'rad-blinding', gods: 'pra-vigil', haros: 'bur-penitent', wall: 'bur-penitent' };
+const KEYSTONE: Record<PathSource, string> = { vael: 'rad-blinding', gods: 'pra-vigil', haros: 'bur-penitent', wall: 'stl-unbroken' };
 const ARMOR: Record<PathSource, [string, string]> = {
   vael: ['gilded-mail', 'sunlit'],
   gods: ['temple-bronze', 'echo'],

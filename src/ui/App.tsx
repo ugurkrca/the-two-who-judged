@@ -123,6 +123,7 @@ const ABILITY_SOUND: Record<AbilityId, string> = {
   'dawn-spear': 'perk-vael',
   'shoulder-chains': 'perk-haros',
   'desperate-plea': 'perk-gods',
+  'shield-bash': 'perk-wall',
 };
 
 const range = (prefix: string, from: number, to: number) =>

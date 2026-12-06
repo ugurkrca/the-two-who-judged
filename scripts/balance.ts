@@ -25,8 +25,7 @@ const BRANCH: Record<PathSource, string[]> = {
   vael: ['rad-lumen', 'rad-lingering', 'rad-glare', 'rad-chorus'],
   gods: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers'],
   haros: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release'],
-  // Steel has no Constellation branch: its players light Prayer's
-  wall: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers'],
+  wall: ['stl-grip', 'stl-rhythm', 'stl-scars', 'stl-stance'],
 };
 
 /** Stars lit when a player reaches each zone: [core stars, branch stars]. */
@@ -64,7 +63,7 @@ function stateFor(zoneId: string, policy: Policy): GameState {
     ...newGame(0),
     stars,
     clearedZones: ['myrrhane-outskirts', 'road-east'],
-    seenScenes: ['a2-haros'],
+    seenScenes: ['a2-haros', 'smith-meet'],
     armory: armor ? { forged: { [armor[0]]: armor[1] }, equipped: armor[0], tempers: {} } : { forged: {}, equipped: null, tempers: {} },
   };
 }

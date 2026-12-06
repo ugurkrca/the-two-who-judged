@@ -978,6 +978,22 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               shake = Math.max(shake, 10);
             }, 130);
           }
+          if (id === 'shield-bash' && t) {
+            // a short, heavy shove with the shield
+            const fromX = hero.root.x;
+            tween(260, (k) => (hero.root.x = fromX + 48 * Math.sin(k * Math.PI)));
+            setTimeout(() => {
+              const arc = new Graphics().arc(0, 0, 18, -1.3, 1.3).stroke({ width: 5, color: 0xdfe8f2 });
+              arc.position.set(t.homeX - 22, GROUND_Y - 40);
+              fx.addChild(arc);
+              tween(320, (k) => (arc.alpha = 1 - k), () => arc.destroy());
+              burst(t.homeX - 10, GROUND_Y - 40, 18, 0xdfe8f2, 0.24, 0.0005, 2.5);
+              floatText(t.homeX, GROUND_Y - 100, `${damage}`, 0xdfe8f2, 20);
+              squash(t.c, 0.8, 1.12, 280);
+              shake = Math.max(shake, 8);
+              hitStop(90);
+            }, 120);
+          }
           if (id === 'dawn-spear' && t) {
             const spear = new Graphics().moveTo(0, 0).lineTo(46, 0).stroke({ width: 4, color: 0xffe6a0, cap: 'round' });
             spear.filters = [new BlurFilter({ strength: 2 })];

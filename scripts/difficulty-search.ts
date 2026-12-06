@@ -13,7 +13,7 @@ const BRANCH: Record<PathSource, string[]> = {
   vael: ['rad-lumen', 'rad-lingering', 'rad-glare', 'rad-chorus'],
   gods: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers'],
   haros: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release'],
-  wall: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers'],
+  wall: ['stl-grip', 'stl-rhythm', 'stl-scars', 'stl-stance'],
 };
 const PROGRESS: Record<string, [number, number]> = { 'myrrhane-outskirts': [0, 0], 'road-east': [2, 2], 'ur-sakkar': [4, 4] };
 const ARMOR: Record<string, Partial<Record<PathSource, [string, string]>>> = {
@@ -39,7 +39,7 @@ function win(zoneId: string, fav: PathSource): number {
       ...newGame(0),
       stars: [...CORE.slice(0, c), ...BRANCH[fav].slice(0, b)],
       clearedZones: ['myrrhane-outskirts', 'road-east'],
-      seenScenes: ['a2-haros'],
+      seenScenes: ['a2-haros', 'smith-meet'],
       armory: armor ? { forged: { [armor[0]]: armor[1] }, equipped: armor[0], tempers: {} } : { forged: {}, equipped: null, tempers: {} },
     };
     let e = startExpedition(state, zoneId, seed);

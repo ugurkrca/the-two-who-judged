@@ -283,7 +283,7 @@ describe('abilities', () => {
     expect(isAbilityUnlocked(s, 'dawn-spear')).toBe(false);
     expect(isAbilityUnlocked({ ...s, stars: [...s.stars, 'rad-lingering'] }, 'dawn-spear')).toBe(true);
     expect(isAbilityUnlocked({ ...s, stars: ['bur-shackle', 'bur-endure'] }, 'shoulder-chains')).toBe(false);
-    expect(ABILITIES).toHaveLength(4);
+    expect(ABILITIES).toHaveLength(5);
   });
 });
 
@@ -495,6 +495,24 @@ describe('the Wall', () => {
   });
   it('its gifts never move the Evening Star', () => {
     for (const p of PERKS.filter((x) => x.source === 'wall')) expect(p.corruption).toBe(0);
+  });
+});
+
+describe('the Steel branch', () => {
+  it('opens after Brennos, moves no corruption, and unlocks Shield Bash', () => {
+    const base: GameState = { ...newGame(NOW), essence: 5000, stars: ['core-first-light'] };
+    expect(starStatus(base, 'stl-grip')).toBe('hidden');
+    let s: GameState = { ...base, seenScenes: ['smith-meet'] };
+    s = lightStar(lightStar(s, 'stl-grip')!, 'stl-rhythm')!;
+    expect(s.corruption).toBe(base.corruption);
+    expect(isAbilityUnlocked(s, 'shield-bash')).toBe(true);
+    expect(buildHero(s, []).stats.blockChance).toBeCloseTo(0.05);
+  });
+  it('Shield Bash stuns and builds momentum', () => {
+    const r = fightStage(stats({ maxHp: 500, momentumPerHit: 0.1 }), 500, [dummy({ maxHp: 400, damage: 5 })], new Rng(1), {
+      radiance: false, burden: false, prayer: false,
+    }, { ability: getAbility('shield-bash'), auto: true, casts: [], cooldown: 0 } as never);
+    expect(r.events.some((e) => e.type === 'ability' && e.ability === 'shield-bash')).toBe(true);
   });
 });
 

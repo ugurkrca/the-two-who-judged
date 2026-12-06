@@ -2,11 +2,12 @@ import { STARS, getStar } from './content';
 import type { GameState, PathSource, Star, StarBranch, StatEffect } from './types';
 
 /** Corruption change for lighting a star: Vael's branch darkens Aren, Haros's lightens him. */
-export const BRANCH_CORRUPTION: Record<StarBranch, number> = { core: 0, radiance: 1, burden: -1, prayer: 0 };
+export const BRANCH_CORRUPTION: Record<StarBranch, number> = { core: 0, radiance: 1, burden: -1, prayer: 0, steel: 0 };
 export const BRANCH_SOURCE: Record<Exclude<StarBranch, 'core'>, PathSource> = {
   radiance: 'vael',
   burden: 'haros',
   prayer: 'gods',
+  steel: 'wall',
 };
 /** Stars needed in a branch before expeditions can start with a gift from that path. */
 export const STARTING_GIFT_STARS = 3;
@@ -16,6 +17,7 @@ const RIVAL: Partial<Record<StarBranch, StarBranch>> = { radiance: 'burden', bur
 
 /** The chain branch only appears after Aren has been down the Well. */
 export function isBranchOpen(state: GameState, branch: StarBranch): boolean {
+  if (branch === 'steel') return state.seenScenes.includes('smith-meet');
   return branch !== 'burden' || state.seenScenes.includes('a2-haros');
 }
 
@@ -108,7 +110,7 @@ export function constellationEffects(state: GameState): StatEffect[] {
 
 /** Paths whose branch is lit enough to grant a starting gift. */
 export function startingGiftSources(state: GameState): PathSource[] {
-  return (['radiance', 'burden', 'prayer'] as const)
+  return (['radiance', 'burden', 'prayer', 'steel'] as const)
     .filter((b) => STARS.filter((s) => s.branch === b && state.stars.includes(s.id)).length >= STARTING_GIFT_STARS)
     .map((b) => BRANCH_SOURCE[b]);
 }
