@@ -1,0 +1,65 @@
+{
+  "combat.mp3": {
+    "id": "combat",
+    "hash": "105369f537ce6a76",
+    "prompt": "Restrained dark fantasy battle underscore: low pulse, ticking percussion, rising tension without melody, unobtrusive enough to loop for a long time. Instrumental.",
+    "lengthMs": 60000,
+    "generatedAt": "2026-12-06T14:07:09.617Z"
+  },
+  "well.mp3": {
+    "id": "well",
+    "hash": "f428705744d41c55",
+    "prompt": "Near-silence. A slow low cello note, water drips, and a single high tone that comes and goes. Sorrowful, not scary, deep underground. Instrumental, very sparse.",
+    "lengthMs": 90000,
+    "generatedAt": "2026-12-06T14:07:12.383Z"
+  },
+  "town.mp3": {
+    "id": "town",
+    "hash": "0f77e018ffbdc1ec",
+    "prompt": "Slow, melancholic solo acoustic guitar in a minor key, fingerpicked, intimate and slightly out of tune, with a faint low drone and distant wind. A dying town at dusk that still feels like home. Seamless loop, no percussion, instrumental.",
+    "lengthMs": 120000,
+    "generatedAt": "2026-12-06T14:07:33.151Z"
+  },
+  "title.mp3": {
+    "id": "title",
+    "hash": "93c18181617b85c6",
+    "prompt": "A single female voice humming a wordless lullaby over a low string drone, joined by a high shimmering tone like starlight. Haunting, slow, dark fantasy, instrumental except the hum.",
+    "lengthMs": 90000,
+    "generatedAt": "2026-12-06T14:07:34.310Z"
+  },
+  "road-east.mp3": {
+    "id": "road-east",
+    "hash": "86a4ee08eec8bdc9",
+    "prompt": "Low drone, distant metallic percussion, occasional lonely ney flute phrases. Desert at dusk, tense and empty, feels like walking into the past. Seamless loop, instrumental.",
+    "lengthMs": 90000,
+    "generatedAt": "2026-12-06T14:07:43.335Z"
+  },
+  "ur-sakkar.mp3": {
+    "id": "ur-sakkar",
+    "hash": "2c40ddbdf22d5466",
+    "prompt": "Dark ancient ritual music: deep wordless male chant, low frame drums, dissonant brass swells, oppressive and ancient Mesopotamian atmosphere. Seamless loop.",
+    "lengthMs": 90000,
+    "generatedAt": "2026-12-06T14:07:45.293Z"
+  },
+  "vael.mp3": {
+    "id": "vael",
+    "hash": "82c1a9e317c9e960",
+    "prompt": "Glassy ethereal synth pads and a wordless boy soprano, angelic and slightly too perfect, beautiful but cold underneath. Slow, dark fantasy.",
+    "lengthMs": 60000,
+    "generatedAt": "2026-12-06T14:07:52.280Z"
+  },
+  "haros.mp3": {
+    "id": "haros",
+    "hash": "66e526da86b874b6",
+    "prompt": "A deep male voice humming without words over a low drone. Tired, kind and sorrowful. Very slow and sparse, dark fantasy.",
+    "lengthMs": 60000,
+    "generatedAt": "2026-12-06T14:07:54.159Z"
+  },
+  "catastrophe.mp3": {
+    "id": "catastrophe",
+    "hash": "8c7baff681a2a702",
+    "prompt": "Full dark choir and orchestra building to a climax and collapsing into silence, then a single acoustic guitar playing a slow sad minor motif, broken and hesitant.",
+    "lengthMs": 75000,
+    "generatedAt": "2026-12-06T14:08:02.132Z"
+  }
+}

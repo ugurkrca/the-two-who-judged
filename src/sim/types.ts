@@ -65,9 +65,18 @@ export interface GameState {
   clearedZones: string[];
   /** Epoch ms of the last time the game was running. */
   lastSeen: number;
+  /** Story scenes already played. */
+  seenScenes: string[];
 }
 
 export type ExpeditionStatus = 'ready' | 'choosing' | 'won' | 'lost';
+
+/** One beat of a fight, in order. The UI turns these into sounds and animation. */
+export type CombatEvent =
+  | { type: 'heroStrike'; enemyId: string; crit: boolean; damage: number }
+  | { type: 'enemyStrike'; enemyId: string; heroHpRatio: number; damage: number }
+  | { type: 'enemyDeath'; enemyId: string; judged: boolean }
+  | { type: 'heroDeath'; enemyId: string };
 
 export interface Expedition {
   zoneId: string;
@@ -79,4 +88,6 @@ export interface Expedition {
   log: string[];
   rngState: number;
   corruptionGained: number;
+  /** Events of the most recently fought stage. */
+  lastEvents: CombatEvent[];
 }

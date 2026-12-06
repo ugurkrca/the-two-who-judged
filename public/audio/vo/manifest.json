@@ -1,0 +1,946 @@
+{
+  "pro.b.02.mp3": {
+    "id": "pro.b.02",
+    "speaker": "NINE",
+    "hash": "b655cf2535226fb1",
+    "text": "There were two who judged. Vael and Haros. Higher than kings. Higher than priests.",
+    "cost": 36,
+    "generatedAt": "2026-12-06T14:41:32.520Z"
+  },
+  "pro.b.01.mp3": {
+    "id": "pro.b.01",
+    "speaker": "NINE",
+    "hash": "5aa430ebe4d2ac67",
+    "text": "Sit. All of you. This one is old, and it is not kind.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T14:41:31.572Z"
+  },
+  "pro.b.04.mp3": {
+    "id": "pro.b.04",
+    "speaker": "NINE",
+    "hash": "86d0cfc8c1a2771e",
+    "text": "They did not.",
+    "cost": 6,
+    "generatedAt": "2026-12-06T14:41:32.349Z"
+  },
+  "pro.b.03.mp3": {
+    "id": "pro.b.03",
+    "speaker": "NINE",
+    "hash": "3bc6855c8d7f0a25",
+    "text": "They looked down at us and saw only filth. So the gods made them like us, and sent them down to see if they would do better.",
+    "cost": 55,
+    "generatedAt": "2026-12-06T14:41:32.743Z"
+  },
+  "pro.b.06.mp3": {
+    "id": "pro.b.06",
+    "speaker": "NINE",
+    "hash": "c977ed59def9551d",
+    "text": "Men followed anyway.",
+    "cost": 9,
+    "generatedAt": "2026-12-06T14:41:33.493Z"
+  },
+  "pro.b.05.mp3": {
+    "id": "pro.b.05",
+    "speaker": "NINE",
+    "hash": "2198fac90dbcda00",
+    "text": "They taught men to make fire that eats stone, and words that stop a heart. And every time, they said: \"We are only a trial. Do not follow us.\"",
+    "cost": 62,
+    "generatedAt": "2026-12-06T14:41:35.284Z"
+  },
+  "pro.b.07.mp3": {
+    "id": "pro.b.07",
+    "speaker": "NINE",
+    "hash": "b60d9c35c8a6e30d",
+    "text": "Then came Hesper. One brother wanted her dead. The other gave her the secret of heaven. She went up, and she never came down. That is her, the bright one. The Evening Star.",
+    "cost": 76,
+    "generatedAt": "2026-12-06T14:41:36.894Z"
+  },
+  "pro.b.08.mp3": {
+    "id": "pro.b.08",
+    "speaker": "NINE",
+    "hash": "fd6cfdc7cbcb7c41",
+    "text": "The brothers went into a well, in chains. And the gods closed the door, and went quiet. As they are quiet now.",
+    "cost": 48,
+    "generatedAt": "2026-12-06T14:41:36.272Z"
+  },
+  "pro.b.10.mp3": {
+    "id": "pro.b.10",
+    "speaker": "NINE",
+    "hash": "e9f40b6c8246ddd4",
+    "text": "Because the last time anyone listened to a voice from the sky, the world burned. Sleep now.",
+    "cost": 40,
+    "generatedAt": "2026-12-06T14:41:37.459Z"
+  },
+  "pro.x.06.mp3": {
+    "id": "pro.x.06",
+    "speaker": "NINE",
+    "hash": "9794d1d684dd2858",
+    "text": "[whispers] Sleep, little star-blood. Sleep while you can.",
+    "cost": 25,
+    "generatedAt": "2026-12-06T14:41:38.216Z"
+  },
+  "pro.x.01.mp3": {
+    "id": "pro.x.01",
+    "speaker": "NINE",
+    "hash": "0eaadc3cd2a1d5ff",
+    "text": "Whoever thinks himself high enough to judge others... remember the Well.",
+    "cost": 32,
+    "generatedAt": "2026-12-06T14:41:37.885Z"
+  },
+  "a1.attack.02.mp3": {
+    "id": "a1.attack.02",
+    "speaker": "AREN",
+    "hash": "d3bd75fe821b07f3",
+    "text": "Not here. Not like this.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T14:41:38.781Z"
+  },
+  "a1.attack.04.mp3": {
+    "id": "a1.attack.04",
+    "speaker": "AREN",
+    "hash": "966539269466c088",
+    "text": "What... are you?",
+    "cost": 7,
+    "generatedAt": "2026-12-06T14:41:38.787Z"
+  },
+  "a1.vael.first.04.mp3": {
+    "id": "a1.vael.first.04",
+    "speaker": "VAEL",
+    "hash": "765beab4492d6b33",
+    "text": "Breathe. You will not die today. I won't allow it.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T14:05:52.761Z"
+  },
+  "a1.gift.04.mp3": {
+    "id": "a1.gift.04",
+    "speaker": "AREN",
+    "hash": "d6bb3922886835ef",
+    "text": "What does it cost?",
+    "cost": 8,
+    "generatedAt": "2026-12-06T14:41:38.855Z"
+  },
+  "a1.gift.01.mp3": {
+    "id": "a1.gift.01",
+    "speaker": "VAEL",
+    "hash": "64f7c4133e20bcf5",
+    "text": "Strength is a gift, Aren. I can give it. Choose what you need, and I will place it in your hands.",
+    "cost": 43,
+    "generatedAt": "2026-12-06T14:05:53.475Z"
+  },
+  "a1.vael.intro.01.mp3": {
+    "id": "a1.vael.intro.01",
+    "speaker": "VAEL",
+    "hash": "5e310ebb870d6893",
+    "text": "A messenger. The last envoy of the gods who have gone quiet. They sent me to the one who would not run.",
+    "cost": 45,
+    "generatedAt": "2026-12-06T14:05:53.589Z"
+  },
+  "a1.gift.07.mp3": {
+    "id": "a1.gift.07",
+    "speaker": "VAEL",
+    "hash": "374cb5083b542270",
+    "text": "Only that you use it well.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T14:05:54.165Z"
+  },
+  "a1.nine.home.05.mp3": {
+    "id": "a1.nine.home.05",
+    "speaker": "AREN",
+    "hash": "ce184bbedaa7c4ab",
+    "text": "An envoy. From the gods. They haven't left us.",
+    "cost": 20,
+    "generatedAt": "2026-12-06T14:41:40.402Z"
+  },
+  "a1.nine.home.01.mp3": {
+    "id": "a1.nine.home.01",
+    "speaker": "NINE",
+    "hash": "625cdd5850c0e838",
+    "text": "You're bleeding. No, you were bleeding. Where did the wound go, Aren?",
+    "cost": 30,
+    "generatedAt": "2026-12-06T14:41:40.634Z"
+  },
+  "a1.nine.home.08.mp3": {
+    "id": "a1.nine.home.08",
+    "speaker": "NINE",
+    "hash": "88fdcafd7010bbfb",
+    "text": "[lightly] Well. Then I suppose I'll have to set another plate for heaven.",
+    "cost": 32,
+    "generatedAt": "2026-12-06T14:41:40.544Z"
+  },
+  "a1.cult.04.mp3": {
+    "id": "a1.cult.04",
+    "speaker": "VAEL",
+    "hash": "8c98c84747ed4ce2",
+    "text": "Don't listen. They worship the dark beneath the earth. Their words are poison.",
+    "cost": 34,
+    "generatedAt": "2026-12-06T14:05:57.567Z"
+  },
+  "a1.cult.01.mp3": {
+    "id": "a1.cult.01",
+    "speaker": "CULTIST",
+    "hash": "1687ccf50241e82c",
+    "text": "That light on you. Do you know what it is, boy?",
+    "cost": 21,
+    "generatedAt": "2026-12-06T14:05:57.674Z"
+  },
+  "a1.hope.02.mp3": {
+    "id": "a1.hope.02",
+    "speaker": "MARKET_WOMAN",
+    "hash": "6e3cac173a74fac3",
+    "text": "That's him. The guard who was touched by light.",
+    "cost": 21,
+    "generatedAt": "2026-12-06T14:05:57.789Z"
+  },
+  "a1.hope.05.mp3": {
+    "id": "a1.hope.05",
+    "speaker": "AREN",
+    "hash": "7e4db696940e8cc0",
+    "text": "I'm just a guard. Go home before dark.",
+    "cost": 17,
+    "generatedAt": "2026-12-06T14:41:41.361Z"
+  },
+  "a1.end.04.mp3": {
+    "id": "a1.end.04",
+    "speaker": "VAEL",
+    "hash": "7274dd8bccb4af1d",
+    "text": "If you find a well, walk past it. Some things are buried for a reason.",
+    "cost": 31,
+    "generatedAt": "2026-12-06T14:05:59.520Z"
+  },
+  "a1.end.01.mp3": {
+    "id": "a1.end.01",
+    "speaker": "VAEL",
+    "hash": "e3dd12c7eed854ca",
+    "text": "The Silence comes from the east. From Ur-Sakkar. Find its source, and Myrrhane will live.",
+    "cost": 39,
+    "generatedAt": "2026-12-06T14:05:59.907Z"
+  },
+  "a1.end.07.mp3": {
+    "id": "a1.end.07",
+    "speaker": "NINE",
+    "hash": "cc80675e795a6d1d",
+    "text": "Come back. Whatever you find out there, whatever it tells you. Come back to me first.",
+    "cost": 37,
+    "generatedAt": "2026-12-06T14:41:42.588Z"
+  },
+  "a2.road.04.mp3": {
+    "id": "a2.road.04",
+    "speaker": "AREN",
+    "hash": "5765b2f02a57b4b7",
+    "text": "They're scared. Scared people do terrible things.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T14:41:41.747Z"
+  },
+  "a2.road.01.mp3": {
+    "id": "a2.road.01",
+    "speaker": "VAEL",
+    "hash": "40ec09678be8fcd8",
+    "text": "Look at them, Aren. The villages we pass. They pray to empty altars and kill each other over salt.",
+    "cost": 43,
+    "generatedAt": "2026-12-06T14:06:01.197Z"
+  },
+  "a2.well.01.mp3": {
+    "id": "a2.well.01",
+    "speaker": "AREN",
+    "hash": "4ab9c0e0d15f95b0",
+    "text": "He told me not to come here. [pause] He also told me the gods sent him.",
+    "cost": 31,
+    "generatedAt": "2026-12-06T14:41:42.618Z"
+  },
+  "a2.haros.05.mp3": {
+    "id": "a2.haros.05",
+    "speaker": "AREN",
+    "hash": "ba4c844d15274423",
+    "text": "Who are you?",
+    "cost": 5,
+    "generatedAt": "2026-12-06T14:41:43.280Z"
+  },
+  "a2.road.09.mp3": {
+    "id": "a2.road.09",
+    "speaker": "VAEL",
+    "hash": "301dd5867d33227b",
+    "text": "Fear is not an excuse. It is an explanation. There is a difference, and only one of them matters to a judge.",
+    "cost": 48,
+    "generatedAt": "2026-12-06T14:06:03.449Z"
+  },
+  "a2.haros.02.mp3": {
+    "id": "a2.haros.02",
+    "speaker": "HAROS",
+    "hash": "22fb4c1d0e69841a",
+    "text": "...It has been a long time since anyone climbed these stairs.",
+    "cost": 27,
+    "generatedAt": "2026-12-06T14:41:45.416Z"
+  },
+  "a2.haros.tale.a.01.mp3": {
+    "id": "a2.haros.tale.a.01",
+    "speaker": "HAROS",
+    "hash": "33c3ca08974202f4",
+    "text": "I am Haros. The tale your people tell is true, mostly. They leave out the worst part.",
+    "cost": 37,
+    "generatedAt": "2026-12-06T14:41:46.086Z"
+  },
+  "a2.haros.tale.a.04.mp3": {
+    "id": "a2.haros.tale.a.04",
+    "speaker": "HAROS",
+    "hash": "a62fce2d54257590",
+    "text": "My brother regrets only that he was caught.",
+    "cost": 19,
+    "generatedAt": "2026-12-06T14:41:47.657Z"
+  },
+  "a2.haros.tale.a.02.mp3": {
+    "id": "a2.haros.tale.a.02",
+    "speaker": "HAROS",
+    "hash": "dcaa711478721b17",
+    "text": "We did not fall because we were tempted. We fell because we were proud. We judged them. And then we became worse than them.",
+    "cost": 54,
+    "generatedAt": "2026-12-06T14:41:47.371Z"
+  },
+  "a2.haros.tale.a.03.mp3": {
+    "id": "a2.haros.tale.a.03",
+    "speaker": "HAROS",
+    "hash": "c46837a894b01451",
+    "text": "I drank. I lied. I gave away a word that was not mine to give. I do not ask to be forgiven for any of it.",
+    "cost": 46,
+    "generatedAt": "2026-12-06T14:41:48.423Z"
+  },
+  "a2.haros.07.mp3": {
+    "id": "a2.haros.07",
+    "speaker": "AREN",
+    "hash": "f52758f43f59de7b",
+    "text": "The other one. Is he still chained?",
+    "cost": 15,
+    "generatedAt": "2026-12-06T14:41:48.332Z"
+  },
+  "a2.vael.change.01.mp3": {
+    "id": "a2.vael.change.01",
+    "speaker": "VAEL",
+    "hash": "7ce9e882d142d38c",
+    "text": "You went down. [pause] I asked one thing of you.",
+    "cost": 21,
+    "generatedAt": "2026-12-06T14:06:08.318Z"
+  },
+  "a2.haros.08.mp3": {
+    "id": "a2.haros.08",
+    "speaker": "HAROS",
+    "hash": "198a3c84cbe2a3ff",
+    "text": "I will not ask you for anything. Not even to believe me.",
+    "cost": 25,
+    "generatedAt": "2026-12-06T14:41:49.935Z"
+  },
+  "a2.haros.close.02.mp3": {
+    "id": "a2.haros.close.02",
+    "speaker": "HAROS",
+    "hash": "a103e92c81f418b4",
+    "text": "You have her eyes. [long pause] Be careful, child.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T14:41:50.413Z"
+  },
+  "a2.vael.change.05.mp3": {
+    "id": "a2.vael.change.05",
+    "speaker": "VAEL",
+    "hash": "d2c7537058e8d2cd",
+    "text": "You are not like them, Aren. You are like me.",
+    "cost": 20,
+    "generatedAt": "2026-12-06T14:06:09.583Z"
+  },
+  "a2.nine.last.02.mp3": {
+    "id": "a2.nine.last.02",
+    "speaker": "NINE",
+    "hash": "8adc29f69fff19ca",
+    "text": "There's something I should have told you. Years ago. I kept waiting for you to be ready. [pause] I think I was the one who wasn't ready.",
+    "cost": 60,
+    "generatedAt": "2026-12-06T14:41:51.468Z"
+  },
+  "cat.ritual.01.mp3": {
+    "id": "cat.ritual.01",
+    "speaker": "VAEL",
+    "hash": "b2687207e85fed53",
+    "text": "There is a way to save them. A seal. It needs blood, Aren. Yours. Only yours will do.",
+    "cost": 37,
+    "generatedAt": "2026-12-06T14:06:12.159Z"
+  },
+  "cat.ritual.05.mp3": {
+    "id": "cat.ritual.05",
+    "speaker": "AREN",
+    "hash": "d9f6ecef2ae2af21",
+    "text": "If it saves them, take it.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T14:41:51.610Z"
+  },
+  "a2.nine.last.08.mp3": {
+    "id": "a2.nine.last.08",
+    "speaker": "NINE",
+    "hash": "e01ae499892323ff",
+    "text": "Whatever happens, little star... you were always mine first.",
+    "cost": 26,
+    "generatedAt": "2026-12-06T14:41:52.137Z"
+  },
+  "cat.nine.03.mp3": {
+    "id": "cat.nine.03",
+    "speaker": "NINE",
+    "hash": "96a2152e609ac38e",
+    "text": "Don't... let him... finish the story.",
+    "cost": 16,
+    "generatedAt": "2026-12-06T14:41:52.783Z"
+  },
+  "cat.break.01.mp3": {
+    "id": "cat.break.01",
+    "speaker": "AREN",
+    "hash": "9edf11485a8172b8",
+    "text": "Something's wrong. It's not closing. It's... opening.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T14:41:52.967Z"
+  },
+  "cat.vael.04.mp3": {
+    "id": "cat.vael.04",
+    "speaker": "VAEL",
+    "hash": "2bd5249683077428",
+    "text": "Mourn her. Then come find me. I will be waiting, as I have always waited.",
+    "cost": 32,
+    "generatedAt": "2026-12-06T14:06:14.328Z"
+  },
+  "cat.end.02.mp3": {
+    "id": "cat.end.02",
+    "speaker": "AREN",
+    "hash": "542830eee2cf9754",
+    "text": "You were never the envoy.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T14:41:52.770Z"
+  },
+  "perk.vael.warm.01.mp3": {
+    "id": "perk.vael.warm.01",
+    "speaker": "VAEL",
+    "hash": "469d1f5a1c5ae799",
+    "text": "Take it. You've earned it.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T14:06:15.263Z"
+  },
+  "perk.vael.warm.04.mp3": {
+    "id": "perk.vael.warm.04",
+    "speaker": "VAEL",
+    "hash": "94e72558ee23e6b3",
+    "text": "You fought well. Here.",
+    "cost": 10,
+    "generatedAt": "2026-12-06T14:06:15.288Z"
+  },
+  "perk.vael.warm.05.mp3": {
+    "id": "perk.vael.warm.05",
+    "speaker": "VAEL",
+    "hash": "bc29184b3e291e75",
+    "text": "Gifts are meant to be used, Aren.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T14:06:15.903Z"
+  },
+  "perk.vael.warm.06.mp3": {
+    "id": "perk.vael.warm.06",
+    "speaker": "VAEL",
+    "hash": "fedb85414f623b48",
+    "text": "They will see you shine.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T14:06:16.117Z"
+  },
+  "perk.vael.warm.07.mp3": {
+    "id": "perk.vael.warm.07",
+    "speaker": "VAEL",
+    "hash": "b6abdc8d232b1706",
+    "text": "Why struggle, when you don't have to?",
+    "cost": 16,
+    "generatedAt": "2026-12-06T14:06:16.128Z"
+  },
+  "perk.vael.warm.09.mp3": {
+    "id": "perk.vael.warm.09",
+    "speaker": "VAEL",
+    "hash": "635917bca5758d83",
+    "text": "Stronger. Good.",
+    "cost": 7,
+    "generatedAt": "2026-12-06T14:06:17.097Z"
+  },
+  "perk.vael.warm.08.mp3": {
+    "id": "perk.vael.warm.08",
+    "speaker": "VAEL",
+    "hash": "3944f8e91a8cf562",
+    "text": "I give this freely. Remember that.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T14:06:17.165Z"
+  },
+  "perk.vael.cold.01.mp3": {
+    "id": "perk.vael.cold.01",
+    "speaker": "VAEL",
+    "hash": "192555cd0a30af1d",
+    "text": "Take it. You'll need it more than they do.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T14:06:17.341Z"
+  },
+  "perk.vael.cold.02.mp3": {
+    "id": "perk.vael.cold.02",
+    "speaker": "VAEL",
+    "hash": "d4a9002edccf2401",
+    "text": "Still accepting my gifts, I see.",
+    "cost": 14,
+    "generatedAt": "2026-12-06T14:06:18.155Z"
+  },
+  "perk.vael.cold.04.mp3": {
+    "id": "perk.vael.cold.04",
+    "speaker": "VAEL",
+    "hash": "afb6533d679201b3",
+    "text": "He never gave you anything. Remember who did.",
+    "cost": 20,
+    "generatedAt": "2026-12-06T14:06:18.771Z"
+  },
+  "perk.vael.cold.03.mp3": {
+    "id": "perk.vael.cold.03",
+    "speaker": "VAEL",
+    "hash": "bb0d496513ee1316",
+    "text": "This is what power feels like. Get used to it.",
+    "cost": 20,
+    "generatedAt": "2026-12-06T14:06:18.794Z"
+  },
+  "perk.vael.cold.05.mp3": {
+    "id": "perk.vael.cold.05",
+    "speaker": "VAEL",
+    "hash": "10e0b54b6b4e53a5",
+    "text": "Stop hesitating. It's beneath you.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T14:06:19.170Z"
+  },
+  "perk.vael.cold.06.mp3": {
+    "id": "perk.vael.cold.06",
+    "speaker": "VAEL",
+    "hash": "2ad5a0f958b87d05",
+    "text": "Mortals bleed. You don't have to.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T14:06:19.896Z"
+  },
+  "perk.vael.cold.09.mp3": {
+    "id": "perk.vael.cold.09",
+    "speaker": "VAEL",
+    "hash": "d2d429257956162a",
+    "text": "Good. Now judge them.",
+    "cost": 9,
+    "generatedAt": "2026-12-06T14:06:20.240Z"
+  },
+  "perk.vael.cold.08.mp3": {
+    "id": "perk.vael.cold.08",
+    "speaker": "VAEL",
+    "hash": "5438def0d3d2c26a",
+    "text": "We are only a trial. [laughs softly]",
+    "cost": 16,
+    "generatedAt": "2026-12-06T14:06:20.267Z"
+  },
+  "perk.vael.cold.10.mp3": {
+    "id": "perk.vael.cold.10",
+    "speaker": "VAEL",
+    "hash": "8ca88a8993b68b85",
+    "text": "You are becoming what you were born to be.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T14:06:20.921Z"
+  },
+  "perk.haros.01.mp3": {
+    "id": "perk.haros.01",
+    "speaker": "HAROS",
+    "hash": "78cd940aa280e372",
+    "text": "Be careful.",
+    "cost": 5,
+    "generatedAt": "2026-12-06T14:41:53.795Z"
+  },
+  "perk.haros.05.mp3": {
+    "id": "perk.haros.05",
+    "speaker": "HAROS",
+    "hash": "c2e049357a0a87e4",
+    "text": "Chains teach things light never will.",
+    "cost": 16,
+    "generatedAt": "2026-12-06T14:41:54.630Z"
+  },
+  "perk.haros.03.mp3": {
+    "id": "perk.haros.03",
+    "speaker": "HAROS",
+    "hash": "4db1ded87a2c95dd",
+    "text": "I can't make you stronger. Only heavier.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T14:41:54.343Z"
+  },
+  "aren.accept.vael.01.mp3": {
+    "id": "aren.accept.vael.01",
+    "speaker": "AREN",
+    "hash": "8c79701e4b4734a0",
+    "text": "...Thank you.",
+    "cost": 6,
+    "generatedAt": "2026-12-06T14:41:55.180Z"
+  },
+  "perk.gods.02.mp3": {
+    "id": "perk.gods.02",
+    "speaker": "NARRATOR",
+    "hash": "017adb334dc7896f",
+    "text": "An old prayer, carved half away.",
+    "cost": 14,
+    "generatedAt": "2026-12-06T14:41:56.038Z"
+  },
+  "aren.accept.gods.02.mp3": {
+    "id": "aren.accept.gods.02",
+    "speaker": "AREN",
+    "hash": "3cb5766e9d2ac841",
+    "text": "Old, but honest.",
+    "cost": 7,
+    "generatedAt": "2026-12-06T14:41:55.757Z"
+  },
+  "aren.accept.haros.02.mp3": {
+    "id": "aren.accept.haros.02",
+    "speaker": "AREN",
+    "hash": "cc9378443fe3afb2",
+    "text": "I'll carry it.",
+    "cost": 6,
+    "generatedAt": "2026-12-06T14:41:55.866Z"
+  },
+  "loc.outskirts.01.mp3": {
+    "id": "loc.outskirts.01",
+    "speaker": "AREN",
+    "hash": "50139706832edc32",
+    "text": "The olive groves used to be green. I remember climbing these trees.",
+    "cost": 29,
+    "generatedAt": "2026-12-06T14:41:57.136Z"
+  },
+  "loc.temple.01.mp3": {
+    "id": "loc.temple.01",
+    "speaker": "AREN",
+    "hash": "00a1025b241e19c3",
+    "text": "Empty altars. Priests still sweeping them, every morning.",
+    "cost": 25,
+    "generatedAt": "2026-12-06T14:41:57.369Z"
+  },
+  "loc.road.01.mp3": {
+    "id": "loc.road.01",
+    "speaker": "AREN",
+    "hash": "d388b2749ef230d4",
+    "text": "Salt and bones. Every milestone points to Ur-Sakkar.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T14:41:57.290Z"
+  },
+  "loc.well.01.mp3": {
+    "id": "loc.well.01",
+    "speaker": "AREN",
+    "hash": "33e83b84bbc14d72",
+    "text": "I can hear chains. Somewhere far down.",
+    "cost": 17,
+    "generatedAt": "2026-12-06T14:41:58.343Z"
+  },
+  "react.lowhp.01.mp3": {
+    "id": "react.lowhp.01",
+    "speaker": "AREN",
+    "hash": "3635ac0efb61a1be",
+    "text": "Not yet...",
+    "cost": 4,
+    "generatedAt": "2026-12-06T14:41:58.976Z"
+  },
+  "loc.ursakkar.03.mp3": {
+    "id": "loc.ursakkar.03",
+    "speaker": "AREN",
+    "hash": "b60305c34c7e8166",
+    "text": "The tale was a children's story. Then why does every street look like I've seen it before?",
+    "cost": 40,
+    "generatedAt": "2026-12-06T14:41:58.711Z"
+  },
+  "react.hit.01.mp3": {
+    "id": "react.hit.01",
+    "speaker": "AREN",
+    "hash": "dc80418c593808d0",
+    "text": "Is that all?",
+    "cost": 5,
+    "generatedAt": "2026-12-06T14:41:59.498Z"
+  },
+  "react.hit.03.mp3": {
+    "id": "react.hit.03",
+    "speaker": "AREN",
+    "hash": "9f20b90681cf21e4",
+    "text": "Careless. Stupid.",
+    "cost": 7,
+    "generatedAt": "2026-12-06T14:41:59.754Z"
+  },
+  "react.hit.08.mp3": {
+    "id": "react.hit.08",
+    "speaker": "AREN",
+    "hash": "5e34f3cdf93eec5a",
+    "text": "Gods...!",
+    "cost": 4,
+    "generatedAt": "2026-12-06T14:41:59.998Z"
+  },
+  "react.strike.03.mp3": {
+    "id": "react.strike.03",
+    "speaker": "AREN",
+    "hash": "f5f858174cb57475",
+    "text": "For Myrrhane.",
+    "cost": 6,
+    "generatedAt": "2026-12-06T14:42:00.328Z"
+  },
+  "react.strike.04.mp3": {
+    "id": "react.strike.04",
+    "speaker": "AREN",
+    "hash": "50ee293cb972550e",
+    "text": "Back into the dark.",
+    "cost": 8,
+    "generatedAt": "2026-12-06T14:42:00.636Z"
+  },
+  "react.win.03.mp3": {
+    "id": "react.win.03",
+    "speaker": "AREN",
+    "hash": "7925bc018913f5db",
+    "text": "It's done. Let's go home.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T14:42:00.998Z"
+  },
+  "react.judge.02.mp3": {
+    "id": "react.judge.02",
+    "speaker": "AREN",
+    "hash": "e448ac904d4b0395",
+    "text": "Stay down.",
+    "cost": 4,
+    "generatedAt": "2026-12-06T14:42:01.553Z"
+  },
+  "react.lose.01.mp3": {
+    "id": "react.lose.01",
+    "speaker": "AREN",
+    "hash": "f59eec0f64f83ea9",
+    "text": "Not... enough...",
+    "cost": 7,
+    "generatedAt": "2026-12-06T14:42:01.128Z"
+  },
+  "react.star.up.01.mp3": {
+    "id": "react.star.up.01",
+    "speaker": "AREN",
+    "hash": "6bec39677c95b49f",
+    "text": "That star again. It's brighter tonight.",
+    "cost": 17,
+    "generatedAt": "2026-12-06T14:42:02.234Z"
+  },
+  "react.star.down.01.mp3": {
+    "id": "react.star.down.01",
+    "speaker": "AREN",
+    "hash": "a9010f453b4cdd27",
+    "text": "The star's fainter. Strange. I feel lighter.",
+    "cost": 19,
+    "generatedAt": "2026-12-06T14:42:02.724Z"
+  },
+  "react.welcome.01.mp3": {
+    "id": "react.welcome.01",
+    "speaker": "AREN",
+    "hash": "de23eb486c797b5c",
+    "text": "The patrols held while I was gone.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T14:42:02.405Z"
+  },
+  "enemy.cult.death.01.mp3": {
+    "id": "enemy.cult.death.01",
+    "speaker": "CULTIST",
+    "hash": "74cbcee95fd68162",
+    "text": "The Well... didn't he tell you?",
+    "cost": 14,
+    "generatedAt": "2026-12-06T14:06:29.765Z"
+  },
+  "enemy.cult.death.04.mp3": {
+    "id": "enemy.cult.death.04",
+    "speaker": "CULTIST",
+    "hash": "3d90a9335da7d15d",
+    "text": "We were... protecting you...",
+    "cost": 12,
+    "generatedAt": "2026-12-06T14:06:29.940Z"
+  },
+  "enemy.cult.cry.03.mp3": {
+    "id": "enemy.cult.cry.03",
+    "speaker": "CULTIST",
+    "hash": "d9724df32733b667",
+    "text": "For the Keepers!",
+    "cost": 7,
+    "generatedAt": "2026-12-06T14:06:30.188Z"
+  },
+  "enemy.cult.cry.04.mp3": {
+    "id": "enemy.cult.cry.04",
+    "speaker": "CULTIST",
+    "hash": "445a60a774de5379",
+    "text": "Don't let him reach the Well!",
+    "cost": 13,
+    "generatedAt": "2026-12-06T14:06:31.056Z"
+  },
+  "enemy.silence.01.mp3": {
+    "id": "enemy.silence.01",
+    "speaker": "SILENCE",
+    "hash": "b3ba9fa8569c7b93",
+    "text": "...so quiet... so quiet...",
+    "cost": 11,
+    "generatedAt": "2026-12-06T14:42:05.526Z"
+  },
+  "enemy.silence.03.mp3": {
+    "id": "enemy.silence.03",
+    "speaker": "SILENCE",
+    "hash": "be38aba58d21c6e4",
+    "text": "...we prayed... we prayed...",
+    "cost": 12,
+    "generatedAt": "2026-12-06T14:42:05.298Z"
+  },
+  "boss.husk.01.mp3": {
+    "id": "boss.husk.01",
+    "speaker": "TEMPLE_HUSK",
+    "hash": "10f387f653ae56f3",
+    "text": "The bells... the bells rang for you... not for us...",
+    "cost": 23,
+    "generatedAt": "2026-12-06T14:42:06.130Z"
+  },
+  "boss.colossus.01.mp3": {
+    "id": "boss.colossus.01",
+    "speaker": "SALT_COLOSSUS",
+    "hash": "c3398d1e4bd7b524",
+    "text": "Turn back. The east remembers what you are.",
+    "cost": 19,
+    "generatedAt": "2026-12-06T14:42:08.993Z"
+  },
+  "hub.nine.01.mp3": {
+    "id": "hub.nine.01",
+    "speaker": "NINE",
+    "hash": "a0f7022743e9b562",
+    "text": "You're late. The soup isn't.",
+    "cost": 12,
+    "generatedAt": "2026-12-06T14:42:06.526Z"
+  },
+  "boss.lapis.02.mp3": {
+    "id": "boss.lapis.02",
+    "speaker": "LAPIS_JUDGE",
+    "hash": "786e0214adc78fb2",
+    "text": "I judged this city for a thousand years. Now I judge you.",
+    "cost": 25,
+    "generatedAt": "2026-12-06T14:06:36.222Z"
+  },
+  "hub.nine.02.mp3": {
+    "id": "hub.nine.02",
+    "speaker": "NINE",
+    "hash": "d2c5945953b31419",
+    "text": "Sit. Eat. Then lie to me about how easy it was.",
+    "cost": 21,
+    "generatedAt": "2026-12-06T14:42:07.840Z"
+  },
+  "hub.nine.05.mp3": {
+    "id": "hub.nine.05",
+    "speaker": "NINE",
+    "hash": "243d1e448ee1bf32",
+    "text": "You walk like your shoulders are heavier. Are they?",
+    "cost": 22,
+    "generatedAt": "2026-12-06T14:42:07.790Z"
+  },
+  "hub.nine.lose.01.mp3": {
+    "id": "hub.nine.lose.01",
+    "speaker": "NINE",
+    "hash": "30b193e2885ff47c",
+    "text": "You came back. That's the only victory I care about.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T14:42:09.173Z"
+  },
+  "hub.nine.lose.02.mp3": {
+    "id": "hub.nine.lose.02",
+    "speaker": "NINE",
+    "hash": "a14fdf21d3296c90",
+    "text": "Falling is allowed. Staying down is not.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T14:42:09.142Z"
+  },
+  "hub.nine.star.03.mp3": {
+    "id": "hub.nine.star.03",
+    "speaker": "NINE",
+    "hash": "de43eafb888d21aa",
+    "text": "[quietly] Too bright. Too soon.",
+    "cost": 14,
+    "generatedAt": "2026-12-06T14:42:10.283Z"
+  },
+  "hub.nine.clean.01.mp3": {
+    "id": "hub.nine.clean.01",
+    "speaker": "NINE",
+    "hash": "14ae02e9bcc28232",
+    "text": "You smell like old incense. Good.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T14:42:10.430Z"
+  },
+  "hub.nine.star.02.mp3": {
+    "id": "hub.nine.star.02",
+    "speaker": "NINE",
+    "hash": "2ced0b3e77a82a85",
+    "text": "Did it give you something again? You always come back a little less... you.",
+    "cost": 33,
+    "generatedAt": "2026-12-06T14:42:10.665Z"
+  },
+  "hub.nine.clean.02.mp3": {
+    "id": "hub.nine.clean.02",
+    "speaker": "NINE",
+    "hash": "158cfc1237c8acf7",
+    "text": "Something in you is quieter today. Keep it that way.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T14:42:11.774Z"
+  },
+  "hub.nine.a2.01.mp3": {
+    "id": "hub.nine.a2.01",
+    "speaker": "NINE",
+    "hash": "5c9c05b266db5061",
+    "text": "You went to the old city. I can see it on you. What did you find?",
+    "cost": 29,
+    "generatedAt": "2026-12-06T14:42:11.925Z"
+  },
+  "hub.vael.a1.01.mp3": {
+    "id": "hub.vael.a1.01",
+    "speaker": "VAEL",
+    "hash": "affcdd9a4559624a",
+    "text": "The city sleeps safer tonight. Because of you.",
+    "cost": 20,
+    "generatedAt": "2026-12-06T14:06:41.585Z"
+  },
+  "hub.nine.a2.03.mp3": {
+    "id": "hub.nine.a2.03",
+    "speaker": "NINE",
+    "hash": "b3ee65a5ee018abd",
+    "text": "I'm tired, Aren. Not sick. Just tired of waiting for the story to end.",
+    "cost": 31,
+    "generatedAt": "2026-12-06T14:42:12.829Z"
+  },
+  "hub.vael.a1.04.mp3": {
+    "id": "hub.vael.a1.04",
+    "speaker": "VAEL",
+    "hash": "ca1e25ef8ea4f8e7",
+    "text": "You could be so much more than a guard, Aren.",
+    "cost": 20,
+    "generatedAt": "2026-12-06T14:06:42.580Z"
+  },
+  "hub.vael.a2.02.mp3": {
+    "id": "hub.vael.a2.02",
+    "speaker": "VAEL",
+    "hash": "452d54ee3f60a76a",
+    "text": "Every day they look at you, they look a little less at me. Interesting.",
+    "cost": 31,
+    "generatedAt": "2026-12-06T14:06:43.039Z"
+  },
+  "hub.vael.a2.01.mp3": {
+    "id": "hub.vael.a2.01",
+    "speaker": "VAEL",
+    "hash": "3348e632d504a869",
+    "text": "The old woman is dying. Mortals do that. Don't let it slow you down.",
+    "cost": 30,
+    "generatedAt": "2026-12-06T14:06:43.703Z"
+  },
+  "a2.nine.last.05.mp3": {
+    "id": "a2.nine.last.05",
+    "speaker": "AREN",
+    "hash": "29dabb41036ca0a8",
+    "text": "Tell me tomorrow, Nan. Rest.",
+    "cost": 12,
+    "generatedAt": "2026-12-06T14:41:50.826Z"
+  },
+  "react.boss.03.mp3": {
+    "id": "react.boss.03",
+    "speaker": "AREN",
+    "hash": "46386f459bf04c6a",
+    "text": "Nan, if you're praying for me, now would be the time.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T14:41:58.732Z"
+  },
+  "react.lose.02.mp3": {
+    "id": "react.lose.02",
+    "speaker": "AREN",
+    "hash": "f39e795dd496cd02",
+    "text": "I'm sorry, Nan.",
+    "cost": 7,
+    "generatedAt": "2026-12-06T14:42:01.471Z"
+  }
+}

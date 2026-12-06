@@ -1,0 +1,832 @@
+{
+  "hit-sword-3.mp3": {
+    "id": "hit-sword-3",
+    "group": "combat",
+    "hash": "e263d5bf2f0a880d",
+    "prompt": "fast steel sword cut with a short swish and thud",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:25:37.150Z"
+  },
+  "hit-sword-2.mp3": {
+    "id": "hit-sword-2",
+    "group": "combat",
+    "hash": "1cf96ec928c52970",
+    "prompt": "quick blade strike against leather armor, punchy, close",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:25:37.761Z"
+  },
+  "hit-sword-1.mp3": {
+    "id": "hit-sword-1",
+    "group": "combat",
+    "hash": "3e96f47ee7258544",
+    "prompt": "short sharp sword slash hitting flesh, dry, close",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:25:37.766Z"
+  },
+  "hero-hurt-1.mp3": {
+    "id": "hero-hurt-1",
+    "group": "combat",
+    "hash": "62679eaae49559a5",
+    "prompt": "adult male warrior short pained grunt, gritty, no words",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:25:40.912Z"
+  },
+  "hero-hurt-2.mp3": {
+    "id": "hero-hurt-2",
+    "group": "combat",
+    "hash": "f98927eeb06e76e7",
+    "prompt": "adult male warrior sharp breath of pain when struck, no words",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:25:41.083Z"
+  },
+  "hit-crit.mp3": {
+    "id": "hit-crit",
+    "group": "combat",
+    "hash": "bb360bd7e4821f3f",
+    "prompt": "heavy brutal critical sword hit, metallic ring and bone crunch",
+    "duration": 0.9,
+    "loop": false,
+    "cost": 10,
+    "generatedAt": "2026-12-06T13:25:41.091Z"
+  },
+  "judgment-execute.mp3": {
+    "id": "judgment-execute",
+    "group": "combat",
+    "hash": "abbd53787322c4b6",
+    "prompt": "radiant holy strike, bright golden shimmer followed by one heavy final impact",
+    "duration": 1.5,
+    "loop": false,
+    "cost": 17,
+    "generatedAt": "2026-12-06T13:25:43.034Z"
+  },
+  "enemy-death-silence.mp3": {
+    "id": "enemy-death-silence",
+    "group": "combat",
+    "hash": "3d861c7c701572a7",
+    "prompt": "hollow undead creature dying, raspy exhale dissolving into dust and faint whispers",
+    "duration": 1.5,
+    "loop": false,
+    "cost": 17,
+    "generatedAt": "2026-12-06T13:25:43.054Z"
+  },
+  "enemy-death-cult.mp3": {
+    "id": "enemy-death-cult",
+    "group": "combat",
+    "hash": "7b0ac1c531d0101b",
+    "prompt": "robed man collapsing, cloth rustle and body hitting a stone floor",
+    "duration": 1.2,
+    "loop": false,
+    "cost": 13,
+    "generatedAt": "2026-12-06T13:25:43.545Z"
+  },
+  "boss-death.mp3": {
+    "id": "boss-death",
+    "group": "combat",
+    "hash": "34ded58ccba63950",
+    "prompt": "massive stone creature crumbling to pieces, collapsing rubble, deep rumble fading out",
+    "duration": 3,
+    "loop": false,
+    "cost": 33,
+    "generatedAt": "2026-12-06T13:25:45.011Z"
+  },
+  "hero-death.mp3": {
+    "id": "hero-death",
+    "group": "combat",
+    "hash": "795f0e0bfa083d3a",
+    "prompt": "warrior falling to his knees, sword clattering on stone, then wind and silence",
+    "duration": 2.5,
+    "loop": false,
+    "cost": 28,
+    "generatedAt": "2026-12-06T13:25:45.242Z"
+  },
+  "boss-appear.mp3": {
+    "id": "boss-appear",
+    "group": "combat",
+    "hash": "959d251cccb3ac22",
+    "prompt": "deep ominous boom, rumbling stone and a distant dark choir swell, boss entrance",
+    "duration": 3,
+    "loop": false,
+    "cost": 33,
+    "generatedAt": "2026-12-06T13:25:46.424Z"
+  },
+  "defeat-sting.mp3": {
+    "id": "defeat-sting",
+    "group": "combat",
+    "hash": "d6bad0047f6bf5f0",
+    "prompt": "short mournful defeat music sting, low cello and a fading choir",
+    "duration": 3,
+    "loop": false,
+    "cost": 33,
+    "generatedAt": "2026-12-06T13:25:47.169Z"
+  },
+  "victory-sting.mp3": {
+    "id": "victory-sting",
+    "group": "combat",
+    "hash": "3ebc73a30dc533b9",
+    "prompt": "short somber victory music sting, low strings and a single bell, dark fantasy",
+    "duration": 3,
+    "loop": false,
+    "cost": 33,
+    "generatedAt": "2026-12-06T13:25:47.173Z"
+  },
+  "perk-offer.mp3": {
+    "id": "perk-offer",
+    "group": "perks",
+    "hash": "09a69afb003e5024",
+    "prompt": "three old cards laid on a wooden table with a faint mystical shimmer",
+    "duration": 1.2,
+    "loop": false,
+    "cost": 13,
+    "generatedAt": "2026-12-06T13:25:48.673Z"
+  },
+  "perk-vael.mp3": {
+    "id": "perk-vael",
+    "group": "perks",
+    "hash": "f70999317d436728",
+    "prompt": "warm golden angelic shimmer with soft choir, beautiful but ending on a faint dissonant undertone",
+    "duration": 2,
+    "loop": false,
+    "cost": 22,
+    "generatedAt": "2026-12-06T13:25:49.164Z"
+  },
+  "perk-gods.mp3": {
+    "id": "perk-gods",
+    "group": "perks",
+    "hash": "b16d804c3af15144",
+    "prompt": "old bronze temple bell struck once softly, distant, dusty reverb",
+    "duration": 2,
+    "loop": false,
+    "cost": 22,
+    "generatedAt": "2026-12-06T13:25:49.573Z"
+  },
+  "perk-haros.mp3": {
+    "id": "perk-haros",
+    "group": "perks",
+    "hash": "41b2a3fe1ae6d5f7",
+    "prompt": "heavy iron chain links shifting slowly at the bottom of a deep stone well, echo",
+    "duration": 2,
+    "loop": false,
+    "cost": 22,
+    "generatedAt": "2026-12-06T13:25:50.458Z"
+  },
+  "ui-click.mp3": {
+    "id": "ui-click",
+    "group": "ui",
+    "hash": "ebebad19dc5c33b7",
+    "prompt": "subtle soft click of a small stone button, very short",
+    "duration": 0.5,
+    "loop": false,
+    "cost": 6,
+    "generatedAt": "2026-12-06T13:25:50.585Z"
+  },
+  "ui-open.mp3": {
+    "id": "ui-open",
+    "group": "ui",
+    "hash": "63c6c5ff219a2e9b",
+    "prompt": "old parchment unrolling quickly",
+    "duration": 0.8,
+    "loop": false,
+    "cost": 9,
+    "generatedAt": "2026-12-06T13:25:51.608Z"
+  },
+  "essence-collect.mp3": {
+    "id": "essence-collect",
+    "group": "ui",
+    "hash": "796930d1f1c01579",
+    "prompt": "soft ethereal sparkle being collected, gentle crystal tinkle",
+    "duration": 0.8,
+    "loop": false,
+    "cost": 9,
+    "generatedAt": "2026-12-06T13:25:52.496Z"
+  },
+  "ui-close.mp3": {
+    "id": "ui-close",
+    "group": "ui",
+    "hash": "349837eff86d5f82",
+    "prompt": "heavy old book closing softly",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:25:53.044Z"
+  },
+  "upgrade-buy.mp3": {
+    "id": "upgrade-buy",
+    "group": "ui",
+    "hash": "37b900a4e23fde5c",
+    "prompt": "single anvil strike with a resonant metallic ring, satisfying",
+    "duration": 1,
+    "loop": false,
+    "cost": 11,
+    "generatedAt": "2026-12-06T13:25:53.271Z"
+  },
+  "offline-reward.mp3": {
+    "id": "offline-reward",
+    "group": "ui",
+    "hash": "145679a1c4ef6460",
+    "prompt": "gentle wind chimes and soft glowing sparkles, a calm welcome back",
+    "duration": 2,
+    "loop": false,
+    "cost": 22,
+    "generatedAt": "2026-12-06T13:25:54.367Z"
+  },
+  "zone-unlock.mp3": {
+    "id": "zone-unlock",
+    "group": "ui",
+    "hash": "0ff5febb39457516",
+    "prompt": "ancient stone gate grinding open with a low rumble",
+    "duration": 2.5,
+    "loop": false,
+    "cost": 28,
+    "generatedAt": "2026-12-06T13:25:54.931Z"
+  },
+  "star-brighten.mp3": {
+    "id": "star-brighten",
+    "group": "star",
+    "hash": "abe9a5ef70f8c7ac",
+    "prompt": "high crystalline shimmer swelling up, eerie and beautiful, a star growing brighter in the night sky",
+    "duration": 3,
+    "loop": false,
+    "cost": 33,
+    "generatedAt": "2026-12-06T13:25:55.259Z"
+  },
+  "star-brighten__t2.mp3": {
+    "id": "star-brighten",
+    "group": "star",
+    "hash": "abe9a5ef70f8c7ac",
+    "prompt": "high crystalline shimmer swelling up, eerie and beautiful, a star growing brighter in the night sky",
+    "duration": 3,
+    "loop": false,
+    "cost": 33,
+    "generatedAt": "2026-12-06T13:25:56.137Z"
+  },
+  "star-dim.mp3": {
+    "id": "star-dim",
+    "group": "star",
+    "hash": "352fbe92644b558c",
+    "prompt": "high crystalline tone fading downward, cold and lonely",
+    "duration": 3,
+    "loop": false,
+    "cost": 33,
+    "generatedAt": "2026-12-06T13:25:56.855Z"
+  },
+  "star-dim__t2.mp3": {
+    "id": "star-dim",
+    "group": "star",
+    "hash": "352fbe92644b558c",
+    "prompt": "high crystalline tone fading downward, cold and lonely",
+    "duration": 3,
+    "loop": false,
+    "cost": 33,
+    "generatedAt": "2026-12-06T13:25:57.155Z"
+  },
+  "star-pulse.mp3": {
+    "id": "star-pulse",
+    "group": "star",
+    "hash": "f8205160eb53ec3c",
+    "prompt": "very faint high ethereal hum, a single slow pulse",
+    "duration": 2,
+    "loop": false,
+    "cost": 22,
+    "generatedAt": "2026-12-06T13:25:57.680Z"
+  },
+  "chains-break.mp3": {
+    "id": "chains-break",
+    "group": "story",
+    "hash": "34b1abc0cd788528",
+    "prompt": "huge iron chain snapping with an explosive metallic crack and long echo",
+    "duration": 2.5,
+    "loop": false,
+    "cost": 28,
+    "generatedAt": "2026-12-06T13:25:59.015Z"
+  },
+  "chains-break__t2.mp3": {
+    "id": "chains-break",
+    "group": "story",
+    "hash": "34b1abc0cd788528",
+    "prompt": "huge iron chain snapping with an explosive metallic crack and long echo",
+    "duration": 2.5,
+    "loop": false,
+    "cost": 28,
+    "generatedAt": "2026-12-06T13:25:59.600Z"
+  },
+  "well-echo.mp3": {
+    "id": "well-echo",
+    "group": "story",
+    "hash": "142fa7e55ce9c4eb",
+    "prompt": "deep echo inside an ancient stone well, water dripping, iron chain creaking",
+    "duration": 5,
+    "loop": false,
+    "cost": 55,
+    "generatedAt": "2026-12-06T13:26:00.867Z"
+  },
+  "seal-ritual.mp3": {
+    "id": "seal-ritual",
+    "group": "story",
+    "hash": "9934713f193763c4",
+    "prompt": "blood ritual seal activating, low humming chant swelling into a loud cracking sound",
+    "duration": 5,
+    "loop": false,
+    "cost": 55,
+    "generatedAt": "2026-12-06T13:26:01.558Z"
+  },
+  "temple-collapse.mp3": {
+    "id": "temple-collapse",
+    "group": "story",
+    "hash": "e26cf54ccb7f88e3",
+    "prompt": "marble temple collapsing, columns falling and shattering, distant crowd screaming",
+    "duration": 5,
+    "loop": false,
+    "cost": 55,
+    "generatedAt": "2026-12-06T13:26:01.794Z"
+  },
+  "whispers.mp3": {
+    "id": "whispers",
+    "group": "story",
+    "hash": "f8e41e55e23e97bc",
+    "prompt": "many overlapping unintelligible whispers, eerie, close to the ear",
+    "duration": 4,
+    "loop": false,
+    "cost": 44,
+    "generatedAt": "2026-12-06T13:26:03.237Z"
+  },
+  "vael-appear__t2.mp3": {
+    "id": "vael-appear",
+    "group": "story",
+    "hash": "e0e0d7ffb49d52b3",
+    "prompt": "blinding radiant light descending from the sky, rising choir and rushing wind",
+    "duration": 4,
+    "loop": false,
+    "cost": 44,
+    "generatedAt": "2026-12-06T13:26:04.118Z"
+  },
+  "vael-appear.mp3": {
+    "id": "vael-appear",
+    "group": "story",
+    "hash": "e0e0d7ffb49d52b3",
+    "prompt": "blinding radiant light descending from the sky, rising choir and rushing wind",
+    "duration": 4,
+    "loop": false,
+    "cost": 44,
+    "generatedAt": "2026-12-06T13:26:04.257Z"
+  },
+  "page-turn.mp3": {
+    "id": "page-turn",
+    "group": "story",
+    "hash": "d7becaa562fe0e05",
+    "prompt": "old parchment page turning",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:26:05.179Z"
+  },
+  "amb-campfire.mp3": {
+    "id": "amb-campfire",
+    "group": "ambience",
+    "hash": "f91405c741de880d",
+    "prompt": "small campfire crackling quietly, close",
+    "duration": 8,
+    "loop": true,
+    "cost": 88,
+    "generatedAt": "2026-12-06T13:26:07.750Z"
+  },
+  "amb-fire-tale.mp3": {
+    "id": "amb-fire-tale",
+    "group": "ambience",
+    "hash": "42f887d6c8504951",
+    "prompt": "campfire at night outdoors, crackling fire, crickets, soft distant wind",
+    "duration": 15,
+    "loop": true,
+    "cost": 165,
+    "generatedAt": "2026-12-06T13:26:08.675Z"
+  },
+  "amb-title.mp3": {
+    "id": "amb-title",
+    "group": "ambience",
+    "hash": "ac0bed8914ccc504",
+    "prompt": "night over a quiet sea, soft wind, distant waves, a faint eerie high drone",
+    "duration": 20,
+    "loop": true,
+    "cost": 220,
+    "generatedAt": "2026-12-06T13:26:11.552Z"
+  },
+  "amb-myrrhane.mp3": {
+    "id": "amb-myrrhane",
+    "group": "ambience",
+    "hash": "7824d894766122f1",
+    "prompt": "decaying ancient greek city at dusk, wind through empty marble colonnades, distant temple bell, sparse crows",
+    "duration": 20,
+    "loop": true,
+    "cost": 220,
+    "generatedAt": "2026-12-06T13:26:13.093Z"
+  },
+  "amb-road-east.mp3": {
+    "id": "amb-road-east",
+    "group": "ambience",
+    "hash": "90db2d52a149cb0b",
+    "prompt": "vast salt desert, dry hot wind, hissing sand, a distant eerie howl",
+    "duration": 20,
+    "loop": true,
+    "cost": 220,
+    "generatedAt": "2026-12-06T13:26:15.887Z"
+  },
+  "amb-ur-sakkar.mp3": {
+    "id": "amb-ur-sakkar",
+    "group": "ambience",
+    "hash": "ab9cbc91ea78a087",
+    "prompt": "ruined ancient babylonian city at night, deep wind, faint distant chanting, creaking stone",
+    "duration": 20,
+    "loop": true,
+    "cost": 220,
+    "generatedAt": "2026-12-06T13:26:16.446Z"
+  },
+  "amb-well.mp3": {
+    "id": "amb-well",
+    "group": "ambience",
+    "hash": "0328828add13ff82",
+    "prompt": "deep underground stone well, slow water drips, faint chains moving, low drone",
+    "duration": 20,
+    "loop": true,
+    "cost": 220,
+    "generatedAt": "2026-12-06T13:26:18.960Z"
+  },
+  "hit-sword-6.mp3": {
+    "id": "hit-sword-6",
+    "group": "combat",
+    "hash": "0414e6ec3cf47e04",
+    "prompt": "backhand sword slash with a sharp whoosh and a dull impact",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:35:56.446Z"
+  },
+  "hit-sword-5.mp3": {
+    "id": "hit-sword-5",
+    "group": "combat",
+    "hash": "bbd65ed0497d1ee9",
+    "prompt": "sword thrust piercing cloth and flesh, wet and short",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:35:56.457Z"
+  },
+  "hit-sword-4.mp3": {
+    "id": "hit-sword-4",
+    "group": "combat",
+    "hash": "dd653672b3cfe2a5",
+    "prompt": "heavy sword chop into a hollow wooden-like creature body",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:35:56.847Z"
+  },
+  "clash-2.mp3": {
+    "id": "clash-2",
+    "group": "combat",
+    "hash": "22c79f1b786f2962",
+    "prompt": "sword blocked by an iron gauntlet, grinding metal scrape",
+    "duration": 0.7,
+    "loop": false,
+    "cost": 8,
+    "generatedAt": "2026-12-06T13:35:58.192Z"
+  },
+  "clash-1.mp3": {
+    "id": "clash-1",
+    "group": "combat",
+    "hash": "4e973ca825f8a231",
+    "prompt": "two steel swords clashing hard, bright metallic ring",
+    "duration": 0.7,
+    "loop": false,
+    "cost": 8,
+    "generatedAt": "2026-12-06T13:35:58.634Z"
+  },
+  "clash-3.mp3": {
+    "id": "clash-3",
+    "group": "combat",
+    "hash": "c919da8e39a0a467",
+    "prompt": "sword glancing off a bony claw, sharp crack and scrape",
+    "duration": 0.7,
+    "loop": false,
+    "cost": 8,
+    "generatedAt": "2026-12-06T13:35:58.824Z"
+  },
+  "clash-4.mp3": {
+    "id": "clash-4",
+    "group": "combat",
+    "hash": "f6b3efbd5d5eb3be",
+    "prompt": "blade parrying a curved dagger, quick double metallic clink",
+    "duration": 0.7,
+    "loop": false,
+    "cost": 8,
+    "generatedAt": "2026-12-06T13:36:00.043Z"
+  },
+  "enemy-hit-hero-2.mp3": {
+    "id": "enemy-hit-hero-2",
+    "group": "combat",
+    "hash": "e7bdf476ef4a4bf1",
+    "prompt": "heavy club impact on an armored man, dull thud",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:01.045Z"
+  },
+  "enemy-hit-hero-1.mp3": {
+    "id": "enemy-hit-hero-1",
+    "group": "combat",
+    "hash": "85205d5929080bba",
+    "prompt": "creature claws tearing into leather armor",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:02.060Z"
+  },
+  "enemy-hit-hero-3.mp3": {
+    "id": "enemy-hit-hero-3",
+    "group": "combat",
+    "hash": "7c17197d636131a8",
+    "prompt": "dagger stab into chainmail, rings scraping",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:03.253Z"
+  },
+  "enemy-hit-hero-4.mp3": {
+    "id": "enemy-hit-hero-4",
+    "group": "combat",
+    "hash": "2537bdb00d020677",
+    "prompt": "stone fist slamming into a bronze shield, deep clang",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:03.530Z"
+  },
+  "enemy-hit-hero-5.mp3": {
+    "id": "enemy-hit-hero-5",
+    "group": "combat",
+    "hash": "050e7457e3e91376",
+    "prompt": "bite of a feral hound on a forearm guard, snarl and crunch",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:03.602Z"
+  },
+  "hero-hurt-3.mp3": {
+    "id": "hero-hurt-3",
+    "group": "combat",
+    "hash": "be0654d503e11acd",
+    "prompt": "young adult man grunting through clenched teeth when hit, no words",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:05.431Z"
+  },
+  "hero-hurt-4.mp3": {
+    "id": "hero-hurt-4",
+    "group": "combat",
+    "hash": "d0c7baa32a7ce7d8",
+    "prompt": "young adult man short groan as the wind is knocked out of him, no words",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:05.447Z"
+  },
+  "hero-hurt-5.mp3": {
+    "id": "hero-hurt-5",
+    "group": "combat",
+    "hash": "7cf59ef6670be1a2",
+    "prompt": "young adult man sharp gasp of pain, no words",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:06.592Z"
+  },
+  "hero-hurt-6.mp3": {
+    "id": "hero-hurt-6",
+    "group": "combat",
+    "hash": "5dab1d1fa47d7aee",
+    "prompt": "young adult man heavy pained groan after a strong blow, no words",
+    "duration": 0.8,
+    "loop": false,
+    "cost": 9,
+    "generatedAt": "2026-12-06T13:36:07.683Z"
+  },
+  "hero-hurt-7.mp3": {
+    "id": "hero-hurt-7",
+    "group": "combat",
+    "hash": "78c716c468a10d22",
+    "prompt": "young adult man stifled hiss of pain, no words",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:08.697Z"
+  },
+  "hero-hurt-8.mp3": {
+    "id": "hero-hurt-8",
+    "group": "combat",
+    "hash": "8d10fc161810cd44",
+    "prompt": "young adult man angry pained grunt, no words",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:08.721Z"
+  },
+  "hero-effort-1.mp3": {
+    "id": "hero-effort-1",
+    "group": "combat",
+    "hash": "5495d0fa1b7b1146",
+    "prompt": "young adult man short effort shout while swinging a sword, no words",
+    "duration": 0.5,
+    "loop": false,
+    "cost": 6,
+    "generatedAt": "2026-12-06T13:36:09.565Z"
+  },
+  "hero-effort-2.mp3": {
+    "id": "hero-effort-2",
+    "group": "combat",
+    "hash": "f5388064358ffb50",
+    "prompt": "young adult man sharp exhale with exertion while striking, no words",
+    "duration": 0.5,
+    "loop": false,
+    "cost": 6,
+    "generatedAt": "2026-12-06T13:36:10.323Z"
+  },
+  "hero-effort-3.mp3": {
+    "id": "hero-effort-3",
+    "group": "combat",
+    "hash": "04d2d152c4a32743",
+    "prompt": "young adult man forceful grunt when slashing hard, no words",
+    "duration": 0.5,
+    "loop": false,
+    "cost": 6,
+    "generatedAt": "2026-12-06T13:36:10.430Z"
+  },
+  "hero-effort-4.mp3": {
+    "id": "hero-effort-4",
+    "group": "combat",
+    "hash": "afa0a0fa718a1fed",
+    "prompt": "young adult man powerful battle yell, short, no words",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:12.537Z"
+  },
+  "hero-lowhp-1.mp3": {
+    "id": "hero-lowhp-1",
+    "group": "combat",
+    "hash": "37573acb071f68cb",
+    "prompt": "young adult man exhausted heavy labored breathing after battle wounds, no words",
+    "duration": 2,
+    "loop": false,
+    "cost": 22,
+    "generatedAt": "2026-12-06T13:36:12.598Z"
+  },
+  "hero-lowhp-2.mp3": {
+    "id": "hero-lowhp-2",
+    "group": "combat",
+    "hash": "4494d8522fe5ca05",
+    "prompt": "young adult man ragged painful breathing, trying to stay standing, no words",
+    "duration": 2,
+    "loop": false,
+    "cost": 22,
+    "generatedAt": "2026-12-06T13:36:12.742Z"
+  },
+  "enemy-death-silence-2.mp3": {
+    "id": "enemy-death-silence-2",
+    "group": "combat",
+    "hash": "c0d22419e467ae50",
+    "prompt": "withered creature collapsing into dry sand and ash with a hollow sigh",
+    "duration": 1.5,
+    "loop": false,
+    "cost": 17,
+    "generatedAt": "2026-12-06T13:36:14.261Z"
+  },
+  "enemy-death-silence-4.mp3": {
+    "id": "enemy-death-silence-4",
+    "group": "combat",
+    "hash": "1205d15a7a77832d",
+    "prompt": "feral hound whimper fading into an echoing whisper",
+    "duration": 1.5,
+    "loop": false,
+    "cost": 17,
+    "generatedAt": "2026-12-06T13:36:14.361Z"
+  },
+  "enemy-death-silence-3.mp3": {
+    "id": "enemy-death-silence-3",
+    "group": "combat",
+    "hash": "a756c8842d7298e1",
+    "prompt": "ghoulish shriek cut short, body crumbling like dry clay",
+    "duration": 1.5,
+    "loop": false,
+    "cost": 17,
+    "generatedAt": "2026-12-06T13:36:14.691Z"
+  },
+  "enemy-death-cult-3.mp3": {
+    "id": "enemy-death-cult-3",
+    "group": "combat",
+    "hash": "df206aee662e40ae",
+    "prompt": "robed figure falling, a dropped dagger clinking on stone",
+    "duration": 1.2,
+    "loop": false,
+    "cost": 13,
+    "generatedAt": "2026-12-06T13:36:16.309Z"
+  },
+  "enemy-death-cult-4.mp3": {
+    "id": "enemy-death-cult-4",
+    "group": "combat",
+    "hash": "28a7861af9a584fb",
+    "prompt": "man exhaling a final shaky whisper as he slumps down, no clear words",
+    "duration": 1.2,
+    "loop": false,
+    "cost": 13,
+    "generatedAt": "2026-12-06T13:36:16.719Z"
+  },
+  "enemy-death-cult-2.mp3": {
+    "id": "enemy-death-cult-2",
+    "group": "combat",
+    "hash": "c28ee210599484fc",
+    "prompt": "man's last choking breath and a body falling on sand",
+    "duration": 1.2,
+    "loop": false,
+    "cost": 13,
+    "generatedAt": "2026-12-06T13:36:16.777Z"
+  },
+  "enemy-hurt-silence-1.mp3": {
+    "id": "enemy-hurt-silence-1",
+    "group": "combat",
+    "hash": "d3aec5a33c52fe22",
+    "prompt": "hollow undead creature hiss of pain",
+    "duration": 0.7,
+    "loop": false,
+    "cost": 8,
+    "generatedAt": "2026-12-06T13:36:18.254Z"
+  },
+  "enemy-hurt-silence-3.mp3": {
+    "id": "enemy-hurt-silence-3",
+    "group": "combat",
+    "hash": "e32a42ff043eb12e",
+    "prompt": "feral hound yelp turning into a distorted whisper",
+    "duration": 0.7,
+    "loop": false,
+    "cost": 8,
+    "generatedAt": "2026-12-06T13:36:18.544Z"
+  },
+  "enemy-hurt-silence-2.mp3": {
+    "id": "enemy-hurt-silence-2",
+    "group": "combat",
+    "hash": "8f7c29fe5ab80104",
+    "prompt": "raspy creature screech when struck",
+    "duration": 0.7,
+    "loop": false,
+    "cost": 8,
+    "generatedAt": "2026-12-06T13:36:18.660Z"
+  },
+  "enemy-hurt-cult-2.mp3": {
+    "id": "enemy-hurt-cult-2",
+    "group": "combat",
+    "hash": "16b13556cb1d4040",
+    "prompt": "man crying out briefly in pain, no words",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:20.603Z"
+  },
+  "enemy-hurt-cult-1.mp3": {
+    "id": "enemy-hurt-cult-1",
+    "group": "combat",
+    "hash": "e974342df69f2e41",
+    "prompt": "man grunting in pain when struck by a sword, no words",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T13:36:20.700Z"
+  },
+  "boss-hurt-1.mp3": {
+    "id": "boss-hurt-1",
+    "group": "combat",
+    "hash": "490592468c31ec8b",
+    "prompt": "massive stone creature roaring in pain, rumbling",
+    "duration": 1.2,
+    "loop": false,
+    "cost": 13,
+    "generatedAt": "2026-12-06T13:36:20.893Z"
+  },
+  "boss-hurt-2.mp3": {
+    "id": "boss-hurt-2",
+    "group": "combat",
+    "hash": "7267352ab77461ac",
+    "prompt": "giant ancient being groaning deeply, cracking stone",
+    "duration": 1.2,
+    "loop": false,
+    "cost": 13,
+    "generatedAt": "2026-12-06T13:36:22.813Z"
+  }
+}

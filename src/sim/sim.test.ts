@@ -78,6 +78,20 @@ describe('combat', () => {
     expect(result.log.some((l) => l.includes('judges'))).toBe(true);
   });
 
+  it('emits an ordered event stream that matches the outcome', () => {
+    const enemies = [getEnemy('hollowed-pilgrim'), getEnemy('silence-hound')];
+    const win = fightStage(BASE_STATS, BASE_STATS.maxHp, enemies, new Rng(5));
+    expect(win.won).toBe(true);
+    expect(win.events.filter((e) => e.type === 'enemyDeath').map((e) => e.enemyId)).toEqual([
+      'hollowed-pilgrim',
+      'silence-hound',
+    ]);
+    expect(win.events.some((e) => e.type === 'enemyStrike')).toBe(true);
+
+    const lose = fightStage(BASE_STATS, BASE_STATS.maxHp, [getEnemy('lapis-judge')], new Rng(5));
+    expect(lose.events.at(-1)?.type).toBe('heroDeath');
+  });
+
   it('prints death lines for story enemies', () => {
     const strong = applyEffects(BASE_STATS, [{ stat: 'damage', op: 'add', value: 1000 }]);
     const result = fightStage(strong, strong.maxHp, [getEnemy('whisper-cultist')], new Rng(1));
@@ -132,6 +146,7 @@ describe('expedition', () => {
     const state = newGame(NOW);
     const exp: Expedition = {
       ...startExpedition(state, 'myrrhane-outskirts', 1),
+      lastEvents: [],
       stageIndex: 2,
       status: 'lost',
     };
@@ -184,6 +199,11 @@ describe('save', () => {
     expect(deserialize('not json')).toBeNull();
     expect(deserialize(JSON.stringify({ version: 999 }))).toBeNull();
     expect(deserialize(null)).toBeNull();
+  });
+
+  it('upgrades a version 1 save', () => {
+    const v1 = { version: 1, essence: 5, corruption: 3, metaLevels: {}, clearedZones: [], lastSeen: NOW };
+    expect(deserialize(JSON.stringify(v1))).toEqual({ ...v1, version: 2, seenScenes: [] });
   });
 });
 

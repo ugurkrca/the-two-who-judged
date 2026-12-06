@@ -1,0 +1,14 @@
+{
+  "note": "Eleven Music on the Pro plan: allowed in an Indie Game (under $500k lifetime game revenue, developer under $1M/year). No attribution needed. Prompts must not name artists or songs.",
+  "tracks": [
+    { "id": "town", "lengthMs": 120000, "prompt": "Slow, melancholic solo acoustic guitar in a minor key, fingerpicked, intimate and slightly out of tune, with a faint low drone and distant wind. A dying town at dusk that still feels like home. Seamless loop, no percussion, instrumental." },
+    { "id": "title", "lengthMs": 90000, "prompt": "A single female voice humming a wordless lullaby over a low string drone, joined by a high shimmering tone like starlight. Haunting, slow, dark fantasy, instrumental except the hum." },
+    { "id": "road-east", "lengthMs": 90000, "prompt": "Low drone, distant metallic percussion, occasional lonely ney flute phrases. Desert at dusk, tense and empty, feels like walking into the past. Seamless loop, instrumental." },
+    { "id": "ur-sakkar", "lengthMs": 90000, "prompt": "Dark ancient ritual music: deep wordless male chant, low frame drums, dissonant brass swells, oppressive and ancient Mesopotamian atmosphere. Seamless loop." },
+    { "id": "well", "lengthMs": 90000, "prompt": "Near-silence. A slow low cello note, water drips, and a single high tone that comes and goes. Sorrowful, not scary, deep underground. Instrumental, very sparse." },
+    { "id": "vael", "lengthMs": 60000, "prompt": "Glassy ethereal synth pads and a wordless boy soprano, angelic and slightly too perfect, beautiful but cold underneath. Slow, dark fantasy." },
+    { "id": "haros", "lengthMs": 60000, "prompt": "A deep male voice humming without words over a low drone. Tired, kind and sorrowful. Very slow and sparse, dark fantasy." },
+    { "id": "combat", "lengthMs": 60000, "prompt": "Restrained dark fantasy battle underscore: low pulse, ticking percussion, rising tension without melody, unobtrusive enough to loop for a long time. Instrumental." },
+    { "id": "catastrophe", "lengthMs": 75000, "prompt": "Full dark choir and orchestra building to a climax and collapsing into silence, then a single acoustic guitar playing a slow sad minor motif, broken and hesitant." }
+  ]
+}

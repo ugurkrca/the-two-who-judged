@@ -38,6 +38,7 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
     log: [`Aren sets out for ${zone.name}.`],
     rngState: seed >>> 0,
     corruptionGained: 0,
+    lastEvents: [],
   };
 }
 
@@ -81,6 +82,7 @@ export function fightNextStage(state: GameState, exp: Expedition): Expedition {
       status: 'lost',
       log: [...log, 'Aren falls. The Silence closes in.'],
       rngState: rng.state,
+      lastEvents: result.events,
     };
   }
 
@@ -92,13 +94,21 @@ export function fightNextStage(state: GameState, exp: Expedition): Expedition {
       status: 'won',
       log: [...log, `${zone.name} is quiet again. For now.`],
       rngState: rng.state,
+      lastEvents: result.events,
     };
   }
 
   const rested = Math.min(stats.maxHp, result.heroHp + Math.round(stats.maxHp * REST_HEAL));
   const offer = rollPerkOffer(zone, exp.perkIds, rng);
   if (offer.length === 0) {
-    return { ...exp, heroHp: rested, stageIndex: exp.stageIndex + 1, log, rngState: rng.state };
+    return {
+      ...exp,
+      heroHp: rested,
+      stageIndex: exp.stageIndex + 1,
+      log,
+      rngState: rng.state,
+      lastEvents: result.events,
+    };
   }
   return {
     ...exp,
@@ -107,6 +117,7 @@ export function fightNextStage(state: GameState, exp: Expedition): Expedition {
     status: 'choosing',
     log: [...log, 'Aren rests by the fire. Something offers a gift.'],
     rngState: rng.state,
+    lastEvents: result.events,
   };
 }
 

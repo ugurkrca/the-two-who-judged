@@ -1,0 +1,67 @@
+import linesJson from '../data/voice-lines.json';
+import scenesJson from '../data/scenes.json';
+
+export interface VoiceLine {
+  id: string;
+  speaker: string;
+  text: string;
+  tts: string;
+  direction?: string;
+  silent?: boolean;
+}
+
+export interface SceneStep {
+  line?: string;
+  sfx?: string;
+  text?: string;
+}
+
+export interface Scene {
+  id: string;
+  title: string;
+  music?: string;
+  ambience?: string;
+  steps: SceneStep[];
+}
+
+export const LINES = linesJson as VoiceLine[];
+export const SCENES = scenesJson as Scene[];
+
+const lineById = new Map(LINES.map((l) => [l.id, l]));
+const sceneById = new Map(SCENES.map((s) => [s.id, s]));
+
+export const getLine = (id: string) => lineById.get(id);
+export const getScene = (id: string) => sceneById.get(id);
+
+/** Speaker names shown on screen. Rename a character here. */
+export const DISPLAY_NAMES: Record<string, string> = {
+  NINE: 'Nan',
+  VAEL: 'The Envoy',
+  HAROS: 'The Chained One',
+  AREN: 'Aren',
+  YOUNG_AREN: 'Young Aren',
+  NARRATOR: '',
+  CULTIST: 'Whisper Cultist',
+  MARKET_WOMAN: 'Market Woman',
+  SILENCE: 'The Silence',
+  TEMPLE_HUSK: 'The Temple Husk',
+  SALT_COLOSSUS: 'The Salt Colossus',
+  LAPIS_JUDGE: 'The Lapis Judge',
+};
+
+/** Vael is "The Envoy" and Haros "The Chained One" until Aren learns who they are. */
+export function displayName(speaker: string, seenScenes: string[]): string {
+  if (speaker === 'HAROS' && seenScenes.includes('a2-haros')) return 'Haros';
+  if (speaker === 'VAEL' && seenScenes.includes('a2-catastrophe')) return 'Vael';
+  return DISPLAY_NAMES[speaker] ?? speaker;
+}
+
+/** Ids among the given ones that exist in the ticked script. */
+export function available(ids: string[]): string[] {
+  return ids.filter((id) => lineById.has(id));
+}
+
+/** All ticked line ids that start with a prefix, e.g. 'perk.vael.warm.'. */
+export function linesWithPrefix(prefix: string): string[] {
+  return LINES.filter((l) => l.id.startsWith(prefix)).map((l) => l.id);
+}

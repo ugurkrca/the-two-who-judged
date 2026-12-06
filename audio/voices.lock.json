@@ -1,0 +1,119 @@
+{
+  "NINE": {
+    "voiceId": "QtAw4KsjkRa9D88cBv0m",
+    "chosen": 2,
+    "previews": [
+      "cTSJzil4FGGCyGS449lm",
+      "QtAw4KsjkRa9D88cBv0m",
+      "7hAaWmvdphwTH5i1ZtcQ"
+    ]
+  },
+  "VAEL": {
+    "voiceId": "l0P6fVQ9naRhVyB92ofa",
+    "chosen": 1,
+    "previews": [
+      "l0P6fVQ9naRhVyB92ofa",
+      "kKYQfcdCR64Wq4lJfduu",
+      "dPWzZawQHRY2rulL5jhb"
+    ]
+  },
+  "HAROS": {
+    "voiceId": "m60arRvxQKFSVLqXSDan",
+    "chosen": 3,
+    "previews": [
+      "FSKv2ZefXUs2AeafVgQw",
+      "T4yAs43DjNRiONZNfQpy",
+      "m60arRvxQKFSVLqXSDan"
+    ]
+  },
+  "AREN": {
+    "voiceId": "ydTuFzX0LXoeKCwqXMzd",
+    "chosen": 2,
+    "previews": [
+      "ntDBJ6FA3GMgYA6YqPyV",
+      "ydTuFzX0LXoeKCwqXMzd",
+      "QTnc9CUy2z5tXhTDO9b7"
+    ]
+  },
+  "NARRATOR": {
+    "voiceId": "9TMrdgKczlC2iRhUrYvq",
+    "chosen": 1,
+    "previews": [
+      "9TMrdgKczlC2iRhUrYvq",
+      "lV9RqaFI4GBQ5G0SZ4t3",
+      "SwcwgFUH587D9zm02lTN"
+    ]
+  },
+  "CULTIST": {
+    "voiceId": "qBngGfhcTqceislh1UXV",
+    "chosen": 1,
+    "previews": [
+      "qBngGfhcTqceislh1UXV",
+      "JcT82w0d5zmCS4rDc5lC",
+      "notOdOcZohnLayoNz7GT"
+    ]
+  },
+  "MARKET_WOMAN": {
+    "voiceId": "J1ensQuP2LCAnqGy3jIg",
+    "chosen": 1,
+    "previews": [
+      "J1ensQuP2LCAnqGy3jIg",
+      "ccZDNp5WWYHgZfon6TAc",
+      "oZhVBfFHjpKHoBntHPIi"
+    ]
+  },
+  "SILENCE": {
+    "voiceId": "7P3DCEQyUc4gRRTS2MbE",
+    "chosen": 3,
+    "previews": [
+      "4mgwtoCBpEPDrFfcPM6s",
+      "0Naod950tpo7ekPCsSk0",
+      "7P3DCEQyUc4gRRTS2MbE"
+    ]
+  },
+  "TEMPLE_HUSK": {
+    "voiceId": "aMbHVc6AX4pq4qDBPckC",
+    "chosen": 2,
+    "previews": [
+      "vgVkrYHFTlJT6itiOcw2",
+      "aMbHVc6AX4pq4qDBPckC",
+      "ga83s2Xx50OLZtHHcDhm"
+    ]
+  },
+  "SALT_COLOSSUS": {
+    "voiceId": "Kc7m0intEBCoMi5eG2Yu",
+    "chosen": 3,
+    "previews": [
+      "opKku9OOQepOSPI9z5xX",
+      "OyqsQPZ9PTX2vOUzN9rw",
+      "Kc7m0intEBCoMi5eG2Yu"
+    ]
+  },
+  "LAPIS_JUDGE": {
+    "voiceId": "tkydEyBrvARiSB7DLNeB",
+    "chosen": 1,
+    "previews": [
+      "tkydEyBrvARiSB7DLNeB",
+      "KpAiIj2ePjCjSZ70OFIB",
+      "8sXnX3AqPVUJa3kQNolm"
+    ]
+  },
+  "VAEL_ALT_A": {
+    "voiceId": "gsvkXdtAwrQ2xrZiNyyQ",
+    "chosen": 1,
+    "previews": [
+      "gsvkXdtAwrQ2xrZiNyyQ",
+      "LRE4sZZ8uEWubkPy3VdX",
+      "taCkWBX18PdklROCyA1q"
+    ]
+  },
+  "VAEL_ALT_B": {
+    "voiceId": "mvYOj36JS16L4nAAK6Rd",
+    "chosen": 1,
+    "previews": [
+      "mvYOj36JS16L4nAAK6Rd",
+      "k4kfJ4xkrJsPQgj2ArB5",
+      "AG00PztzgQD483zCdmkb"
+    ]
+  }
+}

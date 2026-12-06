@@ -1,0 +1,490 @@
+{
+  "style": "dark fantasy, grim, cinematic, high quality, no music unless stated",
+  "effects": [
+    {
+      "id": "hit-sword-1",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "short sharp sword slash hitting flesh, dry, close"
+    },
+    {
+      "id": "hit-sword-2",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "quick blade strike against leather armor, punchy, close"
+    },
+    {
+      "id": "hit-sword-3",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "fast steel sword cut with a short swish and thud"
+    },
+    {
+      "id": "hit-crit",
+      "group": "combat",
+      "duration": 0.9,
+      "prompt": "heavy brutal critical sword hit, metallic ring and bone crunch"
+    },
+    {
+      "id": "hero-hurt-1",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "adult male warrior short pained grunt, gritty, no words"
+    },
+    {
+      "id": "hero-hurt-2",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "adult male warrior sharp breath of pain when struck, no words"
+    },
+    {
+      "id": "enemy-death-silence",
+      "group": "combat",
+      "duration": 1.5,
+      "prompt": "hollow undead creature dying, raspy exhale dissolving into dust and faint whispers"
+    },
+    {
+      "id": "enemy-death-cult",
+      "group": "combat",
+      "duration": 1.2,
+      "prompt": "robed man collapsing, cloth rustle and body hitting a stone floor"
+    },
+    {
+      "id": "judgment-execute",
+      "group": "combat",
+      "duration": 1.5,
+      "prompt": "radiant holy strike, bright golden shimmer followed by one heavy final impact"
+    },
+    {
+      "id": "boss-appear",
+      "group": "combat",
+      "duration": 3,
+      "prompt": "deep ominous boom, rumbling stone and a distant dark choir swell, boss entrance"
+    },
+    {
+      "id": "boss-death",
+      "group": "combat",
+      "duration": 3,
+      "prompt": "massive stone creature crumbling to pieces, collapsing rubble, deep rumble fading out"
+    },
+    {
+      "id": "hero-death",
+      "group": "combat",
+      "duration": 2.5,
+      "prompt": "warrior falling to his knees, sword clattering on stone, then wind and silence"
+    },
+    {
+      "id": "victory-sting",
+      "group": "combat",
+      "duration": 3,
+      "prompt": "short somber victory music sting, low strings and a single bell, dark fantasy"
+    },
+    {
+      "id": "defeat-sting",
+      "group": "combat",
+      "duration": 3,
+      "prompt": "short mournful defeat music sting, low cello and a fading choir"
+    },
+    {
+      "id": "perk-offer",
+      "group": "perks",
+      "duration": 1.2,
+      "prompt": "three old cards laid on a wooden table with a faint mystical shimmer"
+    },
+    {
+      "id": "perk-vael",
+      "group": "perks",
+      "duration": 2,
+      "prompt": "warm golden angelic shimmer with soft choir, beautiful but ending on a faint dissonant undertone"
+    },
+    {
+      "id": "perk-gods",
+      "group": "perks",
+      "duration": 2,
+      "prompt": "old bronze temple bell struck once softly, distant, dusty reverb"
+    },
+    {
+      "id": "perk-haros",
+      "group": "perks",
+      "duration": 2,
+      "prompt": "heavy iron chain links shifting slowly at the bottom of a deep stone well, echo"
+    },
+    {
+      "id": "ui-click",
+      "group": "ui",
+      "duration": 0.5,
+      "prompt": "subtle soft click of a small stone button, very short"
+    },
+    {
+      "id": "ui-open",
+      "group": "ui",
+      "duration": 0.8,
+      "prompt": "old parchment unrolling quickly"
+    },
+    {
+      "id": "ui-close",
+      "group": "ui",
+      "duration": 0.6,
+      "prompt": "heavy old book closing softly"
+    },
+    {
+      "id": "essence-collect",
+      "group": "ui",
+      "duration": 0.8,
+      "prompt": "soft ethereal sparkle being collected, gentle crystal tinkle"
+    },
+    {
+      "id": "upgrade-buy",
+      "group": "ui",
+      "duration": 1,
+      "prompt": "single anvil strike with a resonant metallic ring, satisfying"
+    },
+    {
+      "id": "offline-reward",
+      "group": "ui",
+      "duration": 2,
+      "prompt": "gentle wind chimes and soft glowing sparkles, a calm welcome back"
+    },
+    {
+      "id": "zone-unlock",
+      "group": "ui",
+      "duration": 2.5,
+      "prompt": "ancient stone gate grinding open with a low rumble"
+    },
+    {
+      "id": "star-brighten",
+      "group": "star",
+      "duration": 3,
+      "takes": 2,
+      "prompt": "high crystalline shimmer swelling up, eerie and beautiful, a star growing brighter in the night sky"
+    },
+    {
+      "id": "star-dim",
+      "group": "star",
+      "duration": 3,
+      "takes": 2,
+      "prompt": "high crystalline tone fading downward, cold and lonely"
+    },
+    {
+      "id": "star-pulse",
+      "group": "star",
+      "duration": 2,
+      "prompt": "very faint high ethereal hum, a single slow pulse"
+    },
+    {
+      "id": "well-echo",
+      "group": "story",
+      "duration": 5,
+      "prompt": "deep echo inside an ancient stone well, water dripping, iron chain creaking"
+    },
+    {
+      "id": "chains-break",
+      "group": "story",
+      "duration": 2.5,
+      "takes": 2,
+      "prompt": "huge iron chain snapping with an explosive metallic crack and long echo"
+    },
+    {
+      "id": "seal-ritual",
+      "group": "story",
+      "duration": 5,
+      "prompt": "blood ritual seal activating, low humming chant swelling into a loud cracking sound"
+    },
+    {
+      "id": "temple-collapse",
+      "group": "story",
+      "duration": 5,
+      "prompt": "marble temple collapsing, columns falling and shattering, distant crowd screaming"
+    },
+    {
+      "id": "whispers",
+      "group": "story",
+      "duration": 4,
+      "prompt": "many overlapping unintelligible whispers, eerie, close to the ear"
+    },
+    {
+      "id": "vael-appear",
+      "group": "story",
+      "duration": 4,
+      "takes": 2,
+      "prompt": "blinding radiant light descending from the sky, rising choir and rushing wind"
+    },
+    {
+      "id": "page-turn",
+      "group": "story",
+      "duration": 0.6,
+      "prompt": "old parchment page turning"
+    },
+    {
+      "id": "amb-fire-tale",
+      "group": "ambience",
+      "duration": 15,
+      "loop": true,
+      "prompt": "campfire at night outdoors, crackling fire, crickets, soft distant wind"
+    },
+    {
+      "id": "amb-campfire",
+      "group": "ambience",
+      "duration": 8,
+      "loop": true,
+      "prompt": "small campfire crackling quietly, close"
+    },
+    {
+      "id": "amb-title",
+      "group": "ambience",
+      "duration": 20,
+      "loop": true,
+      "prompt": "night over a quiet sea, soft wind, distant waves, a faint eerie high drone"
+    },
+    {
+      "id": "amb-myrrhane",
+      "group": "ambience",
+      "duration": 20,
+      "loop": true,
+      "prompt": "decaying ancient greek city at dusk, wind through empty marble colonnades, distant temple bell, sparse crows"
+    },
+    {
+      "id": "amb-road-east",
+      "group": "ambience",
+      "duration": 20,
+      "loop": true,
+      "prompt": "vast salt desert, dry hot wind, hissing sand, a distant eerie howl"
+    },
+    {
+      "id": "amb-ur-sakkar",
+      "group": "ambience",
+      "duration": 20,
+      "loop": true,
+      "prompt": "ruined ancient babylonian city at night, deep wind, faint distant chanting, creaking stone"
+    },
+    {
+      "id": "amb-well",
+      "group": "ambience",
+      "duration": 20,
+      "loop": true,
+      "prompt": "deep underground stone well, slow water drips, faint chains moving, low drone"
+    },
+    {
+      "id": "hit-sword-4",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "heavy sword chop into a hollow wooden-like creature body"
+    },
+    {
+      "id": "hit-sword-5",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "sword thrust piercing cloth and flesh, wet and short"
+    },
+    {
+      "id": "hit-sword-6",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "backhand sword slash with a sharp whoosh and a dull impact"
+    },
+    {
+      "id": "clash-1",
+      "group": "combat",
+      "duration": 0.7,
+      "prompt": "two steel swords clashing hard, bright metallic ring"
+    },
+    {
+      "id": "clash-2",
+      "group": "combat",
+      "duration": 0.7,
+      "prompt": "sword blocked by an iron gauntlet, grinding metal scrape"
+    },
+    {
+      "id": "clash-3",
+      "group": "combat",
+      "duration": 0.7,
+      "prompt": "sword glancing off a bony claw, sharp crack and scrape"
+    },
+    {
+      "id": "clash-4",
+      "group": "combat",
+      "duration": 0.7,
+      "prompt": "blade parrying a curved dagger, quick double metallic clink"
+    },
+    {
+      "id": "enemy-hit-hero-1",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "creature claws tearing into leather armor"
+    },
+    {
+      "id": "enemy-hit-hero-2",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "heavy club impact on an armored man, dull thud"
+    },
+    {
+      "id": "enemy-hit-hero-3",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "dagger stab into chainmail, rings scraping"
+    },
+    {
+      "id": "enemy-hit-hero-4",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "stone fist slamming into a bronze shield, deep clang"
+    },
+    {
+      "id": "enemy-hit-hero-5",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "bite of a feral hound on a forearm guard, snarl and crunch"
+    },
+    {
+      "id": "hero-hurt-3",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "young adult man grunting through clenched teeth when hit, no words"
+    },
+    {
+      "id": "hero-hurt-4",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "young adult man short groan as the wind is knocked out of him, no words"
+    },
+    {
+      "id": "hero-hurt-5",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "young adult man sharp gasp of pain, no words"
+    },
+    {
+      "id": "hero-hurt-6",
+      "group": "combat",
+      "duration": 0.8,
+      "prompt": "young adult man heavy pained groan after a strong blow, no words"
+    },
+    {
+      "id": "hero-hurt-7",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "young adult man stifled hiss of pain, no words"
+    },
+    {
+      "id": "hero-hurt-8",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "young adult man angry pained grunt, no words"
+    },
+    {
+      "id": "hero-effort-1",
+      "group": "combat",
+      "duration": 0.5,
+      "prompt": "young adult man short effort shout while swinging a sword, no words"
+    },
+    {
+      "id": "hero-effort-2",
+      "group": "combat",
+      "duration": 0.5,
+      "prompt": "young adult man sharp exhale with exertion while striking, no words"
+    },
+    {
+      "id": "hero-effort-3",
+      "group": "combat",
+      "duration": 0.5,
+      "prompt": "young adult man forceful grunt when slashing hard, no words"
+    },
+    {
+      "id": "hero-effort-4",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "young adult man powerful battle yell, short, no words"
+    },
+    {
+      "id": "hero-lowhp-1",
+      "group": "combat",
+      "duration": 2,
+      "prompt": "young adult man exhausted heavy labored breathing after battle wounds, no words"
+    },
+    {
+      "id": "hero-lowhp-2",
+      "group": "combat",
+      "duration": 2,
+      "prompt": "young adult man ragged painful breathing, trying to stay standing, no words"
+    },
+    {
+      "id": "enemy-death-silence-2",
+      "group": "combat",
+      "duration": 1.5,
+      "prompt": "withered creature collapsing into dry sand and ash with a hollow sigh"
+    },
+    {
+      "id": "enemy-death-silence-3",
+      "group": "combat",
+      "duration": 1.5,
+      "prompt": "ghoulish shriek cut short, body crumbling like dry clay"
+    },
+    {
+      "id": "enemy-death-silence-4",
+      "group": "combat",
+      "duration": 1.5,
+      "prompt": "feral hound whimper fading into an echoing whisper"
+    },
+    {
+      "id": "enemy-death-cult-2",
+      "group": "combat",
+      "duration": 1.2,
+      "prompt": "man's last choking breath and a body falling on sand"
+    },
+    {
+      "id": "enemy-death-cult-3",
+      "group": "combat",
+      "duration": 1.2,
+      "prompt": "robed figure falling, a dropped dagger clinking on stone"
+    },
+    {
+      "id": "enemy-death-cult-4",
+      "group": "combat",
+      "duration": 1.2,
+      "prompt": "man exhaling a final shaky whisper as he slumps down, no clear words"
+    },
+    {
+      "id": "enemy-hurt-silence-1",
+      "group": "combat",
+      "duration": 0.7,
+      "prompt": "hollow undead creature hiss of pain"
+    },
+    {
+      "id": "enemy-hurt-silence-2",
+      "group": "combat",
+      "duration": 0.7,
+      "prompt": "raspy creature screech when struck"
+    },
+    {
+      "id": "enemy-hurt-silence-3",
+      "group": "combat",
+      "duration": 0.7,
+      "prompt": "feral hound yelp turning into a distorted whisper"
+    },
+    {
+      "id": "enemy-hurt-cult-1",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "man grunting in pain when struck by a sword, no words"
+    },
+    {
+      "id": "enemy-hurt-cult-2",
+      "group": "combat",
+      "duration": 0.6,
+      "prompt": "man crying out briefly in pain, no words"
+    },
+    {
+      "id": "boss-hurt-1",
+      "group": "combat",
+      "duration": 1.2,
+      "prompt": "massive stone creature roaring in pain, rumbling"
+    },
+    {
+      "id": "boss-hurt-2",
+      "group": "combat",
+      "duration": 1.2,
+      "prompt": "giant ancient being groaning deeply, cracking stone"
+    }
+  ]
+}

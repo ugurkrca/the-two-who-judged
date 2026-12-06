@@ -1,0 +1,58 @@
+{
+  "NINE": {
+    "description": "Elderly woman, around 75. Warm, low and slightly hoarse, with a Mediterranean lilt. Speaks slowly like a practiced storyteller, with a teasing smile in her voice that hides steel.",
+    "sample": "Sit. All of you. This one is old, and it is not kind. There were two who judged. Vael and Haros. Higher than kings, higher than priests."
+  },
+  "VAEL": {
+    "description": "Ageless male voice, smooth and resonant, calm and kind. Perfect diction. Beautiful to listen to, with a faint, cold precision underneath, as if every word was chosen in advance.",
+    "sample": "Breathe. You will not die today. I won't allow it. I am a messenger, the last envoy of the gods who have gone quiet. They sent me to the one who would not run."
+  },
+  "HAROS": {
+    "description": "Low, cracked, almost whispered male voice. Sorrowful and plain. Sounds like a man, not a god. Very slow, with long pauses, as if he has not spoken in centuries.",
+    "sample": "It has been a long time since anyone climbed these stairs. I am Haros. The tale your people tell is true, mostly. They leave out the worst part."
+  },
+  "AREN": {
+    "description": "Young man in his early twenties, a city guard. Earnest and grounded, a little rough from soldiering. Sincere, not heroic-sounding. Can carry grief.",
+    "sample": "Not here. Not like this. Empty altars, and the priests still sweep them every morning. I'm just a guard. Go home before dark."
+  },
+  "YOUNG_AREN": {
+    "description": "Young boy, about eight years old, curious and a little sleepy, speaking softly by a fire at night.",
+    "sample": "Nine, why did the gods stop talking? Did they forget about us? Will they ever come back? I'm not tired yet, tell me one more story, please."
+  },
+  "NARRATOR": {
+    "description": "Ancient female voice of an earth titaness, very deep, rich and earthy, mature and motherly yet immensely powerful, slow and regal with great gravitas, a faint natural reverb as if speaking from inside a mountain.",
+    "sample": "An old prayer, carved half away. Long before the city, before the gods fell silent, there was only the earth, and the earth remembers every judge who walked upon her."
+  },
+  "CULTIST": {
+    "description": "Gaunt middle-aged man, ragged and fervent, voice strained and hoarse from fear and devotion, desperate rather than evil.",
+    "sample": "That light on you. Do you know what it is, boy? For the Keepers! Don't let him reach the Well! We were protecting you, all this time."
+  },
+  "MARKET_WOMAN": {
+    "description": "Middle-aged market woman from a Mediterranean town, loud, earthy and excited, gossiping to a neighbor.",
+    "sample": "That's him! The guard who was touched by light. I saw it with my own eyes, I tell you, the whole wall lit up like noon in the middle of the night."
+  },
+  "SILENCE": {
+    "description": "Inhuman, hollow, breathy whisper of a lost soul, dry and rasping, sorrowful and eerie, barely audible.",
+    "sample": "So quiet. So quiet. We prayed, we prayed, and no one answers. Cold. Where did they go? Where did everyone go? So quiet now."
+  },
+  "TEMPLE_HUSK": {
+    "description": "Huge hollow creature that was once a temple priest, voice cracked and echoing as if from inside an empty stone bell, mournful and bitter.",
+    "sample": "The bells. The bells rang for you, not for us. We swept the altars every morning for a hundred years and they never rang for us."
+  },
+  "SALT_COLOSSUS": {
+    "description": "Enormous ancient giant made of salt and stone, voice extremely deep, slow and grinding, ominous and calm.",
+    "sample": "Turn back. The east remembers what you are. Every mile of this road was paved with those who came before you, and none of them returned."
+  },
+  "LAPIS_JUDGE": {
+    "description": "Ancient, cold, imperious judge-king statue come alive, regal and precise, with a metallic echo, utterly without mercy.",
+    "sample": "I judged this city for a thousand years. Now I judge you. Kneel, and be weighed. Every soul that passed these gates was found wanting."
+  },
+  "VAEL_ALT_A": {
+    "description": "Soft-spoken, intimate male tenor, almost whispering, warm like a confessor, a gentle smile in the voice, unsettlingly patient and calm.",
+    "sample": "Breathe. You will not die today. I won't allow it. I am a messenger, the last envoy of the gods who have gone quiet. They sent me to the one who would not run."
+  },
+  "VAEL_ALT_B": {
+    "description": "Deep, rich male voice with a subtle choir-like resonance, regal and serene, speaking slowly as though from a great height, with a kindness that feels rehearsed.",
+    "sample": "Breathe. You will not die today. I won't allow it. I am a messenger, the last envoy of the gods who have gone quiet. They sent me to the one who would not run."
+  }
+}

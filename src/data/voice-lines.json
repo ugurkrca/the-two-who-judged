@@ -1,0 +1,729 @@
+[
+  {
+    "id": "pro.b.01",
+    "speaker": "NINE",
+    "text": "Sit. All of you. This one is old, and it is not kind.",
+    "tts": "Sit. All of you. This one is old, and it is not kind."
+  },
+  {
+    "id": "pro.b.02",
+    "speaker": "NINE",
+    "text": "There were two who judged. Vael and Haros. Higher than kings. Higher than priests.",
+    "tts": "There were two who judged. Vael and Haros. Higher than kings. Higher than priests."
+  },
+  {
+    "id": "pro.b.03",
+    "speaker": "NINE",
+    "text": "They looked down at us and saw only filth. So the gods made them like us, and sent them down to see if they would do better.",
+    "tts": "They looked down at us and saw only filth. So the gods made them like us, and sent them down to see if they would do better."
+  },
+  {
+    "id": "pro.b.04",
+    "speaker": "NINE",
+    "text": "They did not.",
+    "tts": "They did not."
+  },
+  {
+    "id": "pro.b.05",
+    "speaker": "NINE",
+    "text": "They taught men to make fire that eats stone, and words that stop a heart. And every time, they said: \"We are only a trial. Do not follow us.\"",
+    "tts": "They taught men to make fire that eats stone, and words that stop a heart. And every time, they said: \"We are only a trial. Do not follow us.\""
+  },
+  {
+    "id": "pro.b.06",
+    "speaker": "NINE",
+    "text": "Men followed anyway.",
+    "tts": "Men followed anyway."
+  },
+  {
+    "id": "pro.b.07",
+    "speaker": "NINE",
+    "text": "Then came Hesper. One brother wanted her dead. The other gave her the secret of heaven. She went up, and she never came down. That is her, the bright one. The Evening Star.",
+    "tts": "Then came Hesper. One brother wanted her dead. The other gave her the secret of heaven. She went up, and she never came down. That is her, the bright one. The Evening Star."
+  },
+  {
+    "id": "pro.b.08",
+    "speaker": "NINE",
+    "text": "The brothers went into a well, in chains. And the gods closed the door, and went quiet. As they are quiet now.",
+    "tts": "The brothers went into a well, in chains. And the gods closed the door, and went quiet. As they are quiet now."
+  },
+  {
+    "id": "pro.b.09",
+    "speaker": "YOUNG_AREN",
+    "text": "Why did the gods stop talking?",
+    "tts": "Why did the gods stop talking?"
+  },
+  {
+    "id": "pro.b.10",
+    "speaker": "NINE",
+    "text": "Because the last time anyone listened to a voice from the sky, the world burned. Sleep now.",
+    "tts": "Because the last time anyone listened to a voice from the sky, the world burned. Sleep now."
+  },
+  {
+    "id": "pro.x.01",
+    "speaker": "NINE",
+    "text": "Whoever thinks himself high enough to judge others... remember the Well.",
+    "tts": "Whoever thinks himself high enough to judge others... remember the Well."
+  },
+  {
+    "id": "pro.x.06",
+    "speaker": "NINE",
+    "text": "Sleep, little star-blood. Sleep while you can.",
+    "tts": "[whispers] Sleep, little star-blood. Sleep while you can."
+  },
+  {
+    "id": "a1.attack.02",
+    "speaker": "AREN",
+    "text": "Not here. Not like this.",
+    "tts": "Not here. Not like this."
+  },
+  {
+    "id": "a1.vael.first.04",
+    "speaker": "VAEL",
+    "text": "Breathe. You will not die today. I won't allow it.",
+    "tts": "Breathe. You will not die today. I won't allow it."
+  },
+  {
+    "id": "a1.attack.04",
+    "speaker": "AREN",
+    "text": "What... are you?",
+    "tts": "What... are you?"
+  },
+  {
+    "id": "a1.vael.intro.01",
+    "speaker": "VAEL",
+    "text": "A messenger. The last envoy of the gods who have gone quiet. They sent me to the one who would not run.",
+    "tts": "A messenger. The last envoy of the gods who have gone quiet. They sent me to the one who would not run."
+  },
+  {
+    "id": "a1.gift.01",
+    "speaker": "VAEL",
+    "text": "Strength is a gift, Aren. I can give it. Choose what you need, and I will place it in your hands.",
+    "tts": "Strength is a gift, Aren. I can give it. Choose what you need, and I will place it in your hands."
+  },
+  {
+    "id": "a1.gift.04",
+    "speaker": "AREN",
+    "text": "What does it cost?",
+    "tts": "What does it cost?"
+  },
+  {
+    "id": "a1.gift.07",
+    "speaker": "VAEL",
+    "text": "Only that you use it well.",
+    "tts": "Only that you use it well."
+  },
+  {
+    "id": "a1.nine.home.01",
+    "speaker": "NINE",
+    "text": "You're bleeding. No, you were bleeding. Where did the wound go, Aren?",
+    "tts": "You're bleeding. No, you were bleeding. Where did the wound go, Aren?"
+  },
+  {
+    "id": "a1.nine.home.05",
+    "speaker": "AREN",
+    "text": "An envoy. From the gods. They haven't left us.",
+    "tts": "An envoy. From the gods. They haven't left us."
+  },
+  {
+    "id": "a1.nine.home.08",
+    "speaker": "NINE",
+    "text": "Well. Then I suppose I'll have to set another plate for heaven.",
+    "tts": "[lightly] Well. Then I suppose I'll have to set another plate for heaven."
+  },
+  {
+    "id": "a1.cult.01",
+    "speaker": "CULTIST",
+    "text": "That light on you. Do you know what it is, boy?",
+    "tts": "That light on you. Do you know what it is, boy?"
+  },
+  {
+    "id": "a1.cult.04",
+    "speaker": "VAEL",
+    "text": "Don't listen. They worship the dark beneath the earth. Their words are poison.",
+    "tts": "Don't listen. They worship the dark beneath the earth. Their words are poison."
+  },
+  {
+    "id": "a1.hope.02",
+    "speaker": "MARKET_WOMAN",
+    "text": "That's him. The guard who was touched by light.",
+    "tts": "That's him. The guard who was touched by light."
+  },
+  {
+    "id": "a1.hope.05",
+    "speaker": "AREN",
+    "text": "I'm just a guard. Go home before dark.",
+    "tts": "I'm just a guard. Go home before dark."
+  },
+  {
+    "id": "a1.end.01",
+    "speaker": "VAEL",
+    "text": "The Silence comes from the east. From Ur-Sakkar. Find its source, and Myrrhane will live.",
+    "tts": "The Silence comes from the east. From Ur-Sakkar. Find its source, and Myrrhane will live."
+  },
+  {
+    "id": "a1.end.04",
+    "speaker": "VAEL",
+    "text": "If you find a well, walk past it. Some things are buried for a reason.",
+    "tts": "If you find a well, walk past it. Some things are buried for a reason."
+  },
+  {
+    "id": "a1.end.07",
+    "speaker": "NINE",
+    "text": "Come back. Whatever you find out there, whatever it tells you. Come back to me first.",
+    "tts": "Come back. Whatever you find out there, whatever it tells you. Come back to me first."
+  },
+  {
+    "id": "a2.road.01",
+    "speaker": "VAEL",
+    "text": "Look at them, Aren. The villages we pass. They pray to empty altars and kill each other over salt.",
+    "tts": "Look at them, Aren. The villages we pass. They pray to empty altars and kill each other over salt."
+  },
+  {
+    "id": "a2.road.04",
+    "speaker": "AREN",
+    "text": "They're scared. Scared people do terrible things.",
+    "tts": "They're scared. Scared people do terrible things."
+  },
+  {
+    "id": "a2.road.09",
+    "speaker": "VAEL",
+    "text": "Fear is not an excuse. It is an explanation. There is a difference, and only one of them matters to a judge.",
+    "tts": "Fear is not an excuse. It is an explanation. There is a difference, and only one of them matters to a judge."
+  },
+  {
+    "id": "a2.well.01",
+    "speaker": "AREN",
+    "text": "He told me not to come here. He also told me the gods sent him.",
+    "tts": "He told me not to come here. [pause] He also told me the gods sent him.",
+    "direction": "beat"
+  },
+  {
+    "id": "a2.haros.02",
+    "speaker": "HAROS",
+    "text": "...It has been a long time since anyone climbed these stairs.",
+    "tts": "...It has been a long time since anyone climbed these stairs."
+  },
+  {
+    "id": "a2.haros.05",
+    "speaker": "AREN",
+    "text": "Who are you?",
+    "tts": "Who are you?"
+  },
+  {
+    "id": "a2.haros.tale.a.01",
+    "speaker": "HAROS",
+    "text": "I am Haros. The tale your people tell is true, mostly. They leave out the worst part.",
+    "tts": "I am Haros. The tale your people tell is true, mostly. They leave out the worst part."
+  },
+  {
+    "id": "a2.haros.tale.a.02",
+    "speaker": "HAROS",
+    "text": "We did not fall because we were tempted. We fell because we were proud. We judged them. And then we became worse than them.",
+    "tts": "We did not fall because we were tempted. We fell because we were proud. We judged them. And then we became worse than them."
+  },
+  {
+    "id": "a2.haros.tale.a.03",
+    "speaker": "HAROS",
+    "text": "I drank. I lied. I gave away a word that was not mine to give. I do not ask to be forgiven for any of it.",
+    "tts": "I drank. I lied. I gave away a word that was not mine to give. I do not ask to be forgiven for any of it."
+  },
+  {
+    "id": "a2.haros.tale.a.04",
+    "speaker": "HAROS",
+    "text": "My brother regrets only that he was caught.",
+    "tts": "My brother regrets only that he was caught."
+  },
+  {
+    "id": "a2.haros.07",
+    "speaker": "AREN",
+    "text": "The other one. Is he still chained?",
+    "tts": "The other one. Is he still chained?"
+  },
+  {
+    "id": "a2.haros.close.02",
+    "speaker": "HAROS",
+    "text": "You have her eyes. Be careful, child.",
+    "tts": "You have her eyes. [long pause] Be careful, child.",
+    "direction": "long pause"
+  },
+  {
+    "id": "a2.haros.08",
+    "speaker": "HAROS",
+    "text": "I will not ask you for anything. Not even to believe me.",
+    "tts": "I will not ask you for anything. Not even to believe me."
+  },
+  {
+    "id": "a2.vael.change.01",
+    "speaker": "VAEL",
+    "text": "You went down. I asked one thing of you.",
+    "tts": "You went down. [pause] I asked one thing of you.",
+    "direction": "beat"
+  },
+  {
+    "id": "a2.vael.change.05",
+    "speaker": "VAEL",
+    "text": "You are not like them, Aren. You are like me.",
+    "tts": "You are not like them, Aren. You are like me."
+  },
+  {
+    "id": "a2.nine.last.02",
+    "speaker": "NINE",
+    "text": "There's something I should have told you. Years ago. I kept waiting for you to be ready. I think I was the one who wasn't ready.",
+    "tts": "There's something I should have told you. Years ago. I kept waiting for you to be ready. [pause] I think I was the one who wasn't ready.",
+    "direction": "beat"
+  },
+  {
+    "id": "a2.nine.last.05",
+    "speaker": "AREN",
+    "text": "Tell me tomorrow, Nan. Rest.",
+    "tts": "Tell me tomorrow, Nan. Rest."
+  },
+  {
+    "id": "a2.nine.last.08",
+    "speaker": "NINE",
+    "text": "Whatever happens, little star... you were always mine first.",
+    "tts": "Whatever happens, little star... you were always mine first."
+  },
+  {
+    "id": "cat.ritual.01",
+    "speaker": "VAEL",
+    "text": "There is a way to save them. A seal. It needs blood, Aren. Yours. Only yours will do.",
+    "tts": "There is a way to save them. A seal. It needs blood, Aren. Yours. Only yours will do."
+  },
+  {
+    "id": "cat.ritual.05",
+    "speaker": "AREN",
+    "text": "If it saves them, take it.",
+    "tts": "If it saves them, take it."
+  },
+  {
+    "id": "cat.break.01",
+    "speaker": "AREN",
+    "text": "Something's wrong. It's not closing. It's... opening.",
+    "tts": "Something's wrong. It's not closing. It's... opening."
+  },
+  {
+    "id": "cat.nine.03",
+    "speaker": "NINE",
+    "text": "Don't... let him... finish the story.",
+    "tts": "Don't... let him... finish the story."
+  },
+  {
+    "id": "cat.nine.05",
+    "speaker": "AREN",
+    "text": "",
+    "tts": "",
+    "direction": "no line, only breathing. Silence in the score.",
+    "silent": true
+  },
+  {
+    "id": "cat.vael.04",
+    "speaker": "VAEL",
+    "text": "Mourn her. Then come find me. I will be waiting, as I have always waited.",
+    "tts": "Mourn her. Then come find me. I will be waiting, as I have always waited."
+  },
+  {
+    "id": "cat.end.02",
+    "speaker": "AREN",
+    "text": "You were never the envoy.",
+    "tts": "You were never the envoy."
+  },
+  {
+    "id": "perk.vael.warm.01",
+    "speaker": "VAEL",
+    "text": "Take it. You've earned it.",
+    "tts": "Take it. You've earned it."
+  },
+  {
+    "id": "perk.vael.warm.04",
+    "speaker": "VAEL",
+    "text": "You fought well. Here.",
+    "tts": "You fought well. Here."
+  },
+  {
+    "id": "perk.vael.warm.05",
+    "speaker": "VAEL",
+    "text": "Gifts are meant to be used, Aren.",
+    "tts": "Gifts are meant to be used, Aren."
+  },
+  {
+    "id": "perk.vael.warm.06",
+    "speaker": "VAEL",
+    "text": "They will see you shine.",
+    "tts": "They will see you shine."
+  },
+  {
+    "id": "perk.vael.warm.07",
+    "speaker": "VAEL",
+    "text": "Why struggle, when you don't have to?",
+    "tts": "Why struggle, when you don't have to?"
+  },
+  {
+    "id": "perk.vael.warm.08",
+    "speaker": "VAEL",
+    "text": "I give this freely. Remember that.",
+    "tts": "I give this freely. Remember that."
+  },
+  {
+    "id": "perk.vael.warm.09",
+    "speaker": "VAEL",
+    "text": "Stronger. Good.",
+    "tts": "Stronger. Good."
+  },
+  {
+    "id": "perk.vael.cold.01",
+    "speaker": "VAEL",
+    "text": "Take it. You'll need it more than they do.",
+    "tts": "Take it. You'll need it more than they do."
+  },
+  {
+    "id": "perk.vael.cold.02",
+    "speaker": "VAEL",
+    "text": "Still accepting my gifts, I see.",
+    "tts": "Still accepting my gifts, I see."
+  },
+  {
+    "id": "perk.vael.cold.03",
+    "speaker": "VAEL",
+    "text": "This is what power feels like. Get used to it.",
+    "tts": "This is what power feels like. Get used to it."
+  },
+  {
+    "id": "perk.vael.cold.04",
+    "speaker": "VAEL",
+    "text": "He never gave you anything. Remember who did.",
+    "tts": "He never gave you anything. Remember who did."
+  },
+  {
+    "id": "perk.vael.cold.05",
+    "speaker": "VAEL",
+    "text": "Stop hesitating. It's beneath you.",
+    "tts": "Stop hesitating. It's beneath you."
+  },
+  {
+    "id": "perk.vael.cold.06",
+    "speaker": "VAEL",
+    "text": "Mortals bleed. You don't have to.",
+    "tts": "Mortals bleed. You don't have to."
+  },
+  {
+    "id": "perk.vael.cold.08",
+    "speaker": "VAEL",
+    "text": "We are only a trial.",
+    "tts": "We are only a trial. [laughs softly]",
+    "direction": "a soft laugh"
+  },
+  {
+    "id": "perk.vael.cold.09",
+    "speaker": "VAEL",
+    "text": "Good. Now judge them.",
+    "tts": "Good. Now judge them."
+  },
+  {
+    "id": "perk.vael.cold.10",
+    "speaker": "VAEL",
+    "text": "You are becoming what you were born to be.",
+    "tts": "You are becoming what you were born to be."
+  },
+  {
+    "id": "perk.gods.02",
+    "speaker": "NARRATOR",
+    "text": "An old prayer, carved half away.",
+    "tts": "An old prayer, carved half away."
+  },
+  {
+    "id": "perk.haros.01",
+    "speaker": "HAROS",
+    "text": "Be careful.",
+    "tts": "Be careful."
+  },
+  {
+    "id": "perk.haros.03",
+    "speaker": "HAROS",
+    "text": "I can't make you stronger. Only heavier.",
+    "tts": "I can't make you stronger. Only heavier."
+  },
+  {
+    "id": "perk.haros.05",
+    "speaker": "HAROS",
+    "text": "Chains teach things light never will.",
+    "tts": "Chains teach things light never will."
+  },
+  {
+    "id": "aren.accept.vael.01",
+    "speaker": "AREN",
+    "text": "...Thank you.",
+    "tts": "...Thank you."
+  },
+  {
+    "id": "aren.accept.gods.02",
+    "speaker": "AREN",
+    "text": "Old, but honest.",
+    "tts": "Old, but honest."
+  },
+  {
+    "id": "aren.accept.haros.02",
+    "speaker": "AREN",
+    "text": "I'll carry it.",
+    "tts": "I'll carry it."
+  },
+  {
+    "id": "loc.outskirts.01",
+    "speaker": "AREN",
+    "text": "The olive groves used to be green. I remember climbing these trees.",
+    "tts": "The olive groves used to be green. I remember climbing these trees."
+  },
+  {
+    "id": "loc.temple.01",
+    "speaker": "AREN",
+    "text": "Empty altars. Priests still sweeping them, every morning.",
+    "tts": "Empty altars. Priests still sweeping them, every morning."
+  },
+  {
+    "id": "loc.road.01",
+    "speaker": "AREN",
+    "text": "Salt and bones. Every milestone points to Ur-Sakkar.",
+    "tts": "Salt and bones. Every milestone points to Ur-Sakkar."
+  },
+  {
+    "id": "loc.ursakkar.03",
+    "speaker": "AREN",
+    "text": "The tale was a children's story. Then why does every street look like I've seen it before?",
+    "tts": "The tale was a children's story. Then why does every street look like I've seen it before?"
+  },
+  {
+    "id": "loc.well.01",
+    "speaker": "AREN",
+    "text": "I can hear chains. Somewhere far down.",
+    "tts": "I can hear chains. Somewhere far down."
+  },
+  {
+    "id": "react.boss.03",
+    "speaker": "AREN",
+    "text": "Nan, if you're praying for me, now would be the time.",
+    "tts": "Nan, if you're praying for me, now would be the time."
+  },
+  {
+    "id": "react.lowhp.01",
+    "speaker": "AREN",
+    "text": "Not yet...",
+    "tts": "Not yet..."
+  },
+  {
+    "id": "react.hit.01",
+    "speaker": "AREN",
+    "text": "Is that all?",
+    "tts": "Is that all?"
+  },
+  {
+    "id": "react.hit.03",
+    "speaker": "AREN",
+    "text": "Careless. Stupid.",
+    "tts": "Careless. Stupid."
+  },
+  {
+    "id": "react.hit.08",
+    "speaker": "AREN",
+    "text": "Gods...!",
+    "tts": "Gods...!"
+  },
+  {
+    "id": "react.strike.03",
+    "speaker": "AREN",
+    "text": "For Myrrhane.",
+    "tts": "For Myrrhane."
+  },
+  {
+    "id": "react.strike.04",
+    "speaker": "AREN",
+    "text": "Back into the dark.",
+    "tts": "Back into the dark."
+  },
+  {
+    "id": "react.win.03",
+    "speaker": "AREN",
+    "text": "It's done. Let's go home.",
+    "tts": "It's done. Let's go home."
+  },
+  {
+    "id": "react.lose.01",
+    "speaker": "AREN",
+    "text": "Not... enough...",
+    "tts": "Not... enough..."
+  },
+  {
+    "id": "react.lose.02",
+    "speaker": "AREN",
+    "text": "I'm sorry, Nan.",
+    "tts": "I'm sorry, Nan."
+  },
+  {
+    "id": "react.judge.02",
+    "speaker": "AREN",
+    "text": "Stay down.",
+    "tts": "Stay down."
+  },
+  {
+    "id": "react.star.up.01",
+    "speaker": "AREN",
+    "text": "That star again. It's brighter tonight.",
+    "tts": "That star again. It's brighter tonight."
+  },
+  {
+    "id": "react.star.down.01",
+    "speaker": "AREN",
+    "text": "The star's fainter. Strange. I feel lighter.",
+    "tts": "The star's fainter. Strange. I feel lighter."
+  },
+  {
+    "id": "react.welcome.01",
+    "speaker": "AREN",
+    "text": "The patrols held while I was gone.",
+    "tts": "The patrols held while I was gone."
+  },
+  {
+    "id": "enemy.cult.death.01",
+    "speaker": "CULTIST",
+    "text": "The Well... didn't he tell you?",
+    "tts": "The Well... didn't he tell you?"
+  },
+  {
+    "id": "enemy.cult.death.04",
+    "speaker": "CULTIST",
+    "text": "We were... protecting you...",
+    "tts": "We were... protecting you..."
+  },
+  {
+    "id": "enemy.cult.cry.03",
+    "speaker": "CULTIST",
+    "text": "For the Keepers!",
+    "tts": "For the Keepers!"
+  },
+  {
+    "id": "enemy.cult.cry.04",
+    "speaker": "CULTIST",
+    "text": "Don't let him reach the Well!",
+    "tts": "Don't let him reach the Well!"
+  },
+  {
+    "id": "enemy.silence.01",
+    "speaker": "SILENCE",
+    "text": "...so quiet... so quiet...",
+    "tts": "...so quiet... so quiet..."
+  },
+  {
+    "id": "enemy.silence.03",
+    "speaker": "SILENCE",
+    "text": "...we prayed... we prayed...",
+    "tts": "...we prayed... we prayed..."
+  },
+  {
+    "id": "boss.husk.01",
+    "speaker": "TEMPLE_HUSK",
+    "text": "The bells... the bells rang for you... not for us...",
+    "tts": "The bells... the bells rang for you... not for us..."
+  },
+  {
+    "id": "boss.colossus.01",
+    "speaker": "SALT_COLOSSUS",
+    "text": "Turn back. The east remembers what you are.",
+    "tts": "Turn back. The east remembers what you are."
+  },
+  {
+    "id": "boss.lapis.02",
+    "speaker": "LAPIS_JUDGE",
+    "text": "I judged this city for a thousand years. Now I judge you.",
+    "tts": "I judged this city for a thousand years. Now I judge you."
+  },
+  {
+    "id": "hub.nine.01",
+    "speaker": "NINE",
+    "text": "You're late. The soup isn't.",
+    "tts": "You're late. The soup isn't."
+  },
+  {
+    "id": "hub.nine.02",
+    "speaker": "NINE",
+    "text": "Sit. Eat. Then lie to me about how easy it was.",
+    "tts": "Sit. Eat. Then lie to me about how easy it was."
+  },
+  {
+    "id": "hub.nine.05",
+    "speaker": "NINE",
+    "text": "You walk like your shoulders are heavier. Are they?",
+    "tts": "You walk like your shoulders are heavier. Are they?"
+  },
+  {
+    "id": "hub.nine.lose.01",
+    "speaker": "NINE",
+    "text": "You came back. That's the only victory I care about.",
+    "tts": "You came back. That's the only victory I care about."
+  },
+  {
+    "id": "hub.nine.lose.02",
+    "speaker": "NINE",
+    "text": "Falling is allowed. Staying down is not.",
+    "tts": "Falling is allowed. Staying down is not."
+  },
+  {
+    "id": "hub.nine.star.02",
+    "speaker": "NINE",
+    "text": "Did it give you something again? You always come back a little less... you.",
+    "tts": "Did it give you something again? You always come back a little less... you."
+  },
+  {
+    "id": "hub.nine.star.03",
+    "speaker": "NINE",
+    "text": "Too bright. Too soon.",
+    "tts": "[quietly] Too bright. Too soon."
+  },
+  {
+    "id": "hub.nine.clean.01",
+    "speaker": "NINE",
+    "text": "You smell like old incense. Good.",
+    "tts": "You smell like old incense. Good."
+  },
+  {
+    "id": "hub.nine.clean.02",
+    "speaker": "NINE",
+    "text": "Something in you is quieter today. Keep it that way.",
+    "tts": "Something in you is quieter today. Keep it that way."
+  },
+  {
+    "id": "hub.nine.a2.01",
+    "speaker": "NINE",
+    "text": "You went to the old city. I can see it on you. What did you find?",
+    "tts": "You went to the old city. I can see it on you. What did you find?"
+  },
+  {
+    "id": "hub.nine.a2.03",
+    "speaker": "NINE",
+    "text": "I'm tired, Aren. Not sick. Just tired of waiting for the story to end.",
+    "tts": "I'm tired, Aren. Not sick. Just tired of waiting for the story to end."
+  },
+  {
+    "id": "hub.vael.a1.01",
+    "speaker": "VAEL",
+    "text": "The city sleeps safer tonight. Because of you.",
+    "tts": "The city sleeps safer tonight. Because of you."
+  },
+  {
+    "id": "hub.vael.a1.04",
+    "speaker": "VAEL",
+    "text": "You could be so much more than a guard, Aren.",
+    "tts": "You could be so much more than a guard, Aren."
+  },
+  {
+    "id": "hub.vael.a2.01",
+    "speaker": "VAEL",
+    "text": "The old woman is dying. Mortals do that. Don't let it slow you down.",
+    "tts": "The old woman is dying. Mortals do that. Don't let it slow you down."
+  },
+  {
+    "id": "hub.vael.a2.02",
+    "speaker": "VAEL",
+    "text": "Every day they look at you, they look a little less at me. Interesting.",
+    "tts": "Every day they look at you, they look a little less at me. Interesting."
+  }
+]

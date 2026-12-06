@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ZONES, getPerk, getZone } from '../sim/content';
+import { ZONES, getEnemy, getPerk, getZone } from '../sim/content';
 import {
   choosePerk,
   fightNextStage,
@@ -12,24 +12,314 @@ import { idleRatePerHour, type OfflineGains } from '../sim/idle';
 import { META_UPGRADES, buyUpgrade, upgradeCost } from '../sim/meta';
 import { newGame } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
-import type { Expedition, GameState, Perk } from '../sim/types';
+import type { CombatEvent, Expedition, GameState, Perk } from '../sim/types';
+import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
+import { displayName, getLine, getScene, linesWithPrefix } from './lines';
+import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
+import { SceneView } from './SceneView';
 import { clearSave, loadGame, saveGame } from './storage';
 
-const AUTO_FIGHT_MS = 900;
+// ---------- audio and voice tables ----------
+
+const ZONE_AMBIENCE: Record<string, string> = {
+  'myrrhane-outskirts': 'amb-myrrhane',
+  'road-east': 'amb-road-east',
+  'ur-sakkar': 'amb-ur-sakkar',
+};
+const ZONE_MUSIC: Record<string, string> = {
+  'myrrhane-outskirts': 'music/combat',
+  'road-east': 'music/road-east',
+  'ur-sakkar': 'music/ur-sakkar',
+};
+const ZONE_ENTRY_LINE: Record<string, string> = {
+  'myrrhane-outskirts': 'loc.outskirts.01',
+  'road-east': 'loc.road.01',
+  'ur-sakkar': 'loc.ursakkar.03',
+};
+const BOSS_LINE: Record<string, string> = {
+  'temple-husk': 'boss.husk.01',
+  'salt-colossus': 'boss.colossus.01',
+  'lapis-judge': 'boss.lapis.02',
+};
+/** Scenes that play the first time Aren sets out for a zone. */
+const ZONE_INTRO_SCENE: Record<string, string> = {
+  'myrrhane-outskirts': 'a1-light',
+  'road-east': 'a2-road',
+  'ur-sakkar': 'a2-haros',
+};
+
+const range = (prefix: string, from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => `${prefix}${from + i}`);
+
+const SOUNDS = {
+  strike: range('hit-sword-', 1, 6),
+  clash: range('clash-', 1, 4),
+  effort: range('hero-effort-', 1, 4),
+  enemyHitsHero: range('enemy-hit-hero-', 1, 5),
+  heroHurt: range('hero-hurt-', 1, 8),
+  heroLowHp: range('hero-lowhp-', 1, 2),
+  silenceHurt: range('enemy-hurt-silence-', 1, 3),
+  cultHurt: range('enemy-hurt-cult-', 1, 2),
+  bossHurt: range('boss-hurt-', 1, 2),
+  silenceDeath: ['enemy-death-silence', ...range('enemy-death-silence-', 2, 4)],
+  cultDeath: ['enemy-death-cult', ...range('enemy-death-cult-', 2, 4)],
+};
+
+/** Random pick from a list; undefined when the list is empty. */
+const any = (list: string[]): string | undefined => (list.length ? pick(...list) : undefined);
+
+const AUTO_FIGHT_MS = 700;
+const BEAT_MS = 330;
+const MAX_BEATS = 12;
+const SUBTITLE_MIN_MS = 2500;
+
 const SOURCE_LABEL: Record<Perk['source'], string> = {
   vael: 'Gift of the Envoy',
   gods: 'Forgotten gods',
   haros: 'From the Well',
 };
 
+type Say = (lineId: string | undefined, delayMs?: number, priority?: boolean) => void;
+
+/** Long fights are thinned to a readable number of beats; deaths and crits always stay. */
+function thinEvents(events: CombatEvent[]): CombatEvent[] {
+  if (events.length <= MAX_BEATS) return events;
+  const important = (e: CombatEvent) =>
+    e.type === 'enemyDeath' || e.type === 'heroDeath' || (e.type === 'heroStrike' && e.crit);
+  const others = events.filter((e) => !important(e));
+  const budget = Math.max(1, MAX_BEATS - (events.length - others.length));
+  const stride = others.length / budget;
+  const keep = new Set(
+    Array.from({ length: Math.min(budget, others.length) }, (_, i) => others[Math.floor(i * stride)]),
+  );
+  return events.filter((e) => important(e) || keep.has(e));
+}
+
+/**
+ * Plays a resolved stage beat by beat with sounds and barks. Returns how long the
+ * beats last and a finale (outcome sting, perk offer) that the caller plays once
+ * nobody is speaking anymore, so voices are never cut off by the stage ending.
+ */
+function playStage(
+  before: Expedition,
+  after: Expedition,
+  say: Say,
+  vaelCold: boolean,
+  stage: CombatStageApi | null,
+): { duration: number; finale: () => void } {
+  const zone = getZone(before.zoneId);
+  const isBoss = before.stageIndex === zone.stages.length - 1;
+  /** Visual cue at the same moment as its sound. */
+  const show = (at: number, fn: (s: CombatStageApi) => void) => later(() => stage && fn(stage), Math.max(0, at));
+  show(0, (s) => s.spawn(zone.stages[before.stageIndex]));
+  let t = 700;
+  if (isBoss) {
+    const bossId = zone.stages[before.stageIndex][0];
+    sfx('boss-appear', 0.6);
+    say(BOSS_LINE[bossId], 300, true);
+    say('react.boss.03', 3800);
+    t += 2600;
+  }
+  let lowHpVoiced = false;
+  let cultCried = false;
+  for (const e of thinEvents(after.lastEvents)) {
+    const enemy = getEnemy(e.enemyId);
+    const cult = enemy.tags.includes('cult');
+    const boss = enemy.tags.includes('boss');
+    switch (e.type) {
+      case 'heroStrike':
+        show(t, (s) => s.heroStrike(e.crit, e.damage));
+        if (Math.random() < 0.3) sfx(any(SOUNDS.effort)!, 0.4, t);
+        if (e.crit) {
+          sfx('hit-crit', 0.65, t + 60);
+          if (Math.random() < 0.25) say(any(linesWithPrefix('react.strike.')), t + 150);
+        } else {
+          sfx(any(Math.random() < 0.25 ? SOUNDS.clash : SOUNDS.strike)!, 0.5, t + 60);
+        }
+        if (Math.random() < 0.35) {
+          sfx(any(boss ? SOUNDS.bossHurt : cult ? SOUNDS.cultHurt : SOUNDS.silenceHurt)!, 0.4, t + 200);
+          if (!cult && !boss && Math.random() < 0.1) say(any(linesWithPrefix('enemy.silence.')), t + 250);
+        }
+        if (cult && !cultCried) {
+          cultCried = true;
+          if (Math.random() < 0.5) say(any(linesWithPrefix('enemy.cult.cry.')), t);
+        }
+        break;
+      case 'enemyStrike':
+        show(t - 100, (s) => s.enemyStrike(e.damage));
+        sfx(any(SOUNDS.enemyHitsHero)!, 0.5, t);
+        if (Math.random() < 0.45) sfx(any(SOUNDS.heroHurt)!, 0.55, t + 90);
+        if (!lowHpVoiced && e.heroHpRatio < 0.25) {
+          lowHpVoiced = true;
+          sfx(any(SOUNDS.heroLowHp)!, 0.5, t + 350);
+          say('react.lowhp.01', t + 400, true);
+        } else if (Math.random() < 0.12) {
+          say(any(linesWithPrefix('react.hit.')), t + 150);
+        }
+        break;
+      case 'enemyDeath':
+        show(t + 120, (s) => s.enemyDeath(e.judged));
+        if (e.judged) {
+          sfx('judgment-execute', 0.55, t);
+          if (Math.random() < 0.4) say('react.judge.02', t + 300);
+        }
+        sfx(boss ? 'boss-death' : any(cult ? SOUNDS.cultDeath : SOUNDS.silenceDeath)!, 0.6, t + 120);
+        if (cult) {
+          const deathLine = enemy.id === 'whisper-cultist' ? 'enemy.cult.death.01' : any(linesWithPrefix('enemy.cult.death.'));
+          if (Math.random() < 0.6) say(deathLine, t + 200, true);
+        }
+        t += boss ? 1500 : 250;
+        break;
+      case 'heroDeath':
+        show(t, (s) => s.heroDeath());
+        sfx(any(SOUNDS.enemyHitsHero)!, 0.6, t);
+        sfx('hero-death', 0.7, t + 200);
+        t += 1400;
+        break;
+    }
+    t += BEAT_MS;
+  }
+  const finale = () => {
+    if (after.status === 'lost') {
+      sfx('defeat-sting', 0.6);
+      say(any(linesWithPrefix('react.lose.')), 900, true);
+    } else if (after.status === 'won') {
+      sfx('victory-sting', 0.6);
+      say('react.win.03', 1200, true);
+    } else if (after.status === 'choosing') {
+      sfx('perk-offer', 0.6);
+      const sources = after.offer.map((id) => getPerk(id).source);
+      let offerLine: string | undefined;
+      if (sources.includes('haros') && Math.random() < 0.5) offerLine = any(linesWithPrefix('perk.haros.'));
+      else if (sources.includes('vael')) offerLine = any(linesWithPrefix(vaelCold ? 'perk.vael.cold.' : 'perk.vael.warm.'));
+      else offerLine = any(linesWithPrefix('perk.gods.'));
+      if (Math.random() < 0.75) say(offerLine, 400, true);
+    }
+  };
+  return { duration: t, finale };
+}
+
+// ---------- app ----------
+
+interface Subtitle {
+  id: string;
+  speaker: string;
+  text: string;
+}
+
+interface Reveal {
+  /** Number of log lines shown so far. */
+  shown: number;
+  /** HP shown until the stage finishes playing. */
+  hp: number;
+}
+
 export function App() {
   const [initial] = useState(() => loadGame(Date.now()));
   const [state, setState] = useState<GameState>(initial.state);
   const [offline, setOffline] = useState<OfflineGains | null>(initial.offline);
   const [expedition, setExpedition] = useState<Expedition | null>(null);
+  const [reveal, setReveal] = useState<Reveal | null>(null);
   const [auto, setAuto] = useState(false);
   const [debug, setDebug] = useState(false);
   const [lastReward, setLastReward] = useState<string | null>(null);
+  const [muted, setMutedState] = useState(isMuted());
+  const [subtitle, setSubtitle] = useState<Subtitle | null>(null);
+  const [expeditionKey, setExpeditionKey] = useState(0);
+  const stageRef = useRef<CombatStageApi>(null);
+  const [sceneQueue, setSceneQueue] = useState<string[]>(() =>
+    initial.state.seenScenes.includes('prologue') ? [] : ['prologue'],
+  );
+
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const sceneRef = useRef(sceneQueue);
+  sceneRef.current = sceneQueue;
+
+  const activeScene = sceneQueue.length ? getScene(sceneQueue[0]) : undefined;
+  const seen = (id: string) => stateRef.current.seenScenes.includes(id) || sceneRef.current.includes(id);
+  const queueScene = (id: string) => {
+    if (!seen(id)) setSceneQueue((q) => [...q, id]);
+  };
+  const finishScene = () => {
+    const id = sceneQueue[0];
+    setState((s) => (s.seenScenes.includes(id) ? s : { ...s, seenScenes: [...s.seenScenes, id] }));
+    setSceneQueue((q) => q.slice(1));
+  };
+  const vaelCold = () => stateRef.current.seenScenes.includes('a2-haros');
+
+  // Lines play one at a time. Important lines wait their turn; minor ones are
+  // dropped if someone is already speaking. Leaving a screen cancels the queue.
+  const voiceQueue = useRef<Promise<void>>(Promise.resolve());
+  const queued = useRef(0);
+  const generation = useRef(0);
+  const cancelVoices = () => {
+    generation.current++;
+    queued.current = 0;
+    voiceQueue.current = Promise.resolve();
+    cancelPending();
+    setSubtitle(null);
+  };
+
+  const playLine = async (lineId: string) => {
+    const line = getLine(lineId)!;
+    setSubtitle({ id: line.id, speaker: line.speaker, text: line.text });
+    const shownAt = Date.now();
+    await speak(line.id);
+    const rest = Math.max(0, SUBTITLE_MIN_MS - (Date.now() - shownAt));
+    setTimeout(() => setSubtitle((s) => (s?.id === line.id ? null : s)), rest + 400);
+    await new Promise((r) => setTimeout(r, 250));
+  };
+
+  /** Speaks a line with a subtitle. */
+  const say: Say = (lineId, delayMs = 0, important = false) => {
+    const line = lineId ? getLine(lineId) : undefined;
+    if (!line || line.silent) return;
+    const gen = generation.current;
+    const run = () => {
+      if (gen !== generation.current || sceneRef.current.length) return;
+      if (!important) {
+        if (isSpeaking() || queued.current > 0) return;
+        void playLine(line.id);
+        return;
+      }
+      if (queued.current >= 2) return; // never let a backlog build up
+      queued.current++;
+      voiceQueue.current = voiceQueue.current
+        .then(() => whenVoiceIdle())
+        .then(() => (gen === generation.current ? playLine(line.id) : undefined))
+        .finally(() => {
+          if (gen === generation.current) queued.current = Math.max(0, queued.current - 1);
+        });
+    };
+    if (delayMs > 0) later(run, delayMs);
+    else run();
+  };
+
+  /** Resolves when queued lines have been spoken and nobody is talking. */
+  const whenQuiet = async () => {
+    await voiceQueue.current;
+    await whenVoiceIdle();
+  };
+
+  // Music and ambience follow the scene, the expedition or the hub.
+  const zoneId = expedition?.zoneId;
+  const choosing = expedition?.status === 'choosing' && !reveal;
+  useEffect(() => {
+    if (activeScene) {
+      if (activeScene.music) setLoop('music', activeScene.music, 0.3);
+      setLoop('base', activeScene.ambience ?? null, 0.3);
+      setLoop('overlay', null);
+    } else if (zoneId) {
+      setLoop('music', ZONE_MUSIC[zoneId] ?? null, 0.22);
+      setLoop('base', ZONE_AMBIENCE[zoneId] ?? null, 0.25);
+      setLoop('overlay', choosing ? 'amb-campfire' : null, 0.35);
+    } else {
+      setLoop('music', 'music/town', 0.3);
+      setLoop('base', 'amb-myrrhane', 0.2);
+      setLoop('overlay', null);
+    }
+  }, [activeScene, zoneId, choosing]);
 
   // Online idle: Aren patrols cleared zones while the game is open.
   useEffect(() => {
@@ -41,34 +331,127 @@ export function App() {
 
   useEffect(() => saveGame(state), [state]);
 
-  // Auto-fight advances stages, but perk choices always wait for the player.
-  const stateRef = useRef(state);
-  stateRef.current = state;
+  // Welcome-back line once audio is unlocked by the first click.
   useEffect(() => {
-    if (!auto || expedition?.status !== 'ready') return;
-    const id = setTimeout(() => setExpedition((e) => (e ? fightNextStage(stateRef.current, e) : e)), AUTO_FIGHT_MS);
+    if (!initial.offline) return;
+    const greet = () => say('react.welcome.01', 600);
+    document.addEventListener('pointerdown', greet, { once: true });
+    return () => document.removeEventListener('pointerdown', greet);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const fight = (e: Expedition): Expedition => {
+    const zone = getZone(e.zoneId);
+    const stageHasCult = zone.stages[e.stageIndex].some((id) => getEnemy(id).tags.includes('cult'));
+    if (stageHasCult && !seen('a1-cult')) {
+      queueScene('a1-cult');
+      return e;
+    }
+    cancelVoices();
+    const next = fightNextStage(stateRef.current, e);
+    const { duration, finale } = playStage(e, next, say, vaelCold(), stageRef.current);
+    const added = next.log.length - e.log.length;
+    setReveal({ shown: e.log.length, hp: e.heroHp });
+    for (let i = 1; i < added; i++) {
+      later(() => setReveal((r) => r && { ...r, shown: e.log.length + i }), (duration * i) / added);
+    }
+    const gen = generation.current;
+    later(() => {
+      void whenQuiet().then(() => {
+        if (gen !== generation.current) return;
+        setReveal(null);
+        finale();
+      });
+    }, duration);
+    return next;
+  };
+
+  // Auto advances stages; perk choices and scenes always wait for the player.
+  useEffect(() => {
+    if (!auto || !expedition || expedition.status !== 'ready' || reveal || activeScene) return;
+    const id = setTimeout(() => setExpedition(fight(expedition)), AUTO_FIGHT_MS);
     return () => clearTimeout(id);
-  }, [auto, expedition]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, expedition, reveal, activeScene]);
 
   const setOut = (zoneId: string) => {
+    cancelVoices();
     setLastReward(null);
+    sfx('ui-open', 0.5);
+    setExpeditionKey((k) => k + 1);
     setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32)));
+    const intro = ZONE_INTRO_SCENE[zoneId];
+    if (intro && !seen(intro)) queueScene(intro);
+    else say(ZONE_ENTRY_LINE[zoneId], 900);
+  };
+
+  const choose = (id: string) => {
+    if (!expedition) return;
+    const source = getPerk(id).source;
+    sfx(`perk-${source}`, 0.6);
+    if (Math.random() < 0.5) say(any(linesWithPrefix(`aren.accept.${source}.`)), 700, true);
+    setExpedition(choosePerk(expedition, id));
   };
 
   const returnHome = () => {
     if (!expedition) return;
-    const outcome = finishExpedition(state, expedition, Date.now());
+    cancelVoices();
+    setReveal(null);
+    const exp = expedition;
+    const outcome = finishExpedition(state, exp, Date.now());
+    sfx('ui-close', 0.5);
+
+    const starBefore = starLevel(state.corruption);
+    const starAfter = starLevel(outcome.state.corruption);
+    if (starAfter > starBefore) sfx('star-brighten', 0.6, 400);
+    else if (starAfter < starBefore) sfx('star-dim', 0.6, 400);
+    const newlyCleared = outcome.state.clearedZones.length > state.clearedZones.length;
+    if (newlyCleared) sfx('zone-unlock', 0.5, 300);
+
     setState(outcome.state);
-    setLastReward(`${expedition.status === 'won' ? 'Victory' : 'Defeat'}: +${outcome.essence} Essence`);
+    setLastReward(`${exp.status === 'won' ? 'Victory' : 'Defeat'}: +${outcome.essence} Essence`);
     setExpedition(null);
+
+    // Story beats on return.
+    const scenes: string[] = [];
+    if (exp.zoneId === 'myrrhane-outskirts') {
+      if (!seen('a1-home')) scenes.push('a1-home');
+      if (newlyCleared) scenes.push('a1-end');
+    }
+    if (exp.zoneId === 'ur-sakkar') {
+      if (!seen('a2-change')) scenes.push('a2-change');
+      if (newlyCleared) scenes.push('a2-catastrophe');
+    }
+    scenes.forEach(queueScene);
+    if (scenes.some((id) => !seen(id))) return;
+
+    // Otherwise the hub greets Aren.
+    const afterWell = vaelCold();
+    let t = 500;
+    if (afterWell && starAfter !== starBefore) {
+      say(starAfter > starBefore ? 'react.star.up.01' : 'react.star.down.01', t, true);
+      t += 3200;
+    }
+    const tookVael = exp.perkIds.some((id) => getPerk(id).source === 'vael');
+    let nine: string | undefined;
+    if (exp.status === 'lost') nine = any(linesWithPrefix('hub.nine.lose.'));
+    else if (starAfter > starBefore) nine = any(linesWithPrefix('hub.nine.star.'));
+    else if (!tookVael && exp.perkIds.length > 0) nine = any(linesWithPrefix('hub.nine.clean.'));
+    else if (afterWell && Math.random() < 0.5) nine = any(linesWithPrefix('hub.nine.a2.'));
+    else nine = any(linesWithPrefix('hub.nine.0'));
+    say(nine, t, true);
+    if (Math.random() < 0.4) say(any(linesWithPrefix(afterWell ? 'hub.vael.a2.' : 'hub.vael.a1.')), t + 5000);
   };
 
   const resetGame = () => {
     if (!confirm('Erase all progress?')) return;
+    cancelVoices();
     clearSave();
     setState(newGame(Date.now()));
     setExpedition(null);
+    setReveal(null);
     setOffline(null);
+    setSceneQueue(['prologue']);
   };
 
   return (
@@ -76,7 +459,7 @@ export function App() {
       <header className="header">
         <div>
           <h1>The Two Who Judged</h1>
-          <p className="subtitle">Text prototype v0.1</p>
+          <p className="subtitle">Prototype v0.2</p>
         </div>
         <div className="resources">
           <span className="essence">{Math.floor(state.essence)} Essence</span>
@@ -84,7 +467,8 @@ export function App() {
         </div>
       </header>
 
-      <EveningStar corruption={state.corruption} debug={debug} />
+      {/* During an expedition the star lives in the combat strip instead. */}
+      {!expedition && <EveningStar corruption={state.corruption} debug={debug} />}
 
       {offline && (
         <div className="banner" onClick={() => setOffline(null)}>
@@ -96,12 +480,15 @@ export function App() {
 
       {expedition ? (
         <ExpeditionView
+          key={expeditionKey}
+          stageRef={stageRef}
           state={state}
           exp={expedition}
+          reveal={reveal}
           auto={auto}
           onAuto={setAuto}
-          onFight={() => setExpedition(fightNextStage(state, expedition))}
-          onChoose={(id) => setExpedition(choosePerk(expedition, id))}
+          onFight={() => setExpedition(fight(expedition))}
+          onChoose={choose}
           onReturn={returnHome}
         />
       ) : (
@@ -141,7 +528,10 @@ export function App() {
                   </div>
                   <button
                     disabled={state.essence < cost}
-                    onClick={() => setState((s) => buyUpgrade(s, u.id) ?? s)}
+                    onClick={() => {
+                      sfx('upgrade-buy', 0.5);
+                      setState((s) => buyUpgrade(s, u.id) ?? s);
+                    }}
                   >
                     {cost}
                   </button>
@@ -157,10 +547,39 @@ export function App() {
         <label>
           <input type="checkbox" checked={debug} onChange={(e) => setDebug(e.target.checked)} /> Debug
         </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={!muted}
+            onChange={(e) => {
+              setMuted(!e.target.checked);
+              setMutedState(!e.target.checked);
+            }}
+          />{' '}
+          Sound
+        </label>
+        <button className="link" onClick={() => setSceneQueue((q) => (q.length ? q : ['prologue']))}>
+          Replay prologue
+        </button>
         <button className="link" onClick={resetGame}>
           Reset save
         </button>
       </footer>
+
+      {subtitle && !activeScene && (
+        <div className="subtitle-bar">
+          {displayName(subtitle.speaker, state.seenScenes) && (
+            <span className={`speaker speaker-${subtitle.speaker.toLowerCase()}`}>
+              {displayName(subtitle.speaker, state.seenScenes)}
+            </span>
+          )}
+          {subtitle.text}
+        </div>
+      )}
+
+      {activeScene && (
+        <SceneView key={activeScene.id} scene={activeScene} seenScenes={state.seenScenes} onDone={finishScene} />
+      )}
     </div>
   );
 }
@@ -177,8 +596,10 @@ function EveningStar({ corruption, debug }: { corruption: number; debug: boolean
 }
 
 interface ExpeditionViewProps {
+  stageRef: React.Ref<CombatStageApi>;
   state: GameState;
   exp: Expedition;
+  reveal: Reveal | null;
   auto: boolean;
   onAuto: (on: boolean) => void;
   onFight: () => void;
@@ -186,47 +607,63 @@ interface ExpeditionViewProps {
   onReturn: () => void;
 }
 
-function ExpeditionView({ state, exp, auto, onAuto, onFight, onChoose, onReturn }: ExpeditionViewProps) {
+function ExpeditionView({ stageRef, state, exp, reveal, auto, onAuto, onFight, onChoose, onReturn }: ExpeditionViewProps) {
   const zone = getZone(exp.zoneId);
   const stats = heroStats(state, exp.perkIds);
+  const busy = reveal !== null;
+  const log = busy ? exp.log.slice(0, reveal.shown) : exp.log;
   const logRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
-  }, [exp.log.length]);
+  }, [log.length]);
 
+  const over = exp.status === 'won' || exp.status === 'lost';
   const stage = Math.min(exp.stageIndex + 1, zone.stages.length);
+  const mode: StageMode = busy
+    ? 'fight'
+    : exp.status === 'lost'
+      ? 'dead'
+      : exp.status === 'choosing'
+        ? 'rest'
+        : exp.status === 'won'
+          ? 'idle'
+          : 'walk';
   return (
+    <>
+    <CombatStage ref={stageRef} zoneId={exp.zoneId} starLevel={starLevel(state.corruption)} mode={mode} />
     <div className="columns">
       <section className="panel">
         <h2>
           {zone.name} <span className="muted">stage {stage}/{zone.stages.length}</span>
         </h2>
-        <HpBar hp={exp.heroHp} max={stats.maxHp} />
+        <HpBar hp={busy ? reveal.hp : exp.heroHp} max={stats.maxHp} />
         <div className="log" ref={logRef}>
-          {exp.log.map((line, i) => (
+          {log.map((line, i) => (
             <div key={i} className={line.startsWith('  "') ? 'log-quote' : line.startsWith('--') ? 'log-stage' : ''}>
               {line}
             </div>
           ))}
+          {busy && <div className="log-stage">...</div>}
         </div>
 
-        {exp.status === 'ready' && (
-          <div className="actions">
-            <button onClick={onFight}>Fight next stage</button>
-            <label>
-              <input type="checkbox" checked={auto} onChange={(e) => onAuto(e.target.checked)} /> Auto
-            </label>
-          </div>
-        )}
-        {(exp.status === 'won' || exp.status === 'lost') && (
-          <div className="actions">
+        {/* Always visible during an expedition, so Auto can be switched off at any time. */}
+        <div className="actions">
+          {over && !busy ? (
             <button onClick={onReturn}>Return to Myrrhane</button>
-          </div>
-        )}
+          ) : (
+            <button onClick={onFight} disabled={busy || exp.status !== 'ready'}>
+              {busy ? 'Fighting...' : 'Fight next stage'}
+            </button>
+          )}
+          <label>
+            <input type="checkbox" checked={auto} onChange={(e) => onAuto(e.target.checked)} /> Auto
+          </label>
+          {auto && exp.status === 'choosing' && !busy && <span className="muted">Auto waits for your choice.</span>}
+        </div>
       </section>
 
       <section className="panel">
-        {exp.status === 'choosing' ? (
+        {exp.status === 'choosing' && !busy ? (
           <>
             <h2>Choose a gift</h2>
             {exp.offer.map((id) => (
@@ -245,6 +682,7 @@ function ExpeditionView({ state, exp, auto, onAuto, onFight, onChoose, onReturn 
         <StatsBlock state={state} perkIds={exp.perkIds} />
       </section>
     </div>
+    </>
   );
 }
 
