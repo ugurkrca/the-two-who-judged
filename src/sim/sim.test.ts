@@ -455,7 +455,8 @@ describe('save', () => {
   it('upgrades v1 and v2 saves and refunds old upgrades', () => {
     const v2 = { version: 2, essence: 5, corruption: 3, metaLevels: { vigor: 2, edge: 1 }, clearedZones: [], lastSeen: NOW, seenScenes: ['prologue'] };
     const up = deserialize(JSON.stringify(v2))!;
-    expect(up.version).toBe(7);
+    expect(up.version).toBe(8);
+    expect(up.path).toBeNull();
     expect(up.armory).toEqual({ forged: {}, equipped: null, tempers: {} });
     expect(up.watch).toBe(0);
     expect(up.heardTopics).toEqual([]);

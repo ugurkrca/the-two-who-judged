@@ -111,5 +111,235 @@
       "boss"
     ],
     "armor": 4
+  },
+  {
+    "id": "grief-wraith",
+    "name": "Grief-Wraith",
+    "maxHp": 95,
+    "damage": 15,
+    "tags": [
+      "silence",
+      "hollow"
+    ]
+  },
+  {
+    "id": "ash-looter",
+    "name": "Ash Looter",
+    "maxHp": 80,
+    "damage": 17,
+    "armor": 3,
+    "tags": [
+      "cult"
+    ]
+  },
+  {
+    "id": "ember-hound",
+    "name": "Ember Hound",
+    "maxHp": 45,
+    "damage": 12,
+    "tags": [
+      "silence",
+      "swarm"
+    ]
+  },
+  {
+    "id": "mourning-choir",
+    "name": "The Mourning Choir",
+    "maxHp": 620,
+    "damage": 22,
+    "tags": [
+      "silence",
+      "hollow",
+      "relentless",
+      "boss"
+    ],
+    "armor": 2
+  },
+  {
+    "id": "cave-stalker",
+    "name": "Cave Stalker",
+    "maxHp": 90,
+    "damage": 20,
+    "tags": [
+      "silence"
+    ],
+    "armor": 2
+  },
+  {
+    "id": "silence-shade",
+    "name": "Shade of the Silence",
+    "maxHp": 70,
+    "damage": 24,
+    "tags": [
+      "silence",
+      "hollow"
+    ]
+  },
+  {
+    "id": "hollow-mother",
+    "name": "The Hollow Mother",
+    "maxHp": 700,
+    "damage": 26,
+    "tags": [
+      "silence",
+      "brute",
+      "boss"
+    ],
+    "armor": 4
+  },
+  {
+    "id": "envoy-zealot",
+    "name": "Zealot of the Envoy",
+    "maxHp": 95,
+    "damage": 19,
+    "tags": [
+      "cult",
+      "zealot"
+    ],
+    "armor": 3
+  },
+  {
+    "id": "gilded-hound",
+    "name": "Gilded Hound",
+    "maxHp": 60,
+    "damage": 16,
+    "tags": [
+      "silence",
+      "swarm"
+    ],
+    "armor": 5
+  },
+  {
+    "id": "gilded-prophet",
+    "name": "The Gilded Prophet",
+    "maxHp": 760,
+    "damage": 25,
+    "tags": [
+      "cult",
+      "zealot",
+      "boss"
+    ],
+    "armor": 5
+  },
+  {
+    "id": "seal-sentinel",
+    "name": "Sentinel of the Seal",
+    "maxHp": 140,
+    "damage": 34,
+    "tags": [
+      "silence",
+      "brute"
+    ],
+    "armor": 7
+  },
+  {
+    "id": "the-unseen",
+    "name": "The Unseen",
+    "maxHp": 75,
+    "damage": 30,
+    "tags": [
+      "silence",
+      "hollow"
+    ]
+  },
+  {
+    "id": "seal-warden",
+    "name": "The Warden of the Seal",
+    "maxHp": 900,
+    "damage": 32,
+    "tags": [
+      "silence",
+      "brute",
+      "relentless",
+      "boss"
+    ],
+    "armor": 8
+  },
+  {
+    "id": "well-shade",
+    "name": "Shade of the Well",
+    "maxHp": 110,
+    "damage": 28,
+    "tags": [
+      "silence",
+      "hollow"
+    ],
+    "armor": 3
+  },
+  {
+    "id": "chained-echo",
+    "name": "Chained Echo",
+    "maxHp": 150,
+    "damage": 30,
+    "tags": [
+      "silence",
+      "brute"
+    ],
+    "armor": 5
+  },
+  {
+    "id": "vael-unbound",
+    "name": "Vael, Unbound",
+    "maxHp": 1300,
+    "damage": 34,
+    "tags": [
+      "relentless",
+      "boss"
+    ],
+    "armor": 6
+  },
+  {
+    "id": "keeper-guard",
+    "name": "Keeper of the Stair",
+    "maxHp": 130,
+    "damage": 26,
+    "tags": [
+      "cult",
+      "zealot"
+    ],
+    "armor": 5
+  },
+  {
+    "id": "keeper-blade",
+    "name": "Keeper Blade",
+    "maxHp": 100,
+    "damage": 32,
+    "tags": [
+      "cult"
+    ],
+    "armor": 3
+  },
+  {
+    "id": "theia",
+    "name": "Theia, the Last Keeper",
+    "maxHp": 900,
+    "damage": 30,
+    "tags": [
+      "cult",
+      "boss"
+    ],
+    "armor": 6,
+    "deathLine": "Nan... I tried."
+  },
+  {
+    "id": "star-mote",
+    "name": "Mote of the Evening Star",
+    "maxHp": 90,
+    "damage": 26,
+    "tags": [
+      "swarm"
+    ],
+    "armor": 2
+  },
+  {
+    "id": "hesper",
+    "name": "Hesper, the Evening Star",
+    "maxHp": 1350,
+    "damage": 33,
+    "tags": [
+      "relentless",
+      "boss"
+    ],
+    "armor": 5
   }
 ]

@@ -99,7 +99,16 @@ export function buildHero(state: GameState, perkIds: string[]): Hero {
 export const heroStats = (state: GameState, perkIds: string[]) => buildHero(state, perkIds).stats;
 
 export function isZoneUnlocked(state: GameState, zone: Zone): boolean {
-  return !zone.requires || state.clearedZones.includes(zone.requires);
+  if (zone.requires && !state.clearedZones.includes(zone.requires)) return false;
+  if (zone.requiresScene && !state.seenScenes.includes(zone.requiresScene)) return false;
+  if (zone.path && state.path !== zone.path) return false;
+  return true;
+}
+
+/** A zone shows on the hub once it is open, or if it is the next step of the story. */
+export function isZoneVisible(state: GameState, zone: Zone): boolean {
+  if (zone.path && state.path !== zone.path) return false;
+  return isZoneUnlocked(state, zone) || !zone.requiresScene || state.seenScenes.includes(zone.requiresScene);
 }
 
 function offerablePerks(zone: Zone, owned: string[], sources?: PathSource[]): Perk[] {

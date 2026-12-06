@@ -90,9 +90,9 @@ export function drawHero(colors: HeroPalette = { body: INK, cloak: INK, blade: 0
 export type EnemyKind = 'pilgrim' | 'hound' | 'cult' | 'brute' | 'husk' | 'judge';
 
 export function enemyKind(id: string, tags: string[]): EnemyKind {
-  if (id.includes('husk')) return 'husk';
-  if (id.includes('judge')) return 'judge';
-  if (id.includes('colossus') || id.includes('revenant')) return 'brute';
+  if (id.includes('husk') || id.includes('choir')) return 'husk';
+  if (id.includes('judge') || id.includes('prophet') || id.includes('warden')) return 'judge';
+  if (id.includes('colossus') || id.includes('revenant') || id.includes('mother') || id.includes('sentinel') || id.includes('echo')) return 'brute';
   if (id.includes('hound') || id.includes('stalker')) return 'hound';
   if (tags.includes('cult')) return 'cult';
   return 'pilgrim';

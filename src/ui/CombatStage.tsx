@@ -7,7 +7,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { BlurFilter, Container, Graphics, Text, type Application } from 'pixi.js';
 import { GlowFilter } from 'pixi-filters';
 import { getEnemy } from '../sim/content';
-import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
+import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawVael, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
 export const STAGE_W = 1100;
@@ -49,6 +49,97 @@ interface Theme {
 }
 
 const THEMES: Record<string, Theme> = {
+  ashes: {
+    skyTop: 0x1a0c08,
+    skyBottom: 0x8a3818,
+    far: 0x2a1a14,
+    near: 0x140c0a,
+    ground: 0x0e0806,
+    accent: 0xff9a50,
+    mote: 0xffb070,
+    scenery: 'olive',
+    rim: 0xff8a40,
+    celestial: { x: 0.7, y: 0.6, r: 40, color: 0xff6a30 },
+    weather: 'embers',
+  },
+  'keepers-hollow': {
+    skyTop: 0x0a0806,
+    skyBottom: 0x2e2418,
+    far: 0x1e1812,
+    near: 0x0e0b08,
+    ground: 0x0a0806,
+    accent: 0xe8c890,
+    mote: 0xf0d8a8,
+    scenery: 'ziggurat',
+    rim: 0xffc070,
+    celestial: { x: 0.5, y: 0.25, r: 18, color: 0xffd8a0 },
+    weather: 'ash',
+  },
+  'shining-road': {
+    skyTop: 0x2a2010,
+    skyBottom: 0xf0d080,
+    far: 0x8a7040,
+    near: 0x3a2e18,
+    ground: 0x201808,
+    accent: 0xffe08a,
+    mote: 0xfff0c0,
+    scenery: 'dunes',
+    rim: 0xffe8a0,
+    celestial: { x: 0.5, y: 0.45, r: 52, color: 0xfff4c8 },
+    weather: 'sand',
+  },
+  'under-seal': {
+    skyTop: 0x04040c,
+    skyBottom: 0x30205a,
+    far: 0x161030,
+    near: 0x0a0818,
+    ground: 0x06050c,
+    accent: 0xc8a0ff,
+    mote: 0xd8c0ff,
+    scenery: 'ziggurat',
+    rim: 0xb090ff,
+    celestial: { x: 0.5, y: 0.3, r: 44, color: 0xe0d0ff },
+    weather: 'embers',
+  },
+  descent: {
+    skyTop: 0x020204,
+    skyBottom: 0x141828,
+    far: 0x0c0e16,
+    near: 0x06070c,
+    ground: 0x040406,
+    accent: 0x9fb0d8,
+    mote: 0xa8b8e0,
+    scenery: 'ziggurat',
+    rim: 0xa8b8e0,
+    celestial: { x: 0.5, y: 0.12, r: 26, color: 0xc8d8ff },
+    weather: 'ash',
+  },
+  'last-keepers': {
+    skyTop: 0x04040c,
+    skyBottom: 0x3a1a40,
+    far: 0x1a1028,
+    near: 0x0c0814,
+    ground: 0x06040a,
+    accent: 0xd8a0c8,
+    mote: 0xe0c0e0,
+    scenery: 'ziggurat',
+    rim: 0xd890c0,
+    celestial: { x: 0.3, y: 0.3, r: 40, color: 0xe8d0ff },
+    weather: 'embers',
+  },
+  'the-gate': {
+    skyTop: 0x100408,
+    skyBottom: 0x6a2030,
+    far: 0x2a0c14,
+    near: 0x12060a,
+    ground: 0x080304,
+    accent: 0xc8d8ff,
+    mote: 0xdfe6ff,
+    scenery: 'ziggurat',
+    rim: 0xc8d8ff,
+    celestial: { x: 0.5, y: 0.2, r: 60, color: 0xdfe6ff },
+    weather: 'embers',
+  },
   'myrrhane-outskirts': {
     skyTop: 0x161b1e,
     skyBottom: 0x8c6a46,
@@ -454,7 +545,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             const def = getEnemy(id);
             const boss = def.tags.includes('boss');
             const kind = enemyKind(id, def.tags);
-            const c = drawEnemy(kind, theme.accent, ENEMY_TONE[kind]);
+            // the two final bosses are figures of light, not silhouettes
+            const c = id === 'vael-unbound' ? drawVael() : id === 'hesper' ? drawVael(true) : drawEnemy(kind, theme.accent, ENEMY_TONE[kind]);
             // big bosses get a softer rim or they wash out
             c.filters = [rimFilter(def.tags.includes('boss') ? 0.55 : 1.4)];
             const homeX = STAGE_W * 0.64 + i * 64 + (boss ? 30 : 0);

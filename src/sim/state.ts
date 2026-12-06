@@ -1,6 +1,6 @@
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 export function newGame(now: number): GameState {
   return {
@@ -17,6 +17,8 @@ export function newGame(now: number): GameState {
     choices: {},
     armory: { forged: {}, equipped: null, tempers: {} },
     watch: 0,
+    path: null,
+    newGamePlus: 0,
   };
 }
 
@@ -57,6 +59,7 @@ function migrate(data: Record<string, unknown>): Record<string, unknown> {
     const armory = data.armory as GameState['armory'];
     data = { ...data, version: 7, armory: { ...armory, tempers: {} }, watch: 0 };
   }
+  if (data.version === 7) data = { ...data, version: 8, path: null, newGamePlus: 0 };
   return data;
 }
 
@@ -76,6 +79,7 @@ export function deserialize(raw: string | null): GameState | null {
     if (!Array.isArray(data.heardTopics) || typeof data.choices !== 'object' || data.choices === null) return null;
     if (typeof data.armory !== 'object' || data.armory === null || typeof data.armory.forged !== 'object') return null;
     if (typeof data.armory.tempers !== 'object' || typeof data.watch !== 'number') return null;
+    if (typeof data.newGamePlus !== 'number') return null;
     return data as GameState;
   } catch {
     return null;

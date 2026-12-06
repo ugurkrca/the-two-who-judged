@@ -1024,3 +1024,8 @@ button.ability.ready {
 .watch {
   padding: 0 0 4px;
 }
+.zone-list {
+  max-height: 34vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}

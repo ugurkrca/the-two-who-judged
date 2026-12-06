@@ -7,6 +7,7 @@ import {
   fightNextStage,
   finishExpedition,
   isZoneUnlocked,
+  isZoneVisible,
   startExpedition,
 } from '../sim/expedition';
 import { idleRatePerHour, type OfflineGains } from '../sim/idle';
@@ -33,11 +34,25 @@ const ZONE_AMBIENCE: Record<string, string> = {
   'myrrhane-outskirts': 'amb-myrrhane',
   'road-east': 'amb-road-east',
   'ur-sakkar': 'amb-ur-sakkar',
+  ashes: 'amb-ashes',
+  'keepers-hollow': 'amb-hollow',
+  'shining-road': 'amb-shining-road',
+  'under-seal': 'amb-under-seal',
+  descent: 'amb-well',
+  'last-keepers': 'amb-under-seal',
+  'the-gate': 'amb-under-seal',
 };
 const ZONE_MUSIC: Record<string, string> = {
   'myrrhane-outskirts': 'music/combat',
   'road-east': 'music/road-east',
   'ur-sakkar': 'music/ur-sakkar',
+  ashes: 'music/ashes',
+  'keepers-hollow': 'music/hollow',
+  'shining-road': 'music/shining-road',
+  'under-seal': 'music/under-seal',
+  descent: 'music/vael-unbound',
+  'last-keepers': 'music/under-seal',
+  'the-gate': 'music/hesper',
 };
 const ZONE_ENTRY_LINE: Record<string, string> = {
   'myrrhane-outskirts': 'loc.outskirts.01',
@@ -48,12 +63,22 @@ const BOSS_LINE: Record<string, string> = {
   'temple-husk': 'boss.husk.01',
   'salt-colossus': 'boss.colossus.01',
   'lapis-judge': 'boss.lapis.02',
+  'mourning-choir': 'boss.choir.01',
+  'seal-warden': 'boss.warden.01',
+  'vael-unbound': 'h5.boss.intro',
+  hesper: 'f5.boss.intro',
 };
 /** Scenes that play the first time Aren sets out for a zone. */
 const ZONE_INTRO_SCENE: Record<string, string> = {
   'myrrhane-outskirts': 'a1-light',
   'road-east': 'a2-road',
   'ur-sakkar': 'a2-haros',
+  ashes: 'a3-ashes',
+  'shining-road': 'a4-road',
+  'under-seal': 'a4-haros',
+  descent: 'h5-down',
+  'last-keepers': 'f5-hand',
+  'the-gate': 'f5-hesper',
 };
 
 /** Voice line prefix used when the smith first presents each armor. */
@@ -719,7 +744,8 @@ export function App() {
               setState(next);
               sfx('upgrade-buy', 0.5);
             }} />
-            {ZONES.map((zone) => {
+            <div className="zone-list">
+            {ZONES.filter((zone) => isZoneVisible(state, zone)).map((zone) => {
               const unlocked = isZoneUnlocked(state, zone);
               const cleared = state.clearedZones.includes(zone.id);
               return (
@@ -739,6 +765,7 @@ export function App() {
                 </div>
               );
             })}
+            </div>
             <AbilityPicker state={state} onChange={setState} />
           </section>
 

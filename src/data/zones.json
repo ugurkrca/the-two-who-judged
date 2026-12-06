@@ -113,5 +113,291 @@
     ],
     "requires": "road-east",
     "difficulty": 1.08
+  },
+  {
+    "id": "ashes",
+    "name": "Myrrhane in Ashes",
+    "act": 3,
+    "description": "Home, burning. The Silence walks the streets Aren swore to guard.",
+    "scenery": "ashes",
+    "stages": [
+      [
+        "grief-wraith"
+      ],
+      [
+        "ash-looter",
+        "ember-hound"
+      ],
+      [
+        "ember-hound",
+        "ember-hound",
+        "ember-hound"
+      ],
+      [
+        "grief-wraith",
+        "ash-looter"
+      ],
+      [
+        "grief-wraith",
+        "grief-wraith",
+        "ember-hound"
+      ],
+      [
+        "mourning-choir"
+      ]
+    ],
+    "essenceReward": 320,
+    "idleEssencePerHour": 190,
+    "perkSources": [
+      "vael",
+      "gods",
+      "haros"
+    ],
+    "requiresScene": "a2-catastrophe",
+    "difficulty": 1.0
+  },
+  {
+    "id": "keepers-hollow",
+    "name": "The Keepers' Hollow",
+    "act": 3,
+    "description": "Caves in the hills where the last Keepers hide, and the Silence that followed them.",
+    "scenery": "hollow",
+    "stages": [
+      [
+        "cave-stalker"
+      ],
+      [
+        "silence-shade",
+        "silence-shade"
+      ],
+      [
+        "cave-stalker",
+        "silence-shade"
+      ],
+      [
+        "cave-stalker",
+        "cave-stalker"
+      ],
+      [
+        "silence-shade",
+        "cave-stalker",
+        "silence-shade"
+      ],
+      [
+        "hollow-mother"
+      ]
+    ],
+    "essenceReward": 420,
+    "idleEssencePerHour": 260,
+    "perkSources": [
+      "vael",
+      "gods",
+      "haros"
+    ],
+    "requires": "ashes",
+    "requiresScene": "a3-vael",
+    "difficulty": 1.0
+  },
+  {
+    "id": "shining-road",
+    "name": "The Shining Road",
+    "act": 4,
+    "description": "Villages that pray to the Envoy. Gold on every altar.",
+    "scenery": "shining",
+    "stages": [
+      [
+        "envoy-zealot"
+      ],
+      [
+        "gilded-hound",
+        "gilded-hound"
+      ],
+      [
+        "envoy-zealot",
+        "gilded-hound"
+      ],
+      [
+        "envoy-zealot",
+        "envoy-zealot"
+      ],
+      [
+        "gilded-hound",
+        "envoy-zealot",
+        "gilded-hound"
+      ],
+      [
+        "envoy-zealot",
+        "envoy-zealot",
+        "gilded-hound"
+      ],
+      [
+        "gilded-prophet"
+      ]
+    ],
+    "essenceReward": 560,
+    "idleEssencePerHour": 340,
+    "perkSources": [
+      "vael",
+      "gods",
+      "haros"
+    ],
+    "requires": "keepers-hollow",
+    "requiresScene": "a3-ilias",
+    "difficulty": 1.0
+  },
+  {
+    "id": "under-seal",
+    "name": "Ur-Sakkar Under the Seal",
+    "act": 4,
+    "description": "The old city lit by the last seal. It hums like something holding its breath.",
+    "scenery": "seal",
+    "stages": [
+      [
+        "seal-sentinel"
+      ],
+      [
+        "the-unseen",
+        "the-unseen"
+      ],
+      [
+        "seal-sentinel",
+        "the-unseen"
+      ],
+      [
+        "seal-sentinel",
+        "seal-sentinel"
+      ],
+      [
+        "the-unseen",
+        "seal-sentinel",
+        "the-unseen"
+      ],
+      [
+        "seal-sentinel",
+        "the-unseen",
+        "the-unseen"
+      ],
+      [
+        "seal-warden"
+      ]
+    ],
+    "essenceReward": 720,
+    "idleEssencePerHour": 430,
+    "perkSources": [
+      "vael",
+      "gods",
+      "haros"
+    ],
+    "requires": "shining-road",
+    "requiresScene": "a4-village",
+    "difficulty": 1.0
+  },
+  {
+    "id": "descent",
+    "name": "The Descent",
+    "act": 5,
+    "description": "Down the Well, to the chains. Vael follows.",
+    "scenery": "well",
+    "path": "hero",
+    "stages": [
+      [
+        "well-shade"
+      ],
+      [
+        "chained-echo",
+        "well-shade"
+      ],
+      [
+        "well-shade",
+        "well-shade",
+        "chained-echo"
+      ],
+      [
+        "chained-echo",
+        "chained-echo"
+      ],
+      [
+        "vael-unbound"
+      ]
+    ],
+    "essenceReward": 1000,
+    "idleEssencePerHour": 520,
+    "perkSources": [
+      "vael",
+      "gods",
+      "haros"
+    ],
+    "requiresScene": "a4-end",
+    "difficulty": 1.0
+  },
+  {
+    "id": "last-keepers",
+    "name": "The Last Keepers",
+    "act": 5,
+    "description": "Theia and the Keepers hold the stairs of the Well.",
+    "scenery": "seal",
+    "path": "fallen",
+    "stages": [
+      [
+        "keeper-blade"
+      ],
+      [
+        "keeper-guard",
+        "keeper-blade"
+      ],
+      [
+        "keeper-guard",
+        "keeper-guard"
+      ],
+      [
+        "keeper-blade",
+        "keeper-guard",
+        "keeper-blade"
+      ],
+      [
+        "theia"
+      ]
+    ],
+    "essenceReward": 900,
+    "idleEssencePerHour": 480,
+    "perkSources": [
+      "vael",
+      "gods"
+    ],
+    "requiresScene": "a4-end",
+    "difficulty": 1.0
+  },
+  {
+    "id": "the-gate",
+    "name": "The Gate",
+    "act": 5,
+    "description": "The last seal is broken. Someone comes down from the sky to stand in the way.",
+    "scenery": "gate",
+    "path": "fallen",
+    "stages": [
+      [
+        "star-mote",
+        "star-mote",
+        "star-mote"
+      ],
+      [
+        "star-mote",
+        "star-mote",
+        "star-mote",
+        "star-mote"
+      ],
+      [
+        "hesper"
+      ]
+    ],
+    "essenceReward": 1100,
+    "idleEssencePerHour": 540,
+    "perkSources": [
+      "vael",
+      "gods"
+    ],
+    "requires": "last-keepers",
+    "requiresScene": "f5-haros",
+    "difficulty": 1.0
   }
 ]

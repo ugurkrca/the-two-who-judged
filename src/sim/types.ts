@@ -111,6 +111,12 @@ export interface Zone {
   requires?: string;
   /** Multiplies enemy HP and damage in this zone (default 1). */
   difficulty?: number;
+  /** Story scene that must have played before the zone opens. */
+  requiresScene?: string;
+  /** Only on this path after the point of no return. */
+  path?: 'hero' | 'fallen';
+  /** Story act, used for grouping on the hub. */
+  scenery?: string;
 }
 
 export type StarBranch = 'core' | 'radiance' | 'burden' | 'prayer';
@@ -156,6 +162,10 @@ export interface GameState {
   armory: { forged: Record<string, string>; equipped: string | null; tempers: Record<string, number> };
   /** Night Watch level: hired patrols raise idle Essence. */
   watch: number;
+  /** Chosen at the point of no return. */
+  path: 'hero' | 'fallen' | null;
+  /** How many times the story has been finished. */
+  newGamePlus: number;
 }
 
 export interface ArmorVariant {
