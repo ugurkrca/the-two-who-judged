@@ -18,6 +18,7 @@ import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx
 import { displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
 import { ConstellationPanel } from './ConstellationPanel';
+import { GLOSSARY, glossaryText } from './glossary';
 import { HubScene } from './HubScene';
 import { SceneView } from './SceneView';
 import { clearSave, loadGame, saveGame } from './storage';
@@ -272,6 +273,7 @@ export function App() {
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const [auto, setAuto] = useState(false);
   const [debug, setDebug] = useState(false);
+  const [codexOpen, setCodexOpen] = useState(false);
   const [lastReward, setLastReward] = useState<string | null>(null);
   const [muted, setMutedState] = useState(isMuted());
   const [subtitle, setSubtitle] = useState<Subtitle | null>(null);
@@ -647,6 +649,9 @@ export function App() {
           />{' '}
           Sound
         </label>
+        <button className="link" onClick={() => setCodexOpen(true)}>
+          Codex
+        </button>
         <button className="link" onClick={() => setSceneQueue((q) => (q.length ? q : ['prologue']))}>
           Replay prologue
         </button>
@@ -665,6 +670,8 @@ export function App() {
           {subtitle.text}
         </div>
       )}
+
+      {codexOpen && <Codex onClose={() => setCodexOpen(false)} />}
 
       {activeScene && (
         <SceneView key={activeScene.id} scene={activeScene} seenScenes={state.seenScenes} onDone={finishScene} />
@@ -971,24 +978,45 @@ function HpBar({ hp, max }: { hp: number; max: number }) {
 
 const PATH_NAME: Record<'vael' | 'haros' | 'gods', string> = { vael: 'Radiance', haros: 'Burden', gods: 'Prayer' };
 
+/** A stat line whose term explains itself on hover. */
+function Term({ term, children, className }: { term: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`term ${className ?? ''}`} title={glossaryText(term)}>
+      {children}
+    </div>
+  );
+}
+
 function StatsBlock({ state, perkIds }: { state: GameState; perkIds: string[] }) {
   const { stats: s, counts, paths } = buildHero(state, perkIds);
   const pct = (v: number) => `${Math.round(v * 100)}%`;
   return (
     <div className="stats">
       <h3>Aren</h3>
-      <div>Max HP {s.maxHp}</div>
-      <div>Power {s.power.toFixed(1)}</div>
-      <div>
+      <Term term="Max HP">Max HP {s.maxHp}</Term>
+      <Term term="Power">Power {s.power.toFixed(1)}</Term>
+      <Term term="Crit">
         Crit {pct(s.critChance)} × {s.critMultiplier.toFixed(2)}
-      </div>
-      <div>
+      </Term>
+      <Term term={s.ward > 0 ? 'Ward' : 'Armor'}>
         Armor {s.armor}
         {s.ward > 0 ? ` · Ward ${s.ward}` : ''}
-      </div>
-      {paths.radiance && <div className="stat-path rad">Judgment at {s.radianceThreshold} marks · {s.judgmentMultiplier.toFixed(1)}× Power</div>}
-      {paths.burden && <div className="stat-path bur">Burden cap {s.burdenCap} · {pct(s.burdenReduction)} each</div>}
-      {paths.prayer && <div className="stat-path pra">Prayer every {s.prayerInterval} rounds · heals {pct(s.prayerHeal * s.prayerPotency)}</div>}
+      </Term>
+      {paths.radiance && (
+        <Term term="Radiance" className="stat-path rad">
+          Judgment at {s.radianceThreshold} marks · {s.judgmentMultiplier.toFixed(1)}× Power
+        </Term>
+      )}
+      {paths.burden && (
+        <Term term="Burden" className="stat-path bur">
+          Burden cap {s.burdenCap} · {pct(s.burdenReduction)} each
+        </Term>
+      )}
+      {paths.prayer && (
+        <Term term="Prayer" className="stat-path pra">
+          Prayer every {s.prayerInterval} rounds · heals {pct(s.prayerHeal * s.prayerPotency)}
+        </Term>
+      )}
       {(['vael', 'haros', 'gods'] as const)
         .filter((p) => counts[p] >= 2)
         .map((p) => (
@@ -996,6 +1024,28 @@ function StatsBlock({ state, perkIds }: { state: GameState; perkIds: string[] })
             {PATH_NAME[p]} {counts[p] >= 3 ? 'III' : 'II'}: {PATH_BONUS_TEXT[p][counts[p] >= 3 ? 1 : 0]}
           </div>
         ))}
+    </div>
+  );
+}
+
+/** The Codex: every game term in one place. */
+function Codex({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="codex-backdrop" onClick={onClose}>
+      <div className="codex" onClick={(e) => e.stopPropagation()}>
+        <div className="codex-head">
+          <h2>Codex</h2>
+          <button className="link" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        {GLOSSARY.map((g) => (
+          <div key={g.term} className="codex-entry">
+            <strong>{g.term}</strong>
+            <span>{g.text}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

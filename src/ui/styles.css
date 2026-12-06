@@ -775,3 +775,43 @@ button.ability.ready {
   padding-top: 10px;
   margin-top: 6px;
 }
+
+/* ---------- codex and term tooltips ---------- */
+.term {
+  cursor: help;
+}
+.term:hover {
+  color: var(--text);
+}
+.codex-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9;
+}
+.codex {
+  width: min(640px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 20px;
+}
+.codex-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.codex-entry {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+}
