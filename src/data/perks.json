@@ -7,7 +7,7 @@
       {
         "stat": "judgmentMultiplier",
         "op": "add",
-        "value": 1.5
+        "value": 2.2
       },
       {
         "stat": "maxHp",
@@ -17,7 +17,7 @@
       }
     ],
     "corruption": 2,
-    "description": "Judgment deals +50% damage.",
+    "description": "Judgment deals +75% damage.",
     "flavor": "Let them see you shine.",
     "warning": "Light that is given can be taken back.",
     "drawback": "-10% Max HP."
@@ -59,6 +59,11 @@
         "stat": "spreadingLight",
         "op": "add",
         "value": 1
+      },
+      {
+        "stat": "marksPerHit",
+        "op": "add",
+        "value": 0
       },
       {
         "stat": "power",
@@ -173,7 +178,7 @@
       {
         "stat": "ward",
         "op": "add",
-        "value": 20
+        "value": 14
       },
       {
         "stat": "critChance",
@@ -183,7 +188,7 @@
       }
     ],
     "corruption": 1,
-    "description": "Start each stage with 20 Ward.",
+    "description": "Start each stage with 14 Ward.",
     "flavor": "Nothing will touch you. I promise.",
     "warning": "Promises are a trial too.",
     "drawback": "-5% crit chance."
@@ -267,19 +272,19 @@
       {
         "stat": "unchainMultiplier",
         "op": "add",
-        "value": 0.4
+        "value": 0.6
       },
       {
         "stat": "burdenCap",
         "op": "add",
-        "value": 2,
+        "value": 1,
         "drawback": true
       }
     ],
     "corruption": -2,
-    "description": "Unchain deals +50% damage.",
+    "description": "Unchain deals +75% damage.",
     "flavor": "It falls as hard as it was carried.",
-    "drawback": "Burden cap +2: Unchain comes later."
+    "drawback": "Burden cap +1: Unchain comes a little later."
   },
   {
     "id": "bowed-not-broken",
@@ -355,7 +360,7 @@
       {
         "stat": "prayerHeal",
         "op": "add",
-        "value": 0.03
+        "value": 0.05
       },
       {
         "stat": "power",
@@ -365,7 +370,7 @@
       }
     ],
     "corruption": 0,
-    "description": "Prayers heal 3% more Max HP.",
+    "description": "Prayers heal 5% more Max HP.",
     "flavor": "An old prayer, half-remembered.",
     "drawback": "-1 Power."
   },
@@ -404,14 +409,14 @@
       {
         "stat": "prayerPotency",
         "op": "mult",
-        "value": 0.85,
+        "value": 0.9,
         "drawback": true
       }
     ],
     "corruption": 0,
-    "description": "Prayers fire every 3 rounds instead of 4.",
+    "description": "Prayers fire one round sooner.",
     "flavor": "The oracle saw this coming. She said nothing.",
-    "drawback": "Prayers are 15% weaker."
+    "drawback": "Prayers are 10% weaker."
   },
   {
     "id": "thunder-of-the-old-sky",
@@ -421,7 +426,7 @@
       {
         "stat": "prayerSmite",
         "op": "add",
-        "value": 1
+        "value": 1.6
       },
       {
         "stat": "maxHp",
@@ -431,7 +436,7 @@
       }
     ],
     "corruption": 0,
-    "description": "Prayers smite the front enemy for 1x Power.",
+    "description": "Prayers smite the front enemy for 1.6x Power.",
     "flavor": "Once, the sky answered with fire.",
     "drawback": "-8 Max HP."
   },
@@ -470,7 +475,7 @@
       {
         "stat": "maxHp",
         "op": "add",
-        "value": 20
+        "value": 32
       },
       {
         "stat": "power",
@@ -480,7 +485,7 @@
       }
     ],
     "corruption": 0,
-    "description": "+20 Max HP.",
+    "description": "+32 Max HP.",
     "flavor": "What the desert does not kill, it preserves.",
     "drawback": "-1 Power."
   },

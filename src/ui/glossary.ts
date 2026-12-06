@@ -6,7 +6,7 @@ export const GLOSSARY: { term: string; text: string }[] = [
   { term: 'Ward', text: 'A temporary shield that soaks damage before HP. It refills at the start of every stage; prayers can add more mid-fight.' },
   { term: 'Crit', text: 'A chance for a hit to deal extra damage (1.5x by default). On the Radiance path a crit leaves two marks.' },
   { term: 'Radiance', text: 'The Envoy\'s path. Each hit leaves a golden mark on the enemy. When the marks reach the threshold (5), Judgment falls.' },
-  { term: 'Judgment', text: 'A pillar of light for 3x+ Power. It ignores armor and hits hollow creatures harder.' },
+  { term: 'Judgment', text: 'A pillar of light for 3x+ Power. It ignores armor, hits hollow creatures harder, and blinds the enemy so it loses its next strike.' },
   { term: 'Burden', text: 'Haros\'s path. Every hit Aren takes adds one Burden (the chains around him). Each Burden blocks 4% of damage. At the cap (10) he Unchains.' },
   { term: 'Unchain', text: 'The chains break loose onto the enemy for Burden x Power damage. Aren keeps 4 Burden afterwards.' },
   { term: 'Prayer', text: 'The old gods\' path. Every few rounds (4 by default) a prayer answers: it heals, and gifts can add Ward or a smiting bolt.' },

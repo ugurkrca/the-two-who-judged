@@ -30,7 +30,7 @@
       "vael",
       "gods"
     ],
-    "difficulty": 0.85
+    "difficulty": 0.94
   },
   {
     "id": "road-east",
@@ -68,7 +68,7 @@
       "gods"
     ],
     "requires": "myrrhane-outskirts",
-    "difficulty": 0.97
+    "difficulty": 1.08
   },
   {
     "id": "ur-sakkar",
@@ -112,6 +112,6 @@
       "haros"
     ],
     "requires": "road-east",
-    "difficulty": 1.0
+    "difficulty": 1.08
   }
 ]

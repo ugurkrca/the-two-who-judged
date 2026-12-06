@@ -123,9 +123,10 @@ export function fightStage(
 
   const judgment = (f: Foe, boost = 1) => {
     const raw = stats.power * stats.judgmentMultiplier * boost * (f.def.tags.includes('hollow') ? HOLLOW_JUDGMENT_BONUS : 1);
-    // Judgment is light: it ignores armor.
+    // Judgment is light: it ignores armor, and the blinded enemy loses its next strike.
     const dmg = hit(f, raw, true);
     f.marks = 0;
+    stunned = true;
     emit({ type: 'judgment', enemyId: f.def.id, damage: dmg });
     log.push(`Judgment falls on ${f.def.name} (${dmg}).`);
     ward += stats.judgmentWard;

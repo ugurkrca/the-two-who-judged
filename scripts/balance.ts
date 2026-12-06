@@ -4,6 +4,7 @@
 // Each zone is played with the Constellation a player could plausibly have
 // lit by then (see PROGRESS), and gifts are picked by a simple policy.
 
+import { readFileSync } from 'node:fs';
 import { getPerk } from '../src/sim/content';
 import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expedition';
 import { Rng } from '../src/sim/rng';
@@ -65,9 +66,20 @@ function stateFor(zoneId: string, policy: Policy): GameState {
   };
 }
 
+/** Measured value of each gift per zone (from perk-values.ts), so focused players pick well. */
+const VALUES: Record<string, Record<string, number>> = (() => {
+  try {
+    return JSON.parse(readFileSync(new URL('./perk-values.json', import.meta.url), 'utf8'));
+  } catch {
+    return {};
+  }
+})();
+const value = (zone: string, id: string) => VALUES[zone]?.[id] ?? 0;
+
 function choose(exp: Expedition, policy: Policy, rng: Rng): string {
   const offer = exp.offer;
   if (policy === 'random') return offer[rng.int(offer.length)];
+  const best = (ids: string[]) => [...ids].sort((a, b) => value(exp.zoneId, b) - value(exp.zoneId, a))[0];
   if (policy === 'mixed') {
     const duo = offer.find((id) => getPerk(id).source === 'duo');
     if (duo) return duo;
@@ -75,8 +87,12 @@ function choose(exp: Expedition, policy: Policy, rng: Rng): string {
     const owned = (s: string) => exp.perkIds.filter((id) => getPerk(id).source === s).length;
     return [...offer].sort((a, b) => owned(getPerk(a).source) - owned(getPerk(b).source))[0];
   }
+  // a focused player takes the best gift of their path, then a fitting duo, then the best of the rest
   const fav = FAVORITE[policy];
-  return offer.find((id) => getPerk(id).source === fav) ?? offer.find((id) => getPerk(id).source === 'duo') ?? offer[0];
+  const own = offer.filter((id) => getPerk(id).source === fav);
+  if (own.length) return best(own);
+  const duo = offer.find((id) => getPerk(id).source === 'duo' && getPerk(id).requires?.includes(fav));
+  return duo ?? best(offer);
 }
 
 function run(zoneId: string, policy: Policy, runs: number) {

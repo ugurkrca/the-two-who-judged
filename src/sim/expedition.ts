@@ -35,42 +35,32 @@ export function pathCounts(perkIds: string[]): PathCounts {
 export function pathBonusEffects(counts: PathCounts): StatEffect[] {
   const fx: StatEffect[] = [];
   const add = (stat: StatEffect['stat'], value: number) => fx.push({ stat, op: 'add', value });
-  if (counts.vael >= 2) {
-    add('radianceThreshold', -1);
-    add('judgmentMultiplier', 1);
-  }
+  // Tier II is a taste; tier III is what a focused run is played for.
+  if (counts.vael >= 2) add('radianceThreshold', -1);
   if (counts.vael >= 3) {
     add('radianceThreshold', -2);
     add('judgmentChain', 1);
-    add('judgmentMultiplier', 1.5);
+    add('judgmentMultiplier', 2.5);
   }
-  if (counts.haros >= 2) {
-    add('startBurden', 5);
-    add('burdenReduction', 0.015);
-    add('unchainMultiplier', 0.4);
-  }
+  if (counts.haros >= 2) add('startBurden', 4);
   if (counts.haros >= 3) {
     add('unchainStun', 1);
-    add('burdenReduction', 0.01);
-    add('unchainMultiplier', 0.15);
+    add('burdenReduction', 0.025);
+    add('unchainMultiplier', 0.6);
   }
-  if (counts.gods >= 2) {
-    add('firstPrayerInstant', 1);
-    add('prayerInterval', -1);
-    add('prayerHeal', 0.015);
-  }
+  if (counts.gods >= 2) add('firstPrayerInstant', 1);
   if (counts.gods >= 3) {
-    add('prayerInterval', -1);
+    add('prayerInterval', -2);
     add('prayerWardBonus', 5);
-    add('prayerHeal', 0.01);
+    add('prayerHeal', 0.025);
   }
   return fx;
 }
 
 export const PATH_BONUS_TEXT: Record<PathSource, [string, string]> = {
-  vael: ['Judgment one mark sooner and 1x stronger', 'Judgment three marks sooner, chains, and hits far harder'],
-  haros: ['Start with 5 Burden; Burden blocks more; Unchain hits harder', 'Unchain stuns; Burden blocks and hits harder still'],
-  gods: ['First prayer at once; prayers come faster and heal more', 'Prayers come faster still, grant 5 Ward and heal more'],
+  vael: ['Judgment one mark sooner', 'Judgment three marks sooner, chains to a second enemy, and hits far harder'],
+  haros: ['Start each stage with 4 Burden', 'Unchain stuns and hits far harder; Burden blocks much more'],
+  gods: ['The first prayer comes at once', 'Prayers come two rounds sooner, heal more and grant 5 Ward'],
 };
 
 export interface Hero {

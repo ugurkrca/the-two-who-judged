@@ -1,5 +1,6 @@
 // Finds a difficulty multiplier per zone so focused builds win about TARGET % of runs.
 // Run: npx vite-node scripts/difficulty-search.ts
+import { readFileSync } from 'node:fs';
 import { ZONES, getPerk } from '../src/sim/content';
 import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expedition';
 import { newGame } from '../src/sim/state';
@@ -20,6 +21,14 @@ const ARMOR: Record<string, Partial<Record<PathSource, [string, string]>>> = {
   'ur-sakkar': { vael: ['gilded-mail', 'sunlit'], gods: ['temple-bronze', 'echo'], haros: ['penitents-links', 'bound'] },
 };
 
+const VALUES: Record<string, Record<string, number>> = JSON.parse(readFileSync(new URL('./perk-values.json', import.meta.url), 'utf8'));
+/** A focused player takes the most valuable gift of their path, otherwise the most valuable one. */
+function pick(zoneId: string, offer: string[], fav: PathSource): string {
+  const v = (id: string) => VALUES[zoneId]?.[id] ?? 0;
+  const own = offer.filter((id) => getPerk(id).source === fav);
+  return [...(own.length ? own : offer)].sort((a, b) => v(b) - v(a))[0];
+}
+
 function win(zoneId: string, fav: PathSource): number {
   let wins = 0;
   for (let seed = 1; seed <= RUNS; seed++) {
@@ -34,7 +43,7 @@ function win(zoneId: string, fav: PathSource): number {
     };
     let e = startExpedition(state, zoneId, seed);
     while (e.status === 'ready' || e.status === 'choosing') {
-      e = e.status === 'ready' ? fightNextStage(state, e) : choosePerk(state, e, e.offer.find((id) => getPerk(id).source === fav) ?? e.offer[0]);
+      e = e.status === 'ready' ? fightNextStage(state, e) : choosePerk(state, e, pick(zoneId, e.offer, fav));
     }
     if (e.status === 'won') wins++;
   }
@@ -44,7 +53,7 @@ function win(zoneId: string, fav: PathSource): number {
 for (const zone of ZONES) {
   const paths: PathSource[] = zone.id === 'ur-sakkar' ? ['vael', 'gods', 'haros'] : ['vael', 'gods'];
   let best = { d: 1, avg: 0, rates: [] as number[] };
-  for (let d = 0.7; d <= 1.6001; d += 0.05) {
+  for (let d = 0.9; d <= 1.5001; d += 0.04) {
     zone.difficulty = d;
     const rates = paths.map((p) => win(zone.id, p));
     const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
