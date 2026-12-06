@@ -589,10 +589,22 @@
     "tts": "The Well... didn't he tell you?"
   },
   {
+    "id": "enemy.cult.death.02",
+    "speaker": "CULTIST",
+    "text": "She hid you well. Not well enough.",
+    "tts": "She hid you well. Not well enough."
+  },
+  {
     "id": "enemy.cult.death.04",
     "speaker": "CULTIST",
     "text": "We were... protecting you...",
     "tts": "We were... protecting you..."
+  },
+  {
+    "id": "enemy.cult.death.05",
+    "speaker": "CULTIST",
+    "text": "Go down. Listen to him. Not to the light.",
+    "tts": "Go down. Listen to him. Not to the light."
   },
   {
     "id": "enemy.cult.cry.03",

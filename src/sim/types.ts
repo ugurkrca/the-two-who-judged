@@ -1,13 +1,50 @@
-export type StatKey =
-  | 'maxHp'
-  | 'damage'
-  | 'critChance'
-  | 'critMultiplier'
-  | 'damageReduction'
-  | 'healOnKill'
-  | 'damageVsSilence'
-  | 'executeThreshold';
+/**
+ * Every number that shapes a fight. Path mechanics are stats too, so perks,
+ * path bonuses and Constellation stars can all change them the same way.
+ * Flags are 0 (off) or 1 (on).
+ */
+export const STAT_KEYS = [
+  // core
+  'maxHp',
+  'power',
+  'critChance',
+  'critMultiplier',
+  'armor',
+  'ward',
+  // Radiance (Vael): marks on enemies, Judgment at the threshold
+  'radianceThreshold',
+  'judgmentMultiplier',
+  'marksPerHit',
+  'critMarks',
+  'marksWhenHit',
+  'spreadingLight',
+  'judgmentChain',
+  // Burden (Haros): gained when hit, reduces damage, released by Unchain
+  'burdenCap',
+  'burdenReduction',
+  'burdenPerHit',
+  'burdenKeep',
+  'unchainMultiplier',
+  'unchainHealPerBurden',
+  'startBurden',
+  'unchainStun',
+  // Prayer (old gods): fires every N rounds
+  'prayerInterval',
+  'prayerHeal',
+  'prayerWard',
+  'prayerSmite',
+  'prayerPotency',
+  'firstPrayerInstant',
+  'prayerWardBonus',
+  // duo perks and keystones
+  'burningChains',
+  'sanctifiedJudgment',
+  'martyrsHymn',
+  'noCrit',
+  'penitent',
+] as const;
 
+export type StatKey = (typeof STAT_KEYS)[number];
 export type Stats = Record<StatKey, number>;
 
 export interface StatEffect {
@@ -16,13 +53,16 @@ export interface StatEffect {
   value: number;
 }
 
-export type PerkSource = 'vael' | 'gods' | 'haros';
+/** Gift sources map to build paths: vael = Radiance, haros = Burden, gods = Prayer. */
+export type PerkSource = 'vael' | 'gods' | 'haros' | 'duo';
+export type PathSource = Exclude<PerkSource, 'duo'>;
 
 export interface Perk {
   id: string;
   name: string;
   source: PerkSource;
-  tags: string[];
+  /** Duo perks: the two paths that must both be owned. */
+  requires?: PathSource[];
   effects: StatEffect[];
   /** Positive pushes toward the fallen path, negative toward the hero path. */
   corruption: number;
@@ -32,14 +72,22 @@ export interface Perk {
   warning?: string;
 }
 
+/**
+ * Enemy traits (in tags): hollow (+25% from Judgment), swarm, zealot (heals the
+ * front enemy every 3 rounds), brute (strikes every other round, harder),
+ * relentless (+10% damage every 10 rounds), boss, cult, silence.
+ */
 export interface Enemy {
   id: string;
   name: string;
   maxHp: number;
   damage: number;
+  armor?: number;
   tags: string[];
   /** Line spoken on death; used for story foreshadowing. */
   deathLine?: string;
+  /** Voice line id for deathLine. */
+  deathVoice?: string;
 }
 
 export interface Zone {
@@ -56,12 +104,28 @@ export interface Zone {
   requires?: string;
 }
 
+export type StarBranch = 'core' | 'radiance' | 'burden' | 'prayer';
+
+export interface Star {
+  id: string;
+  branch: StarBranch;
+  name: string;
+  description: string;
+  kind: 'minor' | 'notable' | 'keystone';
+  cost: number;
+  requires?: string;
+  effects: StatEffect[];
+}
+
 export interface GameState {
   version: number;
   essence: number;
   /** Hidden 0-100 track shown only through the Evening Star. */
   corruption: number;
-  metaLevels: Record<string, number>;
+  /** Lit Constellation stars. */
+  stars: string[];
+  /** Only one keystone works at a time. */
+  activeKeystone: string | null;
   clearedZones: string[];
   /** Epoch ms of the last time the game was running. */
   lastSeen: number;
@@ -73,9 +137,13 @@ export type ExpeditionStatus = 'ready' | 'choosing' | 'won' | 'lost';
 
 /** One beat of a fight, in order. The UI turns these into sounds and animation. */
 export type CombatEvent =
-  | { type: 'heroStrike'; enemyId: string; crit: boolean; damage: number }
-  | { type: 'enemyStrike'; enemyId: string; heroHpRatio: number; damage: number }
-  | { type: 'enemyDeath'; enemyId: string; judged: boolean }
+  | { type: 'heroStrike'; enemyId: string; crit: boolean; damage: number; marks: number }
+  | { type: 'judgment'; enemyId: string; damage: number }
+  | { type: 'unchain'; enemyId: string; damage: number; healed: number }
+  | { type: 'prayer'; heal: number; ward: number; smite: number }
+  | { type: 'enemyStrike'; enemyId: string; heroHpRatio: number; damage: number; absorbed: number; burden: number }
+  | { type: 'zealotHeal'; enemyId: string; amount: number }
+  | { type: 'enemyDeath'; enemyId: string }
   | { type: 'heroDeath'; enemyId: string };
 
 export interface Expedition {
@@ -84,6 +152,8 @@ export interface Expedition {
   heroHp: number;
   perkIds: string[];
   offer: string[];
+  /** False for the starting gift, which does not move to the next stage. */
+  offerAdvances: boolean;
   status: ExpeditionStatus;
   log: string[];
   rngState: number;

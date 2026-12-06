@@ -15,7 +15,7 @@ function One({ zone, enemies, star }: { zone: string; enemies: string[]; star: n
   const ref = useRef<CombatStageApi>(null);
   useEffect(() => {
     const t1 = setTimeout(() => ref.current?.spawn(enemies), 600);
-    const t2 = setTimeout(() => ref.current?.heroStrike(true, 24), 2200);
+    const t2 = setTimeout(() => ref.current?.heroStrike(true, 24, 3), 2200);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);

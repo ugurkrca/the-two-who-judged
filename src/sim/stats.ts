@@ -2,13 +2,42 @@ import type { StatEffect, Stats } from './types';
 
 export const BASE_STATS: Stats = {
   maxHp: 100,
-  damage: 10,
+  power: 10,
   critChance: 0.05,
   critMultiplier: 1.5,
-  damageReduction: 0,
-  healOnKill: 0,
-  damageVsSilence: 0,
-  executeThreshold: 0,
+  armor: 0,
+  ward: 0,
+
+  radianceThreshold: 5,
+  judgmentMultiplier: 4,
+  marksPerHit: 1,
+  critMarks: 2,
+  marksWhenHit: 0,
+  spreadingLight: 0,
+  judgmentChain: 0,
+
+  burdenCap: 10,
+  burdenReduction: 0.04,
+  burdenPerHit: 1,
+  burdenKeep: 4,
+  unchainMultiplier: 1,
+  unchainHealPerBurden: 0,
+  startBurden: 0,
+  unchainStun: 0,
+
+  prayerInterval: 4,
+  prayerHeal: 0.04,
+  prayerWard: 0,
+  prayerSmite: 0,
+  prayerPotency: 1,
+  firstPrayerInstant: 0,
+  prayerWardBonus: 0,
+
+  burningChains: 0,
+  sanctifiedJudgment: 0,
+  martyrsHymn: 0,
+  noCrit: 0,
+  penitent: 0,
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -20,12 +49,18 @@ export function applyEffects(base: Stats, effects: StatEffect[]): Stats {
   for (const e of effects) if (e.op === 'mult') s[e.stat] *= e.value;
 
   s.maxHp = Math.max(1, Math.round(s.maxHp));
-  s.damage = Math.max(1, s.damage);
-  s.critChance = clamp(s.critChance, 0, 1);
+  s.power = Math.max(1, s.power);
+  s.critChance = s.noCrit ? 0 : clamp(s.critChance, 0, 1);
   s.critMultiplier = Math.max(1, s.critMultiplier);
-  s.damageReduction = clamp(s.damageReduction, 0, 0.8);
-  s.healOnKill = clamp(s.healOnKill, 0, 1);
-  s.damageVsSilence = Math.max(0, s.damageVsSilence);
-  s.executeThreshold = clamp(s.executeThreshold, 0, 0.5);
+  s.armor = Math.max(0, s.armor);
+  s.ward = Math.max(0, s.ward);
+  s.radianceThreshold = Math.max(2, Math.round(s.radianceThreshold));
+  s.marksPerHit = Math.max(1, Math.round(s.marksPerHit));
+  s.critMarks = Math.max(1, Math.round(s.critMarks));
+  s.burdenCap = Math.max(2, Math.round(s.burdenCap));
+  // Burden can never make Aren fully immune.
+  s.burdenReduction = clamp(s.burdenReduction, 0, 0.75 / s.burdenCap);
+  s.burdenKeep = clamp(Math.round(s.burdenKeep), 0, s.burdenCap - 1);
+  s.prayerInterval = Math.max(1, Math.round(s.prayerInterval));
   return s;
 }

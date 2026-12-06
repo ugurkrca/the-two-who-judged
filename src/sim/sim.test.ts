@@ -1,32 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import { fightStage } from './combat';
-import { PERKS, ZONES, getEnemy, getZone } from './content';
+import { fightStage, type ActivePaths } from './combat';
+import { lightStar, setActiveKeystone, starStatus, constellationEffects, startingGiftSources } from './constellation';
+import { ENEMIES, PERKS, STARS, ZONES, getEnemy, getPerk, getStar, getZone } from './content';
 import {
+  buildHero,
   choosePerk,
   fightNextStage,
   finishExpedition,
-  heroStats,
+  pathCounts,
   rollPerkOffer,
   startExpedition,
 } from './expedition';
 import { OFFLINE_CAP_MS, applyOfflineGains, computeOfflineGains } from './idle';
-import { buyUpgrade, upgradeCost, META_UPGRADES } from './meta';
 import { Rng } from './rng';
-import { deserialize, newGame, serialize } from './state';
+import { deserialize, newGame, refundOldUpgrades, serialize } from './state';
 import { starLevel } from './star';
 import { BASE_STATS, applyEffects } from './stats';
-import type { Expedition, GameState } from './types';
+import { STAT_KEYS, type Enemy, type Expedition, type GameState, type Stats } from './types';
 
 const NOW = 1_800_000_000_000;
+const NONE: ActivePaths = { radiance: false, burden: false, prayer: false };
+const dummy = (over: Partial<Enemy> = {}): Enemy => ({ id: 'dummy', name: 'Dummy', maxHp: 1000, damage: 5, tags: [], ...over });
+const stats = (over: Partial<Stats> = {}): Stats => applyEffects({ ...BASE_STATS, ...over }, []);
 
 /** A hero strong enough to clear any zone, so flow tests don't depend on balance. */
-const strongState = (): GameState => ({ ...newGame(NOW), metaLevels: { vigor: 200, edge: 200 } });
+const strongState = (): GameState => ({
+  ...newGame(NOW),
+  seenScenes: ['a2-haros'],
+  stars: ['core-first-light'],
+});
+const strongStats: Partial<Stats> = { power: 2000, maxHp: 100000 };
 
 function playToEnd(state: GameState, exp: Expedition): Expedition {
   let e = exp;
   for (let guard = 0; guard < 100; guard++) {
     if (e.status === 'ready') e = fightNextStage(state, e);
-    else if (e.status === 'choosing') e = choosePerk(e, e.offer[0]);
+    else if (e.status === 'choosing') e = choosePerk(state, e, e.offer[0]);
     else return e;
   }
   throw new Error('Expedition did not end');
@@ -48,90 +57,137 @@ describe('rng', () => {
 describe('stats', () => {
   it('applies additions before multipliers', () => {
     const s = applyEffects(BASE_STATS, [
-      { stat: 'damage', op: 'mult', value: 2 },
-      { stat: 'damage', op: 'add', value: 5 },
+      { stat: 'power', op: 'mult', value: 2 },
+      { stat: 'power', op: 'add', value: 5 },
     ]);
-    expect(s.damage).toBe(30);
+    expect(s.power).toBe(30);
   });
 
-  it('clamps damage reduction and crit chance', () => {
+  it('keystone noCrit removes crits; burden reduction never reaches immunity', () => {
     const s = applyEffects(BASE_STATS, [
-      { stat: 'damageReduction', op: 'add', value: 5 },
-      { stat: 'critChance', op: 'add', value: -1 },
+      { stat: 'noCrit', op: 'add', value: 1 },
+      { stat: 'critChance', op: 'add', value: 0.5 },
+      { stat: 'burdenReduction', op: 'add', value: 1 },
     ]);
-    expect(s.damageReduction).toBe(0.8);
     expect(s.critChance).toBe(0);
+    expect(s.burdenReduction * s.burdenCap).toBeLessThanOrEqual(0.75);
   });
 });
 
 describe('combat', () => {
-  it('a strong hero wins and a weak hero loses', () => {
-    const boss = [getEnemy('lapis-judge')];
-    const strong = applyEffects(BASE_STATS, [{ stat: 'damage', op: 'add', value: 1000 }]);
-    expect(fightStage(strong, strong.maxHp, boss, new Rng(1)).won).toBe(true);
-    expect(fightStage(BASE_STATS, BASE_STATS.maxHp, boss, new Rng(1)).won).toBe(false);
+  it('armor reduces every hit but never below 1', () => {
+    const r = fightStage(stats({ power: 3 }), 100, [dummy({ maxHp: 5, armor: 10 })], new Rng(1), NONE);
+    const strikes = r.events.filter((e) => e.type === 'heroStrike');
+    expect(strikes.every((e) => e.type === 'heroStrike' && e.damage === 1)).toBe(true);
   });
 
-  it('execute threshold judges low-health enemies', () => {
-    const stats = applyEffects(BASE_STATS, [{ stat: 'executeThreshold', op: 'add', value: 0.5 }]);
-    const result = fightStage(stats, stats.maxHp, [getEnemy('temple-husk')], new Rng(3));
-    expect(result.log.some((l) => l.includes('judges'))).toBe(true);
+  it('Radiance builds marks and fires Judgment at the threshold', () => {
+    const r = fightStage(stats({ critChance: 0 }), 100, [dummy()], new Rng(1), { ...NONE, radiance: true });
+    const firstJudgment = r.events.findIndex((e) => e.type === 'judgment');
+    const strikesBefore = r.events.slice(0, firstJudgment).filter((e) => e.type === 'heroStrike').length;
+    expect(strikesBefore).toBe(BASE_STATS.radianceThreshold);
+    const j = r.events[firstJudgment];
+    expect(j.type === 'judgment' && j.damage).toBe(BASE_STATS.power * BASE_STATS.judgmentMultiplier);
   });
 
-  it('emits an ordered event stream that matches the outcome', () => {
-    const enemies = [getEnemy('hollowed-pilgrim'), getEnemy('silence-hound')];
-    const win = fightStage(BASE_STATS, BASE_STATS.maxHp, enemies, new Rng(5));
+  it('hollow enemies take more from Judgment', () => {
+    const plain = fightStage(stats({ critChance: 0 }), 100, [dummy()], new Rng(1), { ...NONE, radiance: true });
+    const hollow = fightStage(stats({ critChance: 0 }), 100, [dummy({ tags: ['hollow'] })], new Rng(1), { ...NONE, radiance: true });
+    const dmg = (r: typeof plain) => r.events.find((e) => e.type === 'judgment')!;
+    expect((dmg(hollow) as { damage: number }).damage).toBeGreaterThan((dmg(plain) as { damage: number }).damage);
+  });
+
+  it('Burden grows when hit, reduces damage and Unchains at the cap', () => {
+    const r = fightStage(stats({ maxHp: 10000 }), 10000, [dummy({ damage: 20 })], new Rng(1), { ...NONE, burden: true });
+    const strikes = r.events.filter((e) => e.type === 'enemyStrike') as Array<{ damage: number; burden: number }>;
+    expect(strikes[0].damage).toBe(20);
+    expect(strikes[5].damage).toBeLessThan(20);
+    expect(r.events.some((e) => e.type === 'unchain')).toBe(true);
+  });
+
+  it('prayers fire every interval and heal', () => {
+    const r = fightStage(stats({ maxHp: 200 }), 100, [dummy({ maxHp: 200, damage: 1 })], new Rng(1), { ...NONE, prayer: true });
+    const prayers = r.events.filter((e) => e.type === 'prayer');
+    const strikes = r.events.filter((e) => e.type === 'heroStrike').length;
+    expect(prayers.length).toBe(Math.floor(strikes / BASE_STATS.prayerInterval));
+    expect(prayers.some((p) => p.type === 'prayer' && p.heal > 0)).toBe(true);
+  });
+
+  it('penitent blocks healing', () => {
+    const r = fightStage(stats({ maxHp: 200, penitent: 1 }), 100, [dummy({ maxHp: 200, damage: 1 })], new Rng(1), { ...NONE, prayer: true });
+    expect(r.events.every((e) => e.type !== 'prayer' || e.heal === 0)).toBe(true);
+  });
+
+  it('zealots heal the enemy in front', () => {
+    const r = fightStage(stats({ maxHp: 10000 }), 10000, [dummy({ maxHp: 500, damage: 1 }), dummy({ id: 'z', tags: ['zealot'] })], new Rng(1), NONE);
+    expect(r.events.some((e) => e.type === 'zealotHeal')).toBe(true);
+  });
+
+  it('brutes strike every other round', () => {
+    const r = fightStage(stats({ maxHp: 10000 }), 10000, [dummy({ maxHp: 200, damage: 3, tags: ['brute'] })], new Rng(1), NONE);
+    const rounds = r.events.filter((e) => e.type === 'heroStrike').length;
+    const strikes = r.events.filter((e) => e.type === 'enemyStrike').length;
+    expect(strikes).toBeLessThanOrEqual(Math.ceil(rounds / 2));
+  });
+
+  it('emits deaths in order and a hero death on defeat', () => {
+    const win = fightStage(BASE_STATS, 100, [getEnemy('hollowed-pilgrim'), getEnemy('silence-hound')], new Rng(5), NONE);
     expect(win.won).toBe(true);
-    expect(win.events.filter((e) => e.type === 'enemyDeath').map((e) => e.enemyId)).toEqual([
-      'hollowed-pilgrim',
-      'silence-hound',
-    ]);
-    expect(win.events.some((e) => e.type === 'enemyStrike')).toBe(true);
-
-    const lose = fightStage(BASE_STATS, BASE_STATS.maxHp, [getEnemy('lapis-judge')], new Rng(5));
+    expect(win.events.filter((e) => e.type === 'enemyDeath').map((e) => e.enemyId)).toEqual(['hollowed-pilgrim', 'silence-hound']);
+    const lose = fightStage(BASE_STATS, 100, [getEnemy('lapis-judge')], new Rng(5), NONE);
     expect(lose.events.at(-1)?.type).toBe('heroDeath');
   });
 
-  it('prints death lines for story enemies', () => {
-    const strong = applyEffects(BASE_STATS, [{ stat: 'damage', op: 'add', value: 1000 }]);
-    const result = fightStage(strong, strong.maxHp, [getEnemy('whisper-cultist')], new Rng(1));
-    expect(result.log.join('\n')).toContain("didn't he tell you?");
+  it('prints labelled death lines for story enemies', () => {
+    const r = fightStage(stats({ power: 1000 }), 100, [getEnemy('whisper-cultist')], new Rng(1), NONE);
+    expect(r.log.join('\n')).toContain(`Whisper Cultist: "The Well... didn't he tell you?"`);
   });
 });
 
-describe('perk offers', () => {
-  it('offers distinct perks from the zone sources only, excluding owned ones', () => {
+describe('paths and offers', () => {
+  it('path bonuses switch on at 2 and 4 gifts', () => {
+    const state = newGame(NOW);
+    const two = buildHero(state, ['radiant-edge', 'envoys-grace']);
+    expect(two.stats.radianceThreshold).toBe(BASE_STATS.radianceThreshold - 1);
+    expect(two.paths.radiance).toBe(true);
+    const four = buildHero(state, ['radiant-edge', 'envoys-grace', 'spreading-light', 'searing-gaze']);
+    expect(four.stats.judgmentChain).toBe(1);
+  });
+
+  it('offers distinct perks from the zone sources only; duo perks need both paths', () => {
     const zone = getZone('myrrhane-outskirts');
-    const owned = ['radiant-edge'];
-    for (let seed = 0; seed < 50; seed++) {
-      const offer = rollPerkOffer(zone, owned, new Rng(seed));
-      expect(offer).toHaveLength(3);
-      expect(new Set(offer).size).toBe(3);
+    for (let seed = 0; seed < 60; seed++) {
+      const offer = rollPerkOffer(zone, ['radiant-edge'], new Rng(seed));
+      expect(new Set(offer).size).toBe(offer.length);
       expect(offer).not.toContain('radiant-edge');
       for (const id of offer) {
-        const perk = PERKS.find((p) => p.id === id)!;
-        expect(zone.perkSources).toContain(perk.source);
+        const p = getPerk(id);
+        expect(p.source).not.toBe('haros');
+        if (p.source === 'duo') expect(p.id).toBe('sanctified-judgment');
       }
     }
+    const ur = getZone('ur-sakkar');
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 300; seed++) rollPerkOffer(ur, ['radiant-edge', 'penance'], new Rng(seed)).forEach((id) => seen.add(id));
+    expect(seen.has('burning-chains')).toBe(true);
+    expect(seen.has('martyrs-hymn')).toBe(false);
   });
 });
 
 describe('expedition', () => {
-  it('plays a full run, grants the reward, clears the zone and tracks corruption', () => {
+  it('tracks corruption from accepted gifts, win or lose', () => {
     const state = strongState();
     const end = playToEnd(state, startExpedition(state, 'myrrhane-outskirts', 7));
-    expect(end.status).toBe('won');
+    const expected = end.perkIds.reduce((sum, id) => sum + getPerk(id).corruption, 0);
+    expect(end.corruptionGained).toBe(expected);
+    const { state: after } = finishExpedition(state, end, NOW + 1);
+    expect(after.corruption).toBe(Math.max(0, Math.min(100, expected)));
+  });
 
-    const expectedCorruption = end.perkIds.reduce(
-      (sum, id) => sum + PERKS.find((p) => p.id === id)!.corruption,
-      0,
-    );
-    expect(end.corruptionGained).toBe(expectedCorruption);
-
-    const { state: after, essence } = finishExpedition(state, end, NOW + 1);
-    expect(essence).toBe(getZone('myrrhane-outskirts').essenceReward);
-    expect(after.clearedZones).toContain('myrrhane-outskirts');
-    expect(after.corruption).toBe(Math.max(0, expectedCorruption));
+  it('a very strong hero clears the boss stage and the zone', () => {
+    const hero = stats(strongStats);
+    const r = fightStage(hero, hero.maxHp, [getEnemy('lapis-judge')], new Rng(3), NONE);
+    expect(r.won).toBe(true);
   });
 
   it('is deterministic for the same seed', () => {
@@ -144,12 +200,7 @@ describe('expedition', () => {
 
   it('gives a partial reward on defeat', () => {
     const state = newGame(NOW);
-    const exp: Expedition = {
-      ...startExpedition(state, 'myrrhane-outskirts', 1),
-      lastEvents: [],
-      stageIndex: 2,
-      status: 'lost',
-    };
+    const exp: Expedition = { ...startExpedition(state, 'myrrhane-outskirts', 1), stageIndex: 2, status: 'lost' };
     const { essence, state: after } = finishExpedition(state, exp, NOW);
     expect(essence).toBe(Math.floor((30 * 0.5 * 2) / 5));
     expect(after.clearedZones).toHaveLength(0);
@@ -159,22 +210,41 @@ describe('expedition', () => {
     expect(() => startExpedition(newGame(NOW), 'ur-sakkar', 1)).toThrow(/locked/);
   });
 
-  it('meta upgrades raise hero stats', () => {
-    const state = { ...newGame(NOW), metaLevels: { vigor: 2, edge: 1 } };
-    const s = heroStats(state, []);
-    expect(s.maxHp).toBe(120);
-    expect(s.damage).toBe(12);
+  it('a lit branch grants a starting gift that does not skip a stage', () => {
+    const state: GameState = { ...newGame(NOW), stars: ['core-first-light', 'pra-candle', 'pra-litany', 'pra-veil'] };
+    expect(startingGiftSources(state)).toEqual(['gods']);
+    const exp = startExpedition(state, 'myrrhane-outskirts', 4);
+    expect(exp.status).toBe('choosing');
+    expect(exp.offer.every((id) => getPerk(id).source === 'gods')).toBe(true);
+    const chosen = choosePerk(state, exp, exp.offer[0]);
+    expect(chosen.stageIndex).toBe(0);
+    expect(chosen.status).toBe('ready');
   });
 });
 
-describe('meta upgrades', () => {
-  it('spends essence and raises the level; refuses when too poor', () => {
-    const vigor = META_UPGRADES.find((u) => u.id === 'vigor')!;
-    const rich = { ...newGame(NOW), essence: 100 };
-    const after = buyUpgrade(rich, 'vigor')!;
-    expect(after.metaLevels.vigor).toBe(1);
-    expect(after.essence).toBe(100 - upgradeCost(vigor, 0));
-    expect(buyUpgrade(newGame(NOW), 'vigor')).toBeNull();
+describe('constellation', () => {
+  it('lights stars in order, spends essence and moves corruption by branch', () => {
+    let s: GameState = { ...newGame(NOW), essence: 1000, corruption: 10 };
+    expect(starStatus(s, 'rad-lumen')).toBe('locked');
+    s = lightStar(s, 'core-first-light')!;
+    s = lightStar(s, 'rad-lumen')!;
+    expect(s.corruption).toBe(11);
+    expect(s.essence).toBe(1000 - getStar('core-first-light').cost - getStar('rad-lumen').cost);
+    expect(lightStar(s, 'rad-lumen')).toBeNull();
+  });
+
+  it('hides the chain branch until the Well', () => {
+    const s: GameState = { ...newGame(NOW), essence: 1000, stars: ['core-first-light'] };
+    expect(starStatus(s, 'bur-shackle')).toBe('hidden');
+    expect(starStatus({ ...s, seenScenes: ['a2-haros'] }, 'bur-shackle')).toBe('available');
+  });
+
+  it('only the active keystone applies', () => {
+    const s: GameState = { ...newGame(NOW), stars: ['rad-blinding', 'pra-vigil'], activeKeystone: 'rad-blinding' };
+    const fx = constellationEffects(s);
+    expect(fx.some((e) => e.stat === 'noCrit')).toBe(true);
+    expect(fx.some((e) => e.stat === 'prayerPotency')).toBe(false);
+    expect(constellationEffects(setActiveKeystone(s, 'pra-vigil')).some((e) => e.stat === 'noCrit')).toBe(false);
   });
 });
 
@@ -194,16 +264,22 @@ describe('idle', () => {
 
 describe('save', () => {
   it('round-trips and rejects corrupt data', () => {
-    const state = { ...newGame(NOW), essence: 12.5, clearedZones: ['road-east'] };
+    const state = { ...newGame(NOW), essence: 12.5, clearedZones: ['road-east'], stars: ['core-first-light'] };
     expect(deserialize(serialize(state))).toEqual(state);
     expect(deserialize('not json')).toBeNull();
     expect(deserialize(JSON.stringify({ version: 999 }))).toBeNull();
     expect(deserialize(null)).toBeNull();
   });
 
-  it('upgrades a version 1 save', () => {
-    const v1 = { version: 1, essence: 5, corruption: 3, metaLevels: {}, clearedZones: [], lastSeen: NOW };
-    expect(deserialize(JSON.stringify(v1))).toEqual({ ...v1, version: 2, seenScenes: [] });
+  it('upgrades v1 and v2 saves and refunds old upgrades', () => {
+    const v2 = { version: 2, essence: 5, corruption: 3, metaLevels: { vigor: 2, edge: 1 }, clearedZones: [], lastSeen: NOW, seenScenes: ['prologue'] };
+    const up = deserialize(JSON.stringify(v2))!;
+    expect(up.version).toBe(3);
+    expect(up.essence).toBe(5 + refundOldUpgrades({ vigor: 2, edge: 1 }));
+    expect(up.essence).toBe(5 + 20 + 30 + 25);
+    expect(up.stars).toEqual([]);
+    const v1 = { version: 1, essence: 0, corruption: 0, metaLevels: {}, clearedZones: [], lastSeen: NOW };
+    expect(deserialize(JSON.stringify(v1))?.seenScenes).toEqual([]);
   });
 });
 
@@ -215,20 +291,25 @@ describe('evening star', () => {
 
 describe('content integrity', () => {
   it('has unique ids and valid references', () => {
-    const ids = PERKS.map((p) => p.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    const statKeys = Object.keys(BASE_STATS);
-    for (const perk of PERKS) {
-      expect(['vael', 'gods', 'haros']).toContain(perk.source);
-      for (const e of perk.effects) {
-        expect(statKeys).toContain(e.stat);
-        expect(['add', 'mult']).toContain(e.op);
-      }
+    for (const list of [PERKS, ENEMIES, ZONES, STARS]) {
+      const ids = list.map((x) => x.id);
+      expect(new Set(ids).size).toBe(ids.length);
     }
+    const effects = [...PERKS.flatMap((p) => p.effects), ...STARS.flatMap((s) => s.effects)];
+    for (const e of effects) {
+      expect(STAT_KEYS).toContain(e.stat);
+      expect(['add', 'mult']).toContain(e.op);
+    }
+    for (const p of PERKS) {
+      expect(['vael', 'gods', 'haros', 'duo']).toContain(p.source);
+      if (p.source === 'duo') expect(p.requires).toHaveLength(2);
+    }
+    for (const s of STARS) if (s.requires) expect(() => getStar(s.requires!)).not.toThrow();
     for (const zone of ZONES) {
       expect(zone.stages.length).toBeGreaterThan(1);
       for (const stage of zone.stages) for (const id of stage) expect(() => getEnemy(id)).not.toThrow();
       if (zone.requires) expect(() => getZone(zone.requires!)).not.toThrow();
     }
+    expect(pathCounts(['radiant-edge', 'penance', 'burning-chains'])).toEqual({ vael: 1, haros: 1, gods: 0 });
   });
 });

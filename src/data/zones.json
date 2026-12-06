@@ -5,15 +5,31 @@
     "act": 1,
     "description": "Olive groves gone grey. The pilgrims who walk here no longer remember why.",
     "stages": [
-      ["hollowed-pilgrim"],
-      ["hollowed-pilgrim", "hollowed-pilgrim"],
-      ["whisper-cultist"],
-      ["hollowed-pilgrim", "silence-hound"],
-      ["temple-husk"]
+      [
+        "hollowed-pilgrim"
+      ],
+      [
+        "silence-hound",
+        "silence-hound",
+        "silence-hound"
+      ],
+      [
+        "whisper-cultist"
+      ],
+      [
+        "hollowed-pilgrim",
+        "hollowed-pilgrim"
+      ],
+      [
+        "temple-husk"
+      ]
     ],
     "essenceReward": 30,
     "idleEssencePerHour": 20,
-    "perkSources": ["vael", "gods"]
+    "perkSources": [
+      "vael",
+      "gods"
+    ]
   },
   {
     "id": "road-east",
@@ -21,16 +37,35 @@
     "act": 2,
     "description": "Salt flats and broken milestones. Every mile marker points to Ur-Sakkar.",
     "stages": [
-      ["dune-stalker"],
-      ["whisper-warden"],
-      ["dune-stalker", "dune-stalker"],
-      ["whisper-warden", "silence-hound"],
-      ["dune-stalker", "whisper-warden"],
-      ["salt-colossus"]
+      [
+        "dune-stalker"
+      ],
+      [
+        "whisper-warden"
+      ],
+      [
+        "dune-stalker",
+        "dune-stalker"
+      ],
+      [
+        "whisper-warden",
+        "silence-hound",
+        "silence-hound"
+      ],
+      [
+        "dune-stalker",
+        "whisper-warden"
+      ],
+      [
+        "salt-colossus"
+      ]
     ],
     "essenceReward": 80,
     "idleEssencePerHour": 50,
-    "perkSources": ["vael", "gods"],
+    "perkSources": [
+      "vael",
+      "gods"
+    ],
     "requires": "myrrhane-outskirts"
   },
   {
@@ -39,17 +74,41 @@
     "act": 2,
     "description": "The city the tale began in. Somewhere below, chains are moving.",
     "stages": [
-      ["mudbrick-revenant"],
-      ["keeper-of-the-steps"],
-      ["mudbrick-revenant", "mudbrick-revenant"],
-      ["keeper-of-the-steps", "dune-stalker"],
-      ["mudbrick-revenant", "keeper-of-the-steps"],
-      ["keeper-of-the-steps", "keeper-of-the-steps"],
-      ["lapis-judge"]
+      [
+        "mudbrick-revenant"
+      ],
+      [
+        "keeper-of-the-steps",
+        "mudbrick-revenant"
+      ],
+      [
+        "mudbrick-revenant",
+        "keeper-of-the-steps"
+      ],
+      [
+        "dune-stalker",
+        "keeper-of-the-steps",
+        "keeper-of-the-steps"
+      ],
+      [
+        "mudbrick-revenant",
+        "mudbrick-revenant"
+      ],
+      [
+        "keeper-of-the-steps",
+        "whisper-warden"
+      ],
+      [
+        "lapis-judge"
+      ]
     ],
     "essenceReward": 200,
     "idleEssencePerHour": 120,
-    "perkSources": ["vael", "gods", "haros"],
+    "perkSources": [
+      "vael",
+      "gods",
+      "haros"
+    ],
     "requires": "road-east"
   }
 ]

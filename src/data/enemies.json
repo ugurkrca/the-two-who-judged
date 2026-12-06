@@ -1,35 +1,114 @@
 [
-  { "id": "hollowed-pilgrim", "name": "Hollowed Pilgrim", "maxHp": 30, "damage": 4, "tags": ["silence"] },
-  { "id": "silence-hound", "name": "Silence Hound", "maxHp": 22, "damage": 7, "tags": ["silence"] },
+  {
+    "id": "hollowed-pilgrim",
+    "name": "Hollowed Pilgrim",
+    "maxHp": 50,
+    "damage": 7,
+    "tags": [
+      "silence",
+      "hollow"
+    ]
+  },
+  {
+    "id": "silence-hound",
+    "name": "Silence Hound",
+    "maxHp": 26,
+    "damage": 7,
+    "tags": [
+      "silence",
+      "swarm"
+    ]
+  },
   {
     "id": "whisper-cultist",
     "name": "Whisper Cultist",
-    "maxHp": 35,
-    "damage": 6,
-    "tags": ["cult"],
-    "deathLine": "The Well... didn't he tell you?"
+    "maxHp": 55,
+    "damage": 9,
+    "tags": [
+      "cult"
+    ],
+    "deathLine": "The Well... didn't he tell you?",
+    "deathVoice": "enemy.cult.death.01"
   },
-  { "id": "temple-husk", "name": "The Temple Husk", "maxHp": 140, "damage": 9, "tags": ["silence", "boss"] },
-
-  { "id": "dune-stalker", "name": "Dune Stalker", "maxHp": 45, "damage": 9, "tags": ["silence"] },
+  {
+    "id": "temple-husk",
+    "name": "The Temple Husk",
+    "maxHp": 235,
+    "damage": 13,
+    "tags": [
+      "silence",
+      "hollow",
+      "boss"
+    ]
+  },
+  {
+    "id": "dune-stalker",
+    "name": "Dune Stalker",
+    "maxHp": 50,
+    "damage": 9,
+    "tags": [
+      "silence"
+    ],
+    "armor": 3
+  },
   {
     "id": "whisper-warden",
     "name": "Whisper Warden",
     "maxHp": 60,
     "damage": 10,
-    "tags": ["cult"],
-    "deathLine": "She hid you well. Not well enough."
+    "tags": [
+      "cult"
+    ],
+    "deathLine": "She hid you well. Not well enough.",
+    "deathVoice": "enemy.cult.death.02",
+    "armor": 4
   },
-  { "id": "salt-colossus", "name": "The Salt Colossus", "maxHp": 260, "damage": 14, "tags": ["silence", "boss"] },
-
-  { "id": "mudbrick-revenant", "name": "Mudbrick Revenant", "maxHp": 70, "damage": 13, "tags": ["silence"] },
+  {
+    "id": "salt-colossus",
+    "name": "The Salt Colossus",
+    "maxHp": 300,
+    "damage": 25,
+    "tags": [
+      "silence",
+      "brute",
+      "boss"
+    ],
+    "armor": 5
+  },
+  {
+    "id": "mudbrick-revenant",
+    "name": "Mudbrick Revenant",
+    "maxHp": 77,
+    "damage": 23,
+    "tags": [
+      "silence",
+      "brute"
+    ],
+    "armor": 4
+  },
   {
     "id": "keeper-of-the-steps",
     "name": "Keeper of the Steps",
-    "maxHp": 90,
-    "damage": 15,
-    "tags": ["cult"],
-    "deathLine": "Go down. Listen to him. Not to the light."
+    "maxHp": 72,
+    "damage": 12,
+    "tags": [
+      "cult",
+      "zealot"
+    ],
+    "deathLine": "Go down. Listen to him. Not to the light.",
+    "deathVoice": "enemy.cult.death.05",
+    "armor": 2
   },
-  { "id": "lapis-judge", "name": "The Lapis Judge", "maxHp": 420, "damage": 20, "tags": ["silence", "boss"] }
+  {
+    "id": "lapis-judge",
+    "name": "The Lapis Judge",
+    "maxHp": 474,
+    "damage": 19,
+    "tags": [
+      "silence",
+      "relentless",
+      "boss"
+    ],
+    "armor": 4
+  }
 ]

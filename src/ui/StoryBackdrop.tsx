@@ -4,7 +4,7 @@
 // cues (Vael's descent, the chain snapping, the temple falling) get visual hits.
 
 import { useEffect, useRef } from 'react';
-import { Application, BlurFilter, Container, Graphics } from 'pixi.js';
+import { BlurFilter, Container, Graphics } from 'pixi.js';
 import {
   INK,
   drawEnemy,
@@ -20,6 +20,7 @@ import {
   seeded,
   type Particle,
 } from './pixiKit';
+import { acquireApp, releaseApp, type Lease } from './pixiKit';
 import { getLine, type Scene } from './lines';
 
 const W = 720;
@@ -502,7 +503,11 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
         phaseStart.forEach((s, i) => {
           if (s >= 0 && step >= s) phase = i;
         });
-        phases.forEach((p, i) => (p.alpha = approach(p.alpha, i === phase ? 1 : 0, dt, 600)));
+        phases.forEach((p, i) => {
+          p.alpha = approach(p.alpha, i === phase ? 1 : 0, dt, 600);
+          if (i !== phase && p.alpha < 0.02) p.alpha = 0;
+          p.visible = p.alpha > 0;
+        });
         // the speaking actor depends on the phase
         actors.NINE = phase === 2 ? nanRubble : nanBed;
         actors.AREN = [arenBed.root, arenRit.root, arenKneel.root, arenSmall.root][phase];
@@ -551,20 +556,16 @@ export function StoryBackdrop({ scene, step }: Props) {
   useEffect(() => {
     const builder = BUILDERS[scene.id];
     if (!builder) return;
-    const app = new Application();
     let alive = true;
-    let ready = false;
-    void app
-      .init({ width: W, height: H, background: 0x000000, antialias: true, resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true })
-      .then(() => {
+    let lease: Lease | null = null;
+    void acquireApp(W, H, 0x000000).then((l) => {
         if (!alive) {
-          app.destroy(true, { children: true });
+          releaseApp(l);
           return;
         }
-        ready = true;
+        lease = l;
+        const app = l.app;
         host.current?.appendChild(app.canvas);
-        app.canvas.style.width = '100%';
-        app.canvas.style.height = 'auto';
 
         const world = new Container();
         const fx = new Container();
@@ -608,7 +609,7 @@ export function StoryBackdrop({ scene, step }: Props) {
         cueRef.current = (id) => built.cue?.(id);
 
         let time = 0;
-        app.ticker.add((ticker) => {
+        lease!.tick((ticker) => {
           const dt = ticker.deltaMS;
           time += dt;
           const s = stepRef.current;
@@ -648,7 +649,7 @@ export function StoryBackdrop({ scene, step }: Props) {
     return () => {
       alive = false;
       cueRef.current = null;
-      if (ready) app.destroy(true, { children: true });
+      if (lease) releaseApp(lease);
     };
   }, [scene]);
 

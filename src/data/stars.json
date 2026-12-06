@@ -1,0 +1,325 @@
+[
+  {
+    "id": "core-first-light",
+    "branch": "core",
+    "kind": "minor",
+    "name": "First Light",
+    "description": "+1 Power.",
+    "cost": 15,
+    "effects": [
+      {
+        "stat": "power",
+        "op": "add",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "core-hardened",
+    "branch": "core",
+    "kind": "minor",
+    "name": "Hardened",
+    "description": "+15 Max HP.",
+    "cost": 25,
+    "requires": "core-first-light",
+    "effects": [
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "id": "core-old-scars",
+    "branch": "core",
+    "kind": "minor",
+    "name": "Old Scars",
+    "description": "+1 Armor.",
+    "cost": 40,
+    "requires": "core-hardened",
+    "effects": [
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "core-keen-eye",
+    "branch": "core",
+    "kind": "minor",
+    "name": "Keen Eye",
+    "description": "+1 Power, +3% crit chance.",
+    "cost": 60,
+    "requires": "core-old-scars",
+    "effects": [
+      {
+        "stat": "power",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": 0.03
+      }
+    ]
+  },
+  {
+    "id": "rad-lumen",
+    "branch": "radiance",
+    "kind": "minor",
+    "name": "Lumen",
+    "description": "+10% Power.",
+    "cost": 30,
+    "requires": "core-first-light",
+    "effects": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.1
+      }
+    ]
+  },
+  {
+    "id": "rad-lingering",
+    "branch": "radiance",
+    "kind": "notable",
+    "name": "Lingering Light",
+    "description": "Judgment deals +1x Power.",
+    "cost": 55,
+    "requires": "rad-lumen",
+    "effects": [
+      {
+        "stat": "judgmentMultiplier",
+        "op": "add",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "rad-glare",
+    "branch": "radiance",
+    "kind": "minor",
+    "name": "Glare",
+    "description": "+5% crit chance.",
+    "cost": 80,
+    "requires": "rad-lingering",
+    "effects": [
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": 0.05
+      }
+    ]
+  },
+  {
+    "id": "rad-kindled",
+    "branch": "radiance",
+    "kind": "notable",
+    "name": "Kindled",
+    "description": "Crits leave one more mark.",
+    "cost": 120,
+    "requires": "rad-glare",
+    "effects": [
+      {
+        "stat": "critMarks",
+        "op": "add",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "rad-blinding",
+    "branch": "radiance",
+    "kind": "keystone",
+    "name": "Blinding Certainty",
+    "description": "You can no longer crit. Every hit leaves 2 marks.",
+    "cost": 180,
+    "requires": "rad-kindled",
+    "effects": [
+      {
+        "stat": "noCrit",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "marksPerHit",
+        "op": "add",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "bur-shackle",
+    "branch": "burden",
+    "kind": "minor",
+    "name": "Shackle",
+    "description": "+2 Armor.",
+    "cost": 30,
+    "requires": "core-first-light",
+    "effects": [
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "bur-endure",
+    "branch": "burden",
+    "kind": "notable",
+    "name": "Endure",
+    "description": "Each Burden blocks 1% more damage.",
+    "cost": 55,
+    "requires": "bur-shackle",
+    "effects": [
+      {
+        "stat": "burdenReduction",
+        "op": "add",
+        "value": 0.01
+      }
+    ]
+  },
+  {
+    "id": "bur-scarred",
+    "branch": "burden",
+    "kind": "minor",
+    "name": "Scarred",
+    "description": "+20 Max HP.",
+    "cost": 80,
+    "requires": "bur-endure",
+    "effects": [
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "id": "bur-release",
+    "branch": "burden",
+    "kind": "notable",
+    "name": "Release",
+    "description": "Unchain deals +40% damage.",
+    "cost": 120,
+    "requires": "bur-scarred",
+    "effects": [
+      {
+        "stat": "unchainMultiplier",
+        "op": "add",
+        "value": 0.3
+      }
+    ]
+  },
+  {
+    "id": "bur-penitent",
+    "branch": "burden",
+    "kind": "keystone",
+    "name": "Penitent",
+    "description": "You cannot heal during a stage. Burden cap +10.",
+    "cost": 180,
+    "requires": "bur-release",
+    "effects": [
+      {
+        "stat": "penitent",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "burdenCap",
+        "op": "add",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "id": "pra-candle",
+    "branch": "prayer",
+    "kind": "minor",
+    "name": "Candle",
+    "description": "+15 Max HP.",
+    "cost": 30,
+    "requires": "core-first-light",
+    "effects": [
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "id": "pra-litany",
+    "branch": "prayer",
+    "kind": "notable",
+    "name": "Litany",
+    "description": "Prayers heal 1% more Max HP.",
+    "cost": 55,
+    "requires": "pra-candle",
+    "effects": [
+      {
+        "stat": "prayerHeal",
+        "op": "add",
+        "value": 0.01
+      }
+    ]
+  },
+  {
+    "id": "pra-veil",
+    "branch": "prayer",
+    "kind": "minor",
+    "name": "Veil",
+    "description": "Start each stage with 6 Ward.",
+    "cost": 80,
+    "requires": "pra-litany",
+    "effects": [
+      {
+        "stat": "ward",
+        "op": "add",
+        "value": 6
+      }
+    ]
+  },
+  {
+    "id": "pra-wrath",
+    "branch": "prayer",
+    "kind": "notable",
+    "name": "Old Wrath",
+    "description": "Prayers smite for 0.5x Power more.",
+    "cost": 120,
+    "requires": "pra-veil",
+    "effects": [
+      {
+        "stat": "prayerSmite",
+        "op": "add",
+        "value": 0.5
+      }
+    ]
+  },
+  {
+    "id": "pra-vigil",
+    "branch": "prayer",
+    "kind": "keystone",
+    "name": "Vigil",
+    "description": "Prayers fire every 2 rounds but at about half strength.",
+    "cost": 180,
+    "requires": "pra-wrath",
+    "effects": [
+      {
+        "stat": "prayerInterval",
+        "op": "add",
+        "value": -2
+      },
+      {
+        "stat": "prayerPotency",
+        "op": "mult",
+        "value": 0.55
+      }
+    ]
+  }
+]

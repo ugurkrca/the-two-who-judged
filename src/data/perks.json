@@ -3,153 +3,435 @@
     "id": "lantern-of-the-envoy",
     "name": "Lantern of the Envoy",
     "source": "vael",
-    "tags": ["light"],
-    "effects": [{ "stat": "damageVsSilence", "op": "add", "value": 0.25 }],
+    "effects": [
+      {
+        "stat": "judgmentMultiplier",
+        "op": "add",
+        "value": 1.5
+      }
+    ],
     "corruption": 2,
-    "description": "+25% damage against creatures of the Silence.",
+    "description": "Judgment deals +50% damage.",
     "flavor": "Let them see you shine.",
     "warning": "Light that is given can be taken back."
-  },
-  {
-    "id": "envoys-grace",
-    "name": "Envoy's Grace",
-    "source": "vael",
-    "tags": ["light"],
-    "effects": [{ "stat": "maxHp", "op": "mult", "value": 1.2 }],
-    "corruption": 1,
-    "description": "+20% max HP.",
-    "flavor": "You were not meant to break so easily.",
-    "warning": "A gift binds the one who accepts it."
-  },
-  {
-    "id": "radiant-edge",
-    "name": "Radiant Edge",
-    "source": "vael",
-    "tags": ["light"],
-    "effects": [{ "stat": "damage", "op": "add", "value": 4 }],
-    "corruption": 2,
-    "description": "+4 damage.",
-    "flavor": "Sharper than any blade a mortal ever forged.",
-    "warning": "We are only a trial."
-  },
-  {
-    "id": "judgment-of-light",
-    "name": "Judgment of Light",
-    "source": "vael",
-    "tags": ["light", "judgment"],
-    "effects": [{ "stat": "executeThreshold", "op": "add", "value": 0.1 }],
-    "corruption": 3,
-    "description": "Enemies below 10% HP are judged and die instantly.",
-    "flavor": "Why let them suffer longer?",
-    "warning": "Who gave you the right to decide?"
   },
   {
     "id": "golden-certainty",
     "name": "Golden Certainty",
     "source": "vael",
-    "tags": ["light"],
     "effects": [
-      { "stat": "critChance", "op": "add", "value": 0.1 },
-      { "stat": "critMultiplier", "op": "add", "value": 0.25 }
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": 0.1
+      },
+      {
+        "stat": "critMarks",
+        "op": "add",
+        "value": 1
+      }
     ],
     "corruption": 2,
-    "description": "+10% critical chance, +25% critical damage.",
+    "description": "+10% crit chance. Crits leave 3 marks instead of 2.",
     "flavor": "Doubt is for those he did not choose.",
     "warning": "Do not follow us."
+  },
+  {
+    "id": "spreading-light",
+    "name": "Spreading Light",
+    "source": "vael",
+    "effects": [
+      {
+        "stat": "spreadingLight",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "corruption": 2,
+    "description": "When a marked enemy dies, its marks pass to the next one.",
+    "flavor": "Light does not stay where it is put.",
+    "warning": "Neither does darkness."
+  },
+  {
+    "id": "radiant-edge",
+    "name": "Radiant Edge",
+    "source": "vael",
+    "effects": [
+      {
+        "stat": "power",
+        "op": "add",
+        "value": 3
+      }
+    ],
+    "corruption": 1,
+    "description": "+3 Power.",
+    "flavor": "Sharper than any blade a mortal ever forged.",
+    "warning": "We are only a trial."
+  },
+  {
+    "id": "envoys-grace",
+    "name": "Envoy's Grace",
+    "source": "vael",
+    "effects": [
+      {
+        "stat": "maxHp",
+        "op": "mult",
+        "value": 1.2
+      }
+    ],
+    "corruption": 1,
+    "description": "+20% Max HP.",
+    "flavor": "You were not meant to break so easily.",
+    "warning": "A gift binds the one who accepts it."
+  },
+  {
+    "id": "judgment-of-light",
+    "name": "Judgment of Light",
+    "source": "vael",
+    "effects": [
+      {
+        "stat": "radianceThreshold",
+        "op": "add",
+        "value": -1
+      }
+    ],
+    "corruption": 3,
+    "description": "Judgment needs one mark fewer.",
+    "flavor": "Why let them suffer longer?",
+    "warning": "Who gave you the right to decide?"
+  },
+  {
+    "id": "searing-gaze",
+    "name": "Searing Gaze",
+    "source": "vael",
+    "effects": [
+      {
+        "stat": "marksWhenHit",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "corruption": 2,
+    "description": "Enemies that strike you are marked.",
+    "flavor": "Let them burn for touching you.",
+    "warning": "Anger is a kind of light, too."
+  },
+  {
+    "id": "halo-of-certainty",
+    "name": "Halo of Certainty",
+    "source": "vael",
+    "effects": [
+      {
+        "stat": "ward",
+        "op": "add",
+        "value": 20
+      }
+    ],
+    "corruption": 1,
+    "description": "Start each stage with 20 Ward.",
+    "flavor": "Nothing will touch you. I promise.",
+    "warning": "Promises are a trial too."
+  },
+  {
+    "id": "the-weight-he-carries",
+    "name": "The Weight He Carries",
+    "source": "haros",
+    "effects": [
+      {
+        "stat": "burdenCap",
+        "op": "add",
+        "value": 5
+      },
+      {
+        "stat": "burdenReduction",
+        "op": "add",
+        "value": 0.01
+      }
+    ],
+    "corruption": -3,
+    "description": "Burden cap +5. Each Burden blocks 4% of damage.",
+    "flavor": "Be careful."
+  },
+  {
+    "id": "a-confession",
+    "name": "A Confession",
+    "source": "haros",
+    "effects": [
+      {
+        "stat": "unchainHealPerBurden",
+        "op": "add",
+        "value": 0.02
+      }
+    ],
+    "corruption": -3,
+    "description": "Unchain heals 2% Max HP per Burden released.",
+    "flavor": "We judged them, and then we became worse than them."
+  },
+  {
+    "id": "chain-remembered",
+    "name": "Chain Remembered",
+    "source": "haros",
+    "effects": [
+      {
+        "stat": "burdenKeep",
+        "op": "add",
+        "value": 3
+      }
+    ],
+    "corruption": -2,
+    "description": "Keep 3 more Burden after Unchain.",
+    "flavor": "Every link was earned."
+  },
+  {
+    "id": "heavy-links",
+    "name": "Heavy Links",
+    "source": "haros",
+    "effects": [
+      {
+        "stat": "unchainMultiplier",
+        "op": "add",
+        "value": 0.4
+      }
+    ],
+    "corruption": -2,
+    "description": "Unchain deals +50% damage.",
+    "flavor": "It falls as hard as it was carried."
+  },
+  {
+    "id": "bowed-not-broken",
+    "name": "Bowed, Not Broken",
+    "source": "haros",
+    "effects": [
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "corruption": -2,
+    "description": "+2 Armor.",
+    "flavor": "Kneel if you must. Do not fall."
+  },
+  {
+    "id": "penance",
+    "name": "Penance",
+    "source": "haros",
+    "effects": [
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": 30
+      }
+    ],
+    "corruption": -2,
+    "description": "+30 Max HP.",
+    "flavor": "Pain is a debt. Pay it slowly."
+  },
+  {
+    "id": "iron-patience",
+    "name": "Iron Patience",
+    "source": "haros",
+    "effects": [
+      {
+        "stat": "burdenPerHit",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "corruption": -2,
+    "description": "Gain 2 Burden per hit taken.",
+    "flavor": "Chains teach things light never will."
   },
   {
     "id": "ashen-hymn",
     "name": "Ashen Hymn",
     "source": "gods",
-    "tags": ["prayer"],
-    "effects": [{ "stat": "healOnKill", "op": "add", "value": 0.04 }],
+    "effects": [
+      {
+        "stat": "prayerHeal",
+        "op": "add",
+        "value": 0.03
+      }
+    ],
     "corruption": 0,
-    "description": "Heal 4% of max HP whenever an enemy dies.",
+    "description": "Prayers heal 3% more Max HP.",
     "flavor": "An old prayer, half-remembered."
   },
   {
     "id": "bronze-ward",
     "name": "Bronze Ward",
     "source": "gods",
-    "tags": ["prayer"],
-    "effects": [{ "stat": "damageReduction", "op": "add", "value": 0.1 }],
+    "effects": [
+      {
+        "stat": "prayerWard",
+        "op": "add",
+        "value": 8
+      }
+    ],
     "corruption": 0,
-    "description": "Take 10% less damage.",
+    "description": "Prayers grant 8 Ward.",
     "flavor": "The temple's last shield, dented and still standing."
   },
   {
     "id": "oracles-patience",
     "name": "Oracle's Patience",
     "source": "gods",
-    "tags": ["prayer"],
     "effects": [
-      { "stat": "critChance", "op": "add", "value": 0.05 },
-      { "stat": "damage", "op": "add", "value": 1 }
+      {
+        "stat": "prayerInterval",
+        "op": "add",
+        "value": -1
+      }
     ],
     "corruption": 0,
-    "description": "+5% critical chance, +1 damage.",
+    "description": "Prayers fire every 3 rounds instead of 4.",
     "flavor": "The oracle saw this coming. She said nothing."
   },
   {
-    "id": "salt-and-ember",
-    "name": "Salt and Ember",
+    "id": "thunder-of-the-old-sky",
+    "name": "Thunder of the Old Sky",
     "source": "gods",
-    "tags": ["prayer"],
-    "effects": [{ "stat": "maxHp", "op": "add", "value": 25 }],
+    "effects": [
+      {
+        "stat": "prayerSmite",
+        "op": "add",
+        "value": 1
+      }
+    ],
     "corruption": 0,
-    "description": "+25 max HP.",
-    "flavor": "What the desert does not kill, it preserves."
+    "description": "Prayers smite the front enemy for 1x Power.",
+    "flavor": "Once, the sky answered with fire."
   },
   {
     "id": "still-waters",
     "name": "Still Waters",
     "source": "gods",
-    "tags": ["prayer"],
     "effects": [
-      { "stat": "damageReduction", "op": "add", "value": 0.05 },
-      { "stat": "healOnKill", "op": "add", "value": 0.02 }
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "prayerHeal",
+        "op": "add",
+        "value": 0.02
+      }
     ],
     "corruption": 0,
-    "description": "Take 5% less damage. Heal 2% of max HP on kill.",
+    "description": "+1 Armor. Prayers heal 2% more.",
     "flavor": "Nan used to say the gods hide in quiet places."
   },
   {
-    "id": "the-weight-he-carries",
-    "name": "The Weight He Carries",
-    "source": "haros",
-    "tags": ["chain"],
+    "id": "salt-and-ember",
+    "name": "Salt and Ember",
+    "source": "gods",
     "effects": [
-      { "stat": "damageReduction", "op": "add", "value": 0.2 },
-      { "stat": "damage", "op": "mult", "value": 0.9 }
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": 20
+      }
     ],
-    "corruption": -3,
-    "description": "Take 20% less damage, but deal 10% less.",
-    "flavor": "Be careful."
+    "corruption": 0,
+    "description": "+20 Max HP.",
+    "flavor": "What the desert does not kill, it preserves."
   },
   {
-    "id": "chain-remembered",
-    "name": "Chain Remembered",
-    "source": "haros",
-    "tags": ["chain"],
+    "id": "votive-flame",
+    "name": "Votive Flame",
+    "source": "gods",
     "effects": [
-      { "stat": "maxHp", "op": "mult", "value": 1.3 },
-      { "stat": "critChance", "op": "add", "value": -0.03 }
+      {
+        "stat": "power",
+        "op": "add",
+        "value": 2
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": 0.05
+      }
     ],
-    "corruption": -2,
-    "description": "+30% max HP, -3% critical chance.",
-    "flavor": "Every link was earned."
+    "corruption": 0,
+    "description": "+2 Power, +5% crit chance.",
+    "flavor": "Someone left an offering here. It is still warm."
   },
   {
-    "id": "a-confession",
-    "name": "A Confession",
-    "source": "haros",
-    "tags": ["chain"],
+    "id": "kneeling-stone",
+    "name": "Kneeling Stone",
+    "source": "gods",
     "effects": [
-      { "stat": "healOnKill", "op": "add", "value": 0.08 },
-      { "stat": "damage", "op": "mult", "value": 0.9 }
+      {
+        "stat": "ward",
+        "op": "add",
+        "value": 8
+      },
+      {
+        "stat": "prayerWard",
+        "op": "add",
+        "value": 4
+      }
     ],
-    "corruption": -3,
-    "description": "Heal 8% of max HP on kill, but deal 10% less damage.",
-    "flavor": "We judged them, and then we became worse than them."
+    "corruption": 0,
+    "description": "Start each stage with 8 Ward. Prayers grant 4 Ward.",
+    "flavor": "Worn smooth by a thousand knees."
+  },
+  {
+    "id": "burning-chains",
+    "name": "Burning Chains",
+    "source": "duo",
+    "requires": [
+      "vael",
+      "haros"
+    ],
+    "effects": [
+      {
+        "stat": "burningChains",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "corruption": 0,
+    "description": "Each Burden you gain marks the enemy that struck you.",
+    "flavor": "Light and chain, bound together. Neither brother would approve."
+  },
+  {
+    "id": "sanctified-judgment",
+    "name": "Sanctified Judgment",
+    "source": "duo",
+    "requires": [
+      "vael",
+      "gods"
+    ],
+    "effects": [
+      {
+        "stat": "sanctifiedJudgment",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "corruption": 1,
+    "description": "Every Judgment also fires a prayer.",
+    "flavor": "The old gods and the new light, speaking at once."
+  },
+  {
+    "id": "martyrs-hymn",
+    "name": "Martyr's Hymn",
+    "source": "duo",
+    "requires": [
+      "haros",
+      "gods"
+    ],
+    "effects": [
+      {
+        "stat": "martyrsHymn",
+        "op": "add",
+        "value": 1
+      }
+    ],
+    "corruption": -1,
+    "description": "Prayers grant 2 Burden. Healing +2% per Burden.",
+    "flavor": "Sing while you carry it."
   }
 ]

@@ -1,21 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { ZONES, getEnemy, getPerk, getZone } from '../sim/content';
 import {
+  PATH_BONUS_TEXT,
+  buildHero,
   choosePerk,
   fightNextStage,
   finishExpedition,
-  heroStats,
   isZoneUnlocked,
   startExpedition,
 } from '../sim/expedition';
 import { idleRatePerHour, type OfflineGains } from '../sim/idle';
-import { META_UPGRADES, buyUpgrade, upgradeCost } from '../sim/meta';
 import { newGame } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
 import type { CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
+import { ConstellationPanel } from './ConstellationPanel';
 import { HubScene } from './HubScene';
 import { SceneView } from './SceneView';
 import { clearSave, loadGame, saveGame } from './storage';
@@ -71,13 +72,14 @@ const any = (list: string[]): string | undefined => (list.length ? pick(...list)
 
 const AUTO_FIGHT_MS = 700;
 const BEAT_MS = 330;
-const MAX_BEATS = 12;
+const MAX_BEATS = 14;
 const SUBTITLE_MIN_MS = 2500;
 
 const SOURCE_LABEL: Record<Perk['source'], string> = {
-  vael: 'Gift of the Envoy',
-  gods: 'Forgotten gods',
-  haros: 'From the Well',
+  vael: 'Radiance · the Envoy',
+  gods: 'Prayer · forgotten gods',
+  haros: 'Burden · the Well',
+  duo: 'Entwined gift',
 };
 
 type Say = (lineId: string | undefined, delayMs?: number, priority?: boolean) => void;
@@ -86,7 +88,11 @@ type Say = (lineId: string | undefined, delayMs?: number, priority?: boolean) =>
 function thinEvents(events: CombatEvent[]): CombatEvent[] {
   if (events.length <= MAX_BEATS) return events;
   const important = (e: CombatEvent) =>
-    e.type === 'enemyDeath' || e.type === 'heroDeath' || (e.type === 'heroStrike' && e.crit);
+    e.type === 'enemyDeath' ||
+    e.type === 'heroDeath' ||
+    e.type === 'judgment' ||
+    e.type === 'unchain' ||
+    (e.type === 'heroStrike' && e.crit);
   const others = events.filter((e) => !important(e));
   const budget = Math.max(1, MAX_BEATS - (events.length - others.length));
   const stride = others.length / budget;
@@ -124,12 +130,19 @@ function playStage(
   let lowHpVoiced = false;
   let cultCried = false;
   for (const e of thinEvents(after.lastEvents)) {
+    if (e.type === 'prayer') {
+      // The old gods answer: a bell, light on Aren, and the smite if any.
+      show(t, (s) => s.prayer(e.heal, e.ward, e.smite));
+      sfx('perk-gods', 0.35, t);
+      t += BEAT_MS;
+      continue;
+    }
     const enemy = getEnemy(e.enemyId);
     const cult = enemy.tags.includes('cult');
     const boss = enemy.tags.includes('boss');
     switch (e.type) {
       case 'heroStrike':
-        show(t, (s) => s.heroStrike(e.crit, e.damage));
+        show(t, (s) => s.heroStrike(e.crit, e.damage, e.marks));
         if (Math.random() < 0.3) sfx(any(SOUNDS.effort)!, 0.4, t);
         if (e.crit) {
           sfx('hit-crit', 0.65, t + 60);
@@ -146,10 +159,27 @@ function playStage(
           if (Math.random() < 0.5) say(any(linesWithPrefix('enemy.cult.cry.')), t);
         }
         break;
+      case 'judgment':
+        // Vael's light: a beam from above, the golden chord.
+        show(t, (s) => s.judgment(e.damage));
+        sfx('judgment-execute', 0.55, t);
+        if (Math.random() < 0.3) say('react.judge.02', t + 300);
+        t += 250;
+        break;
+      case 'unchain':
+        // Haros's chains: the burden breaks loose onto the enemy.
+        show(t, (s) => s.unchain(e.damage));
+        sfx('perk-haros', 0.5, t);
+        sfx('hit-crit', 0.6, t + 120);
+        t += 300;
+        break;
+      case 'zealotHeal':
+        show(t, (s) => s.zealotHeal(e.amount));
+        break;
       case 'enemyStrike':
-        show(t - 100, (s) => s.enemyStrike(e.damage));
+        show(t - 100, (s) => s.enemyStrike(e.damage, e.absorbed, e.burden));
         sfx(any(SOUNDS.enemyHitsHero)!, 0.5, t);
-        if (Math.random() < 0.45) sfx(any(SOUNDS.heroHurt)!, 0.55, t + 90);
+        if (e.damage > 0 && Math.random() < 0.45) sfx(any(SOUNDS.heroHurt)!, 0.55, t + 90);
         if (!lowHpVoiced && e.heroHpRatio < 0.25) {
           lowHpVoiced = true;
           sfx(any(SOUNDS.heroLowHp)!, 0.5, t + 350);
@@ -159,16 +189,10 @@ function playStage(
         }
         break;
       case 'enemyDeath':
-        show(t + 120, (s) => s.enemyDeath(e.judged));
-        if (e.judged) {
-          sfx('judgment-execute', 0.55, t);
-          if (Math.random() < 0.4) say('react.judge.02', t + 300);
-        }
+        show(t + 120, (s) => s.enemyDeath());
         sfx(boss ? 'boss-death' : any(cult ? SOUNDS.cultDeath : SOUNDS.silenceDeath)!, 0.6, t + 120);
-        if (cult) {
-          const deathLine = enemy.id === 'whisper-cultist' ? 'enemy.cult.death.01' : any(linesWithPrefix('enemy.cult.death.'));
-          if (Math.random() < 0.6) say(deathLine, t + 200, true);
-        }
+        // Story enemies always speak their last words, matching the log.
+        if (enemy.deathVoice) say(enemy.deathVoice, t + 200, true);
         t += boss ? 1500 : 250;
         break;
       case 'heroDeath':
@@ -391,7 +415,7 @@ export function App() {
     const source = getPerk(id).source;
     sfx(`perk-${source}`, 0.6);
     if (Math.random() < 0.5) say(any(linesWithPrefix(`aren.accept.${source}.`)), 700, true);
-    setExpedition(choosePerk(expedition, id));
+    setExpedition(choosePerk(state, expedition, id));
   };
 
   const returnHome = () => {
@@ -460,7 +484,7 @@ export function App() {
       <header className="header">
         <div>
           <h1>The Two Who Judged</h1>
-          <p className="subtitle">Prototype v0.2</p>
+          <p className="subtitle">Prototype v0.3</p>
         </div>
         <div className="resources">
           <span className="essence">{Math.floor(state.essence)} Essence</span>
@@ -532,29 +556,10 @@ export function App() {
           </section>
 
           <section className="panel">
-            <h2>Meta progression</h2>
-            {META_UPGRADES.map((u) => {
-              const level = state.metaLevels[u.id] ?? 0;
-              const cost = upgradeCost(u, level);
-              return (
-                <div key={u.id} className="upgrade">
-                  <div>
-                    <strong>{u.name}</strong> <span className="muted">Lv {level}</span>
-                    <div className="muted">{u.description}</div>
-                  </div>
-                  <button
-                    disabled={state.essence < cost}
-                    onClick={() => {
-                      sfx('upgrade-buy', 0.5);
-                      setState((s) => buyUpgrade(s, u.id) ?? s);
-                    }}
-                  >
-                    {cost}
-                  </button>
-                </div>
-              );
-            })}
-            <StatsBlock state={state} perkIds={[]} />
+            <h2>
+              The Constellation <span className="muted">· {Math.floor(state.essence)} Essence</span>
+            </h2>
+            <ConstellationPanel state={state} onChange={setState} onLight={() => sfx('upgrade-buy', 0.5)} />
           </section>
         </div>
         </>
@@ -626,7 +631,7 @@ interface ExpeditionViewProps {
 
 function ExpeditionView({ stageRef, state, exp, reveal, auto, onAuto, onFight, onChoose, onReturn }: ExpeditionViewProps) {
   const zone = getZone(exp.zoneId);
-  const stats = heroStats(state, exp.perkIds);
+  const stats = buildHero(state, exp.perkIds).stats;
   const busy = reveal !== null;
   const log = busy ? exp.log.slice(0, reveal.shown) : exp.log;
   const logRef = useRef<HTMLDivElement>(null);
@@ -730,6 +735,15 @@ function Sigil({ source }: { source: Perk['source'] }) {
       </svg>
     );
   }
+  if (source === 'duo') {
+    return (
+      <svg viewBox="0 0 40 40" className="sigil">
+        <circle cx="15" cy="20" r="8" />
+        <rect x="19" y="14" width="16" height="12" rx="6" />
+        <circle cx="15" cy="20" r="2.5" className="sigil-core" />
+      </svg>
+    );
+  }
   if (source === 'haros') {
     return (
       <svg viewBox="0 0 40 40" className="sigil">
@@ -792,21 +806,33 @@ function HpBar({ hp, max }: { hp: number; max: number }) {
   );
 }
 
+const PATH_NAME: Record<'vael' | 'haros' | 'gods', string> = { vael: 'Radiance', haros: 'Burden', gods: 'Prayer' };
+
 function StatsBlock({ state, perkIds }: { state: GameState; perkIds: string[] }) {
-  const s = heroStats(state, perkIds);
+  const { stats: s, counts, paths } = buildHero(state, perkIds);
   const pct = (v: number) => `${Math.round(v * 100)}%`;
   return (
     <div className="stats">
       <h3>Aren</h3>
       <div>Max HP {s.maxHp}</div>
-      <div>Damage {s.damage.toFixed(1)}</div>
+      <div>Power {s.power.toFixed(1)}</div>
       <div>
         Crit {pct(s.critChance)} × {s.critMultiplier.toFixed(2)}
       </div>
-      <div>Damage reduction {pct(s.damageReduction)}</div>
-      {s.healOnKill > 0 && <div>Heal on kill {pct(s.healOnKill)}</div>}
-      {s.damageVsSilence > 0 && <div>Vs. Silence +{pct(s.damageVsSilence)}</div>}
-      {s.executeThreshold > 0 && <div>Judges below {pct(s.executeThreshold)} HP</div>}
+      <div>
+        Armor {s.armor}
+        {s.ward > 0 ? ` · Ward ${s.ward}` : ''}
+      </div>
+      {paths.radiance && <div className="stat-path rad">Judgment at {s.radianceThreshold} marks · {s.judgmentMultiplier.toFixed(1)}× Power</div>}
+      {paths.burden && <div className="stat-path bur">Burden cap {s.burdenCap} · {pct(s.burdenReduction)} each</div>}
+      {paths.prayer && <div className="stat-path pra">Prayer every {s.prayerInterval} rounds · heals {pct(s.prayerHeal * s.prayerPotency)}</div>}
+      {(['vael', 'haros', 'gods'] as const)
+        .filter((p) => counts[p] >= 2)
+        .map((p) => (
+          <div key={p} className={`stat-bonus ${p}`}>
+            {PATH_NAME[p]} {counts[p] >= 3 ? 'III' : 'II'}: {PATH_BONUS_TEXT[p][counts[p] >= 3 ? 1 : 0]}
+          </div>
+        ))}
     </div>
   );
 }

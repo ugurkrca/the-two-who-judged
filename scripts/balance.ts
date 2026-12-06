@@ -1,0 +1,86 @@
+// Balance report: simulates many expeditions per zone and build archetype.
+// Run: npx vite-node scripts/balance.ts [runs]
+//
+// Each zone is played with the Constellation a player could plausibly have
+// lit by then (see PROGRESS), and gifts are picked by a simple policy.
+
+import { getPerk } from '../src/sim/content';
+import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expedition';
+import { Rng } from '../src/sim/rng';
+import { newGame } from '../src/sim/state';
+import type { Expedition, GameState, PathSource } from '../src/sim/types';
+
+type Policy = 'radiance' | 'prayer' | 'burden' | 'mixed' | 'random';
+
+const FAVORITE: Record<Exclude<Policy, 'mixed' | 'random'>, PathSource> = {
+  radiance: 'vael',
+  prayer: 'gods',
+  burden: 'haros',
+};
+
+const CORE = ['core-first-light', 'core-hardened', 'core-old-scars', 'core-keen-eye'];
+const BRANCH: Record<PathSource, string[]> = {
+  vael: ['rad-lumen', 'rad-lingering', 'rad-glare', 'rad-kindled'],
+  gods: ['pra-candle', 'pra-litany', 'pra-veil', 'pra-wrath'],
+  haros: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release'],
+};
+
+/** Stars lit when a player reaches each zone: [core stars, branch stars]. */
+const PROGRESS: Record<string, [number, number]> = {
+  'myrrhane-outskirts': [0, 0],
+  'road-east': [2, 2],
+  'ur-sakkar': [4, 4],
+};
+
+function stateFor(zoneId: string, policy: Policy): GameState {
+  const [core, branch] = PROGRESS[zoneId];
+  const path: PathSource = policy === 'radiance' ? 'vael' : policy === 'burden' ? 'haros' : 'gods';
+  const stars = [...CORE.slice(0, core), ...BRANCH[path].slice(0, branch)];
+  return {
+    ...newGame(0),
+    stars,
+    clearedZones: ['myrrhane-outskirts', 'road-east'],
+    seenScenes: ['a2-haros'],
+  };
+}
+
+function choose(exp: Expedition, policy: Policy, rng: Rng): string {
+  const offer = exp.offer;
+  if (policy === 'random') return offer[rng.int(offer.length)];
+  if (policy === 'mixed') {
+    const duo = offer.find((id) => getPerk(id).source === 'duo');
+    if (duo) return duo;
+    // prefer the path we own least of, to stay mixed
+    const owned = (s: string) => exp.perkIds.filter((id) => getPerk(id).source === s).length;
+    return [...offer].sort((a, b) => owned(getPerk(a).source) - owned(getPerk(b).source))[0];
+  }
+  const fav = FAVORITE[policy];
+  return offer.find((id) => getPerk(id).source === fav) ?? offer.find((id) => getPerk(id).source === 'duo') ?? offer[0];
+}
+
+function run(zoneId: string, policy: Policy, runs: number) {
+  let wins = 0;
+  let stages = 0;
+  for (let seed = 1; seed <= runs; seed++) {
+    const state = stateFor(zoneId, policy);
+    const pickRng = new Rng(seed * 7919);
+    let e = startExpedition(state, zoneId, seed);
+    while (e.status === 'ready' || e.status === 'choosing') {
+      e = e.status === 'ready' ? fightNextStage(state, e) : choosePerk(state, e, choose(e, policy, pickRng));
+    }
+    if (e.status === 'won') wins++;
+    stages += e.stageIndex;
+  }
+  return { win: (100 * wins) / runs, stages: stages / runs };
+}
+
+const runs = Number(process.argv[2] ?? 1000);
+const policies: Policy[] = ['radiance', 'prayer', 'burden', 'mixed', 'random'];
+console.log(`zone                 ${policies.map((p) => p.padStart(9)).join('')}   (win %, ${runs} runs)`);
+for (const zone of Object.keys(PROGRESS)) {
+  const cells = policies.map((p) => {
+    if (p === 'burden' && zone !== 'ur-sakkar') return '        -';
+    return run(zone, p, runs).win.toFixed(0).padStart(9);
+  });
+  console.log(`${zone.padEnd(20)} ${cells.join('')}`);
+}

@@ -2,8 +2,9 @@
 // Characters react to who is speaking; clicking Nan makes her talk.
 
 import { useEffect, useRef } from 'react';
-import { Application, BlurFilter, Container, Graphics } from 'pixi.js';
+import { BlurFilter, Container, Graphics, type Application } from 'pixi.js';
 import { INK, drawHero, drawNan, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
+import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
 const W = 720;
 const H = 240;
@@ -29,27 +30,16 @@ export function HubScene({ starLevel, speaker, frail, onNanClick }: Props) {
   live.current = { starLevel, speaker, frail, onNanClick };
 
   useEffect(() => {
-    const app = new Application();
     let alive = true;
-    let ready = false;
-    void app
-      .init({
-        width: W,
-        height: H,
-        background: 0x0b0e16,
-        antialias: true,
-        resolution: Math.min(2, window.devicePixelRatio || 1),
-        autoDensity: true,
-      })
-      .then(() => {
+    let lease: Lease | null = null;
+    void acquireApp(W, H, 0x0b0e16).then((l) => {
         if (!alive) {
-          app.destroy(true, { children: true });
+          releaseApp(l);
           return;
         }
-        ready = true;
+        lease = l;
+        const app = l.app;
         host.current?.appendChild(app.canvas);
-        app.canvas.style.width = '100%';
-        app.canvas.style.height = 'auto';
         build(app);
       });
 
@@ -186,7 +176,7 @@ export function HubScene({ starLevel, speaker, frail, onNanClick }: Props) {
       let time = 0;
       let vaelLevel = 0;
       let nanLevel = 0;
-      app.ticker.add((ticker) => {
+      lease!.tick((ticker) => {
         const dt = ticker.deltaMS;
         time += dt;
         const { starLevel, speaker, frail } = live.current;
@@ -249,7 +239,7 @@ export function HubScene({ starLevel, speaker, frail, onNanClick }: Props) {
 
     return () => {
       alive = false;
-      if (ready) app.destroy(true, { children: true });
+      if (lease) releaseApp(lease);
     };
   }, []);
 

@@ -1,13 +1,14 @@
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export function newGame(now: number): GameState {
   return {
     version: SAVE_VERSION,
     essence: 0,
     corruption: 0,
-    metaLevels: {},
+    stars: [],
+    activeKeystone: null,
     clearedZones: [],
     lastSeen: now,
     seenScenes: [],
@@ -18,12 +19,31 @@ export function serialize(state: GameState): string {
   return JSON.stringify(state);
 }
 
+/** Costs of the v2 flat upgrades, used to refund them when moving to the Constellation. */
+const OLD_UPGRADES: Record<string, { base: number; growth: number }> = {
+  vigor: { base: 20, growth: 1.5 },
+  edge: { base: 25, growth: 1.5 },
+  insight: { base: 40, growth: 1.6 },
+};
+
+export function refundOldUpgrades(levels: Record<string, number>): number {
+  let total = 0;
+  for (const [id, level] of Object.entries(levels)) {
+    const u = OLD_UPGRADES[id];
+    if (!u) continue;
+    for (let l = 0; l < level; l++) total += Math.round(u.base * u.growth ** l);
+  }
+  return total;
+}
+
 /** Older save formats are upgraded step by step to the current one. */
 function migrate(data: Record<string, unknown>): Record<string, unknown> {
-  if (data.version === 1) {
-    // v2 added story scenes. A v1 player has already seen the beginning in spirit,
-    // but replaying the prologue is harmless, so start with none seen.
-    data = { ...data, version: 2, seenScenes: [] };
+  if (data.version === 1) data = { ...data, version: 2, seenScenes: [] };
+  if (data.version === 2) {
+    // v3 replaced flat upgrades with the Constellation: refund what was spent.
+    const { metaLevels, ...rest } = data as { metaLevels?: Record<string, number>; essence?: number };
+    const refund = refundOldUpgrades(metaLevels ?? {});
+    data = { ...rest, version: 3, essence: (rest.essence ?? 0) + refund, stars: [], activeKeystone: null };
   }
   return data;
 }
@@ -38,8 +58,8 @@ export function deserialize(raw: string | null): GameState | null {
     if (data.version !== SAVE_VERSION) return null;
     if (typeof data.essence !== 'number' || typeof data.corruption !== 'number') return null;
     if (typeof data.lastSeen !== 'number' || !Array.isArray(data.clearedZones)) return null;
-    if (typeof data.metaLevels !== 'object' || data.metaLevels === null) return null;
-    if (!Array.isArray(data.seenScenes)) return null;
+    if (!Array.isArray(data.stars) || !Array.isArray(data.seenScenes)) return null;
+    if (data.activeKeystone !== null && typeof data.activeKeystone !== 'string') return null;
     return data as GameState;
   } catch {
     return null;

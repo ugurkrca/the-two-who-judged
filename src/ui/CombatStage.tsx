@@ -4,9 +4,10 @@
 // desktop "strip mode" will show later.
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { Application, BlurFilter, Container, Graphics, Text } from 'pixi.js';
+import { BlurFilter, Container, Graphics, Text, type Application } from 'pixi.js';
 import { getEnemy } from '../sim/content';
 import { drawEnemy, drawHero, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
+import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
 export const STAGE_W = 720;
 export const STAGE_H = 240;
@@ -17,10 +18,16 @@ export type StageMode = 'walk' | 'fight' | 'rest' | 'idle' | 'dead';
 
 export interface CombatStageApi {
   spawn(enemyIds: string[]): void;
-  heroStrike(crit: boolean, damage: number): void;
-  enemyStrike(damage: number): void;
-  enemyDeath(judged: boolean): void;
+  /** marks = Radiance marks on the target after the hit (0 when the path is off). */
+  heroStrike(crit: boolean, damage: number, marks: number): void;
+  /** burden = Aren's Burden after the hit (0 when the path is off). */
+  enemyStrike(damage: number, absorbed: number, burden: number): void;
+  enemyDeath(): void;
   heroDeath(): void;
+  judgment(damage: number): void;
+  unchain(damage: number): void;
+  prayer(heal: number, ward: number, smite: number): void;
+  zealotHeal(amount: number): void;
 }
 
 interface Theme {
@@ -150,36 +157,28 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
 
   useImperativeHandle(ref, () => ({
     spawn: (ids) => api.current?.spawn(ids),
-    heroStrike: (c, d) => api.current?.heroStrike(c, d),
-    enemyStrike: (d) => api.current?.enemyStrike(d),
-    enemyDeath: (j) => api.current?.enemyDeath(j),
+    heroStrike: (c, d, m) => api.current?.heroStrike(c, d, m),
+    enemyStrike: (d, a, b) => api.current?.enemyStrike(d, a, b),
+    enemyDeath: () => api.current?.enemyDeath(),
     heroDeath: () => api.current?.heroDeath(),
+    judgment: (d) => api.current?.judgment(d),
+    unchain: (d) => api.current?.unchain(d),
+    prayer: (h, w, sm) => api.current?.prayer(h, w, sm),
+    zealotHeal: (a) => api.current?.zealotHeal(a),
   }));
 
   useEffect(() => {
     const theme = THEMES[zoneId] ?? THEMES['myrrhane-outskirts'];
-    const app = new Application();
     let alive = true;
-    let ready = false;
-
-    void app
-      .init({
-        width: STAGE_W,
-        height: STAGE_H,
-        background: theme.skyTop,
-        antialias: true,
-        resolution: Math.min(2, window.devicePixelRatio || 1),
-        autoDensity: true,
-      })
-      .then(() => {
+    let lease: Lease | null = null;
+    void acquireApp(STAGE_W, STAGE_H, theme.skyTop).then((l) => {
         if (!alive) {
-          app.destroy(true, { children: true });
+          releaseApp(l);
           return;
         }
-        ready = true;
+        lease = l;
+        const app = l.app;
         host.current?.appendChild(app.canvas);
-        app.canvas.style.width = '100%';
-        app.canvas.style.height = 'auto';
         build(app, theme);
       });
 
@@ -235,7 +234,23 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         homeX: number;
         alive: boolean;
         boss: boolean;
+        /** Radiance marks shown as golden motes above the enemy. */
+        marks: Graphics;
       }
+
+      // Burden: chain links that orbit Aren, one per stack.
+      const chains = new Graphics();
+      actors.addChild(chains);
+      let burdenShown = 0;
+      // Prayer: a soft halo over Aren when the gods answer.
+      const halo = new Graphics().ellipse(0, 0, 34, 60).fill({ color: 0xffe2a0, alpha: 0.5 });
+      halo.filters = [new BlurFilter({ strength: 14 })];
+      halo.alpha = 0;
+      actors.addChildAt(halo, 0);
+      const drawMarks = (g: Graphics, n: number) => {
+        g.clear();
+        for (let i = 0; i < n; i++) g.circle((i - (n - 1) / 2) * 7, 0, 2.2).fill({ color: 0xffd77a, alpha: 0.95 });
+      };
       let enemies: EnemyActor[] = [];
 
       // effects
@@ -317,11 +332,16 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               c.alpha = Math.min(1, k * 2);
             });
             if (boss) shake = Math.max(shake, 5);
-            return { c, homeX, alive: true, boss };
+            const marks = new Graphics();
+            marks.position.set(0, boss ? -100 : -76);
+            c.addChild(marks);
+            return { c, homeX, alive: true, boss, marks };
           });
         },
-        heroStrike(crit, damage) {
+        heroStrike(crit, damage, marks) {
           if (heroDown) return;
+          const tm = target();
+          if (tm && marks > 0) setTimeout(() => drawMarks(tm.marks, Math.min(8, marks)), 90);
           const t = target();
           const fromX = HERO_X;
           tween(260, (k) => {
@@ -346,9 +366,11 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             }
           }, 90);
         },
-        enemyStrike(damage) {
+        enemyStrike(damage, absorbed, burden) {
           const t = target();
           if (!t) return;
+          burdenShown = burden;
+          if (absorbed > 0) setTimeout(() => burst(HERO_X + 14, GROUND_Y - 44, 10, 0xbfd4ff, 0.15, 0, 2), 100);
           const fromX = t.c.x;
           tween(240, (k) => {
             const p = k < 0.4 ? easeOut(k / 0.4) : 1 - easeInOut((k - 0.4) / 0.6);
@@ -356,7 +378,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           });
           setTimeout(() => {
             burst(HERO_X + 6, GROUND_Y - 40, 8, 0xb0302a, 0.18, 0.0008);
-            floatText(HERO_X, GROUND_Y - 84, `-${damage}`, 0xd0503f, 15);
+            if (damage > 0) floatText(HERO_X, GROUND_Y - 84, `-${damage}`, 0xd0503f, 15);
+            else floatText(HERO_X, GROUND_Y - 84, 'warded', 0xbfd4ff, 13);
             shake = Math.max(shake, 3);
             const hx = hero.root.x;
             tween(200, (k) => {
@@ -364,19 +387,12 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             });
           }, 100);
         },
-        enemyDeath(judged) {
+        enemyDeath() {
           const t = target();
           if (!t) return;
           t.alive = false;
           const c = t.c;
-          if (judged) {
-            const beam = new Graphics().rect(-10, -STAGE_H, 20, STAGE_H).fill({ color: 0xffe6a0, alpha: 0.8 });
-            beam.filters = [new BlurFilter({ strength: 6 })];
-            beam.position.set(t.homeX, GROUND_Y);
-            fx.addChild(beam);
-            tween(600, (k) => (beam.alpha = 1 - k), () => beam.destroy());
-            flash.alpha = 0.3;
-          }
+          t.marks.clear();
           burst(c.x, GROUND_Y - 24 * c.scale.y, t.boss ? 50 : 18, 0x3a3530, 0.12, -0.0002, 3);
           tween(
             t.boss ? 1400 : 700,
@@ -389,6 +405,64 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           );
           if (t.boss) shake = Math.max(shake, 9);
         },
+        judgment(damage) {
+          const t = target();
+          const x = t ? t.homeX : STAGE_W * 0.66;
+          const beam = new Graphics().rect(-12, -STAGE_H, 24, STAGE_H).fill({ color: 0xffe6a0, alpha: 0.85 });
+          beam.filters = [new BlurFilter({ strength: 6 })];
+          beam.position.set(x, GROUND_Y);
+          fx.addChild(beam);
+          tween(650, (k) => (beam.alpha = 1 - k), () => beam.destroy());
+          flash.alpha = Math.max(flash.alpha, 0.28);
+          burst(x, GROUND_Y - 40, 24, 0xffe0a0, 0.25, 0.0002, 2.5);
+          floatText(x, GROUND_Y - (t?.boss ? 120 : 96), `${damage}`, 0xffe9a8, 24);
+          if (t) t.marks.clear();
+          shake = Math.max(shake, 5);
+        },
+        unchain(damage) {
+          const t = target();
+          const x = t ? t.homeX : STAGE_W * 0.66;
+          // links fly from Aren to the enemy
+          for (let i = 0; i < 8; i++) {
+            const link = new Graphics().ellipse(0, 0, 4, 2.5).stroke({ width: 2, color: 0xc0704a });
+            link.position.set(HERO_X + 10, GROUND_Y - 40);
+            fx.addChild(link);
+            const delay = i * 25;
+            tween(260 + delay, (k) => {
+              const p = Math.max(0, (k * (260 + delay) - delay) / 260);
+              link.x = lerp(HERO_X + 10, x, easeOut(p));
+              link.y = GROUND_Y - 40 - Math.sin(p * Math.PI) * 30 + i;
+              link.rotation = p * 6;
+            }, () => link.destroy());
+          }
+          setTimeout(() => {
+            burst(x, GROUND_Y - 40, 30, 0xd07a4a, 0.28, 0.0005, 3);
+            floatText(x, GROUND_Y - 100, `${damage}`, 0xe8946a, 24);
+            shake = Math.max(shake, 9);
+          }, 260);
+          burdenShown = 0;
+        },
+        prayer(heal, ward, smite) {
+          halo.position.set(hero.root.x, GROUND_Y - 34);
+          tween(900, (k) => (halo.alpha = Math.sin(k * Math.PI) * 0.9));
+          burst(hero.root.x, GROUND_Y - 70, 10, 0xffe2a0, 0.06, -0.0001, 2);
+          if (heal > 0) floatText(hero.root.x - 20, GROUND_Y - 96, `+${heal}`, 0x9fe0a0, 14);
+          if (ward > 0) floatText(hero.root.x + 20, GROUND_Y - 96, `+${ward} ward`, 0xbfd4ff, 13);
+          const t = target();
+          if (smite > 0 && t) {
+            const bolt = new Graphics().moveTo(0, -STAGE_H).lineTo(-6, -90).lineTo(6, -70).lineTo(0, 0).stroke({ width: 3, color: 0xfff4c0 });
+            bolt.position.set(t.homeX, GROUND_Y - 30);
+            fx.addChild(bolt);
+            tween(300, (k) => (bolt.alpha = 1 - k), () => bolt.destroy());
+            floatText(t.homeX, GROUND_Y - 90, `${smite}`, 0xfff4c0, 16);
+          }
+        },
+        zealotHeal(amount) {
+          const t = target();
+          if (!t) return;
+          burst(t.homeX, GROUND_Y - 40, 10, 0xb08ad8, 0.08, -0.0002, 2);
+          floatText(t.homeX, GROUND_Y - 84, `+${amount}`, 0xb08ad8, 13);
+        },
         heroDeath() {
           heroDown = true;
           tween(900, (k) => {
@@ -400,7 +474,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         },
       };
 
-      app.ticker.add((ticker) => {
+      lease!.tick((ticker) => {
         const dt = ticker.deltaMS;
         time += dt;
         const m = modeRef.current;
@@ -418,6 +492,13 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           hero.root.y = GROUND_Y - bob;
           hero.cloak.skew.x = Math.sin(time / 400) * 0.08;
         }
+        // Burden links orbit Aren
+        chains.clear();
+        for (let i = 0; i < Math.min(15, burdenShown); i++) {
+          const a = time / 900 + (i / Math.max(1, Math.min(15, burdenShown))) * Math.PI * 2;
+          chains.ellipse(hero.root.x + Math.cos(a) * 22, GROUND_Y - 36 + Math.sin(a) * 10, 3.5, 2.2).stroke({ width: 1.8, color: 0xa0603e, alpha: 0.9 });
+        }
+        if (m !== 'fight') burdenShown = 0;
         fire.visible = m === 'rest';
         if (fire.visible) {
           fireGlow.alpha = 0.6 + Math.sin(time / 90) * 0.15 + Math.random() * 0.1;
@@ -466,7 +547,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     return () => {
       alive = false;
       api.current = null;
-      if (ready) app.destroy(true, { children: true });
+      if (lease) releaseApp(lease);
     };
   }, [zoneId]);
 

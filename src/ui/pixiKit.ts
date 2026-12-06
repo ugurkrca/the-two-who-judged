@@ -249,3 +249,60 @@ export function drawHarosChained(chainColor = 0x3a2a22): Container {
   c.addChild(chains, body);
   return c;
 }
+
+// ---------- application pool ----------
+//
+// PixiJS breaks other live applications when one is destroyed (shared batcher
+// state), so applications are never destroyed: they are parked in a pool and
+// reused. This also keeps the number of WebGL contexts small.
+
+import { Application, type Ticker } from 'pixi.js';
+
+export interface Lease {
+  app: Application;
+  /** Adds a per-frame callback that is removed automatically on release. */
+  tick: (fn: (ticker: Ticker) => void) => void;
+  ticks: Array<(ticker: Ticker) => void>;
+}
+
+const pool: Application[] = [];
+
+export async function acquireApp(width: number, height: number, background: number): Promise<Lease> {
+  const pooled = pool.pop();
+  const app = pooled ?? new Application();
+  if (!pooled) {
+    await app.init({
+      width,
+      height,
+      background,
+      antialias: true,
+      resolution: Math.min(2, window.devicePixelRatio || 1),
+      autoDensity: true,
+    });
+  } else {
+    app.renderer.resize(width, height);
+    app.renderer.background.color = background;
+    app.ticker.start();
+  }
+  app.canvas.style.width = '100%';
+  app.canvas.style.height = 'auto';
+  const lease: Lease = {
+    app,
+    ticks: [],
+    tick: (fn) => {
+      lease.ticks.push(fn);
+      app.ticker.add(fn);
+    },
+  };
+  return lease;
+}
+
+export function releaseApp(lease: Lease): void {
+  const { app } = lease;
+  for (const fn of lease.ticks) app.ticker.remove(fn);
+  lease.ticks.length = 0;
+  app.ticker.stop();
+  for (const child of app.stage.removeChildren()) child.destroy({ children: true });
+  app.canvas.remove();
+  pool.push(app);
+}

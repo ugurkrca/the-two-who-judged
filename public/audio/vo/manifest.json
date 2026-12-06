@@ -942,5 +942,21 @@
     "text": "I'm sorry, Nan.",
     "cost": 7,
     "generatedAt": "2026-12-06T14:42:01.471Z"
+  },
+  "enemy.cult.death.02.mp3": {
+    "id": "enemy.cult.death.02",
+    "speaker": "CULTIST",
+    "hash": "796aaa5e22b86633",
+    "text": "She hid you well. Not well enough.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T15:16:09.028Z"
+  },
+  "enemy.cult.death.05.mp3": {
+    "id": "enemy.cult.death.05",
+    "speaker": "CULTIST",
+    "hash": "3f4f60e0d910215f",
+    "text": "Go down. Listen to him. Not to the light.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T15:16:09.402Z"
   }
 }

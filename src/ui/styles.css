@@ -570,3 +570,89 @@ button.link {
 .preview-grid .story-backdrop {
   margin: 0;
 }
+
+/* ---------- constellation ---------- */
+.perk-duo { --c: #c9b8e8; }
+.star-map {
+  width: 100%;
+  height: auto;
+  max-height: 210px;
+  display: block;
+}
+.map-evening-glow {
+  fill: #c8d8ff;
+  opacity: 0.35;
+  filter: blur(4px);
+}
+.map-star {
+  cursor: pointer;
+}
+.map-star.locked {
+  opacity: 0.35;
+}
+.map-star.available circle:not([fill='transparent']),
+.map-star.available polygon {
+  animation: star-pulse 2.2s ease-in-out infinite;
+}
+.map-star.selected circle:not([fill='transparent']):not(.map-glow),
+.map-star.selected polygon {
+  stroke: #fff;
+  stroke-width: 2;
+}
+.map-glow {
+  filter: blur(2px);
+}
+.map-hint {
+  fill: #5e574e;
+  font-size: 10px;
+  font-style: italic;
+}
+@keyframes star-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.star-detail {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  font-size: 13px;
+}
+.star-detail-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.star-desc {
+  margin: 2px 0 6px;
+}
+.star-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.star-moral {
+  font-size: 11.5px;
+  font-style: italic;
+}
+.star-moral.dark { color: var(--vael); }
+.star-moral.light { color: var(--haros); }
+.stat-path {
+  grid-column: 1 / -1;
+}
+.stat-path.rad { color: var(--vael); }
+.stat-path.bur { color: var(--haros); }
+.stat-path.pra { color: #b8a888; }
+.stat-bonus {
+  grid-column: 1 / -1;
+  font-style: italic;
+}
+.star-map {
+  max-height: min(230px, 30vh);
+  margin: 0 auto;
+}
+.map-label {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
