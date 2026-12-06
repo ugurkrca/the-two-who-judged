@@ -39,6 +39,8 @@ const MAX_ROUNDS = 1500;
 const HOLLOW_JUDGMENT_BONUS = 1.25;
 const ZEALOT_HEAL = 0.08;
 const ZEALOT_EVERY = 3;
+/** Share of Unchain damage that lashes every other enemy. */
+const UNCHAIN_LASH = 0.2;
 const RELENTLESS_STEP = 0.1;
 const RELENTLESS_EVERY = 10;
 const CHAIN_SHARE = 0.5;
@@ -83,8 +85,9 @@ export function fightStage(
   let firstHitBlocked = stats.firstHitImmune <= 0;
 
   const front = () => foes.find((f) => !f.dead);
-  const heal = (amount: number) => {
-    if (stats.penitent) return 0;
+  /** The penitent refuses every mercy but the chains' own. */
+  const heal = (amount: number, fromChains = false) => {
+    if (stats.penitent && !fromChains) return 0;
     const before = hp;
     hp = Math.min(stats.maxHp, hp + Math.round(amount));
     return hp - before;
@@ -145,8 +148,15 @@ export function fightStage(
 
   const unchain = (f: Foe, boost = 1) => {
     const dmg = hit(f, burden * stats.power * stats.unchainMultiplier * boost);
-    const healed = heal(stats.maxHp * stats.unchainHealPerBurden * burden);
+    const healed = heal(stats.maxHp * stats.unchainHealPerBurden * burden, true);
     emit({ type: 'unchain', enemyId: f.def.id, damage: dmg, healed });
+    // the broken chains lash out at everything else on the field
+    for (const other of foes) {
+      if (other === f || other.dead) continue;
+      const lash = hit(other, burden * stats.power * stats.unchainMultiplier * boost * UNCHAIN_LASH);
+      emit({ type: 'judgment', enemyId: other.def.id, damage: lash });
+      settle(other);
+    }
     log.push(`Aren breaks his chains on ${f.def.name} (${dmg}).`);
     burden = stats.burdenKeep;
     if (stats.unchainStun) stunned = true;

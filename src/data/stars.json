@@ -368,7 +368,7 @@
     "branch": "burden",
     "kind": "keystone",
     "name": "Penitent",
-    "description": "You cannot heal during a stage. Burden cap +10.",
+    "description": "Only the chains may heal you: prayers, bells and gifts no longer do. Unchain +0.5x Power per Burden and heals 1% Max HP per Burden.",
     "cost": 180,
     "tier": 5,
     "lane": 0,
@@ -379,9 +379,14 @@
         "value": 1
       },
       {
-        "stat": "burdenCap",
+        "stat": "unchainMultiplier",
         "op": "add",
-        "value": 10
+        "value": 0.5
+      },
+      {
+        "stat": "unchainHealPerBurden",
+        "op": "add",
+        "value": 0.01
       }
     ],
     "requires": [
@@ -520,7 +525,7 @@
     "branch": "prayer",
     "kind": "keystone",
     "name": "Vigil",
-    "description": "Prayers fire every 2 rounds but at about half strength.",
+    "description": "Prayers come 2 rounds sooner but at 70% strength.",
     "cost": 180,
     "tier": 5,
     "lane": 0,
@@ -533,7 +538,7 @@
       {
         "stat": "prayerPotency",
         "op": "mult",
-        "value": 0.55
+        "value": 0.7
       }
     ],
     "requires": [

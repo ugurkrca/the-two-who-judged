@@ -62,7 +62,7 @@ function stateFor(zoneId: string, policy: Policy): GameState {
     stars,
     clearedZones: ['myrrhane-outskirts', 'road-east'],
     seenScenes: ['a2-haros'],
-    armory: armor ? { forged: { [armor[0]]: armor[1] }, equipped: armor[0] } : { forged: {}, equipped: null },
+    armory: armor ? { forged: { [armor[0]]: armor[1] }, equipped: armor[0], tempers: {} } : { forged: {}, equipped: null, tempers: {} },
   };
 }
 

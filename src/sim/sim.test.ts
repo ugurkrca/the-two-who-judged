@@ -435,6 +435,15 @@ describe('mercenaries', () => {
   });
 });
 
+describe('paths without a giver', () => {
+  it('a trained Burden still works where Haros gives no gifts', () => {
+    const s: GameState = { ...newGame(NOW), stars: ['core-first-light', 'bur-shackle', 'bur-endure'] };
+    expect(buildHero(s, [], getZone('last-keepers')).paths.burden).toBe(true);
+    expect(buildHero(s, [], getZone('ur-sakkar')).paths.burden).toBe(false);
+    expect(buildHero({ ...s, stars: ['core-first-light', 'bur-shackle'] }, [], getZone('last-keepers')).paths.burden).toBe(false);
+  });
+});
+
 describe('the Long Night', () => {
   it('goes on wave after wave until Aren falls, with gifts every third wave and bosses every fifth', () => {
     const s: GameState = { ...newGame(NOW), clearedZones: ['myrrhane-outskirts'] };

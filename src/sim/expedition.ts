@@ -4,7 +4,7 @@ import { DISTRICTS, defenseEffects } from './siege';
 import { activeMerc, mercEffects } from './mercs';
 import { fightStage, type ActivePaths } from './combat';
 import { constellationEffects, startingGiftSources } from './constellation';
-import { PERKS, getEnemy, getPerk, getZone } from './content';
+import { PERKS, STARS, getEnemy, getPerk, getZone } from './content';
 import { Rng } from './rng';
 import { starLevel } from './star';
 import { BASE_STATS, applyEffects } from './stats';
@@ -55,7 +55,7 @@ export function pathBonusEffects(counts: PathCounts): StatEffect[] {
   if (counts.gods >= 3) {
     add('prayerInterval', -2);
     add('prayerWardBonus', 5);
-    add('prayerHeal', 0.025);
+    add('prayerHeal', 0.035);
   }
   return fx;
 }
@@ -96,8 +96,25 @@ export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Her
     ...pathBonusEffects(counts),
     ...corruptionEffects(state),
   ]);
-  return { stats, counts, paths: { radiance: counts.vael > 0, burden: counts.haros > 0, prayer: counts.gods > 0 } };
+  // where a path gives no gifts (Haros on the fallen road), Aren's own training keeps it alive
+  const trained = (source: PathSource) =>
+    !!zone && !zone.siege && !zone.perkSources.includes(source) && branchStars(state, source) >= OWN_PATH_STARS;
+  return {
+    stats,
+    counts,
+    paths: {
+      radiance: counts.vael > 0 || trained('vael'),
+      burden: counts.haros > 0 || trained('haros'),
+      prayer: counts.gods > 0 || trained('gods'),
+    },
+  };
 }
+
+/** Constellation stars a path needs before it works without its giver's gifts. */
+export const OWN_PATH_STARS = 2;
+const BRANCH_OF: Record<PathSource, string> = { vael: 'radiance', haros: 'burden', gods: 'prayer' };
+export const branchStars = (state: GameState, source: PathSource) =>
+  STARS.filter((s) => s.branch === BRANCH_OF[source] && state.stars.includes(s.id)).length;
 
 /** Convenience for the UI: just the stats. */
 export const heroStats = (state: GameState, perkIds: string[]) => buildHero(state, perkIds).stats;

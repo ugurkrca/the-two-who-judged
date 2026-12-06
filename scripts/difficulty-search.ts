@@ -39,7 +39,7 @@ function win(zoneId: string, fav: PathSource): number {
       stars: [...CORE.slice(0, c), ...BRANCH[fav].slice(0, b)],
       clearedZones: ['myrrhane-outskirts', 'road-east'],
       seenScenes: ['a2-haros'],
-      armory: armor ? { forged: { [armor[0]]: armor[1] }, equipped: armor[0] } : { forged: {}, equipped: null },
+      armory: armor ? { forged: { [armor[0]]: armor[1] }, equipped: armor[0], tempers: {} } : { forged: {}, equipped: null, tempers: {} },
     };
     let e = startExpedition(state, zoneId, seed);
     while (e.status === 'ready' || e.status === 'choosing') {

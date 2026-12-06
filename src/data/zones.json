@@ -150,7 +150,7 @@
       "haros"
     ],
     "requiresScene": "a2-catastrophe",
-    "difficulty": 1.0
+    "difficulty": 1.3
   },
   {
     "id": "keepers-hollow",
@@ -191,7 +191,7 @@
     ],
     "requires": "ashes",
     "requiresScene": "a3-vael",
-    "difficulty": 1.0
+    "difficulty": 1.02
   },
   {
     "id": "shining-road",
@@ -237,7 +237,7 @@
     ],
     "requires": "keepers-hollow",
     "requiresScene": "a3-ilias",
-    "difficulty": 1.0
+    "difficulty": 1.27
   },
   {
     "id": "under-seal",
@@ -283,7 +283,7 @@
     ],
     "requires": "shining-road",
     "requiresScene": "a4-village",
-    "difficulty": 1.0
+    "difficulty": 1.04
   },
   {
     "id": "descent",
@@ -320,7 +320,7 @@
       "haros"
     ],
     "requiresScene": "a4-end",
-    "difficulty": 1.0
+    "difficulty": 0.95
   },
   {
     "id": "last-keepers",
@@ -356,7 +356,7 @@
       "gods"
     ],
     "requiresScene": "a4-end",
-    "difficulty": 1.0
+    "difficulty": 0.98
   },
   {
     "id": "the-gate",
@@ -388,7 +388,7 @@
     ],
     "requires": "last-keepers",
     "requiresScene": "f5-haros",
-    "difficulty": 1.0
+    "difficulty": 0.74
   },
   {
     "id": "siege",

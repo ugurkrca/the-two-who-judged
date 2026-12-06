@@ -1,0 +1,150 @@
+// Fits Act 3-5 zone difficulty so focused builds win about TARGET % of runs.
+// Each zone is played with the progress a player plausibly has by then: stars, a tempered
+// armor and a trained companion. Run: npx vite-node scripts/late-search.ts [--report]
+import { readFileSync } from 'node:fs';
+import { getPerk, getZone } from '../src/sim/content';
+import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expedition';
+import { newGame } from '../src/sim/state';
+import type { GameState, PathSource } from '../src/sim/types';
+
+const TARGET = 65;
+const RUNS = 120;
+const CORE = ['core-first-light', 'core-hardened', 'core-old-scars', 'core-keen-eye'];
+const BRANCH: Record<PathSource, string[]> = {
+  vael: ['rad-lumen', 'rad-lingering', 'rad-glare', 'rad-chorus', 'rad-blinding'],
+  gods: ['pra-candle', 'pra-psalm', 'pra-veil', 'pra-vespers', 'pra-vigil'],
+  haros: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release', 'bur-penitent'],
+};
+const SECOND: Record<PathSource, PathSource> = { vael: 'gods', gods: 'vael', haros: 'gods' };
+const KEYSTONE: Record<PathSource, string> = { vael: 'rad-blinding', gods: 'pra-vigil', haros: 'bur-penitent' };
+const ARMOR: Record<PathSource, [string, string]> = {
+  vael: ['gilded-mail', 'sunlit'],
+  gods: ['temple-bronze', 'echo'],
+  haros: ['penitents-links', 'bound'],
+};
+/** [own branch stars, second branch stars, temper, companion level, corruption] per zone. */
+const PROGRESS: Record<string, [number, number, number, number, number]> = {
+  ashes: [5, 0, 2, 2, 20],
+  'keepers-hollow': [5, 0, 3, 3, 20],
+  'shining-road': [5, 2, 5, 5, 25],
+  'under-seal': [5, 3, 6, 6, 25],
+  descent: [5, 4, 8, 8, 15],
+  'last-keepers': [5, 4, 8, 8, 55],
+  'the-gate': [5, 4, 9, 9, 60],
+};
+const SCENES = ['smith-meet', 'a1-cult', 'a1-end', 'a2-road', 'a2-haros', 'a2-catastrophe', 'a3-keepers', 'a3-vael', 'a3-ilias'];
+const LATE_SCENES = ['a4-road', 'a4-village', 'a4-end', 'f5-haros'];
+
+function companion(zoneId: string, fav: PathSource): string {
+  const act4 = !['ashes', 'keepers-hollow'].includes(zoneId);
+  if (fav === 'vael') return act4 ? 'sister' : 'spear';
+  if (fav === 'gods') return 'archer';
+  return 'spear';
+}
+
+function stateFor(zoneId: string, fav: PathSource): GameState {
+  const [own, second, temper, merc, corruption] = PROGRESS[zoneId];
+  const zone = getZone(zoneId);
+  const ownStars = BRANCH[fav].slice(0, own).filter((s) => s !== KEYSTONE[fav] || own >= 5);
+  const m = companion(zoneId, fav);
+  return {
+    ...newGame(0),
+    corruption,
+    path: zone.path ?? null,
+    stars: [...CORE, ...ownStars, ...BRANCH[SECOND[fav]].slice(0, second)],
+    activeKeystone: own >= 5 ? KEYSTONE[fav] : null,
+    // every zone before this one is cleared
+    clearedZones: ['myrrhane-outskirts', 'road-east', 'ur-sakkar', ...Object.keys(PROGRESS).slice(0, Object.keys(PROGRESS).indexOf(zoneId))],
+    seenScenes: [...SCENES, ...(['ashes', 'keepers-hollow'].includes(zoneId) ? [] : LATE_SCENES)],
+    armory: { forged: { [ARMOR[fav][0]]: ARMOR[fav][1] }, equipped: ARMOR[fav][0], tempers: { [ARMOR[fav][0]]: temper } },
+    mercs: { owned: [m], active: m, levels: { [m]: merc } },
+  };
+}
+
+const VALUES: Record<string, Record<string, number>> = (() => {
+  try {
+    return JSON.parse(readFileSync(new URL('./perk-values.json', import.meta.url), 'utf8'));
+  } catch {
+    return {};
+  }
+})();
+function pick(zoneId: string, offer: string[], fav: PathSource): string {
+  const v = (id: string) => VALUES[zoneId]?.[id] ?? 0;
+  const own = offer.filter((id) => getPerk(id).source === fav);
+  return [...(own.length ? own : offer)].sort((a, b) => v(b) - v(a))[0];
+}
+
+function win(zoneId: string, fav: PathSource | 'random'): number {
+  let wins = 0;
+  for (let seed = 1; seed <= RUNS; seed++) {
+    const state = stateFor(zoneId, fav === 'random' ? (['vael', 'gods', 'haros'] as const)[seed % 3] : fav);
+    let e = startExpedition(state, zoneId, seed);
+    while (e.status === 'ready' || e.status === 'choosing') {
+      e =
+        e.status === 'ready'
+          ? fightNextStage(state, e)
+          : choosePerk(state, e, fav === 'random' ? e.offer[seed % e.offer.length] : pick(zoneId, e.offer, fav));
+    }
+    if (e.status === 'won') wins++;
+  }
+  return Math.round((100 * wins) / RUNS);
+}
+
+const report = process.argv.includes('--report');
+const deathsArg = process.argv.indexOf('--deaths');
+if (deathsArg > 0) {
+  // where a build dies in a zone, and its stats going in
+  const [zoneId, fav] = [process.argv[deathsArg + 1], process.argv[deathsArg + 2] as PathSource];
+  const zone = getZone(zoneId);
+  if (process.argv[deathsArg + 3]) zone.difficulty = Number(process.argv[deathsArg + 3]);
+  const deaths: Record<number, number> = {};
+  for (let seed = 1; seed <= RUNS; seed++) {
+    const state = stateFor(zoneId, fav);
+    let e = startExpedition(state, zoneId, seed);
+    while (e.status === 'ready' || e.status === 'choosing')
+      e = e.status === 'ready' ? fightNextStage(state, e) : choosePerk(state, e, pick(zoneId, e.offer, fav));
+    const k = e.status === 'won' ? -1 : e.stageIndex;
+    deaths[k] = (deaths[k] ?? 0) + 1;
+  }
+  console.log(zoneId, fav, 'deaths by stage (-1 = won)', JSON.stringify(deaths));
+  process.exit(0);
+}
+if (process.argv.includes('--keystones')) {
+  // does each keystone help its own build? (keystone on vs. the same stars without it)
+  for (const fav of ['vael', 'gods', 'haros'] as const) {
+    const zoneId = 'keepers-hollow';
+    const withK = win(zoneId, fav);
+    const orig = stateFor;
+    const without = (() => {
+      let w = 0;
+      for (let seed = 1; seed <= RUNS; seed++) {
+        const st = orig(zoneId, fav);
+        const s2 = { ...st, stars: st.stars.filter((x) => x !== KEYSTONE[fav]), activeKeystone: null };
+        let e = startExpedition(s2, zoneId, seed);
+        while (e.status === 'ready' || e.status === 'choosing')
+          e = e.status === 'ready' ? fightNextStage(s2, e) : choosePerk(s2, e, pick(zoneId, e.offer, fav));
+        if (e.status === 'won') w++;
+      }
+      return Math.round((100 * w) / RUNS);
+    })();
+    console.log(`${fav.padEnd(6)} keystone ${withK}%  without ${without}%`);
+  }
+  process.exit(0);
+}
+const PATHS: PathSource[] = ['vael', 'gods', 'haros'];
+for (const zoneId of Object.keys(PROGRESS)) {
+  const zone = getZone(zoneId);
+  if (!report) {
+    let lo = 0.3;
+    let hi = 3;
+    for (let i = 0; i < 8; i++) {
+      zone.difficulty = (lo + hi) / 2;
+      const avg = PATHS.reduce((s, p) => s + win(zoneId, p), 0) / PATHS.length;
+      if (avg > TARGET) lo = zone.difficulty;
+      else hi = zone.difficulty;
+    }
+    zone.difficulty = Math.round(((lo + hi) / 2) * 100) / 100;
+  }
+  const cells = [...PATHS, 'random' as const].map((p) => `${p} ${win(zoneId, p)}%`.padEnd(12));
+  console.log(`${zoneId.padEnd(15)} difficulty ${zone.difficulty?.toFixed(2)}  ${cells.join('')}`);
+}
