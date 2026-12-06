@@ -14,7 +14,7 @@ export const GLOSSARY: { term: string; text: string }[] = [
   { term: 'Gift costs', text: 'Most gifts carry a small cost, shown on the card. Collecting everything has a price; a focused path pays it back through path bonuses.' },
   { term: 'Ability', text: 'One active skill per expedition, chosen from the Constellation branches you have lit. Press it during a fight; it then needs a few rounds to return.' },
   { term: 'Corruption', text: 'A hidden measure of how far Aren has fallen. The Envoy\'s gifts and Radiance stars raise it; Haros\'s lower it. The Evening Star shows it. The brighter it burns, the harder Judgment falls and the more often the Envoy offers gifts; while it is dim, Unchain hits harder.' },
-  { term: 'Essence', text: 'Earned on expeditions and while Aren patrols cleared zones (also offline, up to 8 hours). Spent on Constellation stars.' },
+  { term: 'Essence', text: 'Earned only by fighting: every expedition pays, more for a victory. Spent on Constellation stars, armor and its tempering.' },
 ];
 
 export const glossaryText = (term: string) => GLOSSARY.find((g) => g.term === term)?.text ?? '';

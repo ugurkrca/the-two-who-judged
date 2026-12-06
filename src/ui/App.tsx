@@ -10,13 +10,11 @@ import {
   isZoneVisible,
   startExpedition,
 } from '../sim/expedition';
-import { idleRatePerHour, type OfflineGains } from '../sim/idle';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { ABILITIES, equippedAbility, isAbilityUnlocked } from '../sim/abilities';
 import { equippedArmor, newArmorWaiting } from '../sim/armory';
-import { WATCH_BONUS, WATCH_MAX, hireWatch, watchCost } from '../sim/watch';
 import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
@@ -326,7 +324,6 @@ interface Reveal {
 export function App() {
   const [initial] = useState(() => loadGame(Date.now()));
   const [state, setState] = useState<GameState>(initial.state);
-  const [offline, setOffline] = useState<OfflineGains | null>(initial.offline);
   const [expedition, setExpedition] = useState<Expedition | null>(null);
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const [auto, setAuto] = useState(false);
@@ -435,24 +432,9 @@ export function App() {
     }
   }, [activeScene, zoneId, choosing]);
 
-  // Online idle: Aren patrols cleared zones while the game is open.
-  useEffect(() => {
-    const id = setInterval(() => {
-      setState((s) => ({ ...s, essence: s.essence + idleRatePerHour(s) / 3600, lastSeen: Date.now() }));
-    }, 1000);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => saveGame(state), [state]);
 
-  // Welcome-back line once audio is unlocked by the first click.
-  useEffect(() => {
-    if (!initial.offline) return;
-    const greet = () => say('react.welcome.01', 600);
-    document.addEventListener('pointerdown', greet, { once: true });
-    return () => document.removeEventListener('pointerdown', greet);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   /** The stage being played back, so a mid-fight ability can re-run it from that round. */
   const stageRun = useRef<{ before: Expedition; casts: number[]; auto: boolean } | null>(null);
@@ -674,7 +656,6 @@ export function App() {
     setState(newGame(Date.now()));
     setExpedition(null);
     setReveal(null);
-    setOffline(null);
     setSceneQueue(['prologue']);
   };
 
@@ -687,19 +668,12 @@ export function App() {
         </div>
         <div className="resources">
           <span className="essence">{Math.floor(state.essence)} Essence</span>
-          <span className="rate">+{idleRatePerHour(state)}/h idle</span>
         </div>
       </header>
 
       {/* During an expedition the star lives in the combat strip instead. */}
       {!expedition && <EveningStar corruption={state.corruption} debug={debug} />}
 
-      {offline && (
-        <div className="banner" onClick={() => setOffline(null)}>
-          While you were away, Aren patrolled for {formatDuration(offline.elapsedMs)}
-          {offline.capped ? ' (capped at 8h)' : ''} and gathered {Math.floor(offline.essence)} Essence.
-        </div>
-      )}
       {lastReward && <div className="banner">{lastReward}</div>}
 
       {expedition ? (
@@ -762,10 +736,6 @@ export function App() {
         <div className="columns">
           <section className="panel">
             <h2>Expeditions</h2>
-            <NightWatch state={state} onHire={(next) => {
-              setState(next);
-              sfx('upgrade-buy', 0.5);
-            }} />
             <div className="zone-list">
             {ZONES.filter((zone) => isZoneVisible(state, zone)).map((zone) => {
               const unlocked = isZoneUnlocked(state, zone);
@@ -1139,25 +1109,6 @@ function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: Ga
   );
 }
 
-/** The Night Watch: hired patrols that raise idle Essence. */
-function NightWatch({ state, onHire }: { state: GameState; onHire: (s: GameState) => void }) {
-  if (!state.clearedZones.length) return null;
-  const next = hireWatch(state);
-  return (
-    <div className="watch" title="Myrrhane's remaining guards patrol the cleared roads while Aren is away.">
-      <span>
-        <strong>Night Watch</strong> <span className="muted">Lv {state.watch}</span>
-        <span className="muted"> · +{Math.round(WATCH_BONUS * 100 * state.watch)}% patrol Essence</span>
-      </span>
-      {state.watch < WATCH_MAX && (
-        <button disabled={!next} onClick={() => next && onHire(next)}>
-          Hire · {watchCost(state.watch)}
-        </button>
-      )}
-    </div>
-  );
-}
-
 /** Small emblem for each gift source. */
 function Sigil({ source }: { source: Perk['source'] }) {
   if (source === 'vael') {
@@ -1369,9 +1320,3 @@ function Codex({ onClose }: { onClose: () => void }) {
   );
 }
 
-function formatDuration(ms: number): string {
-  const minutes = Math.floor(ms / 60000);
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return h > 0 ? `${h}h ${m}m` : `${m}m`;
-}

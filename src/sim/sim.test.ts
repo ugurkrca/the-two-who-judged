@@ -11,7 +11,6 @@ import {
   temperArmor,
   temperCost,
 } from './armory';
-import { hireWatch, watchCost } from './watch';
 import { fightStage, type ActivePaths } from './combat';
 import {
   canUnlight,
@@ -34,7 +33,6 @@ import {
   rollPerkOffer,
   startExpedition,
 } from './expedition';
-import { OFFLINE_CAP_MS, applyOfflineGains, computeOfflineGains, idleRatePerHour } from './idle';
 import { Rng } from './rng';
 import { deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
 import { starLevel } from './star';
@@ -225,7 +223,7 @@ describe('expedition', () => {
     const state = newGame(NOW);
     const exp: Expedition = { ...startExpedition(state, 'myrrhane-outskirts', 1), stageIndex: 2, status: 'lost' };
     const { essence, state: after } = finishExpedition(state, exp, NOW);
-    expect(essence).toBe(Math.floor((30 * 0.5 * 2) / 5));
+    expect(essence).toBe(Math.round((45 * 0.5 * 2) / 5));
     expect(after.clearedZones).toHaveLength(0);
   });
 
@@ -358,12 +356,15 @@ describe('essence sinks', () => {
     expect(temperArmor(s, 'gilded-mail')).toBeNull();
   });
 
-  it('the Night Watch raises idle Essence', () => {
-    const s: GameState = { ...newGame(NOW), essence: 1000, clearedZones: ['myrrhane-outskirts'] };
-    const hired = hireWatch(hireWatch(s)!)!;
-    expect(hired.watch).toBe(2);
-    expect(idleRatePerHour(hired)).toBeCloseTo(20 * 1.5);
-    expect(hired.essence).toBe(1000 - watchCost(0) - watchCost(1));
+});
+
+describe('no idle', () => {
+  it('a v8 save drops the Night Watch and refunds it', () => {
+    const v8 = { ...newGame(NOW), version: 8, essence: 10, watch: 2 };
+    const up = deserialize(JSON.stringify(v8))!;
+    expect(up.version).toBe(9);
+    expect(up.essence).toBe(10 + 40 + 68);
+    expect('watch' in up).toBe(false);
   });
 });
 
@@ -452,19 +453,6 @@ describe('constellation', () => {
   });
 });
 
-describe('idle', () => {
-  it('earns nothing before any zone is cleared', () => {
-    expect(computeOfflineGains(newGame(NOW), NOW + 3_600_000).essence).toBe(0);
-  });
-
-  it('caps offline gains at 8 hours', () => {
-    const state = { ...newGame(NOW), clearedZones: ['myrrhane-outskirts'] };
-    const gains = computeOfflineGains(state, NOW + 2 * OFFLINE_CAP_MS);
-    expect(gains.capped).toBe(true);
-    expect(gains.essence).toBeCloseTo(20 * 8);
-    expect(applyOfflineGains(state, NOW + 1000).state.lastSeen).toBe(NOW + 1000);
-  });
-});
 
 describe('save', () => {
   it('round-trips and rejects corrupt data', () => {
@@ -478,10 +466,9 @@ describe('save', () => {
   it('upgrades v1 and v2 saves and refunds old upgrades', () => {
     const v2 = { version: 2, essence: 5, corruption: 3, metaLevels: { vigor: 2, edge: 1 }, clearedZones: [], lastSeen: NOW, seenScenes: ['prologue'] };
     const up = deserialize(JSON.stringify(v2))!;
-    expect(up.version).toBe(8);
+    expect(up.version).toBe(9);
     expect(up.path).toBeNull();
     expect(up.armory).toEqual({ forged: {}, equipped: null, tempers: {} });
-    expect(up.watch).toBe(0);
     expect(up.heardTopics).toEqual([]);
     expect(up.ability).toBe('steady-strike');
     expect(up.essence).toBe(5 + refundOldUpgrades({ vigor: 2, edge: 1 }));

@@ -1,19 +1,17 @@
-import { applyOfflineGains, type OfflineGains } from '../sim/idle';
 import { deserialize, newGame, serialize } from '../sim/state';
 import type { GameState } from '../sim/types';
 
 const SAVE_KEY = 'the-two-who-judged:save';
 
-export function loadGame(now: number): { state: GameState; offline: OfflineGains | null } {
+export function loadGame(now: number): { state: GameState } {
   let saved: GameState | null = null;
   try {
     saved = deserialize(localStorage.getItem(SAVE_KEY));
   } catch {
     // Storage blocked (private mode, sandboxed iframe): start fresh.
   }
-  if (!saved) return { state: newGame(now), offline: null };
-  const { state, gains } = applyOfflineGains(saved, now);
-  return { state, offline: gains.essence >= 1 ? gains : null };
+  if (!saved) return { state: newGame(now) };
+  return { state: { ...saved, lastSeen: now } };
 }
 
 export function saveGame(state: GameState): void {

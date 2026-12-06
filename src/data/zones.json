@@ -24,8 +24,7 @@
         "temple-husk"
       ]
     ],
-    "essenceReward": 30,
-    "idleEssencePerHour": 20,
+    "essenceReward": 45,
     "perkSources": [
       "vael",
       "gods"
@@ -61,8 +60,7 @@
         "salt-colossus"
       ]
     ],
-    "essenceReward": 80,
-    "idleEssencePerHour": 50,
+    "essenceReward": 110,
     "perkSources": [
       "vael",
       "gods"
@@ -104,8 +102,7 @@
         "lapis-judge"
       ]
     ],
-    "essenceReward": 200,
-    "idleEssencePerHour": 120,
+    "essenceReward": 250,
     "perkSources": [
       "vael",
       "gods",
@@ -147,7 +144,6 @@
       ]
     ],
     "essenceReward": 320,
-    "idleEssencePerHour": 190,
     "perkSources": [
       "vael",
       "gods",
@@ -188,7 +184,6 @@
       ]
     ],
     "essenceReward": 420,
-    "idleEssencePerHour": 260,
     "perkSources": [
       "vael",
       "gods",
@@ -235,7 +230,6 @@
       ]
     ],
     "essenceReward": 560,
-    "idleEssencePerHour": 340,
     "perkSources": [
       "vael",
       "gods",
@@ -282,7 +276,6 @@
       ]
     ],
     "essenceReward": 720,
-    "idleEssencePerHour": 430,
     "perkSources": [
       "vael",
       "gods",
@@ -321,7 +314,6 @@
       ]
     ],
     "essenceReward": 1000,
-    "idleEssencePerHour": 520,
     "perkSources": [
       "vael",
       "gods",
@@ -359,7 +351,6 @@
       ]
     ],
     "essenceReward": 900,
-    "idleEssencePerHour": 480,
     "perkSources": [
       "vael",
       "gods"
@@ -391,7 +382,6 @@
       ]
     ],
     "essenceReward": 1100,
-    "idleEssencePerHour": 540,
     "perkSources": [
       "vael",
       "gods"

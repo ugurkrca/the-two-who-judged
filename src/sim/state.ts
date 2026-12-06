@@ -1,6 +1,6 @@
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 export function newGame(now: number): GameState {
   return {
@@ -16,7 +16,6 @@ export function newGame(now: number): GameState {
     heardTopics: [],
     choices: {},
     armory: { forged: {}, equipped: null, tempers: {} },
-    watch: 0,
     path: null,
     newGamePlus: 0,
   };
@@ -60,6 +59,13 @@ function migrate(data: Record<string, unknown>): Record<string, unknown> {
     data = { ...data, version: 7, armory: { ...armory, tempers: {} }, watch: 0 };
   }
   if (data.version === 7) data = { ...data, version: 8, path: null, newGamePlus: 0 };
+  if (data.version === 8) {
+    // v9 removed idle Essence and the Night Watch: refund what was spent on it
+    const { watch, ...rest } = data as { watch?: number; essence?: number };
+    let refund = 0;
+    for (let l = 0; l < (watch ?? 0); l++) refund += Math.round(40 * 1.7 ** l);
+    data = { ...rest, version: 9, essence: (rest.essence ?? 0) + refund };
+  }
   return data;
 }
 
@@ -78,7 +84,7 @@ export function deserialize(raw: string | null): GameState | null {
     if (typeof data.ability !== 'string') return null;
     if (!Array.isArray(data.heardTopics) || typeof data.choices !== 'object' || data.choices === null) return null;
     if (typeof data.armory !== 'object' || data.armory === null || typeof data.armory.forged !== 'object') return null;
-    if (typeof data.armory.tempers !== 'object' || typeof data.watch !== 'number') return null;
+    if (typeof data.armory.tempers !== 'object') return null;
     if (typeof data.newGamePlus !== 'number') return null;
     return data as GameState;
   } catch {

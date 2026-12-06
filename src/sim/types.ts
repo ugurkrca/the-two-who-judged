@@ -105,7 +105,6 @@ export interface Zone {
   /** Enemy ids per stage. The last stage is the boss stage. */
   stages: string[][];
   essenceReward: number;
-  idleEssencePerHour: number;
   perkSources: PerkSource[];
   /** Zone id that must be cleared first. */
   requires?: string;
@@ -160,8 +159,6 @@ export interface GameState {
   choices: Record<string, string>;
   /** Armors forged by the smith (armor id -> chosen engraving) and the one worn. */
   armory: { forged: Record<string, string>; equipped: string | null; tempers: Record<string, number> };
-  /** Night Watch level: hired patrols raise idle Essence. */
-  watch: number;
   /** Chosen at the point of no return. */
   path: 'hero' | 'fallen' | null;
   /** How many times the story has been finished. */
