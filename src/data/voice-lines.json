@@ -1219,25 +1219,6 @@
     "direction": "quietly"
   },
   {
-    "id": "a4.haros.03",
-    "speaker": "HAROS",
-    "text": "I will not ask you to. I am telling you so that you choose knowing everything. That is all I have ever wanted for anyone.",
-    "tts": "I will not ask you to. I am telling you so that you choose knowing everything. That is all I have ever wanted for anyone."
-  },
-  {
-    "id": "a4.haros.aren.01",
-    "speaker": "AREN",
-    "text": "Grandfather. Nan knew. All along.",
-    "tts": "Grandfather. [pause] Nan knew. All along.",
-    "direction": "beat"
-  },
-  {
-    "id": "a4.haros.04",
-    "speaker": "HAROS",
-    "text": "Then he will open the gate, and you will stand beside him, and one day a child will come to you asking for power. And you will remember this conversation.",
-    "tts": "Then he will open the gate, and you will stand beside him, and one day a child will come to you asking for power. And you will remember this conversation."
-  },
-  {
     "id": "a4.end.vael.02",
     "speaker": "VAEL",
     "text": "Judge them. Judge the gods. Judge all of it. With me.",
@@ -1493,6 +1474,19 @@
     "speaker": "MOURNING_CHOIR",
     "text": "We sang for them. They never sang back. Sing with us.",
     "tts": "We sang for them. They never sang back. Sing with us."
+  },
+  {
+    "id": "boss.prophet.01",
+    "speaker": "GILDED_PROPHET",
+    "text": "The Envoy's chosen walks among us! Kneel, or be made to kneel!",
+    "tts": "The Envoy's chosen walks among us! Kneel, or be made to kneel!"
+  },
+  {
+    "id": "boss.theia.01",
+    "speaker": "THEIA",
+    "text": "Nan made me promise to stop you if it came to this. I keep my promises.",
+    "tts": "[whispers] Nan made me promise to stop you if it came to this. I keep my promises.",
+    "direction": "quietly"
   },
   {
     "id": "boss.warden.01",

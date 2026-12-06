@@ -73,6 +73,8 @@ const BOSS_LINE: Record<string, string> = {
   'lapis-judge': 'boss.lapis.02',
   'mourning-choir': 'boss.choir.01',
   'seal-warden': 'boss.warden.01',
+  'gilded-prophet': 'boss.prophet.01',
+  theia: 'boss.theia.01',
   'vael-unbound': 'h5.boss.intro',
   hesper: 'f5.boss.intro',
 };
@@ -397,6 +399,9 @@ export function App() {
     const id = sceneQueue[0];
     if (ENDING_SCENES.includes(id)) setEnding(id);
     if (id === 'a2-catastrophe') setState((st) => burnTheCity(st));
+    // whoever had not met Ilias meets him in the ashes; from then on he is at the fire
+    if (id === 'a3-ashes')
+      setState((st) => (st.seenScenes.includes('ilias-meet') ? st : { ...st, seenScenes: [...st.seenScenes, 'ilias-meet'] }));
     setState((s) => (s.seenScenes.includes(id) ? s : { ...s, seenScenes: [...s.seenScenes, id] }));
     setSceneQueue((q) => q.slice(1));
   };
@@ -487,9 +492,12 @@ export function App() {
 
   /** Plays a resolved stage (from a given round) and reveals its log in step with it. */
   const playback = (before: Expedition, next: Expedition, fromRound: number, shownFrom: number) => {
-    const { duration, finale } = playStage(before, next, say, vaelCold(), stageRef.current, setReplayRound, fromRound, (hp, ward) =>
-      setVitals({ hp, ward }),
-    );
+    const maxHp = buildHero(stateRef.current, before.perkIds, getZone(before.zoneId)).stats.maxHp;
+    const { duration, finale } = playStage(before, next, say, vaelCold(), stageRef.current, setReplayRound, fromRound, (hp, ward) => {
+      setVitals({ hp, ward });
+      // the edges of the strip pulse red when Aren is close to falling
+      stageRef.current?.danger(hp / maxHp);
+    });
     const added = next.log.length - shownFrom;
     for (let i = 1; i < added; i++) {
       later(() => setReveal((r) => r && { ...r, shown: Math.max(r.shown, shownFrom + i) }), (duration * i) / added);
@@ -633,7 +641,9 @@ export function App() {
     if (newlyCleared) scenes.push(...(ZONE_CLEAR_SCENES[exp.zoneId] ?? []));
     // the smith, then Ilias, turn up at the fire on later, quieter homecomings
     if (scenes.length === 0 && seen('a1-home') && !seen('smith-meet')) scenes.push('smith-meet');
-    else if (scenes.length === 0 && seen('ash-join') && seen('smith-meet') && !seen('ilias-meet')) scenes.push('ilias-meet');
+    // after the catastrophe it is too late for introductions: Ilias is met in the ashes instead
+    else if (scenes.length === 0 && seen('ash-join') && seen('smith-meet') && !seen('ilias-meet') && !seen('a2-catastrophe'))
+      scenes.push('ilias-meet');
     scenes.forEach(queueScene);
     if (scenes.some((id) => !seen(id))) return;
 

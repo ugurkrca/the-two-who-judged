@@ -384,7 +384,12 @@
         "line": "a3.ash.01"
       },
       {
-        "text": "Ilias stumbles out of the smoke, his face black with soot."
+        "text": "Ilias stumbles out of the smoke, his face black with soot.",
+        "when": "seen:ilias-meet"
+      },
+      {
+        "text": "A young man stumbles out of the smoke, a temple broom still in his fist. Ilias, the sweeper. Aren passed him on the temple steps every morning and never once asked his name.",
+        "when": "unseen:ilias-meet"
       },
       {
         "line": "a3.ilias.02"
@@ -559,16 +564,58 @@
     "ambience": "amb-well",
     "steps": [
       {
-        "text": "The Well again. One of Haros's chains hangs broken. He tells Aren the price of sealing his brother: someone of his blood must take his place in the chains. Forever."
+        "text": "The Well again. One of Haros's chains hangs broken, its links scattered on the steps."
       },
       {
-        "line": "a4.haros.03"
+        "line": "a4.price.a.01"
       },
       {
-        "line": "a4.haros.aren.01"
+        "line": "a4.price.a.02"
       },
       {
-        "line": "a4.haros.04"
+        "line": "a4.price.a.03"
+      },
+      {
+        "line": "a4.price.a.04"
+      },
+      {
+        "line": "a4.price.a.05"
+      },
+      {
+        "line": "a4.price.a.06"
+      },
+      {
+        "line": "a4.price.a.07"
+      },
+      {
+        "line": "a4.price.a.08"
+      },
+      {
+        "line": "a4.price.a.09"
+      },
+      {
+        "line": "a4.price.b.01"
+      },
+      {
+        "line": "a4.price.b.02"
+      },
+      {
+        "line": "a4.price.b.03"
+      },
+      {
+        "line": "a4.price.b.04"
+      },
+      {
+        "line": "a4.price.b.05"
+      },
+      {
+        "line": "a4.price.b.06"
+      },
+      {
+        "line": "a4.price.b.07"
+      },
+      {
+        "line": "a4.price.b.08"
       }
     ]
   },

@@ -1942,5 +1942,21 @@
     "text": "Turn back, blood of the chained. This door was shut for a reason.",
     "cost": 29,
     "generatedAt": "2026-12-06T17:11:01.691Z"
+  },
+  "boss.theia.01.mp3": {
+    "id": "boss.theia.01",
+    "speaker": "THEIA",
+    "hash": "60e3526dbdee7273",
+    "text": "[whispers] Nan made me promise to stop you if it came to this. I keep my promises.",
+    "cost": 36,
+    "generatedAt": "2026-12-06T20:30:39.837Z"
+  },
+  "boss.prophet.01.mp3": {
+    "id": "boss.prophet.01",
+    "speaker": "GILDED_PROPHET",
+    "hash": "b10c972b7851eb79",
+    "text": "The Envoy's chosen walks among us! Kneel, or be made to kneel!",
+    "cost": 27,
+    "generatedAt": "2026-12-06T20:30:41.049Z"
   }
 }

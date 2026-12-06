@@ -31,7 +31,7 @@ export interface SceneStep {
   /** Aren chooses; the scene waits. */
   choice?: ChoiceOption[];
   /** Plays only when the Evening Star is dim (low corruption) or bright (high). */
-  when?: 'lowStar' | 'highStar';
+  when?: 'lowStar' | 'highStar' | `seen:${string}` | `unseen:${string}`;
 }
 
 export interface Scene {
@@ -72,6 +72,7 @@ export const DISPLAY_NAMES: Record<string, string> = {
   TEMPLE_HUSK: 'The Temple Husk',
   SALT_COLOSSUS: 'The Salt Colossus',
   LAPIS_JUDGE: 'The Lapis Judge',
+  GILDED_PROPHET: 'The Gilded Prophet',
   PELOS: 'Pelos',
   NYSA: 'Nysa',
   AKHET: 'Akhet',

@@ -141,20 +141,38 @@ Theia after mercy / Vael after judgment:
 - [X] `a4.village.theia` THEIA: (quietly) Maybe Nan was right after all.
 - [ ] `a4.village.vael` VAEL: There. Was that so hard? It gets easier.
 
-## 9. Act 4, scene 3: The Well, again
+## 9. Act 4, scene 3: The Well, again (rewritten)
 
-Haros, one chain already broken, tells Aren the price of the hero's way.
+Haros, one chain already broken, tells Aren the price of the hero's way. The old version's lines did not answer each other ("Nan knew" was followed by an answer to "and if I don't?"). Now it is one flowing conversation; tick ONE version, the scene plays whichever is ticked.
 
-- [ ] `a4.haros.01` HAROS: You came back. With my brother's light on you, and your grandmother's eyes.
-- [ ] `a4.haros.02` HAROS: There is a way to seal him again. Someone of my blood must take my place in the chains. Willingly. Forever.
-- [X] `a4.haros.03` HAROS: I will not ask you to. I am telling you so that you choose knowing everything. That is all I have ever wanted for anyone.
+**Where the scene stands:** Aren has learned he is of Haros's blood (Hesper's line). Nan, his grandmother, led the Keepers and told him the tale every winter.
 
-Aren:
-- [X] `a4.haros.aren.01` AREN: Grandfather. (beat) Nan knew. All along.
-- [ ] `a4.haros.aren.02` AREN: And if I don't?
+### Version A: grief, then the choice
 
-Haros's answer:
-- [X] `a4.haros.04` HAROS: Then he will open the gate, and you will stand beside him, and one day a child will come to you asking for power. And you will remember this conversation.
+- [ ] **Version A**
+  - `a4.price.a.01` HAROS: You came back. With my brother's light on you, and your grandmother's eyes.
+  - `a4.price.a.02` AREN: Nan. She told me your story every winter. She knew whose blood I had.
+  - `a4.price.a.03` HAROS: She knew. She came down these stairs once, long before you were born, and asked me if it could be anyone else.
+  - `a4.price.a.04` AREN: What did you tell her?
+  - `a4.price.a.05` HAROS: The truth. To seal him again, someone of my blood must take my place in the chains. Willingly. Forever.
+  - `a4.price.a.06` AREN: (beat) That's why she never let me leave the walls.
+  - `a4.price.a.07` AREN: And if I don't?
+  - `a4.price.a.08` HAROS: Then he opens the gate, and you stand beside him. And one day a child will come to you asking for power, and you will remember this conversation.
+  - `a4.price.a.09` HAROS: I will not ask you. I am telling you so that you choose knowing everything. No one did that for me.
+
+### Version B: anger, then the choice
+
+- [ ] **Version B**
+  - `a4.price.b.01` AREN: Grandfather. You knew who I was the first time I came down these stairs.
+  - `a4.price.b.02` HAROS: The moment you spoke. You have her voice when you are angry.
+  - `a4.price.b.03` AREN: Nan knew too. All those stories by the fire... she was getting me ready for this.
+  - `a4.price.b.04` HAROS: She was praying you would never need them.
+  - `a4.price.b.05` AREN: Need them for what? Say it.
+  - `a4.price.b.06` HAROS: (quietly) To seal my brother, someone of my blood must take my place in these chains. Willingly. Forever.
+  - `a4.price.b.07` AREN: Me. Down here. Forever.
+  - `a4.price.b.08` HAROS: Or him, up there, forever, with you at his side. I will not choose for you. No one should choose for anyone. That was his mistake, and mine.
+
+(The old lines `a4.haros.01-04` and `a4.haros.aren.01-02` are no longer used.)
 
 ## 10. Act 4, scene 4: The point of no return
 

@@ -82,5 +82,9 @@
   "SEAL_WARDEN": {
     "description": "Immense, ancient armored guardian, deep metallic voice with a heavy echo, slow and solemn, utterly certain.",
     "sample": "Turn back, blood of the chained. This door was shut for a reason. I have stood here since before your city had a name, and I will stand here after."
+  },
+  "GILDED_PROPHET": {
+    "description": "Middle-aged man, a fanatical street preacher dressed in gold, booming and theatrical, ecstatic certainty with a cracked edge of madness, as if shouting over a crowd.",
+    "sample": "The Envoy's chosen walks among us! Kneel, or be made to kneel! I have seen the light he carries, and it has made me rich in faith. Kneel, brothers. Kneel!"
   }
 }

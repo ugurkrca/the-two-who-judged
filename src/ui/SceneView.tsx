@@ -17,9 +17,12 @@ interface Props {
 }
 
 /** A dim star is level 0-1, a bright one 3-4; level 2 plays neither variant. */
-function applies(step: SceneStep, starLevel: number): boolean {
+function applies(step: SceneStep, starLevel: number, seenScenes: string[]): boolean {
   if (step.when === 'lowStar') return starLevel <= 1;
   if (step.when === 'highStar') return starLevel >= 3;
+  // "seen:<scene>" / "unseen:<scene>": steps that depend on what Aren has lived through
+  if (step.when?.startsWith('seen:')) return seenScenes.includes(step.when.slice(5));
+  if (step.when?.startsWith('unseen:')) return !seenScenes.includes(step.when.slice(7));
   return true;
 }
 
@@ -34,7 +37,7 @@ export function SceneView({ scene, seenScenes, starLevel = 0, onChoice, onDone }
   const token = useRef(0);
   // steps for this playthrough: variants filtered, chosen answers spliced in
   const [steps, setSteps] = useState<SceneStep[]>(() =>
-    scene.steps.filter((s) => applies(s, starLevel) && (!s.line || getLine(s.line) || s.text || s.sfx)),
+    scene.steps.filter((s) => applies(s, starLevel, seenScenes) && (!s.line || getLine(s.line) || s.text || s.sfx)),
   );
 
   const step = index >= 0 ? steps[index] : null;
