@@ -27,7 +27,7 @@ function One({ zone, enemies, star }: { zone: string; enemies: string[]; star: n
       clearTimeout(t4);
     };
   }, [enemies]);
-  return <CombatStage ref={ref} zoneId={zone} starLevel={star} mode="fight" />;
+  return <CombatStage ref={ref} zoneId={zone} starLevel={star} mode="fight" mercId="spear" />;
 }
 
 /** Every story scene at a telling moment: open /?scenePreview */

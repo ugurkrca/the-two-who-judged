@@ -10,7 +10,7 @@ import { GlowFilter } from 'pixi-filters';
 import { getEnemy } from '../sim/content';
 import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawHesper, drawPerson, drawVael, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
-import { HeroAnimator, loadAren } from './heroSprite';
+import { COMPANION_ANIMS, FOE_ANIMS, FigureAnimator, HeroAnimator, loadAren, loadSheets, type CompanionAnim, type FoeAnim } from './heroSprite';
 
 export const STAGE_W = 1100;
 export const STAGE_H = 240;
@@ -318,6 +318,16 @@ interface Props {
   mercId?: string | null;
 }
 
+/** Animated enemies: on-screen scale and eye position for each kind. */
+const FOE_LOOK: Record<string, { scale: number; eyes: [number, number] }> = {
+  pilgrim: { scale: 0.6, eyes: [-2, -58] },
+  husk: { scale: 0.62, eyes: [-2, -60] },
+  brute: { scale: 0.74, eyes: [-4, -76] },
+  cult: { scale: 0.62, eyes: [-6, -55] },
+  judge: { scale: 0.66, eyes: [-2, -63] },
+  hound: { scale: 0.62, eyes: [-22, -17] },
+};
+
 const ARMOR_TONE: Record<string, number> = {
   'guards-cuirass': 0x2c313a,
   'gilded-mail': 0x6a5420,
@@ -495,6 +505,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       hero.root.filters = [rimFilter()];
       // the companion stands just behind Aren, each with a shape of their own
       const mercKind = mercRef.current;
+      let mercAnim: FigureAnimator<CompanionAnim> | null = null;
       const merc = new Container();
       if (mercKind) {
         const tone = mercKind === 'whisperer' ? 0x2a1a32 : mercKind === 'sister' ? 0x5a4a28 : 0x1c1e24;
@@ -510,6 +521,12 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         merc.position.set(HERO_X - 30, GROUND_Y);
         merc.filters = [rimFilter(1.1)];
         actors.addChild(merc);
+        void loadSheets(`companions/${mercKind}`, COMPANION_ANIMS).then((sheets) => {
+          if (!alive || merc.destroyed) return;
+          mercAnim = new FigureAnimator<CompanionAnim>(sheets, tone, () => (modeRef.current === 'walk' ? 'walk' : 'idle'), 0.6, true);
+          for (const child of merc.children) child.visible = false;
+          merc.addChild(mercAnim.sprite);
+        });
       }
       // Ash trots behind Aren
       const dog = drawDog();
@@ -552,6 +569,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         boss: boolean;
         /** Radiance marks shown as golden motes above the enemy. */
         marks: Graphics;
+        /** The animated silhouette, once its sheets have loaded. */
+        anim?: FigureAnimator<FoeAnim>;
       }
 
       // Burden: chain links that orbit Aren, one per stack.
@@ -798,7 +817,27 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             const marks = new Graphics();
             marks.position.set(0, boss ? -100 : -76);
             c.addChild(marks);
-            return { id, c, homeX, alive: true, boss, marks };
+            const actor: EnemyActor = { id, c, homeX, alive: true, boss, marks };
+            // the drawn figure stands in until the animated one loads (the two final bosses stay light)
+            if (id !== 'vael-unbound' && id !== 'hesper') {
+              const look = FOE_LOOK[kind];
+              void loadSheets(`enemies/${kind}`, kind === 'hound' ? (['idle', 'death'] as FoeAnim[]) : FOE_ANIMS).then((sheets) => {
+                if (c.destroyed || !actor.alive) return;
+                const anim = new FigureAnimator<FoeAnim>(sheets, ENEMY_TONE[kind], () => 'idle', look.scale, false);
+                for (const child of c.children) if (child !== marks) child.visible = false;
+                const eyes = new Graphics()
+                  .circle(look.eyes[0], look.eyes[1], 1.6)
+                  .fill(theme.accent)
+                  .circle(look.eyes[0] - 4, look.eyes[1] + 0.5, 1.3)
+                  .fill(theme.accent);
+                const eyesGlow = eyes.clone();
+                eyesGlow.filters = [new BlurFilter({ strength: 3 })];
+                c.addChildAt(anim.sprite, 0);
+                c.addChild(eyesGlow, eyes);
+                actor.anim = anim;
+              });
+            }
+            return actor;
           });
         },
         heroStrike(crit, damage, marks) {
@@ -841,6 +880,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               t.c.x = ex + 8 * Math.sin(k * Math.PI);
             });
             squash(t.c, crit ? 0.8 : 0.9, crit ? 1.12 : 1.06, crit ? 260 : 180);
+            t.anim?.play('hit', { ms: 260 });
             if (crit) {
               shake = Math.max(shake, 7);
               flash.alpha = 0.22;
@@ -850,6 +890,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           }, 90);
         },
         enemyStrike(damage, absorbed, burden, blocked) {
+          target()?.anim?.play('attack', { ms: 340 });
           if (!heroDown && anim) {
             if (blocked) anim.play('block', { ms: 380 });
             else if (damage > 0) anim.play('impact', { ms: 360 });
@@ -892,6 +933,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           if (!t) return;
           t.alive = false;
           const c = t.c;
+          t.anim?.play('death', { hold: true, ms: t.boss ? 1300 : 650 });
           t.marks.clear();
           burst(c.x, GROUND_Y - 24 * c.scale.y, t.boss ? 50 : 18, 0x3a3530, 0.12, -0.0002, 3);
           // the body comes apart as ash and a few embers that drift up
@@ -911,7 +953,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             (k) => {
               c.alpha = 1 - k;
               c.y = GROUND_Y + 10 * k;
-              c.rotation = 0.15 * k;
+              if (!t.anim) c.rotation = 0.15 * k;
             },
             () => c.destroy({ children: true }),
           );
@@ -1030,6 +1072,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         merc(damage) {
           const t = target();
           if (!t || !mercRef.current) return;
+          mercAnim?.play('attack', { ms: 420 });
           const fromX = merc.x;
           if (mercRef.current === 'archer' || mercRef.current === 'whisperer' || mercRef.current === 'sister') {
             // a missile: arrow, hex or light
@@ -1110,6 +1153,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         if (m !== lastMode) {
           lastMode = m;
           if (anim && !heroDown) anim.rest();
+          mercAnim?.rest();
         }
 
         for (const w of weatherBits) {

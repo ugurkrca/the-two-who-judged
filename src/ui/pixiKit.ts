@@ -180,23 +180,73 @@ export function drawNan(): { root: Container; head: Graphics; body: Graphics } {
 }
 
 export function drawVael(cold = false): Container {
+  // Vael, the Envoy: a tall figure of light with feathered wings, a halo ring and a
+  // spear of light. Cold (after Aren learns the truth), the warmth drains to ice.
+  const light = cold ? 0xe6efff : 0xfff3d0;
+  const soft = cold ? 0xcfe0ff : 0xffe9b0;
+  const deep = cold ? 0x9fb8e8 : 0xe8c870;
   const c = new Container();
-  const halo = new Graphics().ellipse(0, -48, 30, 62)
-    .fill({ color: cold ? 0xcfe0ff : 0xffe9b0, alpha: 0.35 });
-  halo.filters = [new BlurFilter({ strength: 18 })];
-  const figure = new Graphics()
-    .poly([-10, 0, 10, 0, 7, -56, 0, -64, -7, -56])
-    .fill({ color: cold ? 0xe6efff : 0xfff3d0, alpha: 0.85 })
-    .circle(0, -70, 7)
-    .fill({ color: cold ? 0xf2f6ff : 0xfff8e6, alpha: 0.9 })
-    .poly([-7, -50, -34, -78, -20, -40])
-    .fill({ color: cold ? 0xcfe0ff : 0xffe9b0, alpha: 0.35 })
-    .poly([7, -50, 34, -78, 20, -40])
-    .fill({ color: cold ? 0xcfe0ff : 0xffe9b0, alpha: 0.35 });
-  const soft = new Container();
-  soft.addChild(figure);
-  soft.filters = [new BlurFilter({ strength: 1.5 })];
-  c.addChild(halo, soft);
+
+  const aura = new Graphics().ellipse(0, -50, 34, 66).fill({ color: soft, alpha: 0.32 });
+  aura.filters = [new BlurFilter({ strength: 18 })];
+
+  // wings: a fan of long feathers from each shoulder, primaries longest at the top
+  const wings = new Graphics();
+  for (const side of [-1, 1]) {
+    const n = 8;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const ang = (cold ? 1.95 : 1.85) - t * (cold ? 1.25 : 1.1); // radians from straight down, sweeping up
+      const len = (cold ? 30 : 24) + (1 - Math.abs(t - 0.75)) * (cold ? 26 : 22);
+      const w = cold ? 2.2 : 3.4;
+      const rx = side * 5;
+      const ry = -54;
+      const dx = side * Math.sin(ang);
+      const dy = -Math.cos(ang);
+      const tipX = rx + dx * len;
+      const tipY = ry + dy * len;
+      // perpendicular for the feather's width
+      const px = -dy * w;
+      const py = dx * w;
+      wings
+        .poly([rx + px, ry + py, tipX + px * 0.4, tipY + py * 0.4, tipX + dx * 4, tipY + dy * 4, tipX - px * 0.4, tipY - py * 0.4, rx - px, ry - py])
+        .fill({ color: i % 2 ? soft : light, alpha: 0.28 + t * 0.2 });
+    }
+  }
+  wings.filters = [new BlurFilter({ strength: 0.8 })];
+
+  // the robe: an A-line of light with a mantle over the shoulders and a few folds
+  const robe = new Graphics()
+    .poly([-12, 0, -5, 1, 0, -1, 6, 1, 12, 0, 8, -50, 0, -58, -8, -50])
+    .fill({ color: light, alpha: 0.82 })
+    .poly([-11, -52, 11, -52, 9, -40, 0, -44, -9, -40])
+    .fill({ color: soft, alpha: 0.9 })
+    .poly([-9, -48, -15, -22, -11, -20, -6, -38])
+    .fill({ color: soft, alpha: 0.75 })
+    .poly([9, -48, 15, -22, 11, -20, 6, -38])
+    .fill({ color: soft, alpha: 0.75 });
+  for (const x of [-5, 0, 5]) robe.moveTo(x * 0.6, -38).lineTo(x * 1.6, -2).stroke({ width: 0.8, color: deep, alpha: 0.35 });
+
+  // the head lost in its own light, and a thin ring behind it
+  const halo = new Graphics().ellipse(0, -70, 13, 4).stroke({ width: 1.4, color: light, alpha: 0.85 });
+  const head = new Graphics().circle(0, -66, 6.5).fill({ color: 0xffffff, alpha: 0.95 });
+  const headGlow = new Graphics().circle(0, -66, 11).fill({ color: light, alpha: 0.6 });
+  headGlow.filters = [new BlurFilter({ strength: 5 })];
+
+  // a spear of light held upright at his side
+  const spear = new Graphics()
+    .moveTo(15, 4)
+    .lineTo(17, -92)
+    .stroke({ width: 1.4, color: light, alpha: 0.9 })
+    .poly([17, -100, 19.5, -92, 17, -86, 14.5, -92])
+    .fill({ color: 0xffffff, alpha: 0.95 });
+  const spearGlow = spear.clone();
+  spearGlow.filters = [new BlurFilter({ strength: 4 })];
+
+  const figure = new Container();
+  figure.addChild(wings, robe, spearGlow, spear, headGlow, head, halo);
+  figure.filters = [new BlurFilter({ strength: 0.9 })];
+  c.addChild(aura, figure);
   return c;
 }
 
@@ -238,7 +288,25 @@ export function drawHesper(): Container {
   const STARS: [number, number, number][] = [
     [-5, -14, 1], [4, -22, 1.3], [-2, -32, 0.9], [7, -38, 1], [-6, -44, 1.1], [2, -8, 0.8], [-9, -26, 0.8], [10, -12, 0.9],
   ];
+  // the stars are joined like a constellation drawn on her
+  const lines = new Graphics();
+  const LINKS: [number, number][] = [[0, 6], [6, 2], [2, 1], [1, 3], [3, 4], [2, 4], [0, 7], [7, 1], [5, 0]];
+  for (const [i, j] of LINKS) lines.moveTo(STARS[i][0], STARS[i][1]).lineTo(STARS[j][0], STARS[j][1]);
+  lines.stroke({ width: 0.5, color: 0xaab8ff, alpha: 0.45 });
+  inner.addChild(lines);
   for (const [x, y, r] of STARS) inner.circle(x, y, r).fill({ color: 0xe6ecff, alpha: 0.9 });
+  // a long veil streaming back from the hood
+  const veil = new Graphics()
+    .poly([4, -74, 14, -70, 30, -58, 46, -50, 38, -48, 22, -52, 10, -60])
+    .fill({ color: 0x2a2458, alpha: 0.6 })
+    .poly([6, -72, 20, -64, 34, -54, 24, -56, 12, -62])
+    .fill({ color: 0x5a4cb0, alpha: 0.3 });
+  veil.filters = [new BlurFilter({ strength: 1.2 })];
+  // sparks breaking off the comet hem
+  const sparks = new Graphics();
+  for (const [x, y, r] of [[52, 8, 0.9], [62, 12, 0.7], [72, 14, 0.6], [44, 4, 1], [80, 17, 0.5], [58, 6, 0.6]] as const) {
+    sparks.circle(x, y, r).fill({ color: 0xdfe6ff, alpha: 0.85 });
+  }
   // a thin crescent halo behind her head
   const crescent = new Graphics()
     .arc(0, -66, 15, Math.PI * 0.95, Math.PI * 2.25)
@@ -254,7 +322,7 @@ export function drawHesper(): Container {
     .stroke({ width: 0.8, color: 0xfff0c0, alpha: 0.9 });
   const browGlow = new Graphics().circle(0, -70, 7).fill({ color: 0xffe9b0, alpha: 0.7 });
   browGlow.filters = [new BlurFilter({ strength: 6 })];
-  c.addChild(aura, tail, body, inner, crescent, browGlow, brow);
+  c.addChild(aura, veil, tail, sparks, body, inner, crescent, browGlow, brow);
   // hovering
   c.pivot.y = 10;
   return c;

@@ -1,12 +1,10 @@
 import { AnimatedSprite, Assets, Rectangle, Texture } from 'pixi.js';
 
 /**
- * Aren's animated silhouette, rendered from Mixamo animations in Blender
- * (art/scripts/render_aren.py). Each animation is a white sheet the game tints.
+ * Animated silhouettes rendered from Mixamo animations in Blender
+ * (art/scripts/render_aren.py for Aren, render_figure.py for everyone else).
+ * Each animation is a white sheet the game tints.
  */
-export type AnimName = 'idle' | 'flourish' | 'slash' | 'slash2' | 'block' | 'impact' | 'death' | 'walk' | 'kneel';
-const NAMES: AnimName[] = ['idle', 'flourish', 'slash', 'slash2', 'block', 'impact', 'death', 'walk', 'kneel'];
-
 interface SheetMeta {
   frames: number;
   cols: number;
@@ -20,63 +18,78 @@ export interface Sheet {
   fps: number;
   anchorY: number;
 }
+export type Sheets<N extends string> = Record<N, Sheet>;
 
-let loading: Promise<Record<AnimName, Sheet>> | null = null;
+const cache = new Map<string, Promise<Sheets<string>>>();
 
-/** Loads every sheet once; later calls share the same promise. */
-export function loadAren(): Promise<Record<AnimName, Sheet>> {
-  loading ??= (async () => {
-    const base = `${import.meta.env.BASE_URL}sprites/aren/`;
-    const entries = await Promise.all(
-      NAMES.map(async (name) => {
-        const [meta, tex] = await Promise.all([
-          fetch(`${base}${name}.json`).then((r) => r.json() as Promise<SheetMeta>),
-          Assets.load<Texture>(`${base}${name}.png`),
-        ]);
-        const frames = Array.from(
-          { length: meta.frames },
-          (_, i) =>
-            new Texture({
-              source: tex.source,
-              frame: new Rectangle((i % meta.cols) * meta.w, Math.floor(i / meta.cols) * meta.h, meta.w, meta.h),
-            }),
+/** Loads a figure's sheets once (sprites/<dir>/<name>.png + .json); later calls share it. */
+export function loadSheets<N extends string>(dir: string, names: readonly N[]): Promise<Sheets<N>> {
+  const key = `${dir}|${names.join(',')}`;
+  if (!cache.has(key)) {
+    cache.set(
+      key,
+      (async () => {
+        const base = `${import.meta.env.BASE_URL}sprites/${dir}/`;
+        const entries = await Promise.all(
+          names.map(async (name) => {
+            const [meta, tex] = await Promise.all([
+              fetch(`${base}${name}.json`).then((r) => r.json() as Promise<SheetMeta>),
+              Assets.load<Texture>(`${base}${name}.png`),
+            ]);
+            const frames = Array.from(
+              { length: meta.frames },
+              (_, i) =>
+                new Texture({
+                  source: tex.source,
+                  frame: new Rectangle((i % meta.cols) * meta.w, Math.floor(i / meta.cols) * meta.h, meta.w, meta.h),
+                }),
+            );
+            return [name, { frames, fps: meta.fps, anchorY: meta.anchorY }] as const;
+          }),
         );
-        return [name, { frames, fps: meta.fps, anchorY: meta.anchorY }] as const;
-      }),
+        return Object.fromEntries(entries) as Sheets<string>;
+      })(),
     );
-    return Object.fromEntries(entries) as Record<AnimName, Sheet>;
-  })();
-  return loading;
+  }
+  return cache.get(key)! as Promise<Sheets<N>>;
 }
 
-/** Height of the figure on screen, roughly matching the drawn characters. */
-const SCALE = 0.64;
+export type AnimName = 'idle' | 'flourish' | 'slash' | 'slash2' | 'block' | 'impact' | 'death' | 'walk' | 'kneel';
+const AREN: AnimName[] = ['idle', 'flourish', 'slash', 'slash2', 'block', 'impact', 'death', 'walk', 'kneel'];
+export const loadAren = () => loadSheets('aren', AREN);
 
 /** Plays one animation at a time; one-shot animations hand back to a resting one. */
-export class HeroAnimator {
+export class FigureAnimator<N extends string> {
   readonly sprite: AnimatedSprite;
-  private current: AnimName = 'idle';
+  private current: N;
 
   constructor(
-    private sheets: Record<AnimName, Sheet>,
+    private sheets: Sheets<N>,
     tint: number,
     /** The looping animation to return to after a one-shot (idle, walk...). */
-    private resting: () => AnimName,
+    private resting: () => N,
+    /** On-screen scale; the renders face left, so facing right flips them. */
+    scale: number,
+    faceRight: boolean,
+    /** Animations that stay on their last frame when they end (kneeling). */
+    private holds: readonly N[] = [],
   ) {
-    this.sprite = new AnimatedSprite(sheets.idle.frames);
-    this.sprite.anchor.set(0.5, sheets.idle.anchorY);
-    // the renders face left; Aren faces the enemies on the right
-    this.sprite.scale.set(-SCALE, SCALE);
+    const first = resting();
+    this.current = first;
+    this.sprite = new AnimatedSprite(sheets[first].frames);
+    this.sprite.anchor.set(0.5, sheets[first].anchorY);
+    this.sprite.scale.set(faceRight ? -scale : scale, scale);
     this.sprite.tint = tint;
-    this.play('idle');
+    this.rest();
   }
 
   /**
    * Plays an animation. `ms` squeezes a one-shot into that many milliseconds so
-   * it fits the beat of the fight; `hold` keeps the last frame (death, kneeling).
+   * it fits the beat of the fight; `hold` keeps the last frame (death).
    */
-  play(name: AnimName, opts: { loop?: boolean; ms?: number; hold?: boolean } = {}) {
+  play(name: N, opts: { loop?: boolean; ms?: number; hold?: boolean } = {}) {
     const sheet = this.sheets[name];
+    if (!sheet) return;
     const loop = opts.loop ?? false;
     this.current = name;
     this.sprite.textures = sheet.frames;
@@ -92,11 +105,24 @@ export class HeroAnimator {
   /** Back to the looping animation for the current situation. */
   rest() {
     const name = this.resting();
-    if (name === 'kneel') this.play('kneel', { hold: true });
+    if (this.holds.includes(name)) this.play(name, { hold: true });
     else this.play(name, { loop: true });
   }
 
-  get playing(): AnimName {
+  get playing(): N {
     return this.current;
   }
 }
+
+/** Aren: the one figure with every animation. */
+export class HeroAnimator extends FigureAnimator<AnimName> {
+  constructor(sheets: Sheets<AnimName>, tint: number, resting: () => AnimName) {
+    super(sheets, tint, resting, 0.64, true, ['kneel']);
+  }
+}
+
+/** Enemies and companions share a smaller set. */
+export type FoeAnim = 'idle' | 'attack' | 'hit' | 'death';
+export type CompanionAnim = 'idle' | 'attack' | 'walk';
+export const FOE_ANIMS: FoeAnim[] = ['idle', 'attack', 'hit', 'death'];
+export const COMPANION_ANIMS: CompanionAnim[] = ['idle', 'attack', 'walk'];
