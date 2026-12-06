@@ -32,6 +32,8 @@ const GROUND_Y = H - 34;
 
 const SPEAKER_GLOW: Record<string, number> = {
   ILIAS: 0xc8d4e0,
+  THEIA: 0xd8a0c8,
+  HESPER: 0xdfe6ff,
   SMITH: 0xff9a50,
   NINE: 0xffb060,
   VAEL: 0xffe9b0,
@@ -359,6 +361,39 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     };
   },
 
+  ...ruinsScenes(),
+
+  'a3-letters'({ world }) {
+    world.addChild(new Graphics().rect(0, 0, W, H).fill(0x0c0907));
+    const glow = new Graphics().circle(W * 0.5, H * 0.55, 90).fill({ color: 0xff9a40, alpha: 0.3 });
+    glow.filters = [new BlurFilter({ strength: 24 })];
+    world.addChild(glow, new Graphics().rect(W * 0.5 - 2, H * 0.5, 4, 14).fill(0xffe0a0));
+    const papers = new Graphics();
+    for (let i = 0; i < 4; i++) papers.rect(W * 0.32 + i * 70, H * 0.62 + (i % 2) * 8, 54, 38).fill({ color: 0xd8c8a8, alpha: 0.75 });
+    papers.rotation = -0.02;
+    world.addChild(papers);
+    return { actors: {}, update: (time) => (glow.alpha = 0.85 + Math.sin(time / 120) * 0.1 + Math.random() * 0.05) };
+  },
+
+  'a4-village'({ world }) {
+    sky(world, 0x2a2010, 0xf0d080);
+    world.addChild(new Graphics().poly([0, GROUND_Y, 0, GROUND_Y - 20, W * 0.4, GROUND_Y - 30, W, GROUND_Y - 18, W, GROUND_Y]).fill(0x8a7040));
+    ground(world, 0x201808);
+    const altar = new Graphics().rect(W * 0.5 - 30, GROUND_Y - 40, 60, 40).fill(0x6a5420).rect(W * 0.5 - 40, GROUND_Y - 46, 80, 8).fill(0x8a7030);
+    const altarGlow = new Graphics().circle(W * 0.5, GROUND_Y - 50, 50).fill({ color: 0xffe08a, alpha: 0.35 });
+    altarGlow.filters = [new BlurFilter({ strength: 18 })];
+    const thief = place(drawPerson('man'), W * 0.5, GROUND_Y - 46);
+    thief.scale.set(0.8);
+    const crowd = [0.18, 0.26, 0.7, 0.8, 0.88].map((x, i) => place(drawPerson(i % 2 ? 'woman' : 'man'), W * x));
+    const aren = drawHero();
+    place(aren.root, W * 0.36);
+    const vael = place(drawVael(), W * 0.62);
+    world.addChild(altarGlow, altar, thief, ...crowd, aren.root, vael);
+    return { actors: { AREN: aren.root, VAEL: vael, THEIA: crowd[0] }, update: (time) => (vael.y = GROUND_Y - Math.sin(time / 800) * 3) };
+  },
+
+  ...sealScenes(),
+
   'a1-end'({ world }) {
     sky(world, 0x2a2a3a, 0xe0a070);
     for (const [x, w, h] of [
@@ -620,11 +655,147 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
   },
 };
 
+/** Myrrhane burning, for the Act 3 scenes; each scene adds its own people. */
+function ruinsScenes(): Record<string, (ctx: Ctx) => Built> {
+  const base = (ctx: Ctx, extra: 'ash' | 'keepers' | 'vael' | 'ilias') => {
+    const { world, fx, burst } = ctx;
+    sky(world, 0x140806, 0x7a2a12);
+    for (let i = 0; i < 6; i++) {
+      const x = 60 + i * 120;
+      world.addChild(new Graphics().rect(x, GROUND_Y - 60 - (i % 3) * 20, 70, 80).fill(0x1a0e0a));
+    }
+    const fires: Graphics[] = [];
+    for (const x of [W * 0.15, W * 0.42, W * 0.7, W * 0.9]) {
+      const f = new Graphics().circle(x, GROUND_Y - 50, 40).fill({ color: 0xff5a1a, alpha: 0.5 });
+      f.filters = [new BlurFilter({ strength: 18 })];
+      world.addChild(f);
+      fires.push(f);
+    }
+    world.addChild(
+      new Graphics()
+        .poly([W * 0.3, GROUND_Y, W * 0.48, GROUND_Y - 18, W * 0.49, GROUND_Y - 12, W * 0.31, GROUND_Y + 6])
+        .fill(0x2a2420),
+    );
+    ground(world, 0x0e0806);
+    const aren = drawHero();
+    place(aren.root, W * 0.35);
+    aren.sword.rotation = 1.35;
+    const dog = drawDog();
+    place(dog.root, W * 0.28, GROUND_Y, true);
+    dog.lying.visible = false;
+    dog.standing.visible = true;
+    world.addChild(aren.root, dog.root);
+    const actors: Built['actors'] = { AREN: aren.root };
+    let vael: Container | null = null;
+    if (extra === 'ash') {
+      const ilias = place(drawIlias(), W * 0.55, GROUND_Y, true);
+      const smith = drawSmith();
+      place(smith.root, W * 0.8, GROUND_Y, true);
+      world.addChild(ilias, smith.root);
+      Object.assign(actors, { ILIAS: ilias, SMITH: smith.root });
+    } else if (extra === 'keepers') {
+      const theia = place(drawPerson('woman'), W * 0.58);
+      const hoods = [0.66, 0.74, 0.82].map((x) => place(drawEnemy('cult', 0), W * x));
+      world.addChild(theia, ...hoods);
+      actors.THEIA = theia;
+    } else if (extra === 'vael') {
+      const grave = new Graphics().rect(W * 0.5 - 6, GROUND_Y - 30, 12, 30).fill(0x2a2420).rect(W * 0.5 - 16, GROUND_Y - 22, 32, 6).fill(0x2a2420);
+      vael = place(drawVael(true), W * 0.65);
+      vael.scale.set(1.2);
+      world.addChild(grave, vael);
+      actors.VAEL = vael;
+    } else {
+      const ilias = place(drawIlias(), W * 0.55, GROUND_Y, true);
+      world.addChild(ilias);
+      actors.ILIAS = ilias;
+    }
+    return {
+      actors,
+      update: (time: number) => {
+        fires.forEach((f, i) => (f.alpha = 0.6 + Math.sin(time / (100 + i * 23)) * 0.2 + Math.random() * 0.1));
+        if (Math.random() < 0.12) burst(W * Math.random(), GROUND_Y - 40, 1, 0xff9a40, 0.04, -0.0004, 1.5);
+        if (vael) vael.y = GROUND_Y - Math.sin(time / 900) * 3;
+        void fx;
+      },
+    };
+  };
+  return {
+    'a3-ashes': (ctx) => base(ctx, 'ash'),
+    'a3-keepers': (ctx) => base(ctx, 'keepers'),
+    'a3-vael': (ctx) => base(ctx, 'vael'),
+    'a3-ilias': (ctx) => base(ctx, 'ilias'),
+  };
+}
+
+/** Ur-Sakkar under the last seal, and the gate in the sky. */
+function sealScenes(): Record<string, (ctx: Ctx) => Built> {
+  const seal = (ctx: Ctx, mode: 'end' | 'hand' | 'keepers' | 'gate') => {
+    const { world, burst } = ctx;
+    const gate = mode === 'gate';
+    sky(world, gate ? 0x100408 : 0x04040c, gate ? 0x6a2030 : 0x30205a);
+    starfield(world, 60, 41);
+    const ring = new Graphics().circle(0, 0, 46).stroke({ width: 3, color: gate ? 0xffffff : 0xc8a0ff });
+    const ringGlow = new Graphics().circle(0, 0, 70).fill({ color: gate ? 0xdfe6ff : 0xb090ff, alpha: 0.35 });
+    ringGlow.filters = [new BlurFilter({ strength: 22 })];
+    const sealC = new Container();
+    sealC.addChild(ringGlow, ring);
+    sealC.position.set(W * 0.5, 70);
+    world.addChild(sealC);
+    for (let i = 0; i < 5; i++) world.addChild(new Graphics().rect(W * 0.3 + i * 24, GROUND_Y - 22 - i * 16, 300 - i * 48, 22).fill(0x0e0a1a));
+    ground(world, 0x06050c);
+    const aren = drawHero();
+    place(aren.root, W * 0.4);
+    const vael = place(drawVael(gate), W * 0.6);
+    world.addChild(aren.root, vael);
+    const actors: Built['actors'] = { AREN: aren.root, VAEL: vael };
+    if (mode === 'end' || mode === 'hand') {
+      const dog = drawDog();
+      place(dog.root, W * 0.32, GROUND_Y, true);
+      dog.lying.visible = false;
+      dog.standing.visible = true;
+      world.addChild(dog.root);
+    }
+    if (mode === 'keepers' || mode === 'hand') {
+      const theia = place(drawPerson('woman'), W * 0.2);
+      world.addChild(theia);
+      actors.THEIA = theia;
+    }
+    let hesper: Container | null = null;
+    if (gate) {
+      hesper = place(drawVael(true), W * 0.5, 40);
+      hesper.scale.set(1.6);
+      world.addChild(hesper);
+      actors.HESPER = hesper;
+    }
+    return {
+      actors,
+      update: (time: number, dt: number) => {
+        ring.rotation += dt / 4000;
+        ringGlow.alpha = 0.8 + Math.sin(time / 400) * 0.2;
+        vael.y = GROUND_Y - Math.sin(time / 800) * 3;
+        if (hesper) hesper.y = approach(hesper.y, GROUND_Y - 10, dt, 3000);
+        if (Math.random() < 0.06) burst(W * 0.5 + (Math.random() - 0.5) * 80, 70, 1, gate ? 0xffffff : 0xc8a0ff, 0.05, 0.0002, 1.5);
+      },
+    };
+  };
+  return {
+    'a4-end': (ctx) => seal(ctx, 'end'),
+    'a4-road': (ctx) => seal(ctx, 'keepers'),
+    'f5-hand': (ctx) => seal(ctx, 'hand'),
+    'f5-haros': (ctx) => seal(ctx, 'keepers'),
+    'f5-hesper': (ctx) => seal(ctx, 'gate'),
+    'f5-end': (ctx) => seal(ctx, 'gate'),
+  };
+}
+
 interface Props {
   scene: Scene;
   /** -1 on the title card. */
   step: number;
 }
+
+/** Scenes that reuse another scene's picture. */
+const ALIAS: Record<string, string> = { 'a4-haros': 'a2-haros', 'h5-down': 'a2-haros', 'h5-chains': 'a2-haros' };
 
 export function StoryBackdrop({ scene, step }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -638,7 +809,7 @@ export function StoryBackdrop({ scene, step }: Props) {
   }, [step, scene]);
 
   useEffect(() => {
-    const builder = BUILDERS[scene.id];
+    const builder = BUILDERS[scene.id] ?? BUILDERS[ALIAS[scene.id] ?? ''];
     if (!builder) return;
     let alive = true;
     let lease: Lease | null = null;
@@ -738,7 +909,7 @@ export function StoryBackdrop({ scene, step }: Props) {
     };
   }, [scene]);
 
-  if (!BUILDERS[scene.id]) return null;
+  if (!BUILDERS[scene.id] && !BUILDERS[ALIAS[scene.id] ?? '']) return null;
   return <div className="story-backdrop" ref={host} />;
 }
 

@@ -31,6 +31,8 @@ export const TOPICS = (topicsJson as Topic[]).map((t) => ({
 }));
 
 export function isTopicOpen(state: GameState, t: Topic): boolean {
+  // Nan does not survive the first seal
+  if (t.speaker === 'NINE' && state.seenScenes.includes('a2-catastrophe')) return false;
   if (t.unlock?.scene && !state.seenScenes.includes(t.unlock.scene)) return false;
   if (t.unlock?.starLevel !== undefined && starLevel(state.corruption) < t.unlock.starLevel) return false;
   return t.lines.length > 0;

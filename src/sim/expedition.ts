@@ -195,7 +195,8 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
   const isBoss = exp.stageIndex === total - 1;
   const rng = new Rng(exp.rngState);
   const hero = buildHero(state, exp.perkIds);
-  const d = zone.difficulty ?? 1;
+  // each New Game+ cycle makes enemies 25% stronger
+  const d = (zone.difficulty ?? 1) * (1 + 0.25 * (state.newGamePlus ?? 0));
   const enemies = zone.stages[exp.stageIndex]
     .map(getEnemy)
     .map((e) => (d === 1 ? e : { ...e, maxHp: Math.round(e.maxHp * d), damage: Math.round(e.damage * d) }));
@@ -264,9 +265,10 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
   }
   const zone = getZone(exp.zoneId);
   const won = exp.status === 'won';
-  const essence = won
-    ? zone.essenceReward
-    : Math.floor((zone.essenceReward * DEFEAT_REWARD_SHARE * exp.stageIndex) / zone.stages.length);
+  const cycle = 1 + 0.25 * (state.newGamePlus ?? 0);
+  const essence = Math.round(
+    (won ? zone.essenceReward : (zone.essenceReward * DEFEAT_REWARD_SHARE * exp.stageIndex) / zone.stages.length) * cycle,
+  );
   const clearedZones =
     won && !state.clearedZones.includes(zone.id) ? [...state.clearedZones, zone.id] : state.clearedZones;
 

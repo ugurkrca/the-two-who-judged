@@ -282,9 +282,6 @@
       },
       {
         "line": "cat.end.02"
-      },
-      {
-        "text": "End of Act 2. Thank you for playing the prototype."
       }
     ]
   },
@@ -367,6 +364,460 @@
       {
         "sfx": "upgrade-buy",
         "text": "Across the square, his forge glows red all night."
+      }
+    ]
+  },
+  {
+    "id": "a3-ashes",
+    "title": "Ashes",
+    "music": "music/ashes",
+    "ambience": "amb-ashes",
+    "steps": [
+      {
+        "text": "Myrrhane burns. Aren wakes in the rubble of the temple square."
+      },
+      {
+        "sfx": "dog-whine",
+        "text": "Something warm is licking his hand."
+      },
+      {
+        "line": "a3.ash.01"
+      },
+      {
+        "text": "Ilias stumbles out of the smoke, his face black with soot."
+      },
+      {
+        "line": "a3.ilias.02"
+      },
+      {
+        "choice": [
+          {
+            "line": "a3.ilias.answer.lie"
+          },
+          {
+            "label": "(Say nothing.)",
+            "corruption": 0
+          }
+        ]
+      },
+      {
+        "text": "Across the square, Brennos sits at a cold forge."
+      },
+      {
+        "line": "a3.brennos.01"
+      }
+    ]
+  },
+  {
+    "id": "a3-keepers",
+    "title": "The Keepers",
+    "music": "music/hollow",
+    "ambience": "amb-ashes",
+    "steps": [
+      {
+        "text": "Hooded figures step out of the ruins. Aren knows those hoods. He has killed men wearing them."
+      },
+      {
+        "line": "a3.theia.a.01"
+      },
+      {
+        "line": "a3.theia.a.02"
+      },
+      {
+        "line": "a3.theia.a.03"
+      },
+      {
+        "line": "a3.theia.react.02"
+      }
+    ]
+  },
+  {
+    "id": "a3-letters",
+    "title": "Nan's Letters",
+    "music": "music/title",
+    "ambience": "amb-fire-tale",
+    "steps": [
+      {
+        "text": "Theia hands him a bundle of letters, tied with Nan's hair ribbon. None of them were ever sent."
+      },
+      {
+        "line": "a3.letter.1b"
+      },
+      {
+        "line": "a3.letter.2b"
+      },
+      {
+        "line": "a3.letter.3a"
+      },
+      {
+        "line": "a3.letter.4a"
+      }
+    ]
+  },
+  {
+    "id": "a3-vael",
+    "title": "The Offer",
+    "music": "music/vael",
+    "ambience": "amb-ashes",
+    "steps": [
+      {
+        "text": "Night, at Nan's grave. The light comes before the voice does."
+      },
+      {
+        "line": "a3.vael.01"
+      },
+      {
+        "line": "a3.vael.offer.02"
+      },
+      {
+        "choice": [
+          {
+            "line": "a3.vael.answer.why",
+            "then": [
+              "a3.vael.why.reply"
+            ]
+          },
+          {
+            "label": "(Walk away.)",
+            "corruption": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a3-ilias",
+    "title": "What Ilias Wants",
+    "music": "music/ashes",
+    "ambience": "amb-campfire",
+    "steps": [
+      {
+        "text": "Ilias waits by the rebuilt fire. He has not slept in days."
+      },
+      {
+        "line": "a3.ilias.ask.02"
+      },
+      {
+        "choice": [
+          {
+            "line": "a3.ilias.ask.refuse"
+          },
+          {
+            "label": "(Look away.)",
+            "corruption": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a4-road",
+    "title": "The Shining Road",
+    "music": "music/shining-road",
+    "ambience": "amb-shining-road",
+    "steps": [
+      {
+        "text": "East again. The Keepers walk ahead. The light walks behind. Neither will look at the other."
+      },
+      {
+        "line": "a4.road.02"
+      }
+    ]
+  },
+  {
+    "id": "a4-village",
+    "title": "The Altar",
+    "music": "music/shining-road",
+    "ambience": "amb-shining-road",
+    "steps": [
+      {
+        "text": "A village has built a golden altar to the Envoy. A thief is tied to it. The villagers turn to Aren."
+      },
+      {
+        "line": "a4.village.02"
+      },
+      {
+        "choice": [
+          {
+            "line": "a4.village.mercy",
+            "then": [
+              "a4.village.theia"
+            ]
+          },
+          {
+            "label": "(Nod. Let it be done.)",
+            "corruption": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a4-haros",
+    "title": "The Price",
+    "music": "music/haros",
+    "ambience": "amb-well",
+    "steps": [
+      {
+        "text": "The Well again. One of Haros's chains hangs broken. He tells Aren the price of sealing his brother: someone of his blood must take his place in the chains. Forever."
+      },
+      {
+        "line": "a4.haros.03"
+      },
+      {
+        "line": "a4.haros.aren.01"
+      },
+      {
+        "line": "a4.haros.04"
+      }
+    ]
+  },
+  {
+    "id": "a4-end",
+    "title": "The Point of No Return",
+    "music": "music/under-seal",
+    "ambience": "amb-under-seal",
+    "steps": [
+      {
+        "text": "Ur-Sakkar, night. The last seal burns above the Well. Vael stands on one side. The stairs lead down on the other."
+      },
+      {
+        "line": "a4.end.vael.02"
+      },
+      {
+        "line": "a4.end.haros.01"
+      },
+      {
+        "sfx": "dog-whine",
+        "text": "Ash whines and takes a step toward the stairs."
+      },
+      {
+        "choice": [
+          {
+            "line": "a4.end.choice.down",
+            "path": "hero"
+          },
+          {
+            "line": "a4.end.choice.hand",
+            "path": "fallen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "h5-down",
+    "title": "The Descent",
+    "music": "music/well",
+    "ambience": "amb-well",
+    "steps": [
+      {
+        "text": "Aren walks down into the Well. Ash follows him to the last step and sits."
+      },
+      {
+        "line": "h5.down.02"
+      },
+      {
+        "line": "h5.haros.02"
+      },
+      {
+        "text": "Light floods the shaft. Vael comes down after them."
+      },
+      {
+        "line": "h5.vael.03"
+      },
+      {
+        "line": "h5.aren.answer.02"
+      }
+    ]
+  },
+  {
+    "id": "h5-chains",
+    "title": "The Chains",
+    "music": "music/ending-hero",
+    "ambience": "amb-well",
+    "steps": [
+      {
+        "text": "Vael is driven back into the seal, screaming light."
+      },
+      {
+        "line": "h5.chains.01"
+      },
+      {
+        "line": "h5.chains.02"
+      },
+      {
+        "line": "h5.chains.03"
+      },
+      {
+        "line": "h5.haros.last.01"
+      },
+      {
+        "sfx": "star-brighten",
+        "text": "Far above, the Evening Star flares once."
+      },
+      {
+        "text": "Years later."
+      },
+      {
+        "line": "h5.epi.01"
+      },
+      {
+        "line": "h5.epi.02"
+      },
+      {
+        "line": "h5.epi.03"
+      },
+      {
+        "line": "h5.epi.04"
+      },
+      {
+        "line": "h5.epi.low",
+        "when": "lowStar"
+      },
+      {
+        "line": "h5.epi.high.01",
+        "when": "highStar"
+      },
+      {
+        "line": "h5.epi.high.02",
+        "when": "highStar"
+      },
+      {
+        "text": "THE END. Aren keeps the tale, in the dark, for whoever comes down."
+      }
+    ]
+  },
+  {
+    "id": "f5-hand",
+    "title": "The Hand",
+    "music": "music/vael",
+    "ambience": "amb-under-seal",
+    "steps": [
+      {
+        "text": "Aren takes Vael's hand. Light pours into him."
+      },
+      {
+        "line": "f5.hand.01"
+      },
+      {
+        "line": "f5.hand.02"
+      },
+      {
+        "sfx": "dog-growl",
+        "text": "Ash backs away, growling, and does not follow."
+      },
+      {
+        "line": "f5.hand.03"
+      },
+      {
+        "text": "On the stairs of the Well, Theia and the last Keepers stand in the way."
+      },
+      {
+        "line": "f5.theia.01"
+      },
+      {
+        "line": "f5.theia.02"
+      }
+    ]
+  },
+  {
+    "id": "f5-haros",
+    "title": "The Last Seal",
+    "music": "music/haros",
+    "ambience": "amb-well",
+    "steps": [
+      {
+        "text": "Theia is on her knees. The Keepers have scattered."
+      },
+      {
+        "choice": [
+          {
+            "line": "f5.theia.judge",
+            "then": [
+              "f5.theia.judge.vael"
+            ]
+          },
+          {
+            "label": "(Let her go.)",
+            "corruption": -3
+          }
+        ]
+      },
+      {
+        "text": "Below, Haros waits in his last chain."
+      },
+      {
+        "line": "f5.haros.01"
+      }
+    ]
+  },
+  {
+    "id": "f5-hesper",
+    "title": "The Evening Star",
+    "music": "music/hesper",
+    "ambience": "amb-under-seal",
+    "steps": [
+      {
+        "text": "The seal breaks. The sky splits. The Evening Star comes down."
+      },
+      {
+        "line": "f5.hesper.02"
+      },
+      {
+        "line": "f5.vael.hesper"
+      }
+    ]
+  },
+  {
+    "id": "f5-end",
+    "title": "The Gate",
+    "music": "music/ending-fallen",
+    "ambience": "amb-under-seal",
+    "steps": [
+      {
+        "text": "Beyond the gate, the heavens are empty. Or seem to be."
+      },
+      {
+        "line": "f5.gate.01"
+      },
+      {
+        "line": "f5.gate.02"
+      },
+      {
+        "line": "f5.gate.03"
+      },
+      {
+        "text": "Myrrhane kneels. One man does not."
+      },
+      {
+        "line": "f5.brennos.01"
+      },
+      {
+        "text": "At the top of the Well's stairs, a grey dog lies waiting. Brennos brings him food every day."
+      },
+      {
+        "text": "Years later."
+      },
+      {
+        "line": "f5.epi.01"
+      },
+      {
+        "line": "f5.epi.02"
+      },
+      {
+        "line": "f5.epi.03"
+      },
+      {
+        "line": "f5.epi.low",
+        "when": "lowStar"
+      },
+      {
+        "line": "f5.epi.high",
+        "when": "highStar"
+      },
+      {
+        "text": "THE END. Something moves in the empty sky."
       }
     ]
   }

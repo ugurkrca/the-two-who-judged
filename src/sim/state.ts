@@ -85,3 +85,22 @@ export function deserialize(raw: string | null): GameState | null {
     return null;
   }
 }
+
+/**
+ * New Game+: the story starts again (another path can be chosen) while the
+ * Constellation, armory, Night Watch and Essence carry over. Enemies grow
+ * stronger with every cycle.
+ */
+export function startNewGamePlus(state: GameState, now: number): GameState {
+  return {
+    ...state,
+    corruption: 0,
+    clearedZones: [],
+    seenScenes: ['prologue'],
+    heardTopics: [],
+    choices: {},
+    path: null,
+    newGamePlus: state.newGamePlus + 1,
+    lastSeen: now,
+  };
+}

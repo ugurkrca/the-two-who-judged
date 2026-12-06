@@ -8,12 +8,30 @@ export interface VoiceLine {
   tts: string;
   direction?: string;
   silent?: boolean;
+  /** Corruption change when Aren chooses this line. */
+  corruption?: number;
+}
+
+export interface ChoiceOption {
+  /** Aren's spoken answer (its corruption effect comes from the line data). */
+  line?: string;
+  /** Unvoiced answer, e.g. "(Say nothing.)". */
+  label?: string;
+  corruption?: number;
+  /** Sets the story path (the point of no return). */
+  path?: 'hero' | 'fallen';
+  /** Lines that follow this answer. */
+  then?: string[];
 }
 
 export interface SceneStep {
   line?: string;
   sfx?: string;
   text?: string;
+  /** Aren chooses; the scene waits. */
+  choice?: ChoiceOption[];
+  /** Plays only when the Evening Star is dim (low corruption) or bright (high). */
+  when?: 'lowStar' | 'highStar';
 }
 
 export interface Scene {

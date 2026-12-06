@@ -40,6 +40,14 @@ const SCENE_SHOTS: [string, string][] = [
   ['a2-catastrophe', 'cat.vael.04'],
   ['ash-join', 'ash.join.a.02'],
   ['ilias-meet', 'ilias.meet.a.01'],
+  ['a3-ashes', 'a3.ilias.02'],
+  ['a3-keepers', 'a3.theia.a.01'],
+  ['a3-letters', 'a3.letter.2b'],
+  ['a3-vael', 'a3.vael.01'],
+  ['a4-village', 'a4.village.02'],
+  ['a4-end', 'a4.end.vael.02'],
+  ['f5-hesper', 'f5.hesper.02'],
+  ['h5-chains', 'h5.chains.01'],
 ];
 
 export function ScenePreview() {

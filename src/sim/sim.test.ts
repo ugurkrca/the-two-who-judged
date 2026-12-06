@@ -29,13 +29,14 @@ import {
   choosePerk,
   fightNextStage,
   finishExpedition,
+  isZoneUnlocked,
   pathCounts,
   rollPerkOffer,
   startExpedition,
 } from './expedition';
 import { OFFLINE_CAP_MS, applyOfflineGains, computeOfflineGains, idleRatePerHour } from './idle';
 import { Rng } from './rng';
-import { deserialize, newGame, refundOldUpgrades, serialize } from './state';
+import { deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
 import { starLevel } from './star';
 import { BASE_STATS, applyEffects } from './stats';
 import { STAT_KEYS, type Enemy, type Expedition, type GameState, type Stats } from './types';
@@ -363,6 +364,28 @@ describe('essence sinks', () => {
     expect(hired.watch).toBe(2);
     expect(idleRatePerHour(hired)).toBeCloseTo(20 * 1.5);
     expect(hired.essence).toBe(1000 - watchCost(0) - watchCost(1));
+  });
+});
+
+describe('story', () => {
+  it('zones open with the story and the chosen path', () => {
+    const s: GameState = { ...newGame(NOW), clearedZones: ['myrrhane-outskirts', 'road-east', 'ur-sakkar'] };
+    expect(isZoneUnlocked(s, getZone('ashes'))).toBe(false);
+    expect(isZoneUnlocked({ ...s, seenScenes: ['a2-catastrophe'] }, getZone('ashes'))).toBe(true);
+    const end = { ...s, seenScenes: ['a4-end'], path: 'hero' as const };
+    expect(isZoneUnlocked(end, getZone('descent'))).toBe(true);
+    expect(isZoneUnlocked(end, getZone('last-keepers'))).toBe(false);
+  });
+
+  it('New Game+ restarts the story but keeps progress, and enemies grow', () => {
+    const s: GameState = { ...newGame(NOW), essence: 999, stars: ['core-first-light'], corruption: 70, path: 'fallen', clearedZones: ['ashes'], seenScenes: ['prologue', 'a4-end'] };
+    const ng = startNewGamePlus(s, NOW);
+    expect(ng.newGamePlus).toBe(1);
+    expect(ng.stars).toEqual(['core-first-light']);
+    expect(ng.essence).toBe(999);
+    expect(ng.path).toBeNull();
+    expect(ng.clearedZones).toEqual([]);
+    expect(ng.corruption).toBe(0);
   });
 });
 

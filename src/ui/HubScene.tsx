@@ -3,7 +3,7 @@
 
 import { useEffect, useRef } from 'react';
 import { BlurFilter, Container, Graphics, type Application } from 'pixi.js';
-import { INK, drawDog, drawForge, drawHero, drawIlias, drawNan, drawSmith, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
+import { INK, drawDog, drawForge, drawHero, drawIlias, drawNan, drawPerson, drawSmith, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
 const W = 1100;
@@ -21,6 +21,10 @@ interface Props {
   speaker: string | null;
   /** Act 2: Nan is ill. */
   frail: boolean;
+  /** After the first seal: Myrrhane burns and Nan is gone. */
+  ruined?: boolean;
+  /** Theia of the Keepers visits the fire. */
+  hasTheia?: boolean;
   onNanClick: () => void;
   /** Ash has joined. */
   hasDog?: boolean;
@@ -41,6 +45,8 @@ export function HubScene({
   starLevel,
   speaker,
   frail,
+  ruined = false,
+  hasTheia = false,
   onNanClick,
   hasDog = false,
   hasIlias = false,
@@ -53,7 +59,7 @@ export function HubScene({
   onSmithClick,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const props = { starLevel, speaker, frail, onNanClick, hasDog, hasIlias, onDogClick, onIliasClick, nanHasNews, iliasHasNews, hasSmith, smithHasNews, onSmithClick };
+  const props = { starLevel, speaker, frail, ruined, hasTheia, onNanClick, hasDog, hasIlias, onDogClick, onIliasClick, nanHasNews, iliasHasNews, hasSmith, smithHasNews, onSmithClick };
   const live = useRef(props);
   live.current = props;
 
@@ -219,6 +225,29 @@ export function HubScene({
       smithArea.on('pointerover', () => (hoverSmith = true)).on('pointerout', () => (hoverSmith = false));
       world.addChild(smithArea);
 
+      // after the first seal: fires in the city, smoke, a fallen temple
+      const ruin = new Container();
+      const fires: Graphics[] = [];
+      for (const fx of [W * 0.2, W * 0.34, W * 0.47, W * 0.58, W * 0.78]) {
+        const g = new Graphics().circle(0, 0, 26).fill({ color: 0xff5a1a, alpha: 0.5 });
+        g.filters = [new BlurFilter({ strength: 16 })];
+        g.position.set(fx, GROUND_Y - 44 - Math.random() * 24);
+        ruin.addChild(g);
+        fires.push(g);
+      }
+      // the temple's roof is gone and two columns lie in the grass
+      ruin.addChild(
+        new Graphics()
+          .rect(150 - 10, GROUND_Y - 140, 110, 34)
+          .fill(0x0b0e16)
+          .poly([150, GROUND_Y - 70, 236, GROUND_Y - 84, 238, GROUND_Y - 78, 152, GROUND_Y - 64])
+          .fill(0x161722),
+      );
+      const theia = drawPerson('woman');
+      theia.position.set(NAN_X + 6, GROUND_Y);
+      ruin.addChild(theia);
+      world.addChild(ruin);
+
       // speech balloons over characters with something new to say
       const balloon = (onTap: () => void) => {
         const b = new Container();
@@ -316,13 +345,25 @@ export function HubScene({
         // Nan rocks slowly; when ill she coughs now and then
         nanLevel = lerp(nanLevel, speaker === 'NINE' ? 1 : 0, Math.min(1, dt / 200));
         nanGlow.alpha = Math.max(nanLevel, hoverNan ? 0.5 : 0);
-        nanBalloon.visible = live.current.nanHasNews && speaker !== 'NINE';
+        nanBalloon.visible = !live.current.ruined && live.current.nanHasNews && speaker !== 'NINE';
         nanBalloon.y = GROUND_Y - 80 - Math.abs(Math.sin(time / 500)) * 4;
         const rock = Math.sin(time / 1100) * 0.03;
         const cough = frail && time % 7000 < 600 ? Math.sin(time / 40) * 0.05 : 0;
         nan.root.rotation = rock + cough;
         nan.root.y = GROUND_Y + (frail ? 3 : 0);
         nan.head.y = speaker === 'NINE' ? Math.sin(time / 160) * 0.8 : 0;
+
+        // Act 3: the city burns, Nan is gone, Theia sometimes keeps the fire
+        const ruinedNow = live.current.ruined;
+        ruin.visible = ruinedNow;
+        nan.root.visible = !ruinedNow;
+        theia.visible = ruinedNow && live.current.hasTheia;
+        if (ruinedNow) {
+          fires.forEach((f, i) => (f.alpha = 0.6 + Math.sin(time / (110 + i * 17)) * 0.2 + Math.random() * 0.15));
+          if (Math.random() < 0.08) spawn(fires[Math.floor(Math.random() * fires.length)].x, GROUND_Y - 60, 0x2a2626, -0.004, -0.012, 5000, 6 + Math.random() * 5);
+          windowGlow.alpha = 0.15;
+          windowHalo.alpha = 0.05;
+        }
 
         // Ash: lies by the fire and wags; stands and growls when the Envoy is near
         dog.root.visible = live.current.hasDog;

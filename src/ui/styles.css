@@ -1029,3 +1029,35 @@ button.ability.ready {
   overflow-y: auto;
   padding-right: 4px;
 }
+.scene-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.scene-choice {
+  text-align: left;
+  font-size: 16px;
+  font-style: italic;
+  padding: 10px 14px;
+  border-color: #6a5a40;
+}
+.scene-choice:hover {
+  border-color: var(--vael);
+  box-shadow: 0 0 12px rgba(216, 180, 90, 0.3);
+}
+.ending-box {
+  text-align: center;
+  gap: 12px;
+}
+.ending-box h2 {
+  font-size: 30px;
+  letter-spacing: 0.08em;
+  font-weight: normal;
+}
+.ending-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}

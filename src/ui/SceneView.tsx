@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { sfx, speak, stopVoice } from './audio';
-import { displayName, getLine, type Scene } from './lines';
+import { displayName, getLine, type ChoiceOption, type Scene, type SceneStep } from './lines';
 import { StoryBackdrop } from './StoryBackdrop';
 
 const LINE_GAP_MS = 700;
@@ -10,7 +10,17 @@ const MS_PER_CHAR = 45;
 interface Props {
   scene: Scene;
   seenScenes: string[];
+  /** Evening Star level, for steps that depend on corruption. */
+  starLevel?: number;
+  onChoice?: (option: ChoiceOption) => void;
   onDone: () => void;
+}
+
+/** A dim star is level 0-1, a bright one 3-4; level 2 plays neither variant. */
+function applies(step: SceneStep, starLevel: number): boolean {
+  if (step.when === 'lowStar') return starLevel <= 1;
+  if (step.when === 'highStar') return starLevel >= 3;
+  return true;
 }
 
 /**
@@ -18,22 +28,44 @@ interface Props {
  * browser audio), then voiced lines, sound cues and narration. Steps advance on
  * their own when "Auto" is on; Next and Skip are always available.
  */
-export function SceneView({ scene, seenScenes, onDone }: Props) {
+export function SceneView({ scene, seenScenes, starLevel = 0, onChoice, onDone }: Props) {
   const [index, setIndex] = useState(-1);
   const [auto, setAuto] = useState(true);
   const token = useRef(0);
+  // steps for this playthrough: variants filtered, chosen answers spliced in
+  const [steps, setSteps] = useState<SceneStep[]>(() =>
+    scene.steps.filter((s) => applies(s, starLevel) && (!s.line || getLine(s.line) || s.text || s.sfx)),
+  );
 
-  const step = index >= 0 ? scene.steps[index] : null;
+  const step = index >= 0 ? steps[index] : null;
   const line = step?.line ? getLine(step.line) : undefined;
 
   const next = () => {
     stopVoice();
-    if (index + 1 >= scene.steps.length) onDone();
+    if (index + 1 >= steps.length) onDone();
     else setIndex(index + 1);
+  };
+
+  /** Skipping never skips a decision: it jumps to the next choice, or ends the scene. */
+  const skip = () => {
+    stopVoice();
+    const nextChoice = steps.findIndex((s, i) => i > index && s.choice);
+    if (nextChoice >= 0) setIndex(nextChoice);
+    else onDone();
+  };
+
+  const choose = (option: ChoiceOption) => {
+    onChoice?.(option);
+    const follow: SceneStep[] = [option.line, ...(option.then ?? [])]
+      .filter((id): id is string => !!id && !!getLine(id))
+      .map((id) => ({ line: id }));
+    setSteps((all) => [...all.slice(0, index + 1), ...follow, ...all.slice(index + 1)]);
+    setIndex(index + 1);
   };
 
   useEffect(() => {
     if (!step) return;
+    if (step.choice) return; // the scene waits for Aren's answer
     const mine = ++token.current;
     const advance = () => {
       if (token.current === mine && auto) next();
@@ -83,16 +115,31 @@ export function SceneView({ scene, seenScenes, onDone }: Props) {
                 </p>
               )}
               {line?.silent && <p className="scene-narration">{line.direction}</p>}
+              {step?.choice && (
+                <div className="scene-choices">
+                  {step.choice.map((o, i) => {
+                    const l = o.line ? getLine(o.line) : undefined;
+                    const label = l ? `"${l.text}"` : o.label ?? '...';
+                    return (
+                      <button key={i} className="scene-choice" onClick={() => choose(o)}>
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
             <div className="scene-controls">
               <span className="muted">
-                {index + 1} / {scene.steps.length}
+                {index + 1} / {steps.length}
               </span>
               <label>
                 <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Auto
               </label>
-              <button onClick={next}>Next</button>
-              <button className="link" onClick={onDone}>
+              <button onClick={next} disabled={!!step?.choice}>
+                Next
+              </button>
+              <button className="link" onClick={skip}>
                 Skip
               </button>
             </div>

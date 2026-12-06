@@ -11,7 +11,7 @@ import {
   startExpedition,
 } from '../sim/expedition';
 import { idleRatePerHour, type OfflineGains } from '../sim/idle';
-import { newGame } from '../sim/state';
+import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { ABILITIES, equippedAbility, isAbilityUnlocked } from '../sim/abilities';
@@ -69,6 +69,18 @@ const BOSS_LINE: Record<string, string> = {
   hesper: 'f5.boss.intro',
 };
 /** Scenes that play the first time Aren sets out for a zone. */
+/** Scenes that play the first time a zone is cleared. */
+const ZONE_CLEAR_SCENES: Record<string, string[]> = {
+  ashes: ['a3-keepers', 'a3-letters', 'a3-vael'],
+  'keepers-hollow': ['a3-ilias'],
+  'shining-road': ['a4-village'],
+  'under-seal': ['a4-end'],
+  descent: ['h5-chains'],
+  'last-keepers': ['f5-haros'],
+  'the-gate': ['f5-end'],
+};
+const ENDING_SCENES = ['h5-chains', 'f5-end'];
+
 const ZONE_INTRO_SCENE: Record<string, string> = {
   'myrrhane-outskirts': 'a1-light',
   'road-east': 'a2-road',
@@ -341,8 +353,10 @@ export function App() {
   const queueScene = (id: string) => {
     if (!seen(id)) setSceneQueue((q) => [...q, id]);
   };
+  const [ending, setEnding] = useState<string | null>(null);
   const finishScene = () => {
     const id = sceneQueue[0];
+    if (ENDING_SCENES.includes(id)) setEnding(id);
     setState((s) => (s.seenScenes.includes(id) ? s : { ...s, seenScenes: [...s.seenScenes, id] }));
     setSceneQueue((q) => q.slice(1));
   };
@@ -566,6 +580,7 @@ export function App() {
       if (!seen('a2-change')) scenes.push('a2-change');
       if (newlyCleared) scenes.push('a2-catastrophe');
     }
+    if (newlyCleared) scenes.push(...(ZONE_CLEAR_SCENES[exp.zoneId] ?? []));
     // the smith, then Ilias, turn up at the fire on later, quieter homecomings
     if (scenes.length === 0 && seen('a1-home') && !seen('smith-meet')) scenes.push('smith-meet');
     else if (scenes.length === 0 && seen('ash-join') && seen('smith-meet') && !seen('ilias-meet')) scenes.push('ilias-meet');
@@ -580,6 +595,11 @@ export function App() {
       t += 3200;
     }
     const tookVael = exp.perkIds.some((id) => getPerk(id).source === 'vael');
+    if (seen('a2-catastrophe')) {
+      // Nan is gone; the survivors greet him instead
+      say(any([...linesWithPrefix('smith.bark.04'), ...linesWithPrefix('ilias.bark.05'), ...linesWithPrefix('ilias.bark.06')]), t, true);
+      return;
+    }
     let nine: string | undefined;
     if (exp.status === 'lost') nine = any(linesWithPrefix('hub.nine.lose.'));
     else if (starAfter > starBefore) nine = any(linesWithPrefix('hub.nine.star.'));
@@ -708,6 +728,8 @@ export function App() {
           starLevel={starLevel(state.corruption)}
           speaker={subtitle?.speaker ?? null}
           frail={state.seenScenes.includes('a2-change')}
+          ruined={state.seenScenes.includes('a2-catastrophe')}
+          hasTheia={state.seenScenes.includes('a3-keepers') && state.path !== 'fallen'}
           onNanClick={() => openTalk('NINE')}
           hasDog={state.seenScenes.includes('ash-join')}
           hasIlias={state.seenScenes.includes('ilias-meet')}
@@ -846,7 +868,51 @@ export function App() {
       )}
 
       {activeScene && (
-        <SceneView key={activeScene.id} scene={activeScene} seenScenes={state.seenScenes} onDone={finishScene} />
+        <SceneView
+          key={activeScene.id}
+          scene={activeScene}
+          seenScenes={state.seenScenes}
+          starLevel={starLevel(state.corruption)}
+          onChoice={(o) => {
+            const delta = o.corruption ?? (o.line ? getLine(o.line)?.corruption ?? 0 : 0);
+            setState((st) => ({
+              ...st,
+              corruption: Math.min(100, Math.max(0, st.corruption + delta)),
+              path: o.path ?? st.path,
+              choices: { ...st.choices, [activeScene.id]: o.line ?? o.label ?? '' },
+            }));
+          }}
+          onDone={finishScene}
+        />
+      )}
+      {ending && !activeScene && (
+        <div className="scene ending">
+          <div className="scene-box ending-box">
+            <h2>{ending === 'h5-chains' ? 'The Chained One' : 'The Judge'}</h2>
+            <p className="scene-narration">
+              {ending === 'h5-chains'
+                ? 'Aren kept the tale in the dark. The Evening Star rests.'
+                : 'Aren and Vael judge an empty sky, and a world that kneels.'}
+            </p>
+            <p className="muted">
+              New Game+ begins the story again. Your Constellation, armor, Night Watch and Essence stay. Enemies grow stronger,
+              rewards grow richer, and the other path is waiting.
+            </p>
+            <div className="ending-actions">
+              <button
+                onClick={() => {
+                  setState((st) => startNewGamePlus(st, Date.now()));
+                  setEnding(null);
+                }}
+              >
+                Begin New Game+
+              </button>
+              <button className="link" onClick={() => setEnding(null)}>
+                Stay a while
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
