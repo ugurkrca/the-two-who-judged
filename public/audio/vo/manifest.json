@@ -958,5 +958,221 @@
     "text": "Go down. Listen to him. Not to the light.",
     "cost": 18,
     "generatedAt": "2026-12-06T15:16:09.402Z"
+  },
+  "ash.join.a.03.mp3": {
+    "id": "ash.join.a.03",
+    "speaker": "AREN",
+    "hash": "500f126975b48fd9",
+    "text": "Then it chose badly.",
+    "cost": 9,
+    "generatedAt": "2026-12-06T16:02:30.809Z"
+  },
+  "ash.join.a.02.mp3": {
+    "id": "ash.join.a.02",
+    "speaker": "NINE",
+    "hash": "3d4257ab9d09a364",
+    "text": "It doesn't want food. Look at it. It wants someone to follow.",
+    "cost": 27,
+    "generatedAt": "2026-12-06T16:02:31.527Z"
+  },
+  "ash.join.a.01.mp3": {
+    "id": "ash.join.a.01",
+    "speaker": "AREN",
+    "hash": "8828a6721f68a7cc",
+    "text": "It's been following me since the wall. I don't have anything for you, dog.",
+    "cost": 33,
+    "generatedAt": "2026-12-06T16:02:31.531Z"
+  },
+  "nan.tale.b.01.mp3": {
+    "id": "nan.tale.b.01",
+    "speaker": "NINE",
+    "hash": "7617430a0123ac57",
+    "text": "You know it better than I do by now.",
+    "cost": 16,
+    "generatedAt": "2026-12-06T16:02:33.641Z"
+  },
+  "ash.vael.03.mp3": {
+    "id": "ash.vael.03",
+    "speaker": "AREN",
+    "hash": "6493b76f113430f9",
+    "text": "Ash. Quiet. [pause] ...He's never done that before.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T16:02:33.934Z"
+  },
+  "ash.join.a.04.mp3": {
+    "id": "ash.join.a.04",
+    "speaker": "NINE",
+    "hash": "f6d673ee939f3de6",
+    "text": "Dogs don't choose badly. People do. Come in, grey one. Mind the soup.",
+    "cost": 30,
+    "generatedAt": "2026-12-06T16:02:34.257Z"
+  },
+  "nan.envoy.doubt.mp3": {
+    "id": "nan.envoy.doubt",
+    "speaker": "AREN",
+    "hash": "4e949028e5deb137",
+    "text": "I don't know what he is. That's what scares me.",
+    "cost": 21,
+    "generatedAt": "2026-12-06T16:02:35.601Z"
+  },
+  "nan.envoy.02.mp3": {
+    "id": "nan.envoy.02",
+    "speaker": "NINE",
+    "hash": "71670e03cdc1cb7a",
+    "text": "I think anything that shines that brightly casts a long shadow somewhere.",
+    "cost": 32,
+    "generatedAt": "2026-12-06T16:02:35.672Z"
+  },
+  "nan.envoy.doubt.reply.mp3": {
+    "id": "nan.envoy.doubt.reply",
+    "speaker": "NINE",
+    "hash": "23728c69aff15e0f",
+    "text": "Good. Fear keeps you asking questions.",
+    "cost": 17,
+    "generatedAt": "2026-12-06T16:02:37.027Z"
+  },
+  "nan.tale.b.02.mp3": {
+    "id": "nan.tale.b.02",
+    "speaker": "NINE",
+    "hash": "37bb72f07cfdd6e9",
+    "text": "But listen to the end this time. \"Whoever thinks himself high enough to judge...\" You always fall asleep before that part.",
+    "cost": 54,
+    "generatedAt": "2026-12-06T16:02:37.316Z"
+  },
+  "nan.parents.01.mp3": {
+    "id": "nan.parents.01",
+    "speaker": "NINE",
+    "hash": "b4c8fc77195beb34",
+    "text": "Good people. Unlucky people. That's all most of us get to be.",
+    "cost": 27,
+    "generatedAt": "2026-12-06T16:02:37.761Z"
+  },
+  "nan.cult.01.mp3": {
+    "id": "nan.cult.01",
+    "speaker": "NINE",
+    "hash": "c1439bc88db4b965",
+    "text": "Madmen always say strange things. That's how you know they're mad.",
+    "cost": 29,
+    "generatedAt": "2026-12-06T16:02:38.900Z"
+  },
+  "nan.star.03.mp3": {
+    "id": "nan.star.03",
+    "speaker": "NINE",
+    "hash": "5d01d4a4d4933034",
+    "text": "It's brighter than it was. Have you been taking more gifts, Aren?",
+    "cost": 29,
+    "generatedAt": "2026-12-06T16:02:41.630Z"
+  },
+  "nan.well.02.mp3": {
+    "id": "nan.well.02",
+    "speaker": "NINE",
+    "hash": "04698920df37b1a4",
+    "text": "Did he ask you for anything? [pause] No. He wouldn't. He never does.",
+    "cost": 30,
+    "generatedAt": "2026-12-06T16:02:41.645Z"
+  },
+  "nan.ash.03.mp3": {
+    "id": "nan.ash.03",
+    "speaker": "NINE",
+    "hash": "2f06da0d842f4261",
+    "text": "Animals know things. He doesn't like your shining friend. Have you noticed that?",
+    "cost": 35,
+    "generatedAt": "2026-12-06T16:02:41.649Z"
+  },
+  "ilias.meet.a.02.mp3": {
+    "id": "ilias.meet.a.02",
+    "speaker": "AREN",
+    "hash": "ea85b1699545d30a",
+    "text": "Someone has to.",
+    "cost": 7,
+    "generatedAt": "2026-12-06T16:02:43.601Z"
+  },
+  "ilias.train.later.mp3": {
+    "id": "ilias.train.later",
+    "speaker": "AREN",
+    "hash": "dafc9b43bea73b0c",
+    "text": "Not yet. When you're older. If there's anything left to learn by then.",
+    "cost": 31,
+    "generatedAt": "2026-12-06T16:02:44.116Z"
+  },
+  "nan.sick.02.mp3": {
+    "id": "nan.sick.02",
+    "speaker": "NINE",
+    "hash": "3a929d932c9f57c0",
+    "text": "I'm tired, little star. Just tired. Sit with me a while.",
+    "cost": 25,
+    "generatedAt": "2026-12-06T16:02:44.373Z"
+  },
+  "ilias.meet.a.03.mp3": {
+    "id": "ilias.meet.a.03",
+    "speaker": "ILIAS",
+    "hash": "ac85971d318219a8",
+    "text": "That's what the priests say. I want to do more than that. Like you.",
+    "cost": 29,
+    "generatedAt": "2026-12-06T16:03:09.929Z"
+  },
+  "ilias.meet.a.01.mp3": {
+    "id": "ilias.meet.a.01",
+    "speaker": "ILIAS",
+    "hash": "900c811eda138ad6",
+    "text": "You're him. The guard from the wall. I'm Ilias. From the temple. I sweep. [pause] Mostly I sweep.",
+    "cost": 43,
+    "generatedAt": "2026-12-06T16:03:10.782Z"
+  },
+  "ilias.temple.01.mp3": {
+    "id": "ilias.temple.01",
+    "speaker": "ILIAS",
+    "hash": "a7e69f2da92d47d6",
+    "text": "The high priest prayed for three days straight. Nobody answered. He says that means the gods are listening very carefully.",
+    "cost": 54,
+    "generatedAt": "2026-12-06T16:03:11.222Z"
+  },
+  "ilias.gods.02.mp3": {
+    "id": "ilias.gods.02",
+    "speaker": "ILIAS",
+    "hash": "17d9efcc4bc6e010",
+    "text": "Your Envoy came back. That's one. Maybe the rest are just slow.",
+    "cost": 28,
+    "generatedAt": "2026-12-06T16:03:12.103Z"
+  },
+  "ilias.bark.01.mp3": {
+    "id": "ilias.bark.01",
+    "speaker": "ILIAS",
+    "hash": "55406facfaf2cec0",
+    "text": "You're back! Was it bad? It was bad. I can tell.",
+    "cost": 21,
+    "generatedAt": "2026-12-06T16:03:13.280Z"
+  },
+  "ilias.train.02.mp3": {
+    "id": "ilias.train.02",
+    "speaker": "ILIAS",
+    "hash": "a59032abc27ba1ee",
+    "text": "I could carry your bag. I could hold the dog. I could learn.",
+    "cost": 26,
+    "generatedAt": "2026-12-06T16:03:13.363Z"
+  },
+  "ilias.bark.02.mp3": {
+    "id": "ilias.bark.02",
+    "speaker": "ILIAS",
+    "hash": "982d51ea70f811ae",
+    "text": "Ash, sit. Sit. ...He never sits for me.",
+    "cost": 17,
+    "generatedAt": "2026-12-06T16:03:13.435Z"
+  },
+  "ilias.bark.06.mp3": {
+    "id": "ilias.bark.06",
+    "speaker": "ILIAS",
+    "hash": "1cdf39b148bead45",
+    "text": "Your friend. The light. He looked at me today. I didn't like how.",
+    "cost": 29,
+    "generatedAt": "2026-12-06T16:03:15.155Z"
+  },
+  "ilias.bark.05.mp3": {
+    "id": "ilias.bark.05",
+    "speaker": "ILIAS",
+    "hash": "72ad608d3cbbc724",
+    "text": "The city's afraid again. They keep asking me if you're coming back. I say yes. Always yes.",
+    "cost": 40,
+    "generatedAt": "2026-12-06T16:03:16.182Z"
   }
 }

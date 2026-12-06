@@ -12,7 +12,8 @@ import {
 import { idleRatePerHour, type OfflineGains } from '../sim/idle';
 import { newGame } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
-import type { CombatEvent, Expedition, GameState, Perk } from '../sim/types';
+import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
+import { ABILITIES, equippedAbility, isAbilityUnlocked } from '../sim/abilities';
 import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
@@ -48,6 +49,13 @@ const ZONE_INTRO_SCENE: Record<string, string> = {
   'myrrhane-outskirts': 'a1-light',
   'road-east': 'a2-road',
   'ur-sakkar': 'a2-haros',
+};
+
+const ABILITY_SOUND: Record<AbilityId, string> = {
+  'steady-strike': 'hit-crit',
+  'dawn-spear': 'perk-vael',
+  'shoulder-chains': 'perk-haros',
+  'desperate-plea': 'perk-gods',
 };
 
 const range = (prefix: string, from: number, to: number) =>
@@ -113,14 +121,19 @@ function playStage(
   say: Say,
   vaelCold: boolean,
   stage: CombatStageApi | null,
+  onRound: (round: number) => void,
+  fromRound = 0,
 ): { duration: number; finale: () => void } {
   const zone = getZone(before.zoneId);
   const isBoss = before.stageIndex === zone.stages.length - 1;
   /** Visual cue at the same moment as its sound. */
   const show = (at: number, fn: (s: CombatStageApi) => void) => later(() => stage && fn(stage), Math.max(0, at));
-  show(0, (s) => s.spawn(zone.stages[before.stageIndex]));
-  let t = 700;
-  if (isBoss) {
+  // A replay after a mid-fight ability picks up where the fight was: no new entrance.
+  const resumed = fromRound > 0;
+  if (!resumed) show(0, (s) => s.spawn(zone.stages[before.stageIndex]));
+  let t = resumed ? 150 : 700;
+  let lastRound = -1;
+  if (isBoss && !resumed) {
     const bossId = zone.stages[before.stageIndex][0];
     sfx('boss-appear', 0.6);
     say(BOSS_LINE[bossId], 300, true);
@@ -129,7 +142,12 @@ function playStage(
   }
   let lowHpVoiced = false;
   let cultCried = false;
-  for (const e of thinEvents(after.lastEvents)) {
+  for (const e of thinEvents(after.lastEvents.filter((ev) => ev.round >= fromRound))) {
+    if (e.round !== lastRound) {
+      lastRound = e.round;
+      const round = e.round;
+      later(() => onRound(round), Math.max(0, t));
+    }
     if (e.type === 'prayer') {
       // The old gods answer: a bell, light on Aren, and the smite if any.
       show(t, (s) => s.prayer(e.heal, e.ward, e.smite));
@@ -175,6 +193,13 @@ function playStage(
         break;
       case 'zealotHeal':
         show(t, (s) => s.zealotHeal(e.amount));
+        break;
+      case 'ability':
+        show(t, (s) => s.ability(e.ability, e.damage));
+        sfx(ABILITY_SOUND[e.ability], 0.6, t);
+        sfx(any(SOUNDS.effort)!, 0.5, t);
+        if (Math.random() < 0.4) say(any(linesWithPrefix('react.strike.')), t + 200);
+        t += 300;
         break;
       case 'enemyStrike':
         show(t - 100, (s) => s.enemyStrike(e.damage, e.absorbed, e.burden));
@@ -365,6 +390,28 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** The stage being played back, so a mid-fight ability can re-run it from that round. */
+  const stageRun = useRef<{ before: Expedition; casts: number[]; auto: boolean } | null>(null);
+  const [replayRound, setReplayRound] = useState(0);
+
+  /** Plays a resolved stage (from a given round) and reveals its log in step with it. */
+  const playback = (before: Expedition, next: Expedition, fromRound: number, shownFrom: number) => {
+    const { duration, finale } = playStage(before, next, say, vaelCold(), stageRef.current, setReplayRound, fromRound);
+    const added = next.log.length - shownFrom;
+    for (let i = 1; i < added; i++) {
+      later(() => setReveal((r) => r && { ...r, shown: Math.max(r.shown, shownFrom + i) }), (duration * i) / added);
+    }
+    const gen = generation.current;
+    later(() => {
+      void whenQuiet().then(() => {
+        if (gen !== generation.current) return;
+        stageRun.current = null;
+        setReveal(null);
+        finale();
+      });
+    }, duration);
+  };
+
   const fight = (e: Expedition): Expedition => {
     const zone = getZone(e.zoneId);
     const stageHasCult = zone.stages[e.stageIndex].some((id) => getEnemy(id).tags.includes('cult'));
@@ -373,22 +420,36 @@ export function App() {
       return e;
     }
     cancelVoices();
-    const next = fightNextStage(stateRef.current, e);
-    const { duration, finale } = playStage(e, next, say, vaelCold(), stageRef.current);
-    const added = next.log.length - e.log.length;
+    const next = fightNextStage(stateRef.current, e, { autoAbility: auto });
+    stageRun.current = { before: e, casts: [], auto };
+    setReplayRound(0);
     setReveal({ shown: e.log.length, hp: e.heroHp });
-    for (let i = 1; i < added; i++) {
-      later(() => setReveal((r) => r && { ...r, shown: e.log.length + i }), (duration * i) / added);
-    }
-    const gen = generation.current;
-    later(() => {
-      void whenQuiet().then(() => {
-        if (gen !== generation.current) return;
-        setReveal(null);
-        finale();
-      });
-    }, duration);
+    playback(e, next, 0, e.log.length);
     return next;
+  };
+
+  /** The player pressed the ability button during a fight: re-run the stage with that cast. */
+  const castAbility = () => {
+    const run = stageRun.current;
+    if (!run || !expedition) return;
+    const round = Math.max(1, replayRound + 1);
+    cancelVoices();
+    run.casts = [...run.casts, round];
+    const next = fightNextStage(stateRef.current, run.before, { autoAbility: run.auto, casts: run.casts });
+    setExpedition(next);
+    playback(run.before, next, round, reveal?.shown ?? run.before.log.length);
+  };
+
+  /** Rounds left before the ability can be used, at the moment being shown. */
+  const abilityWait = (): number => {
+    if (!expedition) return 0;
+    const ability = equippedAbility(state);
+    const run = stageRun.current;
+    if (!run) return expedition.abilityCooldown;
+    const casts = expedition.lastEvents.filter((ev) => ev.type === 'ability' && ev.round <= replayRound).map((ev) => ev.round);
+    const last = casts.at(-1);
+    if (last === undefined) return Math.max(0, run.before.abilityCooldown - replayRound);
+    return Math.max(0, ability.cooldown - (replayRound - last) - 1);
   };
 
   // Auto advances stages; perk choices and scenes always wait for the player.
@@ -513,6 +574,11 @@ export function App() {
           auto={auto}
           onAuto={setAuto}
           onFight={() => setExpedition(fight(expedition))}
+          abilityName={equippedAbility(state).name}
+          abilityWait={abilityWait()}
+          abilityCooldown={equippedAbility(state).cooldown}
+          canCast={reveal !== null && stageRun.current !== null}
+          onCast={castAbility}
           onChoose={choose}
           onReturn={returnHome}
         />
@@ -553,6 +619,7 @@ export function App() {
                 </div>
               );
             })}
+            <AbilityPicker state={state} onChange={setState} />
           </section>
 
           <section className="panel">
@@ -618,6 +685,11 @@ function EveningStar({ corruption, debug }: { corruption: number; debug: boolean
 }
 
 interface ExpeditionViewProps {
+  abilityName: string;
+  abilityWait: number;
+  abilityCooldown: number;
+  canCast: boolean;
+  onCast: () => void;
   stageRef: React.Ref<CombatStageApi>;
   state: GameState;
   exp: Expedition;
@@ -629,7 +701,22 @@ interface ExpeditionViewProps {
   onReturn: () => void;
 }
 
-function ExpeditionView({ stageRef, state, exp, reveal, auto, onAuto, onFight, onChoose, onReturn }: ExpeditionViewProps) {
+function ExpeditionView({
+  abilityName,
+  abilityWait,
+  abilityCooldown,
+  canCast,
+  onCast,
+  stageRef,
+  state,
+  exp,
+  reveal,
+  auto,
+  onAuto,
+  onFight,
+  onChoose,
+  onReturn,
+}: ExpeditionViewProps) {
   const zone = getZone(exp.zoneId);
   const stats = buildHero(state, exp.perkIds).stats;
   const busy = reveal !== null;
@@ -685,6 +772,15 @@ function ExpeditionView({ stageRef, state, exp, reveal, auto, onAuto, onFight, o
               {busy ? 'Fighting...' : 'Fight next stage'}
             </button>
           )}
+          <AbilityButton
+            name={abilityName}
+            wait={abilityWait}
+            cooldown={abilityCooldown}
+            active={canCast}
+            onCast={onCast}
+            description={equippedAbility(state).description}
+            flavor={equippedAbility(state).flavor}
+          />
           <label>
             <input type="checkbox" checked={auto} onChange={(e) => onAuto(e.target.checked)} /> Auto
           </label>
@@ -719,6 +815,73 @@ function ExpeditionView({ stageRef, state, exp, reveal, auto, onAuto, onFight, o
       </section>
     </div>
     </>
+  );
+}
+
+/** The active ability: usable only while a fight is playing, with its cooldown shown as a filling bar. */
+function AbilityButton({
+  name,
+  wait,
+  cooldown,
+  active,
+  onCast,
+  description,
+  flavor,
+}: {
+  name: string;
+  wait: number;
+  cooldown: number;
+  active: boolean;
+  onCast: () => void;
+  description: string;
+  flavor: string;
+}) {
+  const ready = active && wait === 0;
+  const fill = cooldown > 0 ? 1 - Math.min(wait, cooldown) / cooldown : 1;
+  return (
+    <span className="ability-wrap">
+      <span className="ability-tip">
+        <strong>{name}</strong>
+        <span>{description}</span>
+        <em>{flavor}</em>
+        <span className="muted">{active ? `Cooldown ${cooldown} rounds.` : 'Usable while a fight is playing.'}</span>
+      </span>
+    <button className={`ability ${ready ? 'ready' : ''}`} disabled={!ready} onClick={onCast}>
+      <span className="ability-fill" style={{ width: `${fill * 100}%` }} />
+      <span className="ability-label">
+        {name}
+        {active && wait > 0 ? ` · ${wait}` : ''}
+      </span>
+    </button>
+    </span>
+  );
+}
+
+function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {
+  const current = equippedAbility(state);
+  const locked = ABILITIES.filter((a) => !isAbilityUnlocked(state, a.id));
+  return (
+    <div className="ability-picker">
+      <div className="ability-picker-row">
+        <span className="muted">Ability</span>
+        {ABILITIES.filter((a) => isAbilityUnlocked(state, a.id)).map((a) => (
+          <button key={a.id} className={a.id === current.id ? 'chosen' : ''} onClick={() => onChange({ ...state, ability: a.id })}>
+            {a.name}
+          </button>
+        ))}
+      </div>
+      <div className="ability-card">
+        <div className="ability-card-head">
+          <strong>{current.name}</strong>
+          <span className="muted">cooldown {current.cooldown} rounds</span>
+        </div>
+        <div>{current.description}</div>
+        <div className="flavor">{current.flavor}</div>
+        {locked.length > 0 && (
+          <div className="ability-hint muted">Light two stars in a branch to unlock its ability.</div>
+        )}
+      </div>
+    </div>
   );
 }
 

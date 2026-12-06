@@ -485,6 +485,66 @@
       "group": "combat",
       "duration": 1.2,
       "prompt": "giant ancient being groaning deeply, cracking stone"
+    },
+    {
+      "id": "dog-bark-1",
+      "group": "dog",
+      "duration": 0.8,
+      "prompt": "single sharp bark of a medium-sized stray dog, outdoors"
+    },
+    {
+      "id": "dog-bark-2",
+      "group": "dog",
+      "duration": 0.9,
+      "prompt": "two quick alert barks of a medium-sized dog"
+    },
+    {
+      "id": "dog-bark-3",
+      "group": "dog",
+      "duration": 0.8,
+      "prompt": "deep warning bark of a lean medium-sized dog, slightly hoarse"
+    },
+    {
+      "id": "dog-growl",
+      "group": "dog",
+      "duration": 2,
+      "prompt": "low menacing growl of a dog facing something it fears, steady and quiet"
+    },
+    {
+      "id": "dog-whine",
+      "group": "dog",
+      "duration": 1.5,
+      "prompt": "soft worried whine of a loyal dog"
+    },
+    {
+      "id": "dog-yip",
+      "group": "dog",
+      "duration": 0.7,
+      "prompt": "happy short yip of a dog greeting its owner"
+    },
+    {
+      "id": "dog-pant",
+      "group": "dog",
+      "duration": 2,
+      "prompt": "relaxed panting of a dog sitting by a fire"
+    },
+    {
+      "id": "dog-sniff",
+      "group": "dog",
+      "duration": 1.2,
+      "prompt": "dog sniffing curiously at the ground"
+    },
+    {
+      "id": "dog-sigh",
+      "group": "dog",
+      "duration": 1.5,
+      "prompt": "contented dog sigh and settling down to sleep"
+    },
+    {
+      "id": "dog-trot",
+      "group": "dog",
+      "duration": 2,
+      "prompt": "dog paws trotting on dry dirt road"
     }
   ]
 }

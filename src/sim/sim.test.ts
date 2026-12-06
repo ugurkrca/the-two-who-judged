@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ABILITIES, getAbility, isAbilityUnlocked } from './abilities';
 import { fightStage, type ActivePaths } from './combat';
 import { lightStar, setActiveKeystone, starStatus, constellationEffects, startingGiftSources } from './constellation';
 import { ENEMIES, PERKS, STARS, ZONES, getEnemy, getPerk, getStar, getZone } from './content';
@@ -222,6 +223,47 @@ describe('expedition', () => {
   });
 });
 
+describe('abilities', () => {
+  const use = (id: Parameters<typeof getAbility>[0], extra: { auto?: boolean; casts?: number[]; cooldown?: number } = {}) => ({
+    ability: getAbility(id),
+    cooldown: extra.cooldown ?? 0,
+    auto: extra.auto ?? false,
+    casts: extra.casts ?? [],
+  });
+
+  it('auto mode casts whenever ready and respects the cooldown', () => {
+    const r = fightStage(stats({ maxHp: 10000 }), 10000, [dummy({ maxHp: 2000, damage: 1 })], new Rng(1), NONE, use('steady-strike', { auto: true }));
+    const rounds = r.events.filter((e) => e.type === 'ability').map((e) => e.round);
+    expect(rounds[0]).toBe(1);
+    for (let i = 1; i < rounds.length; i++) expect(rounds[i] - rounds[i - 1]).toBe(getAbility('steady-strike').cooldown);
+  });
+
+  it('a manual cast changes nothing before its round', () => {
+    const base = fightStage(stats(), 100, [getEnemy('temple-husk')], new Rng(9), NONE, use('steady-strike'));
+    const cast = fightStage(stats(), 100, [getEnemy('temple-husk')], new Rng(9), NONE, use('steady-strike', { casts: [4] }));
+    const before = (r: typeof base) => r.events.filter((e) => e.round < 4);
+    expect(before(cast)).toEqual(before(base));
+    expect(cast.events.some((e) => e.type === 'ability' && e.round === 4)).toBe(true);
+  });
+
+  it('each path ability triggers its mechanic even without the path', () => {
+    const one = (id: Parameters<typeof getAbility>[0]) =>
+      fightStage(stats({ maxHp: 10000 }), 5000, [dummy({ maxHp: 5000 })], new Rng(1), NONE, use(id, { casts: [1] })).events;
+    expect(one('dawn-spear').some((e) => e.type === 'judgment')).toBe(true);
+    expect(one('shoulder-chains').some((e) => e.type === 'unchain')).toBe(true);
+    expect(one('desperate-plea').some((e) => e.type === 'prayer' && e.heal > 0)).toBe(true);
+  });
+
+  it('path abilities unlock with two stars in their branch', () => {
+    const s: GameState = { ...newGame(NOW), stars: ['core-first-light', 'rad-lumen'] };
+    expect(isAbilityUnlocked(s, 'steady-strike')).toBe(true);
+    expect(isAbilityUnlocked(s, 'dawn-spear')).toBe(false);
+    expect(isAbilityUnlocked({ ...s, stars: [...s.stars, 'rad-lingering'] }, 'dawn-spear')).toBe(true);
+    expect(isAbilityUnlocked({ ...s, stars: ['bur-shackle', 'bur-endure'] }, 'shoulder-chains')).toBe(false);
+    expect(ABILITIES).toHaveLength(4);
+  });
+});
+
 describe('constellation', () => {
   it('lights stars in order, spends essence and moves corruption by branch', () => {
     let s: GameState = { ...newGame(NOW), essence: 1000, corruption: 10 };
@@ -274,7 +316,8 @@ describe('save', () => {
   it('upgrades v1 and v2 saves and refunds old upgrades', () => {
     const v2 = { version: 2, essence: 5, corruption: 3, metaLevels: { vigor: 2, edge: 1 }, clearedZones: [], lastSeen: NOW, seenScenes: ['prologue'] };
     const up = deserialize(JSON.stringify(v2))!;
-    expect(up.version).toBe(3);
+    expect(up.version).toBe(4);
+    expect(up.ability).toBe('steady-strike');
     expect(up.essence).toBe(5 + refundOldUpgrades({ vigor: 2, edge: 1 }));
     expect(up.essence).toBe(5 + 20 + 30 + 25);
     expect(up.stars).toEqual([]);

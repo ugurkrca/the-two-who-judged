@@ -1,5 +1,19 @@
+import type { Ability } from './abilities';
 import type { Rng } from './rng';
 import type { CombatEvent, Enemy, Stats } from './types';
+
+/** CombatEvent without its round; the round is added when the event is emitted. */
+type Beat = CombatEvent extends infer E ? (E extends unknown ? Omit<E, 'round'> : never) : never;
+
+export interface AbilityUse {
+  ability: Ability;
+  /** Rounds until ready at the start of the stage. */
+  cooldown: number;
+  /** Cast whenever ready (Auto mode). */
+  auto: boolean;
+  /** Rounds in which the player pressed the ability button. */
+  casts: number[];
+}
 
 export interface ActivePaths {
   radiance: boolean;
@@ -12,7 +26,14 @@ export interface CombatResult {
   heroHp: number;
   log: string[];
   events: CombatEvent[];
+  /** Ability cooldown left at the end of the stage. */
+  cooldown: number;
 }
+
+const ABILITY_JUDGMENT = 1.5;
+const ABILITY_UNCHAIN = 1.5;
+const ABILITY_PRAYER = 2;
+const STEADY_STRIKE = 2;
 
 const MAX_ROUNDS = 1500;
 const HOLLOW_JUDGMENT_BONUS = 1.25;
@@ -42,9 +63,15 @@ export function fightStage(
   enemies: Enemy[],
   rng: Rng,
   paths: ActivePaths,
+  use?: AbilityUse,
 ): CombatResult {
   const log: string[] = [];
   const events: CombatEvent[] = [];
+  let round = 0;
+  const emit = (e: Beat): void => {
+    events.push({ ...e, round } as CombatEvent);
+  };
+  let cooldown = use?.cooldown ?? 0;
   const foes: Foe[] = enemies.map((def) => ({ def, hp: def.maxHp, marks: 0, dead: false }));
 
   let hp = Math.min(startHp, stats.maxHp);
@@ -69,16 +96,16 @@ export function fightStage(
   const settle = (f: Foe) => {
     if (f.dead || f.hp > 0) return;
     f.dead = true;
-    events.push({ type: 'enemyDeath', enemyId: f.def.id });
+    emit({ type: 'enemyDeath', enemyId: f.def.id });
     log.push(`Aren slays ${f.def.name}.`);
     if (f.def.deathLine) log.push(`  ${f.def.name}: "${f.def.deathLine}"`);
     const next = front();
     if (next && stats.spreadingLight && f.marks > 0) next.marks += f.marks;
   };
 
-  const pray = () => {
+  const pray = (boost = 1) => {
     prayers++;
-    const potency = stats.prayerPotency;
+    const potency = stats.prayerPotency * boost;
     const healBoost = stats.martyrsHymn ? 1 + MARTYR_HEAL_PER_BURDEN * burden : 1;
     const healed = heal(stats.maxHp * stats.prayerHeal * potency * healBoost);
     const warded = Math.round((stats.prayerWard + stats.prayerWardBonus) * potency);
@@ -90,21 +117,21 @@ export function fightStage(
       settle(f);
     }
     if (stats.martyrsHymn && paths.burden) burden = Math.min(stats.burdenCap, burden + MARTYR_BURDEN);
-    events.push({ type: 'prayer', heal: healed, ward: warded, smite });
+    emit({ type: 'prayer', heal: healed, ward: warded, smite });
   };
 
-  const judgment = (f: Foe) => {
-    const raw = stats.power * stats.judgmentMultiplier * (f.def.tags.includes('hollow') ? HOLLOW_JUDGMENT_BONUS : 1);
+  const judgment = (f: Foe, boost = 1) => {
+    const raw = stats.power * stats.judgmentMultiplier * boost * (f.def.tags.includes('hollow') ? HOLLOW_JUDGMENT_BONUS : 1);
     // Judgment is light: it ignores armor.
     const dmg = hit(f, raw, true);
     f.marks = 0;
-    events.push({ type: 'judgment', enemyId: f.def.id, damage: dmg });
+    emit({ type: 'judgment', enemyId: f.def.id, damage: dmg });
     log.push(`Judgment falls on ${f.def.name} (${dmg}).`);
     if (stats.judgmentChain) {
       const other = foes.find((o) => !o.dead && o !== f);
       if (other) {
         const chained = hit(other, raw * CHAIN_SHARE, true);
-        events.push({ type: 'judgment', enemyId: other.def.id, damage: chained });
+        emit({ type: 'judgment', enemyId: other.def.id, damage: chained });
         settle(other);
       }
     }
@@ -112,10 +139,10 @@ export function fightStage(
     if (stats.sanctifiedJudgment && paths.prayer) pray();
   };
 
-  const unchain = (f: Foe) => {
-    const dmg = hit(f, burden * stats.power * stats.unchainMultiplier);
+  const unchain = (f: Foe, boost = 1) => {
+    const dmg = hit(f, burden * stats.power * stats.unchainMultiplier * boost);
     const healed = heal(stats.maxHp * stats.unchainHealPerBurden * burden);
-    events.push({ type: 'unchain', enemyId: f.def.id, damage: dmg, healed });
+    emit({ type: 'unchain', enemyId: f.def.id, damage: dmg, healed });
     log.push(`Aren breaks his chains on ${f.def.name} (${dmg}).`);
     burden = stats.burdenKeep;
     if (stats.unchainStun) stunned = true;
@@ -124,15 +151,50 @@ export function fightStage(
 
   if (paths.prayer && stats.firstPrayerInstant) pray();
 
-  for (let round = 1; round <= MAX_ROUNDS; round++) {
-    const f = front();
+  const castAbility = (f: Foe) => {
+    const a = use!.ability;
+    cooldown = a.cooldown;
+    switch (a.id) {
+      case 'steady-strike': {
+        const dmg = hit(f, stats.power * STEADY_STRIKE);
+        emit({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: dmg });
+        log.push(`Steady Strike hits ${f.def.name} (${dmg}).`);
+        settle(f);
+        break;
+      }
+      case 'dawn-spear':
+        emit({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
+        judgment(f, ABILITY_JUDGMENT);
+        break;
+      case 'shoulder-chains':
+        emit({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
+        burden = stats.burdenCap;
+        unchain(f, ABILITY_UNCHAIN);
+        break;
+      case 'desperate-plea':
+        emit({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
+        pray(ABILITY_PRAYER);
+        break;
+    }
+  };
+
+  for (round = 1; round <= MAX_ROUNDS; round++) {
+    let f = front();
     if (!f) break;
+
+    // the active ability fires at the start of the round
+    if (use && cooldown <= 0 && (use.auto || use.casts.includes(round))) {
+      castAbility(f);
+      f = front();
+      if (!f) break;
+    }
+    if (cooldown > 0) cooldown--;
 
     // Aren strikes
     const crit = rng.next() < stats.critChance;
     const dmg = hit(f, stats.power * (crit ? stats.critMultiplier : 1));
     if (paths.radiance) f.marks += crit ? stats.critMarks : stats.marksPerHit;
-    events.push({ type: 'heroStrike', enemyId: f.def.id, crit, damage: dmg, marks: paths.radiance ? f.marks : 0 });
+    emit({ type: 'heroStrike', enemyId: f.def.id, crit, damage: dmg, marks: paths.radiance ? f.marks : 0 });
     if (paths.radiance && f.hp > 0 && f.marks >= stats.radianceThreshold) judgment(f);
     settle(f);
 
@@ -148,7 +210,7 @@ export function fightStage(
         if (z.dead || !z.def.tags.includes('zealot') || g.hp >= g.def.maxHp) continue;
         const amount = Math.min(g.def.maxHp - g.hp, Math.round(g.def.maxHp * ZEALOT_HEAL));
         g.hp += amount;
-        events.push({ type: 'zealotHeal', enemyId: g.def.id, amount });
+        emit({ type: 'zealotHeal', enemyId: g.def.id, amount });
       }
     }
 
@@ -166,13 +228,13 @@ export function fightStage(
     ward -= absorbed;
     hp -= incoming - absorbed;
     if (hp <= 0) {
-      events.push({ type: 'heroDeath', enemyId: g.def.id });
+      emit({ type: 'heroDeath', enemyId: g.def.id });
       log.push(`${g.def.name} strikes Aren down.`);
-      return { won: false, heroHp: 0, log, events };
+      return { won: false, heroHp: 0, log, events, cooldown };
     }
     if (paths.radiance) g.marks += stats.marksWhenHit + (stats.burningChains && paths.burden ? 1 : 0);
     if (paths.burden) burden = Math.min(stats.burdenCap, burden + stats.burdenPerHit);
-    events.push({
+    emit({
       type: 'enemyStrike',
       enemyId: g.def.id,
       heroHpRatio: hp / stats.maxHp,
@@ -186,10 +248,10 @@ export function fightStage(
   const survivor = front();
   if (survivor) {
     // Stalemate guard: an endless fight counts as a loss.
-    events.push({ type: 'heroDeath', enemyId: survivor.def.id });
+    emit({ type: 'heroDeath', enemyId: survivor.def.id });
     log.push(`${survivor.def.name} cannot be broken. Aren is overwhelmed.`);
-    return { won: false, heroHp: 0, log, events };
+    return { won: false, heroHp: 0, log, events, cooldown };
   }
   if (prayers > 0) log.push(`The old gods answered ${prayers} time${prayers > 1 ? 's' : ''}.`);
-  return { won: true, heroHp: hp, log, events };
+  return { won: true, heroHp: hp, log, events, cooldown };
 }

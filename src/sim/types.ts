@@ -131,20 +131,27 @@ export interface GameState {
   lastSeen: number;
   /** Story scenes already played. */
   seenScenes: string[];
+  /** The active ability Aren takes on expeditions. */
+  ability: AbilityId;
 }
 
 export type ExpeditionStatus = 'ready' | 'choosing' | 'won' | 'lost';
 
 /** One beat of a fight, in order. The UI turns these into sounds and animation. */
-export type CombatEvent =
+export type CombatEvent = { round: number } & (
   | { type: 'heroStrike'; enemyId: string; crit: boolean; damage: number; marks: number }
   | { type: 'judgment'; enemyId: string; damage: number }
   | { type: 'unchain'; enemyId: string; damage: number; healed: number }
   | { type: 'prayer'; heal: number; ward: number; smite: number }
   | { type: 'enemyStrike'; enemyId: string; heroHpRatio: number; damage: number; absorbed: number; burden: number }
   | { type: 'zealotHeal'; enemyId: string; amount: number }
+  | { type: 'ability'; ability: AbilityId; enemyId: string; damage: number }
   | { type: 'enemyDeath'; enemyId: string }
-  | { type: 'heroDeath'; enemyId: string };
+  | { type: 'heroDeath'; enemyId: string }
+);
+
+/** Active abilities, one per Constellation branch. */
+export type AbilityId = 'steady-strike' | 'dawn-spear' | 'shoulder-chains' | 'desperate-plea';
 
 export interface Expedition {
   zoneId: string;
@@ -160,4 +167,6 @@ export interface Expedition {
   corruptionGained: number;
   /** Events of the most recently fought stage. */
   lastEvents: CombatEvent[];
+  /** Rounds until the ability is ready again; carries over between stages. */
+  abilityCooldown: number;
 }

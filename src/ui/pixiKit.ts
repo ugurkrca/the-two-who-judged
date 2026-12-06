@@ -42,27 +42,45 @@ export interface Particle {
   maxLife: number;
 }
 
-export function drawHero(): { root: Container; sword: Graphics; cloak: Graphics } {
+export interface HeroPalette {
+  body: number;
+  cloak: number;
+  blade: number;
+}
+
+/** Silhouettes stay dark, but each part keeps a hint of its own colour. */
+export const HERO_COLORS: HeroPalette = { body: 0x15171c, cloak: 0x3b1519, blade: 0x7d838e };
+
+export function drawHero(colors: HeroPalette = { body: INK, cloak: INK, blade: 0x2a2724 }): {
+  root: Container;
+  sword: Graphics;
+  cloak: Graphics;
+} {
   const root = new Container();
   const cloak = new Graphics()
     .poly([-6, -52, 6, -52, 10, -18, -16, -10, -22, -14])
-    .fill(INK);
+    .fill(colors.cloak);
   const body = new Graphics()
     .rect(-6, -22, 5, 22)
-    .fill(INK)
+    .fill(colors.body)
     .rect(2, -22, 5, 22)
-    .fill(INK)
+    .fill(colors.body)
     .poly([-9, -54, 9, -54, 8, -22, -8, -22])
-    .fill(INK)
+    .fill(colors.body)
+    // a belt and a pauldron break up the shape
+    .rect(-8, -30, 16, 3)
+    .fill(0x2a2420)
+    .ellipse(-5, -52, 7, 4)
+    .fill(0x23262c)
     .circle(0, -62, 8)
-    .fill(INK);
+    .fill(colors.body);
   const sword = new Graphics()
     .moveTo(0, 0)
     .lineTo(34, 0)
-    .stroke({ width: 3, color: 0x2a2724, cap: 'round' })
+    .stroke({ width: 3, color: colors.blade, cap: 'round' })
     .moveTo(-2, -5)
     .lineTo(-2, 5)
-    .stroke({ width: 3, color: INK });
+    .stroke({ width: 3, color: 0x2a2420 });
   sword.position.set(8, -38);
   sword.rotation = -0.5;
   root.addChild(cloak, body, sword);
@@ -80,45 +98,55 @@ export function enemyKind(id: string, tags: string[]): EnemyKind {
   return 'pilgrim';
 }
 
-export function drawEnemy(kind: EnemyKind, eye: number): Container {
+/** Body tones per enemy kind, so the Silence, cultists and brutes read differently. */
+export const ENEMY_TONE: Record<EnemyKind, number> = {
+  pilgrim: 0x1d2229,
+  hound: 0x1b1d22,
+  cult: 0x241829,
+  brute: 0x2b2621,
+  husk: 0x262b34,
+  judge: 0x162040,
+};
+
+export function drawEnemy(kind: EnemyKind, eye: number, tone: number = INK): Container {
   const c = new Container();
   const g = new Graphics();
   const eyes = new Graphics();
   switch (kind) {
     case 'pilgrim':
-      g.poly([-10, 0, 10, 0, 8, -34, -4, -46, -14, -30]).fill(INK).circle(-10, -48, 7).fill(INK);
-      g.moveTo(-18, 2).lineTo(-22, -58).stroke({ width: 2, color: INK });
+      g.poly([-10, 0, 10, 0, 8, -34, -4, -46, -14, -30]).fill(tone).circle(-10, -48, 7).fill(tone);
+      g.moveTo(-18, 2).lineTo(-22, -58).stroke({ width: 2, color: tone });
       eyes.circle(-13, -49, 1.4).fill({ color: eye, alpha: 0.9 });
       break;
     case 'hound':
-      g.ellipse(0, -18, 22, 9).fill(INK).circle(-22, -24, 7).fill(INK);
-      g.poly([-28, -22, -36, -18, -28, -16]).fill(INK);
-      for (const x of [-14, -6, 8, 16]) g.rect(x, -12, 3, 12).fill(INK);
-      g.moveTo(20, -20).lineTo(32, -30).stroke({ width: 2, color: INK });
+      g.ellipse(0, -18, 22, 9).fill(tone).circle(-22, -24, 7).fill(tone);
+      g.poly([-28, -22, -36, -18, -28, -16]).fill(tone);
+      for (const x of [-14, -6, 8, 16]) g.rect(x, -12, 3, 12).fill(tone);
+      g.moveTo(20, -20).lineTo(32, -30).stroke({ width: 2, color: tone });
       eyes.circle(-25, -26, 1.5).fill({ color: eye, alpha: 0.95 });
       break;
     case 'cult':
-      g.poly([-13, 0, 13, 0, 7, -44, -7, -44]).fill(INK).poly([-9, -42, 9, -42, 6, -60, 0, -64, -6, -60]).fill(INK);
+      g.poly([-13, 0, 13, 0, 7, -44, -7, -44]).fill(tone).poly([-9, -42, 9, -42, 6, -60, 0, -64, -6, -60]).fill(tone);
       g.moveTo(-10, -28).lineTo(-24, -22).stroke({ width: 2, color: 0x2a2724 });
       break;
     case 'brute':
-      g.rect(-16, -18, 12, 18).fill(INK).rect(4, -18, 12, 18).fill(INK);
-      g.poly([-22, -18, 22, -18, 26, -58, -26, -58]).fill(INK).rect(-10, -74, 20, 16).fill(INK);
-      g.rect(-34, -56, 10, 34).fill(INK).rect(24, -56, 10, 34).fill(INK);
+      g.rect(-16, -18, 12, 18).fill(tone).rect(4, -18, 12, 18).fill(tone);
+      g.poly([-22, -18, 22, -18, 26, -58, -26, -58]).fill(tone).rect(-10, -74, 20, 16).fill(tone);
+      g.rect(-34, -56, 10, 34).fill(tone).rect(24, -56, 10, 34).fill(tone);
       eyes.rect(-6, -69, 3, 2).fill({ color: eye, alpha: 0.9 }).rect(3, -69, 3, 2).fill({ color: eye, alpha: 0.9 });
       break;
     case 'husk':
-      g.poly([-20, 0, 20, 0, 14, -60, -14, -60]).fill(INK);
-      g.poly([-16, -58, 16, -58, 12, -84, 0, -92, -12, -84]).fill(INK);
-      g.moveTo(-14, -50).lineTo(-30, -20).stroke({ width: 4, color: INK });
-      g.moveTo(14, -50).lineTo(30, -20).stroke({ width: 4, color: INK });
+      g.poly([-20, 0, 20, 0, 14, -60, -14, -60]).fill(tone);
+      g.poly([-16, -58, 16, -58, 12, -84, 0, -92, -12, -84]).fill(tone);
+      g.moveTo(-14, -50).lineTo(-30, -20).stroke({ width: 4, color: tone });
+      g.moveTo(14, -50).lineTo(30, -20).stroke({ width: 4, color: tone });
       eyes.circle(-5, -76, 2).fill({ color: eye, alpha: 0.8 }).circle(5, -76, 2).fill({ color: eye, alpha: 0.8 });
       break;
     case 'judge':
-      g.rect(-22, -10, 44, 10).fill(INK);
-      g.poly([-18, -10, 18, -10, 14, -62, -14, -62]).fill(INK).circle(0, -72, 10).fill(INK);
-      g.poly([-12, -80, -8, -92, -3, -82, 0, -96, 3, -82, 8, -92, 12, -80]).fill(INK);
-      g.moveTo(16, -50).lineTo(32, -90).stroke({ width: 3, color: INK });
+      g.rect(-22, -10, 44, 10).fill(tone);
+      g.poly([-18, -10, 18, -10, 14, -62, -14, -62]).fill(tone).circle(0, -72, 10).fill(tone);
+      g.poly([-12, -80, -8, -92, -3, -82, 0, -96, 3, -82, 8, -92, 12, -80]).fill(tone);
+      g.moveTo(16, -50).lineTo(32, -90).stroke({ width: 3, color: tone });
       eyes.circle(-4, -73, 1.8).fill({ color: eye }).circle(4, -73, 1.8).fill({ color: eye });
       break;
   }

@@ -737,5 +737,170 @@
     "speaker": "VAEL",
     "text": "Every day they look at you, they look a little less at me. Interesting.",
     "tts": "Every day they look at you, they look a little less at me. Interesting."
+  },
+  {
+    "id": "ash.join.a.01",
+    "speaker": "AREN",
+    "text": "It's been following me since the wall. I don't have anything for you, dog.",
+    "tts": "It's been following me since the wall. I don't have anything for you, dog."
+  },
+  {
+    "id": "ash.join.a.02",
+    "speaker": "NINE",
+    "text": "It doesn't want food. Look at it. It wants someone to follow.",
+    "tts": "It doesn't want food. Look at it. It wants someone to follow."
+  },
+  {
+    "id": "ash.join.a.03",
+    "speaker": "AREN",
+    "text": "Then it chose badly.",
+    "tts": "Then it chose badly."
+  },
+  {
+    "id": "ash.join.a.04",
+    "speaker": "NINE",
+    "text": "Dogs don't choose badly. People do. Come in, grey one. Mind the soup.",
+    "tts": "Dogs don't choose badly. People do. Come in, grey one. Mind the soup."
+  },
+  {
+    "id": "ash.vael.03",
+    "speaker": "AREN",
+    "text": "Ash. Quiet. ...He's never done that before.",
+    "tts": "Ash. Quiet. [pause] ...He's never done that before.",
+    "direction": "beat"
+  },
+  {
+    "id": "nan.tale.b.01",
+    "speaker": "NINE",
+    "text": "You know it better than I do by now.",
+    "tts": "You know it better than I do by now."
+  },
+  {
+    "id": "nan.tale.b.02",
+    "speaker": "NINE",
+    "text": "But listen to the end this time. \"Whoever thinks himself high enough to judge...\" You always fall asleep before that part.",
+    "tts": "But listen to the end this time. \"Whoever thinks himself high enough to judge...\" You always fall asleep before that part."
+  },
+  {
+    "id": "nan.envoy.02",
+    "speaker": "NINE",
+    "text": "I think anything that shines that brightly casts a long shadow somewhere.",
+    "tts": "I think anything that shines that brightly casts a long shadow somewhere."
+  },
+  {
+    "id": "nan.envoy.doubt",
+    "speaker": "AREN",
+    "text": "I don't know what he is. That's what scares me.",
+    "tts": "I don't know what he is. That's what scares me."
+  },
+  {
+    "id": "nan.envoy.doubt.reply",
+    "speaker": "NINE",
+    "text": "Good. Fear keeps you asking questions.",
+    "tts": "Good. Fear keeps you asking questions."
+  },
+  {
+    "id": "nan.parents.01",
+    "speaker": "NINE",
+    "text": "Good people. Unlucky people. That's all most of us get to be.",
+    "tts": "Good people. Unlucky people. That's all most of us get to be."
+  },
+  {
+    "id": "nan.cult.01",
+    "speaker": "NINE",
+    "text": "Madmen always say strange things. That's how you know they're mad.",
+    "tts": "Madmen always say strange things. That's how you know they're mad."
+  },
+  {
+    "id": "nan.star.03",
+    "speaker": "NINE",
+    "text": "It's brighter than it was. Have you been taking more gifts, Aren?",
+    "tts": "It's brighter than it was. Have you been taking more gifts, Aren?"
+  },
+  {
+    "id": "nan.well.02",
+    "speaker": "NINE",
+    "text": "Did he ask you for anything? No. He wouldn't. He never does.",
+    "tts": "Did he ask you for anything? [pause] No. He wouldn't. He never does.",
+    "direction": "beat"
+  },
+  {
+    "id": "nan.ash.03",
+    "speaker": "NINE",
+    "text": "Animals know things. He doesn't like your shining friend. Have you noticed that?",
+    "tts": "Animals know things. He doesn't like your shining friend. Have you noticed that?"
+  },
+  {
+    "id": "nan.sick.02",
+    "speaker": "NINE",
+    "text": "I'm tired, little star. Just tired. Sit with me a while.",
+    "tts": "I'm tired, little star. Just tired. Sit with me a while."
+  },
+  {
+    "id": "ilias.meet.a.01",
+    "speaker": "ILIAS",
+    "text": "You're him. The guard from the wall. I'm Ilias. From the temple. I sweep. Mostly I sweep.",
+    "tts": "You're him. The guard from the wall. I'm Ilias. From the temple. I sweep. [pause] Mostly I sweep.",
+    "direction": "beat"
+  },
+  {
+    "id": "ilias.meet.a.02",
+    "speaker": "AREN",
+    "text": "Someone has to.",
+    "tts": "Someone has to."
+  },
+  {
+    "id": "ilias.meet.a.03",
+    "speaker": "ILIAS",
+    "text": "That's what the priests say. I want to do more than that. Like you.",
+    "tts": "That's what the priests say. I want to do more than that. Like you."
+  },
+  {
+    "id": "ilias.temple.01",
+    "speaker": "ILIAS",
+    "text": "The high priest prayed for three days straight. Nobody answered. He says that means the gods are listening very carefully.",
+    "tts": "The high priest prayed for three days straight. Nobody answered. He says that means the gods are listening very carefully."
+  },
+  {
+    "id": "ilias.gods.02",
+    "speaker": "ILIAS",
+    "text": "Your Envoy came back. That's one. Maybe the rest are just slow.",
+    "tts": "Your Envoy came back. That's one. Maybe the rest are just slow."
+  },
+  {
+    "id": "ilias.train.02",
+    "speaker": "ILIAS",
+    "text": "I could carry your bag. I could hold the dog. I could learn.",
+    "tts": "I could carry your bag. I could hold the dog. I could learn."
+  },
+  {
+    "id": "ilias.train.later",
+    "speaker": "AREN",
+    "text": "Not yet. When you're older. If there's anything left to learn by then.",
+    "tts": "Not yet. When you're older. If there's anything left to learn by then."
+  },
+  {
+    "id": "ilias.bark.01",
+    "speaker": "ILIAS",
+    "text": "You're back! Was it bad? It was bad. I can tell.",
+    "tts": "You're back! Was it bad? It was bad. I can tell."
+  },
+  {
+    "id": "ilias.bark.02",
+    "speaker": "ILIAS",
+    "text": "Ash, sit. Sit. ...He never sits for me.",
+    "tts": "Ash, sit. Sit. ...He never sits for me."
+  },
+  {
+    "id": "ilias.bark.05",
+    "speaker": "ILIAS",
+    "text": "The city's afraid again. They keep asking me if you're coming back. I say yes. Always yes.",
+    "tts": "The city's afraid again. They keep asking me if you're coming back. I say yes. Always yes."
+  },
+  {
+    "id": "ilias.bark.06",
+    "speaker": "ILIAS",
+    "text": "Your friend. The light. He looked at me today. I didn't like how.",
+    "tts": "Your friend. The light. He looked at me today. I didn't like how."
   }
 ]

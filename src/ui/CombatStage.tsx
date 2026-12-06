@@ -5,14 +5,15 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { BlurFilter, Container, Graphics, Text, type Application } from 'pixi.js';
+import { GlowFilter } from 'pixi-filters';
 import { getEnemy } from '../sim/content';
-import { drawEnemy, drawHero, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
+import { ENEMY_TONE, HERO_COLORS, drawEnemy, drawHero, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
-export const STAGE_W = 720;
-export const STAGE_H = 240;
+export const STAGE_W = 960;
+export const STAGE_H = 260;
 const GROUND_Y = STAGE_H - 34;
-const HERO_X = STAGE_W * 0.27;
+const HERO_X = STAGE_W * 0.26;
 
 export type StageMode = 'walk' | 'fight' | 'rest' | 'idle' | 'dead';
 
@@ -28,6 +29,7 @@ export interface CombatStageApi {
   unchain(damage: number): void;
   prayer(heal: number, ward: number, smite: number): void;
   zealotHeal(amount: number): void;
+  ability(id: string, damage: number): void;
 }
 
 interface Theme {
@@ -39,6 +41,11 @@ interface Theme {
   accent: number;
   mote: number;
   scenery: 'olive' | 'dunes' | 'ziggurat';
+  /** Backlight that rims the silhouettes. */
+  rim: number;
+  /** Sun or moon on the horizon. */
+  celestial: { x: number; y: number; r: number; color: number };
+  weather: 'ash' | 'sand' | 'embers';
 }
 
 const THEMES: Record<string, Theme> = {
@@ -51,6 +58,9 @@ const THEMES: Record<string, Theme> = {
     accent: 0xd8b45a,
     mote: 0xe8d6a8,
     scenery: 'olive',
+    rim: 0xf0b860,
+    celestial: { x: 0.72, y: 0.7, r: 46, color: 0xffb060 },
+    weather: 'ash',
   },
   'road-east': {
     skyTop: 0x2a2430,
@@ -61,6 +71,9 @@ const THEMES: Record<string, Theme> = {
     accent: 0xf0dcb8,
     mote: 0xfff2dc,
     scenery: 'dunes',
+    rim: 0xffe8c0,
+    celestial: { x: 0.8, y: 0.55, r: 34, color: 0xfff0d0 },
+    weather: 'sand',
   },
   'ur-sakkar': {
     skyTop: 0x04060d,
@@ -71,6 +84,9 @@ const THEMES: Record<string, Theme> = {
     accent: 0x7f9be0,
     mote: 0x9fb4ff,
     scenery: 'ziggurat',
+    rim: 0x8fb0ff,
+    celestial: { x: 0.18, y: 0.28, r: 30, color: 0xd8e4ff },
+    weather: 'embers',
   },
 };
 
@@ -165,6 +181,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     unchain: (d) => api.current?.unchain(d),
     prayer: (h, w, sm) => api.current?.prayer(h, w, sm),
     zealotHeal: (a) => api.current?.zealotHeal(a),
+    ability: (id, d) => api.current?.ability(id, d),
   }));
 
   useEffect(() => {
@@ -188,6 +205,16 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
 
       // sky, star, scenery
       world.addChild(drawSky(theme));
+      // sun or moon, low and hazy
+      const cel = theme.celestial;
+      const celGlow = new Graphics().circle(0, 0, cel.r * 2.4).fill({ color: cel.color, alpha: 0.28 });
+      celGlow.filters = [new BlurFilter({ strength: 30 })];
+      const celDisk = new Graphics().circle(0, 0, cel.r).fill({ color: cel.color, alpha: 0.55 });
+      celDisk.filters = [new BlurFilter({ strength: 3 })];
+      const celestial = new Container();
+      celestial.addChild(celGlow, celDisk);
+      celestial.position.set(STAGE_W * cel.x, GROUND_Y * cel.y);
+      world.addChild(celestial);
       const star = new Container();
       const starGlow = new Graphics().circle(0, 0, 14).fill({ color: 0xc8d8ff, alpha: 0.5 });
       starGlow.filters = [new BlurFilter({ strength: 10 })];
@@ -209,8 +236,33 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         if (layer === 'far') c.filters = [new BlurFilter({ strength: 1.2 })];
         world.addChild(c);
         layers.push({ c, speed });
+        if (layer === 'far') {
+          // haze between the far hills and the near scenery gives depth
+          const fog = new Graphics();
+          for (let i = 0; i < 12; i++) {
+            fog.rect(0, GROUND_Y - 60 + i * 5, STAGE_W, 5).fill({ color: theme.skyBottom, alpha: 0.03 + i * 0.012 });
+          }
+          world.addChild(fog);
+        }
       }
-      world.addChild(new Graphics().rect(0, GROUND_Y, STAGE_W, STAGE_H - GROUND_Y).fill(theme.ground));
+      const groundG = new Graphics().rect(0, GROUND_Y, STAGE_W, STAGE_H - GROUND_Y).fill(theme.ground);
+      // a thin lit edge on the horizon and a few cracks in the ground
+      groundG.rect(0, GROUND_Y, STAGE_W, 1.5).fill({ color: theme.rim, alpha: 0.18 });
+      const grnd = seeded(31);
+      for (let i = 0; i < 40; i++) {
+        const gx = grnd() * STAGE_W;
+        const gy = GROUND_Y + 6 + grnd() * (STAGE_H - GROUND_Y - 10);
+        groundG.rect(gx, gy, 6 + grnd() * 22, 1).fill({ color: 0x000000, alpha: 0.35 });
+      }
+      world.addChild(groundG);
+      // light pools under the fighters
+      const heroPool = new Graphics().ellipse(0, 0, 60, 9).fill({ color: theme.rim, alpha: 0.16 });
+      heroPool.filters = [new BlurFilter({ strength: 8 })];
+      heroPool.position.set(HERO_X, GROUND_Y + 3);
+      const foePool = new Graphics().ellipse(0, 0, 110, 10).fill({ color: theme.rim, alpha: 0.1 });
+      foePool.filters = [new BlurFilter({ strength: 10 })];
+      foePool.position.set(STAGE_W * 0.68, GROUND_Y + 3);
+      world.addChild(heroPool, foePool);
 
       // campfire (rest mode)
       const fire = new Container();
@@ -224,8 +276,12 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       // actors
       const actors = new Container();
       world.addChild(actors);
-      const hero = drawHero();
+      const hero = drawHero(HERO_COLORS);
       hero.root.position.set(HERO_X, GROUND_Y);
+      // a thin backlit rim makes the silhouettes read against the sky
+      const rimFilter = (strength = 1.4) =>
+        new GlowFilter({ distance: 6, outerStrength: strength, innerStrength: 0, color: theme.rim, alpha: 0.55, quality: 0.2 });
+      hero.root.filters = [rimFilter()];
       actors.addChild(hero.root);
       let heroDown = false;
 
@@ -256,6 +312,53 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       // effects
       const fx = new Container();
       world.addChild(fx);
+      // foreground: dark shapes that pass in front of everything while walking
+      const fgRnd = seeded(77);
+      const foreground = new Container();
+      for (const offset of [0, STAGE_W]) {
+        const g = new Graphics();
+        for (let x = 20; x < STAGE_W; x += 140 + fgRnd() * 180) {
+          if (theme.scenery === 'olive') {
+            for (let k = 0; k < 7; k++) g.poly([x + k * 4, STAGE_H, x + k * 4 + 2, STAGE_H - 22 - fgRnd() * 20, x + k * 4 + 4, STAGE_H]).fill(0x050605);
+          } else if (theme.scenery === 'dunes') {
+            g.ellipse(x, STAGE_H + 4, 40 + fgRnd() * 30, 16).fill(0x0c0a08);
+          } else {
+            g.rect(x, STAGE_H - 30 - fgRnd() * 20, 18, 60).fill(0x040508).poly([x - 4, STAGE_H - 30, x + 22, STAGE_H - 34, x + 18, STAGE_H - 40]).fill(0x040508);
+          }
+        }
+        g.x = offset;
+        foreground.addChild(g);
+      }
+      foreground.filters = [new BlurFilter({ strength: 2.5 })];
+      world.addChild(foreground);
+      layers.push({ c: foreground, speed: 0.09 });
+
+      // weather
+      const weather = new Container();
+      world.addChild(weather);
+      const weatherBits: { g: Graphics; vx: number; vy: number }[] = [];
+      for (let i = 0; i < 40; i++) {
+        let g: Graphics;
+        let vx: number;
+        let vy: number;
+        if (theme.weather === 'ash') {
+          g = new Graphics().circle(0, 0, 1 + Math.random()).fill({ color: 0x9a948c, alpha: 0.5 });
+          vx = -0.008 - Math.random() * 0.01;
+          vy = 0.01 + Math.random() * 0.012;
+        } else if (theme.weather === 'sand') {
+          g = new Graphics().rect(0, 0, 10 + Math.random() * 18, 1).fill({ color: 0xe8d2a8, alpha: 0.35 });
+          vx = -0.18 - Math.random() * 0.12;
+          vy = 0.004;
+        } else {
+          g = new Graphics().circle(0, 0, 1.2).fill({ color: 0xff9a40, alpha: 0.8 });
+          vx = -0.004 + Math.random() * 0.008;
+          vy = -0.02 - Math.random() * 0.02;
+        }
+        g.position.set(Math.random() * STAGE_W, Math.random() * STAGE_H);
+        weather.addChild(g);
+        weatherBits.push({ g, vx, vy });
+      }
+
       const flash = new Graphics().rect(0, 0, STAGE_W, STAGE_H).fill(0xffffff);
       flash.alpha = 0;
       app.stage.addChild(flash);
@@ -320,7 +423,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           enemies = ids.map((id, i) => {
             const def = getEnemy(id);
             const boss = def.tags.includes('boss');
-            const c = drawEnemy(enemyKind(id, def.tags), theme.accent);
+            const kind = enemyKind(id, def.tags);
+            const c = drawEnemy(kind, theme.accent, ENEMY_TONE[kind]);
+            // big bosses get a softer rim or they wash out
+            c.filters = [rimFilter(def.tags.includes('boss') ? 0.55 : 1.4)];
             const homeX = STAGE_W * 0.64 + i * 64 + (boss ? 30 : 0);
             c.scale.set(boss ? 1.9 : 1);
             c.position.set(STAGE_W + 60 + i * 40, GROUND_Y);
@@ -457,6 +563,42 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             floatText(t.homeX, GROUND_Y - 90, `${smite}`, 0xfff4c0, 16);
           }
         },
+        ability(id, damage) {
+          // Every ability opens with Aren gathering himself: a flash in its colour.
+          const color = id === 'dawn-spear' ? 0xffe6a0 : id === 'shoulder-chains' ? 0xd07a4a : id === 'desperate-plea' ? 0xfff0c8 : 0xffffff;
+          const ring = new Graphics().circle(0, 0, 30).stroke({ width: 3, color });
+          ring.position.set(hero.root.x, GROUND_Y - 36);
+          fx.addChild(ring);
+          tween(450, (k) => {
+            ring.scale.set(0.4 + k * 1.6);
+            ring.alpha = 1 - k;
+          }, () => ring.destroy());
+          flash.tint = color;
+          flash.alpha = Math.max(flash.alpha, 0.22);
+          const t = target();
+          if (id === 'steady-strike' && t) {
+            const fromX = hero.root.x;
+            tween(320, (k) => {
+              const p = k < 0.4 ? easeOut(k / 0.4) : 1 - easeInOut((k - 0.4) / 0.6);
+              hero.root.x = fromX + 60 * p;
+              hero.sword.rotation = lerp(-2.2, 1.4, Math.min(1, k / 0.35));
+              if (k === 1) hero.sword.rotation = -0.5;
+            });
+            setTimeout(() => {
+              burst(t.homeX, GROUND_Y - 44, 26, 0xffffff, 0.3, 0.0004, 3);
+              floatText(t.homeX, GROUND_Y - 100, `${damage}!`, 0xffffff, 24);
+              shake = Math.max(shake, 10);
+            }, 130);
+          }
+          if (id === 'dawn-spear' && t) {
+            const spear = new Graphics().moveTo(0, 0).lineTo(46, 0).stroke({ width: 4, color: 0xffe6a0, cap: 'round' });
+            spear.filters = [new BlurFilter({ strength: 2 })];
+            spear.position.set(hero.root.x + 10, GROUND_Y - 44);
+            fx.addChild(spear);
+            const fromX = spear.x;
+            tween(220, (k) => (spear.x = lerp(fromX, t.homeX - 40, easeOut(k))), () => spear.destroy());
+          }
+        },
         zealotHeal(amount) {
           const t = target();
           if (!t) return;
@@ -479,6 +621,15 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         time += dt;
         const m = modeRef.current;
 
+        for (const w of weatherBits) {
+          w.g.x += w.vx * dt;
+          w.g.y += w.vy * dt;
+          if (w.g.x < -30) w.g.x = STAGE_W + 10;
+          if (w.g.x > STAGE_W + 30) w.g.x = -10;
+          if (w.g.y > STAGE_H + 5) w.g.y = -5;
+          if (w.g.y < -5) w.g.y = STAGE_H + 5;
+        }
+        celestial.alpha = 0.9 + Math.sin(time / 2200) * 0.1;
         // parallax while walking
         if (m === 'walk') {
           for (const l of layers) {

@@ -10,10 +10,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const md = readFileSync(join(ROOT, 'writing/script-options.md'), 'utf8').split('\n');
+// Every options file contributes its ticked lines.
+const SOURCES = ['writing/script-options.md', 'writing/hub-options.md'];
+const md = SOURCES.flatMap((f) => readFileSync(join(ROOT, f), 'utf8').split('\n'));
 
 const SPEAKER_KEYS = {
   NINE: 'NINE',
+  NAN: 'NINE',
+  ILIAS: 'ILIAS',
   VAEL: 'VAEL',
   HAROS: 'HAROS',
   AREN: 'AREN',

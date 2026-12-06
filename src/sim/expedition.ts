@@ -1,3 +1,4 @@
+import { equippedAbility } from './abilities';
 import { fightStage, type ActivePaths } from './combat';
 import { constellationEffects, startingGiftSources } from './constellation';
 import { PERKS, getEnemy, getPerk, getZone } from './content';
@@ -124,6 +125,7 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
     rngState: rng.state,
     corruptionGained: 0,
     lastEvents: [],
+    abilityCooldown: 0,
   };
   // A well-lit branch of the Constellation grants a starting gift from its path.
   const sources = startingGiftSources(state).filter((s) => zone.perkSources.includes(s));
@@ -136,7 +138,14 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
   return exp;
 }
 
-export function fightNextStage(state: GameState, exp: Expedition): Expedition {
+export interface FightOptions {
+  /** Cast the ability whenever it is ready. */
+  autoAbility?: boolean;
+  /** Rounds in which the player cast the ability by hand. */
+  casts?: number[];
+}
+
+export function fightNextStage(state: GameState, exp: Expedition, options: FightOptions = {}): Expedition {
   if (exp.status !== 'ready') throw new Error(`Cannot fight while ${exp.status}`);
   const zone = getZone(exp.zoneId);
   const total = zone.stages.length;
@@ -145,9 +154,14 @@ export function fightNextStage(state: GameState, exp: Expedition): Expedition {
   const hero = buildHero(state, exp.perkIds);
   const enemies = zone.stages[exp.stageIndex].map(getEnemy);
 
-  const result = fightStage(hero.stats, exp.heroHp, enemies, rng, hero.paths);
+  const result = fightStage(hero.stats, exp.heroHp, enemies, rng, hero.paths, {
+    ability: equippedAbility(state),
+    cooldown: exp.abilityCooldown,
+    auto: options.autoAbility ?? false,
+    casts: options.casts ?? [],
+  });
   const log = [...exp.log, `-- Stage ${exp.stageIndex + 1}/${total}${isBoss ? ' (boss)' : ''} --`, ...result.log];
-  const base = { ...exp, rngState: rng.state, lastEvents: result.events };
+  const base = { ...exp, rngState: rng.state, lastEvents: result.events, abilityCooldown: result.cooldown };
 
   if (!result.won) {
     return { ...base, heroHp: 0, status: 'lost', log: [...log, 'Aren falls. The Silence closes in.'] };

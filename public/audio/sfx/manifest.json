@@ -828,5 +828,105 @@
     "loop": false,
     "cost": 13,
     "generatedAt": "2026-12-06T13:36:22.813Z"
+  },
+  "dog-bark-3.mp3": {
+    "id": "dog-bark-3",
+    "group": "dog",
+    "hash": "c85e8ef9fceb0352",
+    "prompt": "deep warning bark of a lean medium-sized dog, slightly hoarse",
+    "duration": 0.8,
+    "loop": false,
+    "cost": 9,
+    "generatedAt": "2026-12-06T15:53:47.385Z"
+  },
+  "dog-bark-2.mp3": {
+    "id": "dog-bark-2",
+    "group": "dog",
+    "hash": "6e33b5b18aa5a431",
+    "prompt": "two quick alert barks of a medium-sized dog",
+    "duration": 0.9,
+    "loop": false,
+    "cost": 10,
+    "generatedAt": "2026-12-06T15:53:47.446Z"
+  },
+  "dog-bark-1.mp3": {
+    "id": "dog-bark-1",
+    "group": "dog",
+    "hash": "61fc569663900b0b",
+    "prompt": "single sharp bark of a medium-sized stray dog, outdoors",
+    "duration": 0.8,
+    "loop": false,
+    "cost": 9,
+    "generatedAt": "2026-12-06T15:53:47.778Z"
+  },
+  "dog-whine.mp3": {
+    "id": "dog-whine",
+    "group": "dog",
+    "hash": "5588776c60ab9b2d",
+    "prompt": "soft worried whine of a loyal dog",
+    "duration": 1.5,
+    "loop": false,
+    "cost": 17,
+    "generatedAt": "2026-12-06T15:53:50.842Z"
+  },
+  "dog-growl.mp3": {
+    "id": "dog-growl",
+    "group": "dog",
+    "hash": "0f9393b435a8736e",
+    "prompt": "low menacing growl of a dog facing something it fears, steady and quiet",
+    "duration": 2,
+    "loop": false,
+    "cost": 22,
+    "generatedAt": "2026-12-06T15:53:50.886Z"
+  },
+  "dog-yip.mp3": {
+    "id": "dog-yip",
+    "group": "dog",
+    "hash": "86aff2dd096e507e",
+    "prompt": "happy short yip of a dog greeting its owner",
+    "duration": 0.7,
+    "loop": false,
+    "cost": 8,
+    "generatedAt": "2026-12-06T15:53:51.481Z"
+  },
+  "dog-pant.mp3": {
+    "id": "dog-pant",
+    "group": "dog",
+    "hash": "7388c580afb6eff0",
+    "prompt": "relaxed panting of a dog sitting by a fire",
+    "duration": 2,
+    "loop": false,
+    "cost": 22,
+    "generatedAt": "2026-12-06T15:53:52.695Z"
+  },
+  "dog-sniff.mp3": {
+    "id": "dog-sniff",
+    "group": "dog",
+    "hash": "e3f6bc3ef842f6ce",
+    "prompt": "dog sniffing curiously at the ground",
+    "duration": 1.2,
+    "loop": false,
+    "cost": 13,
+    "generatedAt": "2026-12-06T15:53:52.749Z"
+  },
+  "dog-sigh.mp3": {
+    "id": "dog-sigh",
+    "group": "dog",
+    "hash": "5d0b27e51452328c",
+    "prompt": "contented dog sigh and settling down to sleep",
+    "duration": 1.5,
+    "loop": false,
+    "cost": 17,
+    "generatedAt": "2026-12-06T15:53:53.019Z"
+  },
+  "dog-trot.mp3": {
+    "id": "dog-trot",
+    "group": "dog",
+    "hash": "7f7b634ce9741b7e",
+    "prompt": "dog paws trotting on dry dirt road",
+    "duration": 2,
+    "loop": false,
+    "cost": 22,
+    "generatedAt": "2026-12-06T15:53:54.574Z"
   }
 }

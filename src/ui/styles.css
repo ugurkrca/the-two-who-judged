@@ -656,3 +656,122 @@ button.link {
   text-transform: uppercase;
   opacity: 0.75;
 }
+
+/* ---------- ability ---------- */
+button.ability {
+  position: relative;
+  overflow: hidden;
+  min-width: 150px;
+  border-color: #6a5a40;
+}
+.ability-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, rgba(216, 180, 90, 0.25), rgba(216, 180, 90, 0.45));
+  transition: width 0.3s;
+}
+.ability-label {
+  position: relative;
+}
+button.ability.ready {
+  border-color: var(--vael);
+  box-shadow: 0 0 12px rgba(216, 180, 90, 0.45);
+  animation: shimmer-btn 1.6s ease-in-out infinite;
+}
+@keyframes shimmer-btn {
+  0%, 100% { box-shadow: 0 0 6px rgba(216, 180, 90, 0.3); }
+  50% { box-shadow: 0 0 16px rgba(216, 180, 90, 0.7); }
+}
+.ability-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.ability-picker button {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.ability-picker button.chosen {
+  border-color: var(--vael);
+  color: var(--vael);
+}
+
+/* panoramic combat strip (960x260); the hub keeps its own proportions */
+.combat-stage {
+  aspect-ratio: 960 / 260;
+  width: min(100%, calc(27vh * 3.7));
+}
+.combat-stage.hub-scene {
+  aspect-ratio: 720 / 240;
+  width: min(100%, calc(28vh * 3));
+}
+.app {
+  max-width: 1100px;
+}
+.ability-picker {
+  display: block;
+}
+.ability-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ability-card {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--vael);
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ability-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ability-card .flavor {
+  font-size: 12px;
+}
+.ability-hint {
+  font-size: 11px;
+  margin-top: 2px;
+}
+/* hover card above the ability button */
+.ability-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.ability-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 280px;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: rgba(14, 13, 12, 0.97);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--vael);
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  z-index: 6;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+}
+.ability-tip em {
+  color: var(--muted);
+}
+.ability-wrap:hover .ability-tip {
+  display: flex;
+}
+.ability-picker {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 6px;
+}
