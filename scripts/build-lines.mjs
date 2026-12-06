@@ -11,13 +11,23 @@ import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 // Every options file contributes its ticked lines.
-const SOURCES = ['writing/script-options.md', 'writing/hub-options.md', 'writing/armorer-options.md', 'writing/act3-4-options.md'];
+const SOURCES = [
+  'writing/script-options.md',
+  'writing/hub-options.md',
+  'writing/armorer-options.md',
+  'writing/act3-4-options.md',
+  'writing/act5-options.md',
+];
 const md = SOURCES.flatMap((f) => readFileSync(join(ROOT, f), 'utf8').split('\n'));
 
 const SPEAKER_KEYS = {
   NINE: 'NINE',
   NAN: 'NINE',
   ILIAS: 'ILIAS',
+  HESPER: 'HESPER',
+  WANDERER: 'WANDERER',
+  'THE MOURNING CHOIR': 'MOURNING_CHOIR',
+  'THE WARDEN OF THE SEAL': 'SEAL_WARDEN',
   VAEL: 'VAEL',
   HAROS: 'HAROS',
   AREN: 'AREN',
@@ -106,7 +116,8 @@ function parseLine(id, rest) {
 const lines = [];
 let inBlock = false;
 for (const raw of md) {
-  const ticked = raw.match(/^- \[[xX]\] (.*)$/);
+  // ticked lines may be indented (variants nested under a heading line)
+  const ticked = raw.match(/^\s*- \[[xX]\] (.*)$/);
   if (ticked) {
     const withId = ticked[1].match(/^`([a-z0-9.-]+)` (.*)$/);
     inBlock = !withId && /^\*\*.*\*\*$/.test(ticked[1].trim());

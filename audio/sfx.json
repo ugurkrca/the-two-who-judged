@@ -545,6 +545,34 @@
       "group": "dog",
       "duration": 2,
       "prompt": "dog paws trotting on dry dirt road"
+    },
+    {
+      "id": "amb-ashes",
+      "group": "ambience",
+      "duration": 20,
+      "loop": true,
+      "prompt": "burning timbers crackling in a ruined city, distant weeping, ash on the wind, one bell rings once far away"
+    },
+    {
+      "id": "amb-hollow",
+      "group": "ambience",
+      "duration": 20,
+      "loop": true,
+      "prompt": "inside a cave, slow water drips, candles, low murmuring prayers, wind whistling at a narrow entrance"
+    },
+    {
+      "id": "amb-shining-road",
+      "group": "ambience",
+      "duration": 20,
+      "loop": true,
+      "prompt": "wind chimes, a crowd chanting far away, hot wind blowing over open road"
+    },
+    {
+      "id": "amb-under-seal",
+      "group": "ambience",
+      "duration": 20,
+      "loop": true,
+      "prompt": "a deep resonant hum, stone grinding, heavy chains straining, a faint high whine at the edge of hearing"
     }
   ]
 }

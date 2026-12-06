@@ -142,5 +142,41 @@
       "A9LOqmE9lNMswHgK5N0T",
       "AZEvSBOCm1rkUy1FyYMY"
     ]
+  },
+  "HESPER": {
+    "voiceId": "gs1BwByNFtFyaf5dWWcz",
+    "chosen": 1,
+    "previews": [
+      "gs1BwByNFtFyaf5dWWcz",
+      "KXPf8fZDIrnBrG7MwZrZ",
+      "2fySm5Nx4eKAjFNNu8Pd"
+    ]
+  },
+  "WANDERER": {
+    "voiceId": "gmgdMWjh3IiCKev7nOWN",
+    "chosen": 1,
+    "previews": [
+      "gmgdMWjh3IiCKev7nOWN",
+      "OCMN23AfdXXJH7dhhGfP",
+      "ISXYK2g1XGBKX3vXHd9V"
+    ]
+  },
+  "MOURNING_CHOIR": {
+    "voiceId": "AixD344FL38hCcXsuSYQ",
+    "chosen": 1,
+    "previews": [
+      "AixD344FL38hCcXsuSYQ",
+      "4QYmADTH6A5ddpt5K35m",
+      "RuyFBlS41m4pOkGSFUK0"
+    ]
+  },
+  "SEAL_WARDEN": {
+    "voiceId": "GDdnfN8txA2wKPQgiULA",
+    "chosen": 1,
+    "previews": [
+      "GDdnfN8txA2wKPQgiULA",
+      "AKeFnBetuYHa3jnwoCPd",
+      "KMY1Kxkp3BL0rfpcOBv1"
+    ]
   }
 }

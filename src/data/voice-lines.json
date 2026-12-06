@@ -1260,5 +1260,244 @@
     "speaker": "AREN",
     "text": "...Show me.",
     "tts": "...Show me."
+  },
+  {
+    "id": "h5.down.02",
+    "speaker": "AREN",
+    "text": "Brennos will feed you. Ilias will spoil you. Theia will pretend not to like you.",
+    "tts": "Brennos will feed you. Ilias will spoil you. Theia will pretend not to like you."
+  },
+  {
+    "id": "h5.haros.02",
+    "speaker": "HAROS",
+    "text": "I am sorry. I am so sorry it has to be you.",
+    "tts": "I am sorry. I am so sorry it has to be you."
+  },
+  {
+    "id": "h5.vael.03",
+    "speaker": "VAEL",
+    "text": "I gave you everything. Light. Strength. A reason. And you choose a well.",
+    "tts": "I gave you everything. Light. Strength. A reason. And you choose a well."
+  },
+  {
+    "id": "h5.aren.answer.02",
+    "speaker": "AREN",
+    "text": "We are only a trial. I finally understand what that means.",
+    "tts": "We are only a trial. I finally understand what that means."
+  },
+  {
+    "id": "h5.boss.intro",
+    "speaker": "VAEL",
+    "text": "Then let me judge you, little star. As I should have judged all of you.",
+    "tts": "Then let me judge you, little star. As I should have judged all of you."
+  },
+  {
+    "id": "h5.chains.01",
+    "speaker": "HAROS",
+    "text": "Now. While he is weak. Give me your hand.",
+    "tts": "Now. While he is weak. Give me your hand."
+  },
+  {
+    "id": "h5.chains.02",
+    "speaker": "AREN",
+    "text": "Will it hurt?",
+    "tts": "Will it hurt?"
+  },
+  {
+    "id": "h5.chains.03",
+    "speaker": "HAROS",
+    "text": "Yes. And then, one day, it won't.",
+    "tts": "Yes. [long pause] And then, one day, it won't.",
+    "direction": "long pause"
+  },
+  {
+    "id": "h5.haros.last.01",
+    "speaker": "HAROS",
+    "text": "Grandson. I always wanted to say that once.",
+    "tts": "Grandson. [pause] I always wanted to say that once.",
+    "direction": "beat"
+  },
+  {
+    "id": "h5.epi.01",
+    "speaker": "WANDERER",
+    "text": "Hello? They said... they said there's someone down here. Someone who knows the old stories.",
+    "tts": "Hello? They said... they said there's someone down here. Someone who knows the old stories."
+  },
+  {
+    "id": "h5.epi.02",
+    "speaker": "AREN",
+    "text": "Come closer. The dark doesn't bite. Only stories do.",
+    "tts": "Come closer. The dark doesn't bite. Only stories do.",
+    "direction": "in chains, quiet and old"
+  },
+  {
+    "id": "h5.epi.03",
+    "speaker": "AREN",
+    "text": "There were two who judged...",
+    "tts": "There were two who judged..."
+  },
+  {
+    "id": "h5.epi.04",
+    "speaker": "AREN",
+    "text": "...Be careful.",
+    "tts": "...Be careful."
+  },
+  {
+    "id": "h5.epi.low",
+    "speaker": "NARRATOR",
+    "text": "And above the city, the Evening Star rested, for the first time in a thousand years.",
+    "tts": "And above the city, the Evening Star rested, for the first time in a thousand years."
+  },
+  {
+    "id": "h5.epi.high.01",
+    "speaker": "VAEL",
+    "text": "She's young, Aren. She'd make such a good blade.",
+    "tts": "She's young, Aren. She'd make such a good blade.",
+    "direction": "a whisper, from inside the seal"
+  },
+  {
+    "id": "h5.epi.high.02",
+    "speaker": "AREN",
+    "text": "...Be careful. Of me, too.",
+    "tts": "...Be careful. Of me, too.",
+    "direction": "very quietly"
+  },
+  {
+    "id": "f5.hand.01",
+    "speaker": "VAEL",
+    "text": "There. Do you feel it? This is what it is to never be afraid again.",
+    "tts": "There. Do you feel it? This is what it is to never be afraid again."
+  },
+  {
+    "id": "f5.hand.02",
+    "speaker": "AREN",
+    "text": "Ash. Come. Ash?",
+    "tts": "Ash. Come. [pause] Ash?",
+    "direction": "beat"
+  },
+  {
+    "id": "f5.hand.03",
+    "speaker": "VAEL",
+    "text": "Leave the animal. Animals stay. We RISE.",
+    "tts": "Leave the animal. Animals stay. We RISE."
+  },
+  {
+    "id": "f5.theia.01",
+    "speaker": "THEIA",
+    "text": "Nan gave her life for you. Turn around. Please. I am asking, and I have never asked you for anything.",
+    "tts": "Nan gave her life for you. Turn around. Please. I am asking, and I have never asked you for anything."
+  },
+  {
+    "id": "f5.theia.02",
+    "speaker": "THEIA",
+    "text": "Then I'll do what she couldn't.",
+    "tts": "Then I'll do what she couldn't."
+  },
+  {
+    "id": "f5.theia.judge",
+    "speaker": "AREN",
+    "text": "You chose a side. So did I.",
+    "tts": "You chose a side. So did I.",
+    "corruption": 5
+  },
+  {
+    "id": "f5.theia.judge.vael",
+    "speaker": "VAEL",
+    "text": "Now you understand what a judge is.",
+    "tts": "Now you understand what a judge is."
+  },
+  {
+    "id": "f5.haros.01",
+    "speaker": "HAROS",
+    "text": "I won't fight you. I never could fight the ones I loved.",
+    "tts": "I won't fight you. I never could fight the ones I loved."
+  },
+  {
+    "id": "f5.hesper.02",
+    "speaker": "HESPER",
+    "text": "He took the word from his brother to save me. You are taking it back to damn us all.",
+    "tts": "He took the word from his brother to save me. You are taking it back to damn us all."
+  },
+  {
+    "id": "f5.vael.hesper",
+    "speaker": "VAEL",
+    "text": "You. Of course it's you. You always did come down for the wrong reasons.",
+    "tts": "You. Of course it's you. You always did come down for the wrong reasons."
+  },
+  {
+    "id": "f5.boss.intro",
+    "speaker": "HESPER",
+    "text": "Then I'll do what a mother does. I'll stand in the way.",
+    "tts": "Then I'll do what a mother does. I'll stand in the way."
+  },
+  {
+    "id": "f5.gate.01",
+    "speaker": "VAEL",
+    "text": "...Empty. Then there is no one left to judge us. Only us, to judge.",
+    "tts": "...Empty. [pause] Then there is no one left to judge us. Only us, to judge.",
+    "direction": "a long silence; beat"
+  },
+  {
+    "id": "f5.gate.02",
+    "speaker": "AREN",
+    "text": "Did you know? That they were gone?",
+    "tts": "Did you know? That they were gone?"
+  },
+  {
+    "id": "f5.gate.03",
+    "speaker": "VAEL",
+    "text": "Does it matter now?",
+    "tts": "Does it matter now?",
+    "direction": "a smile in his voice"
+  },
+  {
+    "id": "f5.brennos.01",
+    "speaker": "SMITH",
+    "text": "I made armor for that boy. I won't make it for this.",
+    "tts": "I made armor for that boy. I won't make it for this."
+  },
+  {
+    "id": "f5.epi.01",
+    "speaker": "ILIAS",
+    "text": "You said \"when this is over\". It's over. Teach me.",
+    "tts": "You said \"when this is over\". It's over. Teach me."
+  },
+  {
+    "id": "f5.epi.02",
+    "speaker": "AREN",
+    "text": "We are only a trial. Do not follow me.",
+    "tts": "We are only a trial. [pause] Do not follow me.",
+    "direction": "an old, golden voice; beat"
+  },
+  {
+    "id": "f5.epi.03",
+    "speaker": "NARRATOR",
+    "text": "And then he began to teach.",
+    "tts": "And then he began to teach."
+  },
+  {
+    "id": "f5.epi.low",
+    "speaker": "AREN",
+    "text": "Nan... I'm sorry. I remembered the tale. I just didn't laugh.",
+    "tts": "Nan... I'm sorry. I remembered the tale. I just didn't laugh.",
+    "direction": "alone, after Ilias leaves"
+  },
+  {
+    "id": "f5.epi.high",
+    "speaker": "VAEL",
+    "text": "Another one. Good. The world needs judges, Aren. And judges need heirs.",
+    "tts": "Another one. Good. The world needs judges, Aren. And judges need heirs."
+  },
+  {
+    "id": "boss.choir.01",
+    "speaker": "MOURNING_CHOIR",
+    "text": "We sang for them. They never sang back. Sing with us.",
+    "tts": "We sang for them. They never sang back. Sing with us."
+  },
+  {
+    "id": "boss.warden.01",
+    "speaker": "SEAL_WARDEN",
+    "text": "Turn back, blood of the chained. This door was shut for a reason.",
+    "tts": "Turn back, blood of the chained. This door was shut for a reason."
   }
 ]

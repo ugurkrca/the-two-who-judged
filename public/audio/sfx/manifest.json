@@ -928,5 +928,45 @@
     "loop": false,
     "cost": 22,
     "generatedAt": "2026-12-06T15:53:54.574Z"
+  },
+  "amb-ashes.mp3": {
+    "id": "amb-ashes",
+    "group": "ambience",
+    "hash": "2ec4f81f69b73c6e",
+    "prompt": "burning timbers crackling in a ruined city, distant weeping, ash on the wind, one bell rings once far away",
+    "duration": 20,
+    "loop": true,
+    "cost": 220,
+    "generatedAt": "2026-12-06T17:12:15.318Z"
+  },
+  "amb-shining-road.mp3": {
+    "id": "amb-shining-road",
+    "group": "ambience",
+    "hash": "bfc0b9069bcf4af0",
+    "prompt": "wind chimes, a crowd chanting far away, hot wind blowing over open road",
+    "duration": 20,
+    "loop": true,
+    "cost": 220,
+    "generatedAt": "2026-12-06T17:12:15.457Z"
+  },
+  "amb-hollow.mp3": {
+    "id": "amb-hollow",
+    "group": "ambience",
+    "hash": "b22e19deb809bdac",
+    "prompt": "inside a cave, slow water drips, candles, low murmuring prayers, wind whistling at a narrow entrance",
+    "duration": 20,
+    "loop": true,
+    "cost": 220,
+    "generatedAt": "2026-12-06T17:12:15.940Z"
+  },
+  "amb-under-seal.mp3": {
+    "id": "amb-under-seal",
+    "group": "ambience",
+    "hash": "deb180ed531b36ad",
+    "prompt": "a deep resonant hum, stone grinding, heavy chains straining, a faint high whine at the edge of hearing",
+    "duration": 20,
+    "loop": true,
+    "cost": 220,
+    "generatedAt": "2026-12-06T17:12:20.835Z"
   }
 }

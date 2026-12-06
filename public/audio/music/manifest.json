@@ -61,5 +61,61 @@
     "prompt": "Full dark choir and orchestra building to a climax and collapsing into silence, then a single acoustic guitar playing a slow sad minor motif, broken and hesitant.",
     "lengthMs": 75000,
     "generatedAt": "2026-12-06T14:08:02.132Z"
+  },
+  "ashes.mp3": {
+    "id": "ashes",
+    "hash": "6cef8d662da203f1",
+    "prompt": "The slow melancholic acoustic guitar town motif played slowly and broken, with smoke-like cello drones and distant crackling of fires. Grief, not horror. Seamless loop, instrumental.",
+    "lengthMs": 90000,
+    "generatedAt": "2026-12-06T17:11:18.504Z"
+  },
+  "hollow.mp3": {
+    "id": "hollow",
+    "hash": "47c3d2f5eb49b4ad",
+    "prompt": "A single oud improvising quietly over a low drone, hidden places and old loyalties, intimate and sad. Seamless loop, instrumental.",
+    "lengthMs": 90000,
+    "generatedAt": "2026-12-06T17:11:18.996Z"
+  },
+  "under-seal.mp3": {
+    "id": "under-seal",
+    "hash": "75ee031de72bf40f",
+    "prompt": "Deep pulsing drone that rises and falls like breathing, chains clinking as percussion, a high tone straining at the top. Something about to break. Seamless loop, instrumental.",
+    "lengthMs": 90000,
+    "generatedAt": "2026-12-06T17:11:32.939Z"
+  },
+  "shining-road.mp3": {
+    "id": "shining-road",
+    "hash": "7595a80d2c1b62e5",
+    "prompt": "Beautiful, too-bright choir and bells in a major key, slowly bending out of tune. Worship turning into something wrong. Seamless loop.",
+    "lengthMs": 90000,
+    "generatedAt": "2026-12-06T17:11:35.242Z"
+  },
+  "hesper.mp3": {
+    "id": "hesper",
+    "hash": "816d5482ff1cacb7",
+    "prompt": "A wordless lullaby hummed by a woman, sung in full and slowly over a rising orchestra, grief against power, dark fantasy final boss battle.",
+    "lengthMs": 120000,
+    "generatedAt": "2026-12-06T17:11:49.637Z"
+  },
+  "vael-unbound.mp3": {
+    "id": "vael-unbound",
+    "hash": "d24219a16d956568",
+    "prompt": "Overwhelming radiant choir and brass, majestic and terrifying, a war hymn of blinding light, dark fantasy final boss battle.",
+    "lengthMs": 120000,
+    "generatedAt": "2026-12-06T17:11:53.391Z"
+  },
+  "ending-hero.mp3": {
+    "id": "ending-hero",
+    "hash": "8a8e5e716eacc56d",
+    "prompt": "A melancholic acoustic guitar motif, finally whole and resolved, with a deep male voice humming underneath. Quiet, bittersweet, peaceful ending.",
+    "lengthMs": 120000,
+    "generatedAt": "2026-12-06T17:12:05.472Z"
+  },
+  "ending-fallen.mp3": {
+    "id": "ending-fallen",
+    "hash": "022f2a7b886ea582",
+    "prompt": "A slow, golden, hollow anthem of choir and strings: triumph that sounds like grief. Dark fantasy ending.",
+    "lengthMs": 120000,
+    "generatedAt": "2026-12-06T17:12:08.344Z"
   }
 }

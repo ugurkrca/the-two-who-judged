@@ -1638,5 +1638,309 @@
     "text": "...Show me.",
     "cost": 5,
     "generatedAt": "2026-12-06T16:55:02.536Z"
+  },
+  "h5.haros.02.mp3": {
+    "id": "h5.haros.02",
+    "speaker": "HAROS",
+    "hash": "afaf3a820f0bd27d",
+    "text": "I am sorry. I am so sorry it has to be you.",
+    "cost": 19,
+    "generatedAt": "2026-12-06T17:10:39.209Z"
+  },
+  "h5.down.02.mp3": {
+    "id": "h5.down.02",
+    "speaker": "AREN",
+    "hash": "7e2f96328b02cec7",
+    "text": "Brennos will feed you. Ilias will spoil you. Theia will pretend not to like you.",
+    "cost": 35,
+    "generatedAt": "2026-12-06T17:10:39.429Z"
+  },
+  "h5.vael.03.mp3": {
+    "id": "h5.vael.03",
+    "speaker": "VAEL",
+    "hash": "ac9745ed70714933",
+    "text": "I gave you everything. Light. Strength. A reason. And you choose a well.",
+    "cost": 32,
+    "generatedAt": "2026-12-06T17:10:39.707Z"
+  },
+  "h5.boss.intro.mp3": {
+    "id": "h5.boss.intro",
+    "speaker": "VAEL",
+    "hash": "60cb71ad110c483e",
+    "text": "Then let me judge you, little star. As I should have judged all of you.",
+    "cost": 31,
+    "generatedAt": "2026-12-06T17:10:41.041Z"
+  },
+  "h5.chains.01.mp3": {
+    "id": "h5.chains.01",
+    "speaker": "HAROS",
+    "hash": "e12904f179d00f8a",
+    "text": "Now. While he is weak. Give me your hand.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T17:10:41.055Z"
+  },
+  "h5.aren.answer.02.mp3": {
+    "id": "h5.aren.answer.02",
+    "speaker": "AREN",
+    "hash": "80796fdad0adb6dd",
+    "text": "We are only a trial. I finally understand what that means.",
+    "cost": 26,
+    "generatedAt": "2026-12-06T17:10:41.057Z"
+  },
+  "h5.chains.02.mp3": {
+    "id": "h5.chains.02",
+    "speaker": "AREN",
+    "hash": "1f65ade17d2182b6",
+    "text": "Will it hurt?",
+    "cost": 6,
+    "generatedAt": "2026-12-06T17:10:42.229Z"
+  },
+  "h5.chains.03.mp3": {
+    "id": "h5.chains.03",
+    "speaker": "HAROS",
+    "hash": "92d4195b9cb0b900",
+    "text": "Yes. [long pause] And then, one day, it won't.",
+    "cost": 20,
+    "generatedAt": "2026-12-06T17:10:43.205Z"
+  },
+  "h5.haros.last.01.mp3": {
+    "id": "h5.haros.last.01",
+    "speaker": "HAROS",
+    "hash": "9c21a7b70b25ddfb",
+    "text": "Grandson. [pause] I always wanted to say that once.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T17:10:43.210Z"
+  },
+  "h5.epi.03.mp3": {
+    "id": "h5.epi.03",
+    "speaker": "AREN",
+    "hash": "1f8403fbc9e971e2",
+    "text": "There were two who judged...",
+    "cost": 12,
+    "generatedAt": "2026-12-06T17:10:44.105Z"
+  },
+  "h5.epi.04.mp3": {
+    "id": "h5.epi.04",
+    "speaker": "AREN",
+    "hash": "6ccc2199006bee8c",
+    "text": "...Be careful.",
+    "cost": 6,
+    "generatedAt": "2026-12-06T17:10:44.681Z"
+  },
+  "h5.epi.02.mp3": {
+    "id": "h5.epi.02",
+    "speaker": "AREN",
+    "hash": "d9d5325598a05312",
+    "text": "Come closer. The dark doesn't bite. Only stories do.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T17:10:44.746Z"
+  },
+  "h5.epi.high.01.mp3": {
+    "id": "h5.epi.high.01",
+    "speaker": "VAEL",
+    "hash": "6ed5188a261504d9",
+    "text": "She's young, Aren. She'd make such a good blade.",
+    "cost": 21,
+    "generatedAt": "2026-12-06T17:10:46.060Z"
+  },
+  "h5.epi.01.mp3": {
+    "id": "h5.epi.01",
+    "speaker": "WANDERER",
+    "hash": "b2f649018aa645fc",
+    "text": "Hello? They said... they said there's someone down here. Someone who knows the old stories.",
+    "cost": 40,
+    "generatedAt": "2026-12-06T17:10:46.739Z"
+  },
+  "h5.epi.low.mp3": {
+    "id": "h5.epi.low",
+    "speaker": "NARRATOR",
+    "hash": "bf6807a2cc083766",
+    "text": "And above the city, the Evening Star rested, for the first time in a thousand years.",
+    "cost": 37,
+    "generatedAt": "2026-12-06T17:10:47.058Z"
+  },
+  "h5.epi.high.02.mp3": {
+    "id": "h5.epi.high.02",
+    "speaker": "AREN",
+    "hash": "241ad856ed86c247",
+    "text": "...Be careful. Of me, too.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T17:10:47.089Z"
+  },
+  "f5.hand.01.mp3": {
+    "id": "f5.hand.01",
+    "speaker": "VAEL",
+    "hash": "5cd130840aadeca9",
+    "text": "There. Do you feel it? This is what it is to never be afraid again.",
+    "cost": 29,
+    "generatedAt": "2026-12-06T17:10:48.291Z"
+  },
+  "f5.hand.03.mp3": {
+    "id": "f5.hand.03",
+    "speaker": "VAEL",
+    "hash": "093f8f28c63367c1",
+    "text": "Leave the animal. Animals stay. We RISE.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T17:10:48.534Z"
+  },
+  "f5.hand.02.mp3": {
+    "id": "f5.hand.02",
+    "speaker": "AREN",
+    "hash": "1f81a12cab25d804",
+    "text": "Ash. Come. [pause] Ash?",
+    "cost": 10,
+    "generatedAt": "2026-12-06T17:10:48.852Z"
+  },
+  "f5.theia.02.mp3": {
+    "id": "f5.theia.02",
+    "speaker": "THEIA",
+    "hash": "32831e08e46c7b36",
+    "text": "Then I'll do what she couldn't.",
+    "cost": 14,
+    "generatedAt": "2026-12-06T17:10:49.656Z"
+  },
+  "f5.theia.judge.mp3": {
+    "id": "f5.theia.judge",
+    "speaker": "AREN",
+    "hash": "41f56dfbc6a9cd5b",
+    "text": "You chose a side. So did I.",
+    "cost": 12,
+    "generatedAt": "2026-12-06T17:10:50.571Z"
+  },
+  "f5.theia.judge.vael.mp3": {
+    "id": "f5.theia.judge.vael",
+    "speaker": "VAEL",
+    "hash": "44796a94ea0203f7",
+    "text": "Now you understand what a judge is.",
+    "cost": 15,
+    "generatedAt": "2026-12-06T17:10:50.733Z"
+  },
+  "f5.theia.01.mp3": {
+    "id": "f5.theia.01",
+    "speaker": "THEIA",
+    "hash": "66bd978c1d328fa2",
+    "text": "Nan gave her life for you. Turn around. Please. I am asking, and I have never asked you for anything.",
+    "cost": 44,
+    "generatedAt": "2026-12-06T17:10:50.855Z"
+  },
+  "f5.haros.01.mp3": {
+    "id": "f5.haros.01",
+    "speaker": "HAROS",
+    "hash": "89beb84b7da0e95e",
+    "text": "I won't fight you. I never could fight the ones I loved.",
+    "cost": 25,
+    "generatedAt": "2026-12-06T17:10:52.356Z"
+  },
+  "f5.vael.hesper.mp3": {
+    "id": "f5.vael.hesper",
+    "speaker": "VAEL",
+    "hash": "f12b2a12de809a12",
+    "text": "You. Of course it's you. You always did come down for the wrong reasons.",
+    "cost": 32,
+    "generatedAt": "2026-12-06T17:10:52.634Z"
+  },
+  "f5.boss.intro.mp3": {
+    "id": "f5.boss.intro",
+    "speaker": "HESPER",
+    "hash": "f6c1c518a4e15453",
+    "text": "Then I'll do what a mother does. I'll stand in the way.",
+    "cost": 24,
+    "generatedAt": "2026-12-06T17:10:53.805Z"
+  },
+  "f5.hesper.02.mp3": {
+    "id": "f5.hesper.02",
+    "speaker": "HESPER",
+    "hash": "88bde8dff7881763",
+    "text": "He took the word from his brother to save me. You are taking it back to damn us all.",
+    "cost": 37,
+    "generatedAt": "2026-12-06T17:10:54.521Z"
+  },
+  "f5.gate.01.mp3": {
+    "id": "f5.gate.01",
+    "speaker": "VAEL",
+    "hash": "4e6eb0ec35b38b7d",
+    "text": "...Empty. [pause] Then there is no one left to judge us. Only us, to judge.",
+    "cost": 33,
+    "generatedAt": "2026-12-06T17:10:54.626Z"
+  },
+  "f5.gate.02.mp3": {
+    "id": "f5.gate.02",
+    "speaker": "AREN",
+    "hash": "17ea79f8ab9d5200",
+    "text": "Did you know? That they were gone?",
+    "cost": 15,
+    "generatedAt": "2026-12-06T17:10:54.722Z"
+  },
+  "f5.gate.03.mp3": {
+    "id": "f5.gate.03",
+    "speaker": "VAEL",
+    "hash": "45d8f0bc8ae3c27a",
+    "text": "Does it matter now?",
+    "cost": 8,
+    "generatedAt": "2026-12-06T17:10:55.323Z"
+  },
+  "f5.brennos.01.mp3": {
+    "id": "f5.brennos.01",
+    "speaker": "SMITH",
+    "hash": "62b00ccfad9a8db6",
+    "text": "I made armor for that boy. I won't make it for this.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T17:10:56.130Z"
+  },
+  "f5.epi.01.mp3": {
+    "id": "f5.epi.01",
+    "speaker": "ILIAS",
+    "hash": "3f09d8b9d0b6b28c",
+    "text": "You said \"when this is over\". It's over. Teach me.",
+    "cost": 22,
+    "generatedAt": "2026-12-06T17:10:56.243Z"
+  },
+  "f5.epi.02.mp3": {
+    "id": "f5.epi.02",
+    "speaker": "AREN",
+    "hash": "1fd0b53d4b3383e3",
+    "text": "We are only a trial. [pause] Do not follow me.",
+    "cost": 20,
+    "generatedAt": "2026-12-06T17:10:56.739Z"
+  },
+  "f5.epi.03.mp3": {
+    "id": "f5.epi.03",
+    "speaker": "NARRATOR",
+    "hash": "1cce3187ae5f9a57",
+    "text": "And then he began to teach.",
+    "cost": 12,
+    "generatedAt": "2026-12-06T17:10:57.304Z"
+  },
+  "f5.epi.low.mp3": {
+    "id": "f5.epi.low",
+    "speaker": "AREN",
+    "hash": "7ed21b0fdd4f554c",
+    "text": "Nan... I'm sorry. I remembered the tale. I just didn't laugh.",
+    "cost": 27,
+    "generatedAt": "2026-12-06T17:10:58.033Z"
+  },
+  "f5.epi.high.mp3": {
+    "id": "f5.epi.high",
+    "speaker": "VAEL",
+    "hash": "bccd7cf6abe25731",
+    "text": "Another one. Good. The world needs judges, Aren. And judges need heirs.",
+    "cost": 31,
+    "generatedAt": "2026-12-06T17:10:58.937Z"
+  },
+  "boss.choir.01.mp3": {
+    "id": "boss.choir.01",
+    "speaker": "MOURNING_CHOIR",
+    "hash": "f304f2e31169890c",
+    "text": "We sang for them. They never sang back. Sing with us.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T17:11:00.821Z"
+  },
+  "boss.warden.01.mp3": {
+    "id": "boss.warden.01",
+    "speaker": "SEAL_WARDEN",
+    "hash": "3aee05f81fc03aae",
+    "text": "Turn back, blood of the chained. This door was shut for a reason.",
+    "cost": 29,
+    "generatedAt": "2026-12-06T17:11:01.691Z"
   }
 }
