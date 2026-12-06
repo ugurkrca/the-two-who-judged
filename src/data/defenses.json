@@ -1,0 +1,78 @@
+[
+  {
+    "id": "walls",
+    "name": "The Walls",
+    "description": "Aren starts each wave of a siege with 15 Ward per level.",
+    "flavor": "Stone remembers who built it.",
+    "baseCost": 40,
+    "maxLevel": 6,
+    "effects": [
+      {
+        "stat": "ward",
+        "op": "add",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "id": "towers",
+    "name": "Watchtowers",
+    "description": "Each round a tower shoots the front enemy for 4 per level. Ignores armor.",
+    "flavor": "Old men with good eyes and bad knees.",
+    "baseCost": 50,
+    "maxLevel": 6,
+    "effects": [
+      {
+        "stat": "towerDamage",
+        "op": "add",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "stakes",
+    "name": "Brennos's Stakes",
+    "description": "Enemies that strike take 3 damage per level.",
+    "flavor": "\"Let them come. The ground bites back.\"",
+    "baseCost": 45,
+    "maxLevel": 6,
+    "effects": [
+      {
+        "stat": "thorns",
+        "op": "add",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "id": "bell",
+    "name": "The Temple Bell",
+    "description": "Every 4 rounds the bell heals Aren for 3% Max HP per level.",
+    "flavor": "It doesn't call the gods anymore. It calls the city.",
+    "baseCost": 60,
+    "maxLevel": 5,
+    "effects": [
+      {
+        "stat": "bellHeal",
+        "op": "add",
+        "value": 0.03
+      }
+    ]
+  },
+  {
+    "id": "archers",
+    "name": "Keeper Archers",
+    "description": "Theia's people shoot a random enemy each round for 5 per level.",
+    "flavor": "They still don't trust him. They trust the Silence less.",
+    "baseCost": 80,
+    "maxLevel": 5,
+    "effects": [
+      {
+        "stat": "archerDamage",
+        "op": "add",
+        "value": 5
+      }
+    ],
+    "unlockScene": "a3-keepers"
+  }
+]

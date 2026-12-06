@@ -1061,3 +1061,42 @@ button.ability.ready {
   gap: 16px;
   margin-top: 16px;
 }
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.siege-alert {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border: 1px solid #8a3a24;
+  background: linear-gradient(90deg, rgba(180, 60, 30, 0.25), transparent);
+  border-radius: 4px;
+  font-size: 13.5px;
+  animation: shimmer-btn 1.6s ease-in-out infinite;
+}
+.siege-alert button {
+  border-color: #c86030;
+}
+.districts {
+  margin-bottom: 8px;
+}
+.district {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.defenses-note {
+  margin: -4px 0 6px;
+  font-size: 12.5px;
+}
+.forge-cold {
+  margin-bottom: 8px;
+}

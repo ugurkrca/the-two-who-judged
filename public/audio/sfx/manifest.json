@@ -968,5 +968,35 @@
     "loop": true,
     "cost": 220,
     "generatedAt": "2026-12-06T17:12:20.835Z"
+  },
+  "arrow-shot.mp3": {
+    "id": "arrow-shot",
+    "group": "siege",
+    "hash": "10444a71783f1891",
+    "prompt": "single bow shot, arrow whooshing away, from a stone tower",
+    "duration": 0.7,
+    "loop": false,
+    "cost": 8,
+    "generatedAt": "2026-12-06T17:28:19.786Z"
+  },
+  "arrow-hit.mp3": {
+    "id": "arrow-hit",
+    "group": "siege",
+    "hash": "d653b5652a3d9bd9",
+    "prompt": "arrow thudding into a creature, short and sharp",
+    "duration": 0.6,
+    "loop": false,
+    "cost": 7,
+    "generatedAt": "2026-12-06T17:28:20.657Z"
+  },
+  "war-horn.mp3": {
+    "id": "war-horn",
+    "group": "siege",
+    "hash": "7f34173025bb8a8a",
+    "prompt": "distant ancient war horn sounding an alarm over a besieged city at night, ominous",
+    "duration": 3,
+    "loop": false,
+    "cost": 33,
+    "generatedAt": "2026-12-06T17:28:20.687Z"
   }
 }

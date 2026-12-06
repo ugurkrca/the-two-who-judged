@@ -573,6 +573,24 @@
       "duration": 20,
       "loop": true,
       "prompt": "a deep resonant hum, stone grinding, heavy chains straining, a faint high whine at the edge of hearing"
+    },
+    {
+      "id": "arrow-shot",
+      "group": "siege",
+      "duration": 0.7,
+      "prompt": "single bow shot, arrow whooshing away, from a stone tower"
+    },
+    {
+      "id": "arrow-hit",
+      "group": "siege",
+      "duration": 0.6,
+      "prompt": "arrow thudding into a creature, short and sharp"
+    },
+    {
+      "id": "war-horn",
+      "group": "siege",
+      "duration": 3,
+      "prompt": "distant ancient war horn sounding an alarm over a besieged city at night, ominous"
     }
   ]
 }

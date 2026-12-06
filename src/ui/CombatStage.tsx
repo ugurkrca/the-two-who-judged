@@ -30,6 +30,7 @@ export interface CombatStageApi {
   prayer(heal: number, ward: number, smite: number): void;
   zealotHeal(amount: number): void;
   ability(id: string, damage: number): void;
+  defense(kind: string, damage: number, heal: number): void;
 }
 
 interface Theme {
@@ -49,6 +50,32 @@ interface Theme {
 }
 
 const THEMES: Record<string, Theme> = {
+  siege: {
+    skyTop: 0x0c0a14,
+    skyBottom: 0x5a3020,
+    far: 0x1a1618,
+    near: 0x100e10,
+    ground: 0x0a0808,
+    accent: 0xffb060,
+    mote: 0xffc890,
+    scenery: 'olive',
+    rim: 0xffa050,
+    celestial: { x: 0.8, y: 0.3, r: 26, color: 0xdfe6ff },
+    weather: 'embers',
+  },
+  'siege-ruins': {
+    skyTop: 0x140604,
+    skyBottom: 0x7a2a10,
+    far: 0x241410,
+    near: 0x120a08,
+    ground: 0x0c0605,
+    accent: 0xff8a40,
+    mote: 0xffa060,
+    scenery: 'olive',
+    rim: 0xff7a30,
+    celestial: { x: 0.75, y: 0.5, r: 38, color: 0xff6020 },
+    weather: 'embers',
+  },
   ashes: {
     skyTop: 0x1a0c08,
     skyBottom: 0x8a3818,
@@ -288,6 +315,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     prayer: (h, w, sm) => api.current?.prayer(h, w, sm),
     zealotHeal: (a) => api.current?.zealotHeal(a),
     ability: (id, d) => api.current?.ability(id, d),
+    defense: (k, d, h) => api.current?.defense(k, d, h),
   }));
 
   useEffect(() => {
@@ -361,6 +389,15 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         groundG.rect(gx, gy, 6 + grnd() * 22, 1).fill({ color: 0x000000, alpha: 0.35 });
       }
       world.addChild(groundG);
+      // in a siege, Myrrhane's walls and a watchtower stand behind Aren
+      if (zoneId.startsWith('siege')) {
+        const wall = new Graphics().rect(0, GROUND_Y - 96, 110, 96).fill(0x15110e);
+        for (let x = 0; x < 110; x += 18) wall.rect(x, GROUND_Y - 108, 10, 12).fill(0x15110e);
+        wall.rect(20, GROUND_Y - 170, 40, 74).fill(0x120e0c).poly([14, GROUND_Y - 170, 66, GROUND_Y - 170, 40, GROUND_Y - 196]).fill(0x120e0c);
+        const torch = new Graphics().circle(40, GROUND_Y - 150, 18).fill({ color: 0xff8a30, alpha: 0.4 });
+        torch.filters = [new BlurFilter({ strength: 10 })];
+        world.addChild(wall, torch);
+      }
       // light pools under the fighters
       const heroPool = new Graphics().ellipse(0, 0, 60, 9).fill({ color: theme.rim, alpha: 0.16 });
       heroPool.filters = [new BlurFilter({ strength: 8 })];
@@ -719,6 +756,37 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             fx.addChild(spear);
             const fromX = spear.x;
             tween(220, (k) => (spear.x = lerp(fromX, t.homeX - 40, easeOut(k))), () => spear.destroy());
+          }
+        },
+        defense(kind, damage, heal) {
+          const t = target();
+          if (kind === 'tower' || kind === 'archer') {
+            // an arrow from the walls behind Aren
+            const fromX = kind === 'tower' ? 40 : HERO_X - 60;
+            const fromY = kind === 'tower' ? GROUND_Y - 140 : GROUND_Y - 60;
+            const toX = t ? t.homeX : STAGE_W * 0.7;
+            const arrow = new Graphics().moveTo(0, 0).lineTo(18, 0).stroke({ width: 2, color: 0xd8c8a8 });
+            arrow.position.set(fromX, fromY);
+            fx.addChild(arrow);
+            tween(
+              220,
+              (k) => {
+                arrow.x = lerp(fromX, toX, k);
+                arrow.y = lerp(fromY, GROUND_Y - 40, k) - Math.sin(k * Math.PI) * 30;
+                arrow.rotation = Math.atan2(GROUND_Y - 40 - fromY, toX - fromX) + (k - 0.5) * 0.6;
+              },
+              () => {
+                arrow.destroy();
+                if (damage > 0) floatText(toX, GROUND_Y - 86, `${damage}`, 0xd8c8a8, 13);
+              },
+            );
+          } else if (kind === 'stakes' && t) {
+            burst(t.homeX, GROUND_Y - 6, 8, 0x8a7a60, 0.12, 0.0006, 2);
+            floatText(t.homeX, GROUND_Y - 70, `${damage}`, 0xb8a070, 12);
+          } else if (kind === 'bell') {
+            halo.position.set(hero.root.x, GROUND_Y - 34);
+            tween(800, (k) => (halo.alpha = Math.sin(k * Math.PI) * 0.7));
+            if (heal > 0) floatText(hero.root.x, GROUND_Y - 96, `+${heal}`, 0x9fe0a0, 13);
           }
         },
         zealotHeal(amount) {

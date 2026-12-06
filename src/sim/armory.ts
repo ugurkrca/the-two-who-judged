@@ -11,6 +11,7 @@ export const TEMPER_ARMOR = 0.5;
 export const temperCost = (level: number) => Math.round(50 * 1.55 ** level);
 
 export function temperArmor(state: GameState, armorId: string): GameState | null {
+  if (state.siege.burned.includes('forge')) return null;
   const level = state.armory.tempers[armorId] ?? 0;
   if (!state.armory.forged[armorId] || level >= TEMPER_MAX) return null;
   const cost = temperCost(level);
@@ -35,6 +36,7 @@ export function isArmorOffered(state: GameState, id: string): boolean {
 
 /** Forges an armor with one of its engravings, or re-engraves a forged one. Null if not possible. */
 export function forgeArmor(state: GameState, armorId: string, variantId: string): GameState | null {
+  if (state.siege.burned.includes('forge')) return null;
   const armor = getArmor(armorId);
   if (!isArmorOffered(state, armorId) || !armor.variants.some((v) => v.id === variantId)) return null;
   const current = state.armory.forged[armorId];

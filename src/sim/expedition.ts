@@ -1,5 +1,6 @@
 import { equippedAbility } from './abilities';
 import { armorEffects, equippedArmor } from './armory';
+import { DISTRICTS, defenseEffects } from './siege';
 import { fightStage, type ActivePaths } from './combat';
 import { constellationEffects, startingGiftSources } from './constellation';
 import { PERKS, getEnemy, getPerk, getZone } from './content';
@@ -83,9 +84,10 @@ export interface Hero {
   counts: PathCounts;
 }
 
-export function buildHero(state: GameState, perkIds: string[]): Hero {
+export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Hero {
   const counts = pathCounts(perkIds);
   const stats = applyEffects(BASE_STATS, [
+    ...(zone ? defenseEffects(state, zone) : []),
     ...constellationEffects(state),
     ...armorEffects(state),
     ...perkIds.flatMap((id) => getPerk(id).effects),
@@ -107,6 +109,7 @@ export function isZoneUnlocked(state: GameState, zone: Zone): boolean {
 
 /** A zone shows on the hub once it is open, or if it is the next step of the story. */
 export function isZoneVisible(state: GameState, zone: Zone): boolean {
+  if (zone.siege) return false;
   if (zone.path && state.path !== zone.path) return false;
   return isZoneUnlocked(state, zone) || !zone.requiresScene || state.seenScenes.includes(zone.requiresScene);
 }
@@ -218,7 +221,9 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
   }
 
   const rested = Math.min(hero.stats.maxHp, result.heroHp + Math.round(hero.stats.maxHp * REST_HEAL));
-  const offer = rollPerkOffer(zone, exp.perkIds, rng, OFFER_SIZE, undefined, state.corruption);
+  // a burned temple means fewer gifts
+  const size = state.siege.burned.includes('temple') ? 2 : OFFER_SIZE;
+  const offer = rollPerkOffer(zone, exp.perkIds, rng, size, undefined, state.corruption);
   if (offer.length === 0) {
     return { ...base, heroHp: rested, stageIndex: exp.stageIndex + 1, log, rngState: rng.state };
   }
@@ -266,11 +271,21 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
   const zone = getZone(exp.zoneId);
   const won = exp.status === 'won';
   const cycle = 1 + 0.25 * (state.newGamePlus ?? 0);
+  const market = state.siege.burned.includes('market') ? 0.75 : 1;
   const essence = Math.round(
-    (won ? zone.essenceReward : (zone.essenceReward * DEFEAT_REWARD_SHARE * exp.stageIndex) / zone.stages.length) * cycle,
+    (won ? zone.essenceReward : (zone.essenceReward * DEFEAT_REWARD_SHARE * exp.stageIndex) / zone.stages.length) * cycle * market,
   );
   const clearedZones =
-    won && !state.clearedZones.includes(zone.id) ? [...state.clearedZones, zone.id] : state.clearedZones;
+    won && !zone.siege && !state.clearedZones.includes(zone.id) ? [...state.clearedZones, zone.id] : state.clearedZones;
+  // sieges come every few expeditions; losing one burns a district
+  let siege = state.siege;
+  if (zone.siege) {
+    const standing = DISTRICTS.filter((d) => !siege.burned.includes(d));
+    const burned = won || !standing.length ? siege.burned : [...siege.burned, standing[Math.floor(exp.rngState % standing.length)]];
+    siege = { sinceLast: 0, burned };
+  } else {
+    siege = { ...siege, sinceLast: siege.sinceLast + 1 };
+  }
 
   return {
     essence,
@@ -283,6 +298,7 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
       ),
       clearedZones,
       lastSeen: now,
+      siege,
     },
   };
 }

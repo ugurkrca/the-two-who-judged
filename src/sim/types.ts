@@ -45,6 +45,11 @@ export const STAT_KEYS = [
   // armor engravings
   'firstHitImmune',
   'judgmentWard',
+  // Myrrhane's defenses (only during a siege)
+  'towerDamage',
+  'archerDamage',
+  'thorns',
+  'bellHeal',
 ] as const;
 
 export type StatKey = (typeof STAT_KEYS)[number];
@@ -116,6 +121,8 @@ export interface Zone {
   path?: 'hero' | 'fallen';
   /** Story act, used for grouping on the hub. */
   scenery?: string;
+  /** A siege of Myrrhane: hidden from the hub, defenses fight, no gifts. */
+  siege?: boolean;
 }
 
 export type StarBranch = 'core' | 'radiance' | 'burden' | 'prayer';
@@ -161,6 +168,10 @@ export interface GameState {
   armory: { forged: Record<string, string>; equipped: string | null; tempers: Record<string, number> };
   /** Chosen at the point of no return. */
   path: 'hero' | 'fallen' | null;
+  /** Defense levels by id (walls, towers, stakes, bell, archers). */
+  defenses: Record<string, number>;
+  /** Expeditions since the last siege, and districts that burned. */
+  siege: { sinceLast: number; burned: District[] };
   /** How many times the story has been finished. */
   newGamePlus: number;
 }
@@ -186,6 +197,21 @@ export interface Armor {
   variants: [ArmorVariant, ArmorVariant];
 }
 
+export type District = 'forge' | 'temple' | 'market';
+
+export interface Defense {
+  id: string;
+  name: string;
+  description: string;
+  flavor: string;
+  baseCost: number;
+  maxLevel: number;
+  /** Effect per level. */
+  effects: StatEffect[];
+  /** Story scene that makes it available. */
+  unlockScene?: string;
+}
+
 export type ExpeditionStatus = 'ready' | 'choosing' | 'won' | 'lost';
 
 /** One beat of a fight, in order. The UI turns these into sounds and animation. */
@@ -198,6 +224,7 @@ export type CombatEvent = { round: number; hp: number; ward: number } & (
   | { type: 'enemyStrike'; enemyId: string; heroHpRatio: number; damage: number; absorbed: number; burden: number }
   | { type: 'zealotHeal'; enemyId: string; amount: number }
   | { type: 'ability'; ability: AbilityId; enemyId: string; damage: number }
+  | { type: 'defense'; kind: 'tower' | 'archer' | 'stakes' | 'bell'; enemyId: string; damage: number; heal: number }
   | { type: 'enemyDeath'; enemyId: string }
   | { type: 'heroDeath'; enemyId: string }
 );

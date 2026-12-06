@@ -204,6 +204,25 @@ export function fightStage(
     // prayers
     if (paths.prayer && ++devotion % stats.prayerInterval === 0) pray();
 
+    // Myrrhane's defenses: towers shoot the front enemy, archers whoever they can see, the bell rings
+    const t = front();
+    if (t && stats.towerDamage > 0) {
+      const dmg = hit(t, stats.towerDamage, true);
+      emit({ type: 'defense', kind: 'tower', enemyId: t.def.id, damage: dmg, heal: 0 });
+      settle(t);
+    }
+    const alive = foes.filter((x) => !x.dead);
+    if (alive.length && stats.archerDamage > 0) {
+      const a = alive[Math.floor(rng.next() * alive.length)];
+      const dmg = hit(a, stats.archerDamage, true);
+      emit({ type: 'defense', kind: 'archer', enemyId: a.def.id, damage: dmg, heal: 0 });
+      settle(a);
+    }
+    if (stats.bellHeal > 0 && round % 4 === 0) {
+      const healed = heal(stats.maxHp * stats.bellHeal);
+      emit({ type: 'defense', kind: 'bell', enemyId: '', damage: 0, heal: healed });
+    }
+
     const g = front();
     if (!g) break;
 
@@ -239,6 +258,12 @@ export function fightStage(
       emit({ type: 'heroDeath', enemyId: g.def.id });
       log.push(`${g.def.name} strikes Aren down.`);
       return { won: false, heroHp: 0, log, events, cooldown };
+    }
+    // the stakes bite whoever strikes at the walls
+    if (stats.thorns > 0) {
+      const dmg = hit(g, stats.thorns, true);
+      emit({ type: 'defense', kind: 'stakes', enemyId: g.def.id, damage: dmg, heal: 0 });
+      settle(g);
     }
     if (paths.radiance) g.marks += stats.marksWhenHit + (stats.burningChains && paths.burden ? 1 : 0);
     if (paths.burden) burden = Math.min(stats.burdenCap, burden + stats.burdenPerHit);

@@ -41,6 +41,11 @@ export const BASE_STATS: Stats = {
 
   firstHitImmune: 0,
   judgmentWard: 0,
+
+  towerDamage: 0,
+  archerDamage: 0,
+  thorns: 0,
+  bellHeal: 0,
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

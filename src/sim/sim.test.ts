@@ -35,6 +35,7 @@ import {
 } from './expedition';
 import { Rng } from './rng';
 import { deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
+import { SIEGE_EVERY, buildDefense, isSiegeDue, repairDistrict } from './siege';
 import { starLevel } from './star';
 import { BASE_STATS, applyEffects } from './stats';
 import { STAT_KEYS, type Enemy, type Expedition, type GameState, type Stats } from './types';
@@ -362,9 +363,45 @@ describe('no idle', () => {
   it('a v8 save drops the Night Watch and refunds it', () => {
     const v8 = { ...newGame(NOW), version: 8, essence: 10, watch: 2 };
     const up = deserialize(JSON.stringify(v8))!;
-    expect(up.version).toBe(9);
+    expect(up.version).toBe(10);
     expect(up.essence).toBe(10 + 40 + 68);
     expect('watch' in up).toBe(false);
+  });
+});
+
+describe('siege', () => {
+  const base = (): GameState => ({ ...newGame(NOW), essence: 2000, clearedZones: ['myrrhane-outskirts'] });
+
+  it('comes after a few expeditions and defenses fight only during it', () => {
+    let s = base();
+    for (let i = 0; i < SIEGE_EVERY; i++) {
+      const e: Expedition = { ...startExpedition(s, 'myrrhane-outskirts', i), status: 'lost' };
+      s = finishExpedition(s, e, NOW).state;
+    }
+    expect(isSiegeDue(s)).toBe(true);
+    s = buildDefense(buildDefense(s, 'towers')!, 'walls')!;
+    expect(buildHero(s, [], getZone('siege')).stats.towerDamage).toBe(4);
+    expect(buildHero(s, [], getZone('myrrhane-outskirts')).stats.towerDamage).toBe(0);
+    expect(buildHero(s, [], getZone('siege')).stats.ward).toBe(15);
+  });
+
+  it('a lost siege burns a district with a penalty; repairing restores it', () => {
+    const s = base();
+    const lost = finishExpedition(s, { ...startExpedition(s, 'siege', 3), status: 'lost' }, NOW).state;
+    expect(lost.siege.burned).toHaveLength(1);
+    expect(lost.siege.sinceLast).toBe(0);
+    const burnedMarket: GameState = { ...s, siege: { sinceLast: 0, burned: ['market', 'forge'] } };
+    const run = finishExpedition(burnedMarket, { ...startExpedition(burnedMarket, 'myrrhane-outskirts', 1), status: 'won', stageIndex: 5 }, NOW);
+    expect(run.essence).toBe(Math.round(45 * 0.75));
+    expect(forgeArmor({ ...burnedMarket, seenScenes: ['smith-meet'] }, 'guards-cuirass', 'hold')).toBeNull();
+    const fixed = repairDistrict(burnedMarket, 'market')!;
+    expect(fixed.siege.burned).toEqual(['forge']);
+  });
+
+  it('towers and stakes damage enemies in combat', () => {
+    const r = fightStage(stats({ maxHp: 5000, towerDamage: 10, thorns: 5 }), 5000, [dummy({ maxHp: 300, damage: 5 })], new Rng(1), NONE);
+    expect(r.events.some((e) => e.type === 'defense' && e.kind === 'tower')).toBe(true);
+    expect(r.events.some((e) => e.type === 'defense' && e.kind === 'stakes')).toBe(true);
   });
 });
 
@@ -466,7 +503,8 @@ describe('save', () => {
   it('upgrades v1 and v2 saves and refunds old upgrades', () => {
     const v2 = { version: 2, essence: 5, corruption: 3, metaLevels: { vigor: 2, edge: 1 }, clearedZones: [], lastSeen: NOW, seenScenes: ['prologue'] };
     const up = deserialize(JSON.stringify(v2))!;
-    expect(up.version).toBe(9);
+    expect(up.version).toBe(10);
+    expect(up.siege).toEqual({ sinceLast: 0, burned: [] });
     expect(up.path).toBeNull();
     expect(up.armory).toEqual({ forged: {}, equipped: null, tempers: {} });
     expect(up.heardTopics).toEqual([]);

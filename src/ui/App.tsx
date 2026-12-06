@@ -15,10 +15,12 @@ import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { ABILITIES, equippedAbility, isAbilityUnlocked } from '../sim/abilities';
 import { equippedArmor, newArmorWaiting } from '../sim/armory';
+import { DISTRICT_NAME, DISTRICT_PENALTY, burnTheCity, isSiegeDue, siegeZoneId } from '../sim/siege';
 import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
 import { ArmoryPanel } from './ArmoryPanel';
+import { DefensesPanel } from './DefensesPanel';
 import { ConstellationPanel } from './ConstellationPanel';
 import { GLOSSARY, glossaryText } from './glossary';
 import { hasNewTopic, openTopics, type Topic, type TopicChoice } from './topics';
@@ -39,6 +41,8 @@ const ZONE_AMBIENCE: Record<string, string> = {
   descent: 'amb-well',
   'last-keepers': 'amb-under-seal',
   'the-gate': 'amb-under-seal',
+  siege: 'amb-myrrhane',
+  'siege-ruins': 'amb-ashes',
 };
 const ZONE_MUSIC: Record<string, string> = {
   'myrrhane-outskirts': 'music/combat',
@@ -51,6 +55,8 @@ const ZONE_MUSIC: Record<string, string> = {
   descent: 'music/vael-unbound',
   'last-keepers': 'music/under-seal',
   'the-gate': 'music/hesper',
+  siege: 'music/combat',
+  'siege-ruins': 'music/ashes',
 };
 const ZONE_ENTRY_LINE: Record<string, string> = {
   'myrrhane-outskirts': 'loc.outskirts.01',
@@ -204,6 +210,17 @@ function playStage(
     // HP and Ward follow the fight beat by beat
     const { hp: liveHp, ward: liveWard } = e;
     later(() => onVitals(liveHp, liveWard), Math.max(0, t + 90));
+    if (e.type === 'defense') {
+      // Myrrhane fights beside Aren
+      show(t, (s) => s.defense(e.kind, e.damage, e.heal));
+      if (e.kind === 'tower' || e.kind === 'archer') {
+        sfx('arrow-shot', 0.35, t);
+        sfx('arrow-hit', 0.35, t + 160);
+      } else if (e.kind === 'stakes') sfx(pick('hit-sword-1', 'hit-sword-3'), 0.3, t + 60);
+      else sfx('perk-gods', 0.35, t);
+      if (e.damage > 0 || e.heal > 0) t += 120;
+      continue;
+    }
     if (e.type === 'prayer') {
       // The old gods answer: a bell, light on Aren, and the smite if any.
       show(t, (s) => s.prayer(e.heal, e.warded, e.smite));
@@ -330,6 +347,7 @@ export function App() {
   const [debug, setDebug] = useState(false);
   const [codexOpen, setCodexOpen] = useState(false);
   const [armoryOpen, setArmoryOpen] = useState(false);
+  const [defensesOpen, setDefensesOpen] = useState(false);
   const [lastReward, setLastReward] = useState<string | null>(null);
   const [muted, setMutedState] = useState(isMuted());
   const [subtitle, setSubtitle] = useState<Subtitle | null>(null);
@@ -354,6 +372,7 @@ export function App() {
   const finishScene = () => {
     const id = sceneQueue[0];
     if (ENDING_SCENES.includes(id)) setEnding(id);
+    if (id === 'a2-catastrophe') setState((st) => burnTheCity(st));
     setState((s) => (s.seenScenes.includes(id) ? s : { ...s, seenScenes: [...s.seenScenes, id] }));
     setSceneQueue((q) => q.slice(1));
   };
@@ -518,6 +537,10 @@ export function App() {
     sfx('ui-open', 0.5);
     setExpeditionKey((k) => k + 1);
     setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32)));
+    if (getZone(zoneId).siege) {
+      sfx('war-horn', 0.6, 300);
+      return;
+    }
     const intro = ZONE_INTRO_SCENE[zoneId];
     if (intro && !seen(intro)) queueScene(intro);
     else say(ZONE_ENTRY_LINE[zoneId], 900);
@@ -547,7 +570,19 @@ export function App() {
     if (newlyCleared) sfx('zone-unlock', 0.5, 300);
 
     setState(outcome.state);
-    setLastReward(`${exp.status === 'won' ? 'Victory' : 'Defeat'}: +${outcome.essence} Essence`);
+    const zoneOf = getZone(exp.zoneId);
+    if (zoneOf.siege) {
+      const newly = outcome.state.siege.burned.find((d) => !state.siege.burned.includes(d));
+      setLastReward(
+        exp.status === 'won'
+          ? `The walls held. +${outcome.essence} Essence`
+          : newly
+            ? `The walls broke. ${DISTRICT_NAME[newly]} burned: ${DISTRICT_PENALTY[newly]} Rebuild it under Defenses.`
+            : `The walls broke. +${outcome.essence} Essence`,
+      );
+    } else {
+      setLastReward(`${exp.status === 'won' ? 'Victory' : 'Defeat'}: +${outcome.essence} Essence`);
+    }
     setExpedition(null);
 
     // Story beats on return.
@@ -735,7 +770,18 @@ export function App() {
         </div>
         <div className="columns">
           <section className="panel">
-            <h2>Expeditions</h2>
+            <div className="panel-head">
+              <h2>Expeditions</h2>
+              <button className="link" onClick={() => setDefensesOpen(true)}>
+                {state.siege.burned.length ? `Defenses · ${state.siege.burned.length} burned` : 'Defenses'}
+              </button>
+            </div>
+            {isSiegeDue(state) && (
+              <div className="siege-alert">
+                <span>The Silence is at the walls of Myrrhane.</span>
+                <button onClick={() => setOut(siegeZoneId(state))}>Defend the walls</button>
+              </div>
+            )}
             <div className="zone-list">
             {ZONES.filter((zone) => isZoneVisible(state, zone)).map((zone) => {
               const unlocked = isZoneUnlocked(state, zone);
@@ -751,7 +797,7 @@ export function App() {
                     </div>
                     <p className="muted">{unlocked ? zone.description : 'Locked.'}</p>
                   </div>
-                  <button disabled={!unlocked} onClick={() => setOut(zone.id)}>
+                  <button disabled={!unlocked || isSiegeDue(state)} onClick={() => setOut(zone.id)}>
                     Set out
                   </button>
                 </div>
@@ -809,6 +855,16 @@ export function App() {
       )}
 
       {codexOpen && <Codex onClose={() => setCodexOpen(false)} />}
+      {defensesOpen && (
+        <DefensesPanel
+          state={state}
+          onChange={(next, kind) => {
+            setState(next);
+            sfx(kind === 'build' ? 'upgrade-buy' : 'zone-unlock', 0.5);
+          }}
+          onClose={() => setDefensesOpen(false)}
+        />
+      )}
       {armoryOpen && (
         <ArmoryPanel
           state={state}
@@ -975,7 +1031,10 @@ function ExpeditionView({
     <div className="columns">
       <section className="panel">
         <h2>
-          {zone.name} <span className="muted">stage {stage}/{zone.stages.length}</span>
+          {zone.name}{' '}
+          <span className="muted">
+            {zone.siege ? 'wave' : 'stage'} {stage}/{zone.stages.length}
+          </span>
         </h2>
         <HpBar hp={vitals ? vitals.hp : exp.heroHp} max={stats.maxHp} ward={vitals ? vitals.ward : stats.ward} />
         <div className="log" ref={logRef}>
