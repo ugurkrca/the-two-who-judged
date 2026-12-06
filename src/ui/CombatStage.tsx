@@ -5,6 +5,7 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { BlurFilter, Container, Graphics, Text, type Application } from 'pixi.js';
+import { AdjustmentFilter } from 'pixi-filters';
 import { GlowFilter } from 'pixi-filters';
 import { getEnemy } from '../sim/content';
 import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawPerson, drawVael, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
@@ -32,6 +33,8 @@ export interface CombatStageApi {
   ability(id: string, damage: number): void;
   defense(kind: string, damage: number, heal: number): void;
   merc(damage: number): void;
+  /** Aren's HP as a share of max: low values make the edges pulse red. */
+  danger(ratio: number): void;
 }
 
 interface Theme {
@@ -48,7 +51,16 @@ interface Theme {
   /** Sun or moon on the horizon. */
   celestial: { x: number; y: number; r: number; color: number };
   weather: 'ash' | 'sand' | 'embers';
+  /** Color grade over the whole scene: saturation, contrast, warmth (-1 cold .. 1 warm). */
+  grade?: { saturation: number; contrast: number; warmth: number };
 }
+
+/** A default grade per weather: ash is cold and grey, sand warm, embers hot and contrasty. */
+const GRADE_BY_WEATHER: Record<Theme['weather'], NonNullable<Theme['grade']>> = {
+  ash: { saturation: 0.8, contrast: 1.1, warmth: -0.3 },
+  sand: { saturation: 1.05, contrast: 1.08, warmth: 0.35 },
+  embers: { saturation: 1.15, contrast: 1.15, warmth: 0.25 },
+};
 
 const THEMES: Record<string, Theme> = {
   siege: {
@@ -338,6 +350,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     ability: (id, d) => api.current?.ability(id, d),
     defense: (k, d, h) => api.current?.defense(k, d, h),
     merc: (d) => api.current?.merc(d),
+    danger: (r) => api.current?.danger(r),
   }));
 
   useEffect(() => {
@@ -371,6 +384,29 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       celestial.addChild(celGlow, celDisk);
       celestial.position.set(STAGE_W * cel.x, GROUND_Y * cel.y);
       world.addChild(celestial);
+      // soft light shafts fall from the sun or moon across the scene
+      const shafts = new Container();
+      const cx = theme.celestial.x * STAGE_W;
+      const cy = theme.celestial.y * STAGE_H;
+      const shaftBits: { g: Graphics; phase: number; base: number }[] = [];
+      for (let i = 0; i < 5; i++) {
+        const angle = 0.35 + i * 0.22 + Math.random() * 0.08;
+        const len = STAGE_H * 1.6;
+        const spread = 18 + Math.random() * 26;
+        const dir = cx > STAGE_W / 2 ? -1 : 1;
+        const ex = cx + dir * Math.sin(angle) * len;
+        const ey = cy + Math.cos(angle) * len;
+        const g = new Graphics()
+          .poly([cx - 3, cy, cx + 3, cy, ex + spread, ey, ex - spread, ey])
+          .fill({ color: theme.celestial.color, alpha: 1 });
+        const base = 0.035 + Math.random() * 0.035;
+        g.alpha = base;
+        shafts.addChild(g);
+        shaftBits.push({ g, phase: Math.random() * 6, base });
+      }
+      shafts.filters = [new BlurFilter({ strength: 14 })];
+      shafts.blendMode = 'add';
+      world.addChild(shafts);
       const star = new Container();
       const starGlow = new Graphics().circle(0, 0, 14).fill({ color: 0xc8d8ff, alpha: 0.5 });
       starGlow.filters = [new BlurFilter({ strength: 10 })];
@@ -566,11 +602,52 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         .stroke({ width: 110, color: 0x000000, alpha: 0.55 });
       vignette.filters = [new BlurFilter({ strength: 40, quality: 4 })];
       app.stage.addChild(vignette);
+      // near death: a red pulse at the edges
+      const dangerVignette = new Graphics()
+        .rect(-40, -40, STAGE_W + 80, STAGE_H + 80)
+        .stroke({ width: 120, color: 0x8a0a06, alpha: 0.75 });
+      dangerVignette.filters = [new BlurFilter({ strength: 36, quality: 4 })];
+      dangerVignette.alpha = 0;
+      app.stage.addChild(dangerVignette);
+      let danger = 0;
+      // color grade per zone
+      const grade = theme.grade ?? GRADE_BY_WEATHER[theme.weather];
+      const gradeFilter = new AdjustmentFilter({
+        saturation: grade.saturation,
+        contrast: grade.contrast,
+        red: 1 + 0.08 * grade.warmth,
+        blue: 1 - 0.08 * grade.warmth,
+      });
+      world.filters = [gradeFilter];
 
       const tweens: Tween[] = [];
       const particles: Particle[] = [];
       let shake = 0;
       let time = 0;
+      /** Hit-stop: a few frames where the fight freezes on impact. */
+      let freeze = 0;
+      const hitStop = (ms: number) => (freeze = Math.max(freeze, ms));
+      /** Camera punch: a brief zoom toward a point. */
+      let zoom = 0;
+      let focus = { x: STAGE_W / 2, y: GROUND_Y - 40 };
+      const punch = (x: number, y: number, amount: number) => {
+        zoom = Math.max(zoom, amount);
+        focus = { x, y };
+      };
+      /** Squash and stretch: a quick scale pop that settles back. */
+      // each actor's resting scale, captured once so overlapping pops never drift
+      const restScale = new WeakMap<Container, { x: number; y: number }>();
+      const squash = (c: Container, sx: number, sy: number, ms = 200) => {
+        if (!restScale.has(c)) restScale.set(c, { x: c.scale.x, y: c.scale.y });
+        const rest = restScale.get(c)!;
+        const bx = Math.abs(rest.x) || 1;
+        const by = rest.y || 1;
+        const sign = Math.sign(rest.x) || 1;
+        tween(ms, (k) => {
+          const e = 1 - easeOut(k);
+          c.scale.set(sign * bx * (1 + (sx - 1) * e), by * (1 + (sy - 1) * e));
+        });
+      };
 
       const tween = (duration: number, update: (t: number) => void, done?: () => void) =>
         tweens.push({ duration, elapsed: 0, update, done });
@@ -616,6 +693,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       const target = () => enemies.find((e) => e.alive);
 
       api.current = {
+        danger(ratio) {
+          danger = ratio < 0.3 ? Math.min(1, (0.3 - ratio) / 0.2) : 0;
+        },
         spawn(ids) {
           for (const e of enemies) e.c.destroy({ children: true });
           enemies = ids.map((id, i) => {
@@ -649,6 +729,22 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           if (tm && marks > 0) setTimeout(() => drawMarks(tm.marks, Math.min(8, marks)), 90);
           const t = target();
           const fromX = HERO_X;
+          // the cloak snaps back as he lunges; dust kicks up at his feet
+          tween(320, (k) => (hero.cloak.skew.x = -0.35 * Math.sin(k * Math.PI)));
+          burst(fromX - 4, GROUND_Y - 2, 5, 0x6a6058, 0.06, 0.0002, 2);
+          squash(hero.root, 1.08, 0.94, 160);
+          // a pale arc where the blade passes
+          const trail = new Graphics()
+            .arc(0, 0, 36, -1.3, 0.9)
+            .stroke({ width: crit ? 5 : 3, color: crit ? 0xffe0a0 : 0xe8e2d4, alpha: 0.7 });
+          trail.position.set(fromX + 40, GROUND_Y - 38);
+          trail.alpha = 0;
+          fx.addChild(trail);
+          tween(
+            260,
+            (k) => (trail.alpha = k < 0.3 ? k / 0.3 : 1 - (k - 0.3) / 0.7),
+            () => trail.destroy(),
+          );
           tween(260, (k) => {
             const p = k < 0.35 ? easeOut(k / 0.35) : 1 - easeInOut((k - 0.35) / 0.65);
             hero.root.x = fromX + 34 * p;
@@ -665,9 +761,12 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             tween(180, (k) => {
               t.c.x = ex + 8 * Math.sin(k * Math.PI);
             });
+            squash(t.c, crit ? 0.8 : 0.9, crit ? 1.12 : 1.06, crit ? 260 : 180);
             if (crit) {
               shake = Math.max(shake, 7);
               flash.alpha = 0.22;
+              hitStop(70);
+              punch(hx, hy, 0.05);
             }
           }, 90);
         },
@@ -686,6 +785,11 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             if (damage > 0) floatText(HERO_X, GROUND_Y - 84, `-${damage}`, 0xd0503f, 15);
             else floatText(HERO_X, GROUND_Y - 84, 'warded', 0xbfd4ff, 13);
             shake = Math.max(shake, 3);
+            if (damage > 0) {
+              squash(hero.root, 0.92, 1.05, 180);
+              if (damage > 25) hitStop(40);
+            }
+            tween(260, (k) => (hero.cloak.skew.x = 0.3 * Math.sin(k * Math.PI)));
             const hx = hero.root.x;
             tween(200, (k) => {
               hero.root.x = hx - 6 * Math.sin(k * Math.PI);
@@ -699,6 +803,18 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           const c = t.c;
           t.marks.clear();
           burst(c.x, GROUND_Y - 24 * c.scale.y, t.boss ? 50 : 18, 0x3a3530, 0.12, -0.0002, 3);
+          // the body comes apart as ash and a few embers that drift up
+          for (let i = 0; i < (t.boss ? 60 : 22); i++) {
+            const g = new Graphics().rect(-1, -1, 2, 2).fill(i % 5 === 0 ? theme.accent : 0x2a2622);
+            g.position.set(c.x + (Math.random() - 0.5) * 24 * c.scale.y, GROUND_Y - Math.random() * 60 * c.scale.y);
+            fx.addChild(g);
+            const life = 900 + Math.random() * 900;
+            particles.push({ g, vx: -0.01 + Math.random() * 0.03, vy: -0.02 - Math.random() * 0.04, gravity: -0.00001, life, maxLife: life });
+          }
+          if (t.boss) {
+            hitStop(180);
+            punch(c.x, GROUND_Y - 60, 0.08);
+          }
           tween(
             t.boss ? 1400 : 700,
             (k) => {
@@ -723,6 +839,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           floatText(x, GROUND_Y - (t?.boss ? 120 : 96), `${damage}`, 0xffe9a8, 24);
           if (t) t.marks.clear();
           shake = Math.max(shake, 5);
+          hitStop(110);
+          punch(x, GROUND_Y - 50, 0.06);
+          if (t) squash(t.c, 0.82, 1.15, 300);
         },
         unchain(damage) {
           const t = target();
@@ -744,6 +863,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             burst(x, GROUND_Y - 40, 30, 0xd07a4a, 0.28, 0.0005, 3);
             floatText(x, GROUND_Y - 100, `${damage}`, 0xe8946a, 24);
             shake = Math.max(shake, 9);
+            hitStop(120);
+            punch(x, GROUND_Y - 50, 0.06);
           }, 260);
           burdenShown = 0;
         },
@@ -853,6 +974,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         },
         heroDeath() {
           heroDown = true;
+          hitStop(250);
+          punch(hero.root.x, GROUND_Y - 40, 0.1);
           tween(900, (k) => {
             hero.root.rotation = -1.45 * easeOut(k);
             hero.root.y = GROUND_Y - 4 * Math.sin(k * Math.PI);
@@ -863,7 +986,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       };
 
       lease!.tick((ticker) => {
-        const dt = ticker.deltaMS;
+        const realDt = ticker.deltaMS;
+        // during a hit-stop the fight crawls; weather and light keep moving
+        const dt = freeze > 0 ? realDt * 0.06 : realDt;
+        freeze = Math.max(0, freeze - realDt);
         time += dt;
         const m = modeRef.current;
 
@@ -894,7 +1020,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         if (!heroDown) {
           const bob = m === 'walk' ? Math.abs(Math.sin(time / 180)) * 3 : Math.sin(time / 600) * 1;
           hero.root.y = GROUND_Y - bob;
-          hero.cloak.skew.x = Math.sin(time / 400) * 0.08;
+          // breathing, and the cloak settles back to its idle sway
+          hero.root.scale.y += ((1 + Math.sin(time / 700) * 0.012) - hero.root.scale.y) * 0.1;
+          hero.cloak.skew.x += (Math.sin(time / 400) * 0.08 - hero.cloak.skew.x) * 0.08;
         }
         // Burden links orbit Aren
         chains.clear();
@@ -943,9 +1071,18 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           }
         }
         // frame-rate independent decay
-        shake *= Math.pow(0.86, dt / 16.7);
-        world.position.set((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-        flash.alpha *= Math.pow(0.85, dt / 16.7);
+        shake *= Math.pow(0.86, realDt / 16.7);
+        zoom *= Math.pow(0.9, realDt / 16.7);
+        // zoom about the focus point, plus shake
+        world.pivot.set(focus.x, focus.y);
+        world.scale.set(1 + zoom);
+        world.position.set(focus.x + (Math.random() - 0.5) * shake, focus.y + (Math.random() - 0.5) * shake);
+        flash.alpha *= Math.pow(0.85, realDt / 16.7);
+        // light shafts breathe slowly
+        for (const b of shaftBits) b.g.alpha = b.base * (0.7 + 0.3 * Math.sin(time / 2600 + b.phase));
+        // the red edge pulses like a heartbeat when Aren is near death
+        const beat = Math.pow(Math.max(0, Math.sin(time / 260)), 6);
+        dangerVignette.alpha += ((danger > 0 ? danger * (0.45 + 0.4 * beat) : 0) - dangerVignette.alpha) * 0.15;
       });
     }
 

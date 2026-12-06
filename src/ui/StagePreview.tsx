@@ -9,6 +9,7 @@ const SETUPS: [string, string[], number][] = [
   ['myrrhane-outskirts', ['hollowed-pilgrim', 'silence-hound', 'whisper-cultist'], 0],
   ['road-east', ['salt-colossus'], 2],
   ['ur-sakkar', ['mudbrick-revenant', 'keeper-of-the-steps', 'lapis-judge'], 4],
+  ['ashes', ['grief-wraith', 'ember-hound'], 2],
 ];
 
 function One({ zone, enemies, star }: { zone: string; enemies: string[]; star: number }) {
@@ -16,9 +17,13 @@ function One({ zone, enemies, star }: { zone: string; enemies: string[]; star: n
   useEffect(() => {
     const t1 = setTimeout(() => ref.current?.spawn(enemies), 600);
     const t2 = setTimeout(() => ref.current?.heroStrike(true, 24, 3), 2200);
+    const t3 = setTimeout(() => ref.current?.judgment(88), 3400);
+    const t4 = setTimeout(() => ref.current?.danger(0.1), 600);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      clearTimeout(t3);
+      clearTimeout(t4);
     };
   }, [enemies]);
   return <CombatStage ref={ref} zoneId={zone} starLevel={star} mode="fight" />;
