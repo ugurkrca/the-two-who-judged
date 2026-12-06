@@ -1111,7 +1111,7 @@
         "drawback": true
       }
     ],
-    "description": "Momentum: each strike deals 10% more than the last (up to 5 in a row). A heavy blow (over 20% of your Max HP) breaks it.",
+    "description": "Momentum: each strike deals 10% more than the last (up to 5). A heavy blow breaks it.",
     "drawback": "-6 Max HP.",
     "flavor": "Don't give them a breath. Don't give yourself one either."
   },
@@ -1144,7 +1144,7 @@
         "drawback": true
       }
     ],
-    "description": "Momentum +4% per strike, up to 8 strikes; a heavy blow only halves it.",
+    "description": "Momentum +4% per strike, up to 8; a heavy blow only halves it.",
     "drawback": "-1 Armor.",
     "flavor": "A thousand mornings in the yard. The arm remembers what the head forgets."
   },

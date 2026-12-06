@@ -22,6 +22,7 @@ import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx
 import { displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
 import { ArmoryPanel } from './ArmoryPanel';
+import { ICONS, ICON_AUTHORS } from './icons';
 import { DefensesPanel } from './DefensesPanel';
 import { MercsPanel } from './MercsPanel';
 import { ConstellationPanel } from './ConstellationPanel';
@@ -1186,6 +1187,7 @@ function ExpeditionView({
             onCast={onCast}
             description={equippedAbility(state).description}
             flavor={equippedAbility(state).flavor}
+            abilityId={equippedAbility(state).id}
           />
           <label>
             <input type="checkbox" checked={auto} onChange={(e) => onAuto(e.target.checked)} /> Auto
@@ -1233,7 +1235,9 @@ function AbilityButton({
   onCast,
   description,
   flavor,
+  abilityId,
 }: {
+  abilityId?: string;
   name: string;
   wait: number;
   cooldown: number;
@@ -1255,6 +1259,7 @@ function AbilityButton({
     <button className={`ability ${ready ? 'ready' : ''}`} disabled={!ready} onClick={onCast}>
       <span className="ability-fill" style={{ width: `${fill * 100}%` }} />
       <span className="ability-label">
+        {abilityId && <GameIcon id={abilityId} className="ability-icon" />}
         {name}
         {active && wait > 0 ? ` · ${wait}` : ''}
       </span>
@@ -1272,6 +1277,7 @@ function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: Ga
         <span className="muted">Ability</span>
         {ABILITIES.filter((a) => isAbilityUnlocked(state, a.id)).map((a) => (
           <button key={a.id} className={a.id === current.id ? 'chosen' : ''} onClick={() => onChange({ ...state, ability: a.id })}>
+            <GameIcon id={a.id} className="ability-icon" />
             {a.name}
           </button>
         ))}
@@ -1288,6 +1294,19 @@ function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: Ga
         )}
       </div>
     </div>
+  );
+}
+
+/** A game-icons.net glyph for a gift or ability, tinted by its path. */
+function GameIcon({ id, className = '' }: { id: string; className?: string }) {
+  const paths = ICONS[id];
+  if (!paths) return null;
+  return (
+    <svg viewBox="0 0 512 512" className={`game-icon ${className}`} aria-hidden="true">
+      {paths.map((d, i) => (
+        <path key={i} d={d} />
+      ))}
+    </svg>
   );
 }
 
@@ -1359,7 +1378,7 @@ function PerkCard({
       style={onPick ? { animationDelay: `${index * 90}ms` } : undefined}
       onClick={onPick}
     >
-      <Sigil source={perk.source} />
+      {ICONS[perk.id] ? <GameIcon id={perk.id} className="perk-icon" /> : <Sigil source={perk.source} />}
       <div className="perk-body">
         <div className="perk-head">
           <strong>{perk.name}</strong>
@@ -1491,6 +1510,8 @@ function TalkPanel({
 }
 
 /** The Codex: every game term in one place. */
+const ICON_AUTHOR_NAMES: Record<string, string> = { lorc: 'Lorc', delapouite: 'Delapouite', skoll: 'Skoll', andymeneely: 'Andy Meneely' };
+
 function Codex({ onClose }: { onClose: () => void }) {
   return (
     <div className="codex-backdrop" onClick={onClose}>
@@ -1507,6 +1528,20 @@ function Codex({ onClose }: { onClose: () => void }) {
             <span>{g.text}</span>
           </div>
         ))}
+        <div className="codex-entry credits">
+          <strong>Credits</strong>
+          <span>
+            Icons by {ICON_AUTHORS.map((a) => ICON_AUTHOR_NAMES[a] ?? a).join(', ')} from{' '}
+            <a href="https://game-icons.net" target="_blank" rel="noreferrer">
+              game-icons.net
+            </a>
+            , under{' '}
+            <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
+              CC BY 3.0
+            </a>
+            . Voices, sound and music made with ElevenLabs.
+          </span>
+        </div>
       </div>
     </div>
   );
