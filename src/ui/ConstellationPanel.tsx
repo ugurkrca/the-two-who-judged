@@ -36,8 +36,21 @@ function position(branch: StarBranch, tier: number, lane: number): [number, numb
 const POS = new Map(STARS.map((s) => [s.id, position(s.branch, s.tier, s.lane)]));
 
 const PAD = 18;
-const xs = [...POS.values()].map(([x]) => x);
-const ys = [...POS.values()].map(([, y]) => y);
+/** Labels sit just past the tip of their branch, continuing its direction. */
+const LABEL_W = 46;
+const LABEL_AT: Record<StarBranch, [number, number, 'start' | 'middle' | 'end']> = Object.fromEntries(
+  (Object.keys(DIRECTION) as StarBranch[]).map((b) => {
+    const tips = STARS.filter((st) => st.branch === b).map((st) => POS.get(st.id)!);
+    const [dx, dy] = DIRECTION[b];
+    // the star furthest along the branch
+    const [tx, ty] = tips.reduce((best, p) => (p[0] * dx + p[1] * dy > best[0] * dx + best[1] * dy ? p : best), tips[0] ?? [0, 0]);
+    const anchor = dx < -0.3 ? 'end' : dx > 0.3 ? 'start' : 'middle';
+    return [b, [tx + dx * 14, ty + dy * 14 + 3, anchor]];
+  }),
+) as Record<StarBranch, [number, number, 'start' | 'middle' | 'end']>;
+const labelXs = Object.values(LABEL_AT).flatMap(([x, , a]) => (a === 'end' ? [x - LABEL_W] : a === 'start' ? [x + LABEL_W] : [x - LABEL_W / 2, x + LABEL_W / 2]));
+const xs = [...[...POS.values()].map(([x]) => x), ...labelXs];
+const ys = [...[...POS.values()].map(([, y]) => y), ...Object.values(LABEL_AT).map(([, y]) => y)];
 const MIN_X = Math.min(...xs) - PAD;
 const MIN_Y = Math.min(...ys) - PAD;
 const VIEW_W = Math.max(...xs) - MIN_X + PAD;
@@ -59,13 +72,7 @@ const BRANCH_LABEL: Record<StarBranch, string> = {
   steel: 'Steel',
 };
 
-const LABEL_POS: Record<StarBranch, [number, number, 'start' | 'middle' | 'end']> = {
-  core: [12, Math.min(...ys) + 3, 'start'],
-  radiance: [MIN_X + 4, -14, 'start'],
-  prayer: [MIN_X + VIEW_W - 4, -14, 'end'],
-  burden: [12, Math.max(...ys) + 3, 'start'],
-  steel: [MIN_X + VIEW_W - 4, Math.min(...ys) + 3, 'end'],
-};
+const LABEL_POS = LABEL_AT;
 
 interface Props {
   state: GameState;
