@@ -1,0 +1,269 @@
+:root {
+  --bg: #0e0d0c;
+  --panel: #171513;
+  --border: #2c2824;
+  --text: #ddd5c8;
+  --muted: #8a8174;
+  --vael: #d8b45a;
+  --gods: #9a8f80;
+  --haros: #b0603a;
+  --star: #b8c8e8;
+  --danger: #a8423a;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.app {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: 0.04em;
+}
+h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+h3 {
+  margin: 16px 0 4px;
+  font-size: 15px;
+}
+
+.subtitle,
+.muted {
+  color: var(--muted);
+}
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.resources {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.essence {
+  font-size: 18px;
+}
+.rate {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.star-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  font-style: italic;
+}
+.star {
+  color: var(--star);
+  transition: all 1s;
+}
+.star-0 { font-size: 12px; opacity: 0.35; }
+.star-1 { font-size: 15px; opacity: 0.55; }
+.star-2 { font-size: 18px; opacity: 0.75; text-shadow: 0 0 6px var(--star); }
+.star-3 { font-size: 22px; opacity: 0.9; text-shadow: 0 0 12px var(--star); }
+.star-4 { font-size: 26px; opacity: 1; text-shadow: 0 0 20px var(--star); }
+.debug {
+  font-family: monospace;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.banner {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--vael);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 16px;
+}
+@media (max-width: 720px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+}
+
+.zone {
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+}
+.zone.locked {
+  opacity: 0.45;
+}
+.zone-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.zone p {
+  margin: 4px 0 8px;
+  font-style: italic;
+}
+
+.upgrade {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding: 10px 0;
+}
+
+button {
+  background: #2a2520;
+  color: var(--text);
+  border: 1px solid #4a4238;
+  border-radius: 4px;
+  padding: 6px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  border-color: var(--vael);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button.link {
+  background: none;
+  border: none;
+  color: var(--muted);
+  text-decoration: underline;
+  padding: 0;
+}
+
+.hp {
+  position: relative;
+  height: 22px;
+  background: #241f1b;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.hp-fill {
+  height: 100%;
+  background: var(--danger);
+  transition: width 0.4s;
+}
+.hp-text {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.log {
+  height: 340px;
+  overflow-y: auto;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  background: #100f0d;
+  border: 1px solid var(--border);
+  padding: 10px;
+}
+.log-stage {
+  color: var(--muted);
+  margin-top: 6px;
+}
+.log-quote {
+  color: var(--haros);
+  font-style: italic;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.perk {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gods);
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.perk-vael { border-left-color: var(--vael); }
+.perk-haros { border-left-color: var(--haros); }
+.perk.pickable {
+  cursor: pointer;
+}
+.perk.pickable:hover {
+  background: #201d1a;
+}
+.perk-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.flavor {
+  font-style: italic;
+  color: var(--muted);
+  margin-top: 4px;
+}
+/* Written to be skipped by fast readers and found by careful ones. */
+.warning {
+  font-size: 10.5px;
+  color: #5e574e;
+  margin-top: 6px;
+  letter-spacing: 0.03em;
+}
+
+.stats {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--muted);
+}

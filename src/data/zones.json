@@ -1,0 +1,55 @@
+[
+  {
+    "id": "myrrhane-outskirts",
+    "name": "Myrrhane Outskirts",
+    "act": 1,
+    "description": "Olive groves gone grey. The pilgrims who walk here no longer remember why.",
+    "stages": [
+      ["hollowed-pilgrim"],
+      ["hollowed-pilgrim", "hollowed-pilgrim"],
+      ["whisper-cultist"],
+      ["hollowed-pilgrim", "silence-hound"],
+      ["temple-husk"]
+    ],
+    "essenceReward": 30,
+    "idleEssencePerHour": 20,
+    "perkSources": ["vael", "gods"]
+  },
+  {
+    "id": "road-east",
+    "name": "The Road East",
+    "act": 2,
+    "description": "Salt flats and broken milestones. Every mile marker points to Ur-Sakkar.",
+    "stages": [
+      ["dune-stalker"],
+      ["whisper-warden"],
+      ["dune-stalker", "dune-stalker"],
+      ["whisper-warden", "silence-hound"],
+      ["dune-stalker", "whisper-warden"],
+      ["salt-colossus"]
+    ],
+    "essenceReward": 80,
+    "idleEssencePerHour": 50,
+    "perkSources": ["vael", "gods"],
+    "requires": "myrrhane-outskirts"
+  },
+  {
+    "id": "ur-sakkar",
+    "name": "Ur-Sakkar",
+    "act": 2,
+    "description": "The city the tale began in. Somewhere below, chains are moving.",
+    "stages": [
+      ["mudbrick-revenant"],
+      ["keeper-of-the-steps"],
+      ["mudbrick-revenant", "mudbrick-revenant"],
+      ["keeper-of-the-steps", "dune-stalker"],
+      ["mudbrick-revenant", "keeper-of-the-steps"],
+      ["keeper-of-the-steps", "keeper-of-the-steps"],
+      ["lapis-judge"]
+    ],
+    "essenceReward": 200,
+    "idleEssencePerHour": 120,
+    "perkSources": ["vael", "gods", "haros"],
+    "requires": "road-east"
+  }
+]

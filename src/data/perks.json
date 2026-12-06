@@ -1,0 +1,155 @@
+[
+  {
+    "id": "lantern-of-the-envoy",
+    "name": "Lantern of the Envoy",
+    "source": "vael",
+    "tags": ["light"],
+    "effects": [{ "stat": "damageVsSilence", "op": "add", "value": 0.25 }],
+    "corruption": 2,
+    "description": "+25% damage against creatures of the Silence.",
+    "flavor": "Let them see you shine.",
+    "warning": "Light that is given can be taken back."
+  },
+  {
+    "id": "envoys-grace",
+    "name": "Envoy's Grace",
+    "source": "vael",
+    "tags": ["light"],
+    "effects": [{ "stat": "maxHp", "op": "mult", "value": 1.2 }],
+    "corruption": 1,
+    "description": "+20% max HP.",
+    "flavor": "You were not meant to break so easily.",
+    "warning": "A gift binds the one who accepts it."
+  },
+  {
+    "id": "radiant-edge",
+    "name": "Radiant Edge",
+    "source": "vael",
+    "tags": ["light"],
+    "effects": [{ "stat": "damage", "op": "add", "value": 4 }],
+    "corruption": 2,
+    "description": "+4 damage.",
+    "flavor": "Sharper than any blade a mortal ever forged.",
+    "warning": "We are only a trial."
+  },
+  {
+    "id": "judgment-of-light",
+    "name": "Judgment of Light",
+    "source": "vael",
+    "tags": ["light", "judgment"],
+    "effects": [{ "stat": "executeThreshold", "op": "add", "value": 0.1 }],
+    "corruption": 3,
+    "description": "Enemies below 10% HP are judged and die instantly.",
+    "flavor": "Why let them suffer longer?",
+    "warning": "Who gave you the right to decide?"
+  },
+  {
+    "id": "golden-certainty",
+    "name": "Golden Certainty",
+    "source": "vael",
+    "tags": ["light"],
+    "effects": [
+      { "stat": "critChance", "op": "add", "value": 0.1 },
+      { "stat": "critMultiplier", "op": "add", "value": 0.25 }
+    ],
+    "corruption": 2,
+    "description": "+10% critical chance, +25% critical damage.",
+    "flavor": "Doubt is for those he did not choose.",
+    "warning": "Do not follow us."
+  },
+  {
+    "id": "ashen-hymn",
+    "name": "Ashen Hymn",
+    "source": "gods",
+    "tags": ["prayer"],
+    "effects": [{ "stat": "healOnKill", "op": "add", "value": 0.04 }],
+    "corruption": 0,
+    "description": "Heal 4% of max HP whenever an enemy dies.",
+    "flavor": "An old prayer, half-remembered."
+  },
+  {
+    "id": "bronze-ward",
+    "name": "Bronze Ward",
+    "source": "gods",
+    "tags": ["prayer"],
+    "effects": [{ "stat": "damageReduction", "op": "add", "value": 0.1 }],
+    "corruption": 0,
+    "description": "Take 10% less damage.",
+    "flavor": "The temple's last shield, dented and still standing."
+  },
+  {
+    "id": "oracles-patience",
+    "name": "Oracle's Patience",
+    "source": "gods",
+    "tags": ["prayer"],
+    "effects": [
+      { "stat": "critChance", "op": "add", "value": 0.05 },
+      { "stat": "damage", "op": "add", "value": 1 }
+    ],
+    "corruption": 0,
+    "description": "+5% critical chance, +1 damage.",
+    "flavor": "The oracle saw this coming. She said nothing."
+  },
+  {
+    "id": "salt-and-ember",
+    "name": "Salt and Ember",
+    "source": "gods",
+    "tags": ["prayer"],
+    "effects": [{ "stat": "maxHp", "op": "add", "value": 25 }],
+    "corruption": 0,
+    "description": "+25 max HP.",
+    "flavor": "What the desert does not kill, it preserves."
+  },
+  {
+    "id": "still-waters",
+    "name": "Still Waters",
+    "source": "gods",
+    "tags": ["prayer"],
+    "effects": [
+      { "stat": "damageReduction", "op": "add", "value": 0.05 },
+      { "stat": "healOnKill", "op": "add", "value": 0.02 }
+    ],
+    "corruption": 0,
+    "description": "Take 5% less damage. Heal 2% of max HP on kill.",
+    "flavor": "Nine used to say the gods hide in quiet places."
+  },
+  {
+    "id": "the-weight-he-carries",
+    "name": "The Weight He Carries",
+    "source": "haros",
+    "tags": ["chain"],
+    "effects": [
+      { "stat": "damageReduction", "op": "add", "value": 0.2 },
+      { "stat": "damage", "op": "mult", "value": 0.9 }
+    ],
+    "corruption": -3,
+    "description": "Take 20% less damage, but deal 10% less.",
+    "flavor": "Be careful."
+  },
+  {
+    "id": "chain-remembered",
+    "name": "Chain Remembered",
+    "source": "haros",
+    "tags": ["chain"],
+    "effects": [
+      { "stat": "maxHp", "op": "mult", "value": 1.3 },
+      { "stat": "critChance", "op": "add", "value": -0.03 }
+    ],
+    "corruption": -2,
+    "description": "+30% max HP, -3% critical chance.",
+    "flavor": "Every link was earned."
+  },
+  {
+    "id": "a-confession",
+    "name": "A Confession",
+    "source": "haros",
+    "tags": ["chain"],
+    "effects": [
+      { "stat": "healOnKill", "op": "add", "value": 0.08 },
+      { "stat": "damage", "op": "mult", "value": 0.9 }
+    ],
+    "corruption": -3,
+    "description": "Heal 8% of max HP on kill, but deal 10% less damage.",
+    "flavor": "We judged them, and then we became worse than them."
+  }
+]
