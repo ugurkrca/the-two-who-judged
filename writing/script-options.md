@@ -335,7 +335,7 @@ One random line plays when a perk from that source is in the offer. Pick 6 to 10
 - [X] `perk.vael.cold.05` Stop hesitating. It's beneath you.
 - [X] `perk.vael.cold.06` Mortals bleed. You don't have to.
 - [ ] `perk.vael.cold.07` Take it. Or don't. You'll come back to me either way.
-- [X] `perk.vael.cold.08` We are only a trial. (a soft laugh)
+- [X] `perk.vael.cold.08` We are only a trial. (a soft laugh) Hm.
 - [X] `perk.vael.cold.09` Good. Now judge them.
 - [X] `perk.vael.cold.10` You are becoming what you were born to be.
 

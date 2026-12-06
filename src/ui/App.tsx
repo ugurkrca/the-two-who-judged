@@ -9,6 +9,7 @@ import {
   isZoneUnlocked,
   isZoneVisible,
   startExpedition,
+  withdrawExpedition,
 } from '../sim/expedition';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
@@ -610,11 +611,11 @@ export function App() {
     setExpedition(choosePerk(state, expedition, id));
   };
 
-  const returnHome = () => {
-    if (!expedition) return;
+  const returnHome = (override?: Expedition) => {
+    const exp = override ?? expedition;
+    if (!exp) return;
     cancelVoices();
     setReveal(null);
-    const exp = expedition;
     const outcome = finishExpedition(state, exp, Date.now());
     sfx('ui-close', 0.5);
 
@@ -630,7 +631,11 @@ export function App() {
     if (zoneOf.endless) {
       const waves = exp.stageIndex;
       const best = waves > state.longNight.best && state.longNight.best > 0 ? ' A new best.' : '';
-      setLastReward(`The night ended at wave ${waves + 1}. ${waves} held.${best} +${outcome.essence} Essence`);
+      setLastReward(
+        exp.status === 'won'
+          ? `Aren withdrew behind the walls. ${waves} waves held.${best} +${outcome.essence} Essence`
+          : `The night ended at wave ${waves + 1}. ${waves} held.${best} +${outcome.essence} Essence`,
+      );
     } else if (zoneOf.siege) {
       const newly = outcome.state.siege.burned.find((d) => !state.siege.burned.includes(d));
       setLastReward(
@@ -790,7 +795,11 @@ export function App() {
           onCast={castAbility}
           vitals={vitals}
           onChoose={choose}
-          onReturn={returnHome}
+          onReturn={() => returnHome()}
+          onWithdraw={() => {
+            const out = withdrawExpedition(expedition);
+            if (out) returnHome(out);
+          }}
         />
       ) : (
         <>
@@ -1059,6 +1068,7 @@ interface ExpeditionViewProps {
   onFight: () => void;
   onChoose: (perkId: string) => void;
   onReturn: () => void;
+  onWithdraw: () => void;
 }
 
 function ExpeditionView({
@@ -1077,6 +1087,7 @@ function ExpeditionView({
   onFight,
   onChoose,
   onReturn,
+  onWithdraw,
 }: ExpeditionViewProps) {
   const zone = getZone(exp.zoneId);
   const stats = buildHero(state, exp.perkIds).stats;
@@ -1142,6 +1153,11 @@ function ExpeditionView({
           ) : (
             <button onClick={onFight} disabled={busy || exp.status !== 'ready'}>
               {busy ? 'Fighting...' : zone.siege ? 'Fight next wave' : 'Fight next stage'}
+            </button>
+          )}
+          {zone.endless && !over && !busy && exp.status === 'ready' && exp.stageIndex > 0 && (
+            <button className="withdraw" onClick={onWithdraw} title="Return to Myrrhane with the Essence earned so far.">
+              Withdraw · +{finishExpedition(state, { ...exp, status: 'won' }, Date.now()).essence}
             </button>
           )}
           <AbilityButton

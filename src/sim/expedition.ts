@@ -282,6 +282,15 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
   };
 }
 
+/**
+ * The Long Night: between waves Aren may withdraw behind the walls and keep what he
+ * has earned. (Endless zones are never won, so 'won' here means "withdrew alive".)
+ */
+export function withdrawExpedition(exp: Expedition): Expedition | null {
+  if (!getZone(exp.zoneId).endless || exp.status !== 'ready' || exp.stageIndex === 0) return null;
+  return { ...exp, status: 'won', log: [...exp.log, `Aren withdraws behind the walls after ${exp.stageIndex} waves.`] };
+}
+
 export function choosePerk(state: GameState, exp: Expedition, perkId: string): Expedition {
   if (exp.status !== 'choosing') throw new Error(`Cannot choose a perk while ${exp.status}`);
   if (!exp.offer.includes(perkId)) throw new Error(`Perk not offered: ${perkId}`);

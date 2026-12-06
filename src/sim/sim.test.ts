@@ -32,6 +32,7 @@ import {
   pathCounts,
   rollPerkOffer,
   startExpedition,
+  withdrawExpedition,
 } from './expedition';
 import { Rng } from './rng';
 import { deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
@@ -506,6 +507,20 @@ describe('the Long Night', () => {
     expect(done.state.longNight.best).toBe(e.stageIndex);
     expect(done.state.siege.sinceLast).toBe(0);
     expect(done.essence).toBe(12 * e.stageIndex + e.stageIndex * e.stageIndex);
+  });
+
+  it('Aren can withdraw between waves and keep what he earned', () => {
+    const s: GameState = { ...newGame(NOW), clearedZones: ['myrrhane-outskirts'] };
+    let e = startExpedition(s, 'long-night', 2);
+    expect(withdrawExpedition(e)).toBeNull();
+    e = fightNextStage(s, e);
+    e = fightNextStage(s, e);
+    const out = withdrawExpedition(e)!;
+    expect(out.status).toBe('won');
+    const done = finishExpedition(s, out, NOW);
+    expect(done.state.longNight.best).toBe(2);
+    expect(done.essence).toBe(12 * 2 + 4);
+    expect(withdrawExpedition({ ...startExpedition(s, 'myrrhane-outskirts', 1), stageIndex: 2 })).toBeNull();
   });
 });
 
