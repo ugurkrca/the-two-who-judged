@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { CombatStage, type CombatStageApi } from './CombatStage';
+import { HubScene } from './HubScene';
+import { getScene } from './lines';
+import { StoryBackdrop } from './StoryBackdrop';
 
 /** Dev-only preview of every zone's combat strip: open /?stagePreview */
 const SETUPS: [string, string[], number][] = [
@@ -21,9 +24,41 @@ function One({ zone, enemies, star }: { zone: string; enemies: string[]; star: n
   return <CombatStage ref={ref} zoneId={zone} starLevel={star} mode="fight" />;
 }
 
+/** Every story scene at a telling moment: open /?scenePreview */
+const SCENE_SHOTS: [string, string][] = [
+  ['prologue', 'pro.b.02'],
+  ['a1-light', 'a1.vael.intro.01'],
+  ['a1-cult', 'a1.cult.01'],
+  ['a1-home', 'a1.nine.home.01'],
+  ['a1-end', 'a1.hope.02'],
+  ['a2-road', 'a2.road.01'],
+  ['a2-haros', 'a2.haros.tale.a.02'],
+  ['a2-change', 'a2.vael.change.05'],
+  ['a2-catastrophe', 'a2.nine.last.02'],
+  ['a2-catastrophe', 'cat.break.01'],
+  ['a2-catastrophe', 'cat.nine.03'],
+  ['a2-catastrophe', 'cat.vael.04'],
+];
+
+export function ScenePreview() {
+  return (
+    <div className="preview-grid">
+      {SCENE_SHOTS.map(([id, line], i) => {
+        const only = new URLSearchParams(location.search).get('only');
+        if (only && !only.split(',').includes(String(i))) return null;
+        const scene = getScene(id)!;
+        const step = scene.steps.findIndex((st) => st.line === line);
+        return <StoryBackdrop key={i} scene={scene} step={step} />;
+      })}
+    </div>
+  );
+}
+
 export function StagePreview() {
   return (
     <div className="app">
+      <HubScene starLevel={1} speaker="NINE" frail={false} onNanClick={() => {}} />
+      <HubScene starLevel={3} speaker="VAEL" frail onNanClick={() => {}} />
       {SETUPS.map(([zone, enemies, star]) => (
         <One key={zone} zone={zone} enemies={enemies} star={star} />
       ))}

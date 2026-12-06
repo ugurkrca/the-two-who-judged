@@ -444,3 +444,129 @@ button.link {
   border-radius: 4px;
   z-index: 5;
 }
+
+/* ---------- hub ---------- */
+.zone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.zone-text {
+  flex: 1;
+  min-width: 0;
+}
+.zone p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.upgrade {
+  padding: 6px 0;
+}
+.panel h2 {
+  margin-bottom: 6px;
+}
+
+/* ---------- story backdrop ---------- */
+.story-backdrop {
+  line-height: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+}
+.scene-box {
+  min-height: 0;
+}
+.scene-step {
+  min-height: 96px;
+}
+
+/* ---------- gift cards ---------- */
+.perk {
+  --c: var(--gods);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, var(--border));
+  border-left: 3px solid var(--c);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c) 10%, #141210), #141210 60%);
+  transition: transform 0.15s, box-shadow 0.2s, opacity 0.3s, filter 0.3s;
+}
+.perk-vael { --c: var(--vael); }
+.perk-gods { --c: #a8987f; }
+.perk-haros { --c: var(--haros); }
+.perk.pickable {
+  animation: card-in 0.45s ease both;
+}
+.perk.pickable:hover {
+  transform: translateX(4px);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--c) 35%, transparent);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c) 18%, #181512), #181512 70%);
+}
+.perk.picked {
+  animation: card-pick 0.48s ease forwards;
+}
+.perk.dimmed {
+  opacity: 0.25;
+  filter: grayscale(0.8);
+}
+.perk.owned {
+  padding: 6px 10px;
+}
+.perk.owned .sigil {
+  width: 22px;
+  height: 22px;
+}
+.sigil {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c) 60%, transparent));
+}
+.sigil-core {
+  fill: var(--c);
+}
+.perk-body {
+  flex: 1;
+  min-width: 0;
+}
+.perk-source {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--c) 70%, var(--muted));
+}
+.perk-desc {
+  font-size: 14px;
+}
+.perk-vael.pickable .sigil {
+  animation: shimmer 2.4s ease-in-out infinite;
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes card-pick {
+  0% { box-shadow: 0 0 0 transparent; }
+  40% { box-shadow: 0 0 32px color-mix(in srgb, var(--c) 80%, transparent); transform: scale(1.03); }
+  100% { box-shadow: 0 0 12px color-mix(in srgb, var(--c) 40%, transparent); transform: scale(1); }
+}
+@keyframes shimmer {
+  0%, 100% { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c) 50%, transparent)); }
+  50% { filter: drop-shadow(0 0 9px var(--c)); }
+}
+.preview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px;
+}
+.preview-grid .story-backdrop {
+  margin: 0;
+}

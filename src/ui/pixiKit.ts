@@ -1,0 +1,251 @@
+// Shared building blocks for the PixiJS scenes (combat strip, hub).
+
+import { BlurFilter, Container, Graphics } from 'pixi.js';
+
+export const INK = 0x0a0908;
+
+
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export function mixColor(a: number, b: number, t: number): number {
+  const r = Math.round(lerp((a >> 16) & 255, (b >> 16) & 255, t));
+  const g = Math.round(lerp((a >> 8) & 255, (b >> 8) & 255, t));
+  const bl = Math.round(lerp(a & 255, b & 255, t));
+  return (r << 16) | (g << 8) | bl;
+}
+/** Deterministic random so scenery looks the same every visit. */
+export function seeded(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+export const easeOut = (t: number) => 1 - (1 - t) ** 3;
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+export interface Tween {
+  update: (t: number) => void;
+  duration: number;
+  elapsed: number;
+  done?: () => void;
+}
+
+export interface Particle {
+  g: Graphics;
+  vx: number;
+  vy: number;
+  gravity: number;
+  life: number;
+  maxLife: number;
+}
+
+export function drawHero(): { root: Container; sword: Graphics; cloak: Graphics } {
+  const root = new Container();
+  const cloak = new Graphics()
+    .poly([-6, -52, 6, -52, 10, -18, -16, -10, -22, -14])
+    .fill(INK);
+  const body = new Graphics()
+    .rect(-6, -22, 5, 22)
+    .fill(INK)
+    .rect(2, -22, 5, 22)
+    .fill(INK)
+    .poly([-9, -54, 9, -54, 8, -22, -8, -22])
+    .fill(INK)
+    .circle(0, -62, 8)
+    .fill(INK);
+  const sword = new Graphics()
+    .moveTo(0, 0)
+    .lineTo(34, 0)
+    .stroke({ width: 3, color: 0x2a2724, cap: 'round' })
+    .moveTo(-2, -5)
+    .lineTo(-2, 5)
+    .stroke({ width: 3, color: INK });
+  sword.position.set(8, -38);
+  sword.rotation = -0.5;
+  root.addChild(cloak, body, sword);
+  return { root, sword, cloak };
+}
+
+export type EnemyKind = 'pilgrim' | 'hound' | 'cult' | 'brute' | 'husk' | 'judge';
+
+export function enemyKind(id: string, tags: string[]): EnemyKind {
+  if (id.includes('husk')) return 'husk';
+  if (id.includes('judge')) return 'judge';
+  if (id.includes('colossus') || id.includes('revenant')) return 'brute';
+  if (id.includes('hound') || id.includes('stalker')) return 'hound';
+  if (tags.includes('cult')) return 'cult';
+  return 'pilgrim';
+}
+
+export function drawEnemy(kind: EnemyKind, eye: number): Container {
+  const c = new Container();
+  const g = new Graphics();
+  const eyes = new Graphics();
+  switch (kind) {
+    case 'pilgrim':
+      g.poly([-10, 0, 10, 0, 8, -34, -4, -46, -14, -30]).fill(INK).circle(-10, -48, 7).fill(INK);
+      g.moveTo(-18, 2).lineTo(-22, -58).stroke({ width: 2, color: INK });
+      eyes.circle(-13, -49, 1.4).fill({ color: eye, alpha: 0.9 });
+      break;
+    case 'hound':
+      g.ellipse(0, -18, 22, 9).fill(INK).circle(-22, -24, 7).fill(INK);
+      g.poly([-28, -22, -36, -18, -28, -16]).fill(INK);
+      for (const x of [-14, -6, 8, 16]) g.rect(x, -12, 3, 12).fill(INK);
+      g.moveTo(20, -20).lineTo(32, -30).stroke({ width: 2, color: INK });
+      eyes.circle(-25, -26, 1.5).fill({ color: eye, alpha: 0.95 });
+      break;
+    case 'cult':
+      g.poly([-13, 0, 13, 0, 7, -44, -7, -44]).fill(INK).poly([-9, -42, 9, -42, 6, -60, 0, -64, -6, -60]).fill(INK);
+      g.moveTo(-10, -28).lineTo(-24, -22).stroke({ width: 2, color: 0x2a2724 });
+      break;
+    case 'brute':
+      g.rect(-16, -18, 12, 18).fill(INK).rect(4, -18, 12, 18).fill(INK);
+      g.poly([-22, -18, 22, -18, 26, -58, -26, -58]).fill(INK).rect(-10, -74, 20, 16).fill(INK);
+      g.rect(-34, -56, 10, 34).fill(INK).rect(24, -56, 10, 34).fill(INK);
+      eyes.rect(-6, -69, 3, 2).fill({ color: eye, alpha: 0.9 }).rect(3, -69, 3, 2).fill({ color: eye, alpha: 0.9 });
+      break;
+    case 'husk':
+      g.poly([-20, 0, 20, 0, 14, -60, -14, -60]).fill(INK);
+      g.poly([-16, -58, 16, -58, 12, -84, 0, -92, -12, -84]).fill(INK);
+      g.moveTo(-14, -50).lineTo(-30, -20).stroke({ width: 4, color: INK });
+      g.moveTo(14, -50).lineTo(30, -20).stroke({ width: 4, color: INK });
+      eyes.circle(-5, -76, 2).fill({ color: eye, alpha: 0.8 }).circle(5, -76, 2).fill({ color: eye, alpha: 0.8 });
+      break;
+    case 'judge':
+      g.rect(-22, -10, 44, 10).fill(INK);
+      g.poly([-18, -10, 18, -10, 14, -62, -14, -62]).fill(INK).circle(0, -72, 10).fill(INK);
+      g.poly([-12, -80, -8, -92, -3, -82, 0, -96, 3, -82, 8, -92, 12, -80]).fill(INK);
+      g.moveTo(16, -50).lineTo(32, -90).stroke({ width: 3, color: INK });
+      eyes.circle(-4, -73, 1.8).fill({ color: eye }).circle(4, -73, 1.8).fill({ color: eye });
+      break;
+  }
+  const glow = new Container();
+  glow.addChild(eyes.clone());
+  glow.filters = [new BlurFilter({ strength: 4 })];
+  c.addChild(g, glow, eyes);
+  return c;
+}
+
+export function drawNan(): { root: Container; head: Graphics; body: Graphics } {
+  const root = new Container();
+  // stool
+  const stool = new Graphics().rect(-12, -14, 24, 4).fill(INK).rect(-10, -10, 3, 10).fill(INK).rect(7, -10, 3, 10).fill(INK);
+  // seated, hunched body wrapped in a shawl, cane leaning forward
+  const body = new Graphics()
+    .poly([-16, -14, 14, -14, 10, -30, 2, -44, -10, -42, -18, -26])
+    .fill(INK)
+    .poly([-20, -14, -26, -2, -6, -2, -4, -14])
+    .fill(INK)
+    .moveTo(-14, -30)
+    .lineTo(-30, 0)
+    .stroke({ width: 2, color: INK });
+  const head = new Graphics()
+    .circle(-6, -50, 7)
+    .fill(INK)
+    .poly([-14, -50, 2, -56, 4, -46, -12, -42])
+    .fill(INK);
+  root.addChild(stool, body, head);
+  return { root, head, body };
+}
+
+export function drawVael(cold = false): Container {
+  const c = new Container();
+  const halo = new Graphics().ellipse(0, -48, 30, 62)
+    .fill({ color: cold ? 0xcfe0ff : 0xffe9b0, alpha: 0.35 });
+  halo.filters = [new BlurFilter({ strength: 18 })];
+  const figure = new Graphics()
+    .poly([-10, 0, 10, 0, 7, -56, 0, -64, -7, -56])
+    .fill({ color: cold ? 0xe6efff : 0xfff3d0, alpha: 0.85 })
+    .circle(0, -70, 7)
+    .fill({ color: cold ? 0xf2f6ff : 0xfff8e6, alpha: 0.9 })
+    .poly([-7, -50, -34, -78, -20, -40])
+    .fill({ color: cold ? 0xcfe0ff : 0xffe9b0, alpha: 0.35 })
+    .poly([7, -50, 34, -78, 20, -40])
+    .fill({ color: cold ? 0xcfe0ff : 0xffe9b0, alpha: 0.35 });
+  const soft = new Container();
+  soft.addChild(figure);
+  soft.filters = [new BlurFilter({ strength: 1.5 })];
+  c.addChild(halo, soft);
+  return c;
+}
+
+/** Generic standing figure. */
+export function drawPerson(kind: 'man' | 'woman' | 'child', color = INK): Container {
+  const c = new Container();
+  const g = new Graphics();
+  if (kind === 'child') {
+    g.poly([-7, 0, 7, 0, 5, -20, -5, -20]).fill(color).circle(0, -26, 5.5).fill(color);
+  } else if (kind === 'woman') {
+    g.poly([-11, 0, 11, 0, 6, -40, -6, -40]).fill(color).circle(0, -47, 6.5).fill(color);
+  } else {
+    g.rect(-6, -22, 5, 22).fill(color).rect(2, -22, 5, 22).fill(color);
+    g.poly([-9, -50, 9, -50, 8, -22, -8, -22]).fill(color).circle(0, -58, 7.5).fill(color);
+  }
+  c.addChild(g);
+  return c;
+}
+
+/** Nan standing, bent over a cane. Faces left like the seated version. */
+export function drawNanStanding(): Container {
+  const c = new Container();
+  const g = new Graphics()
+    .poly([-12, 0, 12, 0, 10, -36, 0, -50, -10, -46, -14, -30])
+    .fill(INK)
+    .circle(-8, -54, 7)
+    .fill(INK)
+    .poly([-16, -54, 0, -60, 2, -50, -14, -46])
+    .fill(INK)
+    .moveTo(-14, -32)
+    .lineTo(-22, 0)
+    .stroke({ width: 2, color: INK });
+  c.addChild(g);
+  return c;
+}
+
+/** Nan lying in bed (or under rubble). */
+export function drawNanLying(): Container {
+  const c = new Container();
+  const g = new Graphics()
+    .ellipse(0, -8, 34, 9)
+    .fill(INK)
+    .circle(-36, -12, 7)
+    .fill(INK)
+    .poly([-44, -12, -30, -20, -28, -8])
+    .fill(INK);
+  c.addChild(g);
+  return c;
+}
+
+/** Haros hanging in chains, arms spread, head bowed. */
+export function drawHarosChained(chainColor = 0x3a2a22): Container {
+  const c = new Container();
+  const chains = new Graphics();
+  for (const [x0, y0, x1, y1] of [
+    [-26, -70, -150, -190],
+    [26, -70, 150, -190],
+    [-6, 0, -40, 40],
+    [6, 0, 40, 40],
+  ]) {
+    const n = 14;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      chains.ellipse(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * 8, 3, 2).stroke({ width: 1.5, color: chainColor });
+    }
+  }
+  const body = new Graphics()
+    .poly([-9, 0, 9, 0, 11, -56, -11, -56])
+    .fill(INK)
+    .poly([-11, -56, -28, -72, -24, -76, -6, -62])
+    .fill(INK)
+    .poly([11, -56, 28, -72, 24, -76, 6, -62])
+    .fill(INK)
+    .circle(0, -60, 8)
+    .fill(INK)
+    .poly([-7, -66, 7, -66, 0, -48])
+    .fill(INK);
+  c.addChild(chains, body);
+  return c;
+}

@@ -1,0 +1,257 @@
+// Hub scene: Myrrhane at night, Nan's house, the fire, the Evening Star.
+// Characters react to who is speaking; clicking Nan makes her talk.
+
+import { useEffect, useRef } from 'react';
+import { Application, BlurFilter, Container, Graphics } from 'pixi.js';
+import { INK, drawHero, drawNan, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
+
+const W = 720;
+const H = 240;
+const GROUND_Y = H - 30;
+const FIRE_X = W * 0.5;
+const NAN_X = FIRE_X + 58;
+const AREN_X = FIRE_X - 64;
+const VAEL_X = W * 0.18;
+const HOUSE_X = W * 0.66;
+
+interface Props {
+  starLevel: number;
+  /** Speaker key of the line currently playing, if any. */
+  speaker: string | null;
+  /** Act 2: Nan is ill. */
+  frail: boolean;
+  onNanClick: () => void;
+}
+
+export function HubScene({ starLevel, speaker, frail, onNanClick }: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const live = useRef({ starLevel, speaker, frail, onNanClick });
+  live.current = { starLevel, speaker, frail, onNanClick };
+
+  useEffect(() => {
+    const app = new Application();
+    let alive = true;
+    let ready = false;
+    void app
+      .init({
+        width: W,
+        height: H,
+        background: 0x0b0e16,
+        antialias: true,
+        resolution: Math.min(2, window.devicePixelRatio || 1),
+        autoDensity: true,
+      })
+      .then(() => {
+        if (!alive) {
+          app.destroy(true, { children: true });
+          return;
+        }
+        ready = true;
+        host.current?.appendChild(app.canvas);
+        app.canvas.style.width = '100%';
+        app.canvas.style.height = 'auto';
+        build(app);
+      });
+
+    function build(app: Application) {
+      const rnd = seeded(42);
+      const world = new Container();
+      app.stage.addChild(world);
+
+      // night sky with a warm glow over the city
+      const sky = new Graphics();
+      for (let i = 0; i < 48; i++) {
+        const t = i / 47;
+        sky.rect(0, (GROUND_Y * i) / 48, W, GROUND_Y / 48 + 1).fill(mixColor(0x090c15, 0x3b2a24, t ** 2.2));
+      }
+      world.addChild(sky);
+
+      const stars: Graphics[] = [];
+      for (let i = 0; i < 70; i++) {
+        const g = new Graphics().circle(0, 0, rnd() < 0.15 ? 1.2 : 0.7).fill(0xdfe6ff);
+        g.position.set(rnd() * W, rnd() * GROUND_Y * 0.6);
+        g.alpha = 0.3 + rnd() * 0.5;
+        world.addChild(g);
+        stars.push(g);
+      }
+
+      const evening = new Container();
+      const eGlow = new Graphics().circle(0, 0, 14).fill({ color: 0xc8d8ff, alpha: 0.5 });
+      eGlow.filters = [new BlurFilter({ strength: 10 })];
+      const eCore = new Graphics().circle(0, 0, 2.4).fill(0xffffff);
+      evening.addChild(eGlow, eCore);
+      evening.position.set(W * 0.82, 30);
+      world.addChild(evening);
+
+      // far city: the temple hill and rooftops with lit windows
+      const far = new Graphics();
+      far.poly([0, GROUND_Y - 20, 60, GROUND_Y - 40, 170, GROUND_Y - 70, 260, GROUND_Y - 62, 330, GROUND_Y - 34, W, GROUND_Y - 30, W, GROUND_Y, 0, GROUND_Y]).fill(0x161722);
+      const tx = 150;
+      far.rect(tx, GROUND_Y - 112, 86, 7).fill(0x161722).poly([tx - 6, GROUND_Y - 112, tx + 92, GROUND_Y - 112, tx + 43, GROUND_Y - 132]).fill(0x161722);
+      for (let i = 0; i < 7; i++) far.rect(tx + 4 + i * 12, GROUND_Y - 105, 5, 40).fill(0x161722);
+      for (let x = 300; x < W; x += 34 + rnd() * 26) {
+        const h = 26 + rnd() * 34;
+        far.rect(x, GROUND_Y - 30 - h, 30, h + 30).fill(0x12131c).poly([x - 3, GROUND_Y - 30 - h, x + 33, GROUND_Y - 30 - h, x + 15, GROUND_Y - 40 - h]).fill(0x12131c);
+      }
+      world.addChild(far);
+      const windows: Graphics[] = [];
+      for (let i = 0; i < 9; i++) {
+        const w = new Graphics().rect(0, 0, 3, 4).fill(0xffb35c);
+        w.position.set(310 + rnd() * 380, GROUND_Y - 40 - rnd() * 40);
+        world.addChild(w);
+        windows.push(w);
+      }
+
+      // Nan's house
+      const house = new Graphics()
+        .rect(HOUSE_X, GROUND_Y - 78, 150, 78)
+        .fill(0x0f0f12)
+        .poly([HOUSE_X - 12, GROUND_Y - 78, HOUSE_X + 162, GROUND_Y - 78, HOUSE_X + 120, GROUND_Y - 106, HOUSE_X + 30, GROUND_Y - 106])
+        .fill(0x0b0b0e)
+        .rect(HOUSE_X + 112, GROUND_Y - 122, 14, 30)
+        .fill(0x0b0b0e)
+        .rect(HOUSE_X + 20, GROUND_Y - 46, 26, 46)
+        .fill(0x050506);
+      world.addChild(house);
+      const windowGlow = new Graphics().rect(HOUSE_X + 82, GROUND_Y - 58, 30, 24).fill({ color: 0xffa94a, alpha: 0.9 });
+      const windowHalo = new Graphics().circle(HOUSE_X + 97, GROUND_Y - 46, 34).fill({ color: 0xff9a3a, alpha: 0.3 });
+      windowHalo.filters = [new BlurFilter({ strength: 14 })];
+      const mullion = new Graphics().rect(HOUSE_X + 96, GROUND_Y - 58, 2, 24).fill(0x0f0f12).rect(HOUSE_X + 82, GROUND_Y - 47, 30, 2).fill(0x0f0f12);
+      world.addChild(windowHalo, windowGlow, mullion);
+
+      // olive tree on the left and a low stone wall
+      const near = new Graphics();
+      near.moveTo(56, GROUND_Y).lineTo(62, GROUND_Y - 70).stroke({ width: 7, color: INK });
+      near.ellipse(60, GROUND_Y - 86, 46, 22).fill(INK).ellipse(86, GROUND_Y - 72, 26, 14).fill(INK).ellipse(30, GROUND_Y - 70, 22, 12).fill(INK);
+      near.rect(W * 0.3, GROUND_Y - 10, 70, 10).fill(0x08080a);
+      world.addChild(near);
+
+      // ground and the fire's light pool
+      world.addChild(new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x070708));
+      const pool = new Graphics().ellipse(FIRE_X, GROUND_Y + 4, 120, 16).fill({ color: 0xff8a30, alpha: 0.25 });
+      pool.filters = [new BlurFilter({ strength: 12 })];
+      world.addChild(pool);
+
+      // characters
+      const vael = drawVael();
+      vael.position.set(VAEL_X, GROUND_Y);
+      vael.alpha = 0;
+      world.addChild(vael);
+
+      const aren = drawHero();
+      aren.sword.rotation = 1.35; // sheathed at home
+      aren.sword.position.set(-2, -30);
+      aren.root.position.set(AREN_X, GROUND_Y);
+      world.addChild(aren.root);
+
+      const nan = drawNan();
+      nan.root.position.set(NAN_X, GROUND_Y);
+          // warm rim light behind Nan when she speaks
+      const nanGlow = new Graphics().ellipse(NAN_X, GROUND_Y - 30, 30, 34).fill({ color: 0xffb060, alpha: 0.45 });
+      nanGlow.filters = [new BlurFilter({ strength: 14 })];
+      nanGlow.alpha = 0;
+      world.addChild(nanGlow, nan.root);
+      nan.root.eventMode = 'static';
+      nan.root.cursor = 'pointer';
+      nan.root.hitArea = { contains: (x: number, y: number) => x > -34 && x < 34 && y > -64 && y < 4 };
+      nan.root.on('pointertap', () => live.current.onNanClick());
+
+      // the fire
+      const fireGlow = new Graphics().circle(FIRE_X, GROUND_Y - 10, 48).fill({ color: 0xff8a30, alpha: 0.45 });
+      fireGlow.filters = [new BlurFilter({ strength: 18 })];
+      const logs = new Graphics()
+        .moveTo(FIRE_X - 14, GROUND_Y)
+        .lineTo(FIRE_X + 14, GROUND_Y - 6)
+        .stroke({ width: 4, color: 0x1a120c })
+        .moveTo(FIRE_X + 14, GROUND_Y)
+        .lineTo(FIRE_X - 14, GROUND_Y - 6)
+        .stroke({ width: 4, color: 0x1a120c });
+      const flame = new Graphics();
+      world.addChild(fireGlow, logs, flame);
+
+      const fx = new Container();
+      world.addChild(fx);
+      const vignette = new Graphics().rect(-40, -40, W + 80, H + 80).stroke({ width: 110, color: 0x000000, alpha: 0.55 });
+      vignette.filters = [new BlurFilter({ strength: 40, quality: 4 })];
+      app.stage.addChild(vignette);
+
+      const particles: Particle[] = [];
+      const spawn = (x: number, y: number, color: number, vx: number, vy: number, life: number, size: number) => {
+        const g = new Graphics().circle(0, 0, size).fill(color);
+        g.position.set(x, y);
+        fx.addChild(g);
+        particles.push({ g, vx, vy, gravity: 0, life, maxLife: life });
+      };
+
+      let time = 0;
+      let vaelLevel = 0;
+      let nanLevel = 0;
+      app.ticker.add((ticker) => {
+        const dt = ticker.deltaMS;
+        time += dt;
+        const { starLevel, speaker, frail } = live.current;
+
+        // fire
+        const f = frail ? 0.75 : 1;
+        flame.clear();
+        for (let i = 0; i < 3; i++) {
+          const h = (16 + Math.sin(time / (70 + i * 23) + i) * 5 + Math.random() * 4) * f;
+          const wv = 7 - i * 2;
+          flame.poly([FIRE_X - wv, GROUND_Y - 3, FIRE_X + wv, GROUND_Y - 3, FIRE_X + Math.sin(time / 120 + i) * 3, GROUND_Y - 3 - h]).fill(i === 2 ? 0xffe0a0 : i === 1 ? 0xffa040 : 0xe0601c);
+        }
+        fireGlow.alpha = (0.75 + Math.sin(time / 95) * 0.12 + Math.random() * 0.08) * f;
+        pool.alpha = fireGlow.alpha;
+        if (Math.random() < 0.12) spawn(FIRE_X + (Math.random() - 0.5) * 10, GROUND_Y - 12, 0xffa040, (Math.random() - 0.5) * 0.02, -0.04 - Math.random() * 0.03, 900, 1);
+        // chimney smoke
+        if (Math.random() < 0.05) spawn(HOUSE_X + 119, GROUND_Y - 124, 0x2a2a30, -0.006, -0.015, 4000, 5 + Math.random() * 4);
+        // window flicker, city lights
+        windowGlow.alpha = (frail ? 0.55 : 0.85) + Math.sin(time / 400) * 0.05;
+        windowHalo.alpha = windowGlow.alpha * 0.6;
+        for (let i = 0; i < windows.length; i++) windows[i].alpha = 0.5 + 0.4 * Math.sin(time / (700 + i * 130) + i);
+        for (let i = 0; i < stars.length; i += 3) stars[i].alpha = 0.3 + 0.35 * (0.5 + 0.5 * Math.sin(time / (500 + i * 40) + i));
+
+        // Evening Star
+        eGlow.scale.set(0.8 + starLevel * 0.35 + Math.sin(time / 900) * 0.08);
+        eGlow.alpha = 0.35 + starLevel * 0.15;
+        eCore.scale.set(1 + starLevel * 0.25);
+
+        // Aren breathes
+        aren.root.y = GROUND_Y - Math.sin(time / 700) * 0.8;
+        aren.cloak.skew.x = Math.sin(time / 500) * 0.06;
+
+        // Nan rocks slowly; when ill she coughs now and then
+        nanLevel = lerp(nanLevel, speaker === 'NINE' ? 1 : 0, Math.min(1, dt / 200));
+        nanGlow.alpha = nanLevel;
+        const rock = Math.sin(time / 1100) * 0.03;
+        const cough = frail && time % 7000 < 600 ? Math.sin(time / 40) * 0.05 : 0;
+        nan.root.rotation = rock + cough;
+        nan.root.y = GROUND_Y + (frail ? 3 : 0);
+        nan.head.y = speaker === 'NINE' ? Math.sin(time / 160) * 0.8 : 0;
+
+        // Vael appears as light while he speaks
+        vaelLevel = lerp(vaelLevel, speaker === 'VAEL' ? 1 : 0, Math.min(1, dt / 500));
+        vael.alpha = vaelLevel;
+        vael.y = GROUND_Y - 6 - Math.sin(time / 800) * 3;
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.g.x += p.vx * dt;
+          p.g.y += p.vy * dt;
+          p.life -= dt;
+          p.g.alpha = Math.max(0, p.life / p.maxLife) * 0.8;
+          if (p.life <= 0) {
+            p.g.destroy();
+            particles.splice(i, 1);
+          }
+        }
+      });
+    }
+
+    return () => {
+      alive = false;
+      if (ready) app.destroy(true, { children: true });
+    };
+  }, []);
+
+  return <div className="combat-stage hub-scene" ref={host} />;
+}

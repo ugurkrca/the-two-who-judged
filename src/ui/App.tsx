@@ -16,6 +16,7 @@ import type { CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
+import { HubScene } from './HubScene';
 import { SceneView } from './SceneView';
 import { clearSave, loadGame, saveGame } from './storage';
 
@@ -492,6 +493,19 @@ export function App() {
           onReturn={returnHome}
         />
       ) : (
+        <>
+        <HubScene
+          starLevel={starLevel(state.corruption)}
+          speaker={subtitle?.speaker ?? null}
+          frail={state.seenScenes.includes('a2-change')}
+          onNanClick={() => {
+            if (isSpeaking()) return;
+            const pool = state.seenScenes.includes('a2-change')
+              ? linesWithPrefix('hub.nine.a2.')
+              : linesWithPrefix('hub.nine.0');
+            say(any(pool));
+          }}
+        />
         <div className="columns">
           <section className="panel">
             <h2>Expeditions</h2>
@@ -500,13 +514,15 @@ export function App() {
               const cleared = state.clearedZones.includes(zone.id);
               return (
                 <div key={zone.id} className={`zone ${unlocked ? '' : 'locked'}`}>
-                  <div className="zone-head">
-                    <strong>{zone.name}</strong>
-                    <span className="muted">
-                      Act {zone.act} · {zone.stages.length} stages{cleared ? ' · cleared' : ''}
-                    </span>
+                  <div className="zone-text">
+                    <div className="zone-head">
+                      <strong>{zone.name}</strong>
+                      <span className="muted">
+                        Act {zone.act} · {zone.stages.length} stages{cleared ? ' · cleared' : ''}
+                      </span>
+                    </div>
+                    <p className="muted">{unlocked ? zone.description : 'Locked.'}</p>
                   </div>
-                  <p className="muted">{unlocked ? zone.description : 'Locked.'}</p>
                   <button disabled={!unlocked} onClick={() => setOut(zone.id)}>
                     Set out
                   </button>
@@ -541,6 +557,7 @@ export function App() {
             <StatsBlock state={state} perkIds={[]} />
           </section>
         </div>
+        </>
       )}
 
       <footer className="footer">
@@ -619,6 +636,14 @@ function ExpeditionView({ stageRef, state, exp, reveal, auto, onAuto, onFight, o
 
   const over = exp.status === 'won' || exp.status === 'lost';
   const stage = Math.min(exp.stageIndex + 1, zone.stages.length);
+  // A chosen card flares for a moment before the choice is applied.
+  const [picked, setPicked] = useState<string | null>(null);
+  useEffect(() => setPicked(null), [exp.stageIndex, exp.status]);
+  const pick = (id: string) => {
+    if (picked) return;
+    setPicked(id);
+    setTimeout(() => onChoose(id), 480);
+  };
   const mode: StageMode = busy
     ? 'fight'
     : exp.status === 'lost'
@@ -660,14 +685,21 @@ function ExpeditionView({ stageRef, state, exp, reveal, auto, onAuto, onFight, o
           </label>
           {auto && exp.status === 'choosing' && !busy && <span className="muted">Auto waits for your choice.</span>}
         </div>
+        <StatsBlock state={state} perkIds={exp.perkIds} />
       </section>
 
       <section className="panel">
         {exp.status === 'choosing' && !busy ? (
           <>
             <h2>Choose a gift</h2>
-            {exp.offer.map((id) => (
-              <PerkCard key={id} perk={getPerk(id)} onPick={() => onChoose(id)} />
+            {exp.offer.map((id, i) => (
+              <PerkCard
+                key={id}
+                perk={getPerk(id)}
+                index={i}
+                onPick={() => pick(id)}
+                state={picked ? (picked === id ? 'picked' : 'dimmed') : undefined}
+              />
             ))}
           </>
         ) : (
@@ -679,23 +711,71 @@ function ExpeditionView({ stageRef, state, exp, reveal, auto, onAuto, onFight, o
             ))}
           </>
         )}
-        <StatsBlock state={state} perkIds={exp.perkIds} />
       </section>
     </div>
     </>
   );
 }
 
-function PerkCard({ perk, onPick }: { perk: Perk; onPick?: () => void }) {
+/** Small emblem for each gift source. */
+function Sigil({ source }: { source: Perk['source'] }) {
+  if (source === 'vael') {
+    return (
+      <svg viewBox="0 0 40 40" className="sigil">
+        {Array.from({ length: 8 }, (_, i) => (
+          <line key={i} x1="20" y1="20" x2={20 + 17 * Math.cos((i * Math.PI) / 4)} y2={20 + 17 * Math.sin((i * Math.PI) / 4)} />
+        ))}
+        <circle cx="20" cy="20" r="7" />
+        <circle cx="20" cy="20" r="2.5" className="sigil-core" />
+      </svg>
+    );
+  }
+  if (source === 'haros') {
+    return (
+      <svg viewBox="0 0 40 40" className="sigil">
+        <rect x="5" y="13" width="18" height="12" rx="6" />
+        <rect x="17" y="15" width="18" height="12" rx="6" />
+      </svg>
+    );
+  }
   return (
-    <div className={`perk perk-${perk.source} ${onPick ? 'pickable' : ''}`} onClick={onPick}>
-      <div className="perk-head">
-        <strong>{perk.name}</strong>
-        <span className="muted">{SOURCE_LABEL[perk.source]}</span>
+    <svg viewBox="0 0 40 40" className="sigil">
+      <rect x="11" y="8" width="18" height="4" />
+      <line x1="15" y1="12" x2="15" y2="31" />
+      <line x1="20" y1="12" x2="20" y2="24" />
+      <line x1="25" y1="12" x2="25" y2="31" />
+      <rect x="9" y="31" width="22" height="3" />
+    </svg>
+  );
+}
+
+function PerkCard({
+  perk,
+  onPick,
+  index = 0,
+  state,
+}: {
+  perk: Perk;
+  onPick?: () => void;
+  index?: number;
+  state?: 'picked' | 'dimmed';
+}) {
+  return (
+    <div
+      className={`perk perk-${perk.source} ${onPick ? 'pickable' : 'owned'} ${state ?? ''}`}
+      style={onPick ? { animationDelay: `${index * 90}ms` } : undefined}
+      onClick={onPick}
+    >
+      <Sigil source={perk.source} />
+      <div className="perk-body">
+        <div className="perk-head">
+          <strong>{perk.name}</strong>
+          <span className="perk-source">{SOURCE_LABEL[perk.source]}</span>
+        </div>
+        <div className="perk-desc">{perk.description}</div>
+        {onPick && <div className="flavor">"{perk.flavor}"</div>}
+        {onPick && perk.warning && <div className="warning">{perk.warning}</div>}
       </div>
-      <div>{perk.description}</div>
-      <div className="flavor">"{perk.flavor}"</div>
-      {perk.warning && <div className="warning">{perk.warning}</div>}
     </div>
   );
 }

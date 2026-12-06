@@ -6,12 +6,12 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { Application, BlurFilter, Container, Graphics, Text } from 'pixi.js';
 import { getEnemy } from '../sim/content';
+import { drawEnemy, drawHero, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
 
 export const STAGE_W = 720;
 export const STAGE_H = 240;
 const GROUND_Y = STAGE_H - 34;
 const HERO_X = STAGE_W * 0.27;
-const INK = 0x0a0908;
 
 export type StageMode = 'walk' | 'fight' | 'rest' | 'idle' | 'dead';
 
@@ -67,133 +67,7 @@ const THEMES: Record<string, Theme> = {
   },
 };
 
-// ---------- small helpers ----------
-
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-function mixColor(a: number, b: number, t: number): number {
-  const r = Math.round(lerp((a >> 16) & 255, (b >> 16) & 255, t));
-  const g = Math.round(lerp((a >> 8) & 255, (b >> 8) & 255, t));
-  const bl = Math.round(lerp(a & 255, b & 255, t));
-  return (r << 16) | (g << 8) | bl;
-}
-/** Deterministic random so scenery looks the same every visit. */
-function seeded(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-
-interface Tween {
-  update: (t: number) => void;
-  duration: number;
-  elapsed: number;
-  done?: () => void;
-}
-
-interface Particle {
-  g: Graphics;
-  vx: number;
-  vy: number;
-  gravity: number;
-  life: number;
-  maxLife: number;
-}
-
 // ---------- silhouettes ----------
-
-function drawHero(): { root: Container; sword: Graphics; cloak: Graphics } {
-  const root = new Container();
-  const cloak = new Graphics()
-    .poly([-6, -52, 6, -52, 10, -18, -16, -10, -22, -14])
-    .fill(INK);
-  const body = new Graphics()
-    .rect(-6, -22, 5, 22)
-    .fill(INK)
-    .rect(2, -22, 5, 22)
-    .fill(INK)
-    .poly([-9, -54, 9, -54, 8, -22, -8, -22])
-    .fill(INK)
-    .circle(0, -62, 8)
-    .fill(INK);
-  const sword = new Graphics()
-    .moveTo(0, 0)
-    .lineTo(34, 0)
-    .stroke({ width: 3, color: 0x2a2724, cap: 'round' })
-    .moveTo(-2, -5)
-    .lineTo(-2, 5)
-    .stroke({ width: 3, color: INK });
-  sword.position.set(8, -38);
-  sword.rotation = -0.5;
-  root.addChild(cloak, body, sword);
-  return { root, sword, cloak };
-}
-
-type EnemyKind = 'pilgrim' | 'hound' | 'cult' | 'brute' | 'husk' | 'judge';
-
-function enemyKind(id: string, tags: string[]): EnemyKind {
-  if (id.includes('husk')) return 'husk';
-  if (id.includes('judge')) return 'judge';
-  if (id.includes('colossus') || id.includes('revenant')) return 'brute';
-  if (id.includes('hound') || id.includes('stalker')) return 'hound';
-  if (tags.includes('cult')) return 'cult';
-  return 'pilgrim';
-}
-
-function drawEnemy(kind: EnemyKind, eye: number): Container {
-  const c = new Container();
-  const g = new Graphics();
-  const eyes = new Graphics();
-  switch (kind) {
-    case 'pilgrim':
-      g.poly([-10, 0, 10, 0, 8, -34, -4, -46, -14, -30]).fill(INK).circle(-10, -48, 7).fill(INK);
-      g.moveTo(-18, 2).lineTo(-22, -58).stroke({ width: 2, color: INK });
-      eyes.circle(-13, -49, 1.4).fill({ color: eye, alpha: 0.9 });
-      break;
-    case 'hound':
-      g.ellipse(0, -18, 22, 9).fill(INK).circle(-22, -24, 7).fill(INK);
-      g.poly([-28, -22, -36, -18, -28, -16]).fill(INK);
-      for (const x of [-14, -6, 8, 16]) g.rect(x, -12, 3, 12).fill(INK);
-      g.moveTo(20, -20).lineTo(32, -30).stroke({ width: 2, color: INK });
-      eyes.circle(-25, -26, 1.5).fill({ color: eye, alpha: 0.95 });
-      break;
-    case 'cult':
-      g.poly([-13, 0, 13, 0, 7, -44, -7, -44]).fill(INK).poly([-9, -42, 9, -42, 6, -60, 0, -64, -6, -60]).fill(INK);
-      g.moveTo(-10, -28).lineTo(-24, -22).stroke({ width: 2, color: 0x2a2724 });
-      break;
-    case 'brute':
-      g.rect(-16, -18, 12, 18).fill(INK).rect(4, -18, 12, 18).fill(INK);
-      g.poly([-22, -18, 22, -18, 26, -58, -26, -58]).fill(INK).rect(-10, -74, 20, 16).fill(INK);
-      g.rect(-34, -56, 10, 34).fill(INK).rect(24, -56, 10, 34).fill(INK);
-      eyes.rect(-6, -69, 3, 2).fill({ color: eye, alpha: 0.9 }).rect(3, -69, 3, 2).fill({ color: eye, alpha: 0.9 });
-      break;
-    case 'husk':
-      g.poly([-20, 0, 20, 0, 14, -60, -14, -60]).fill(INK);
-      g.poly([-16, -58, 16, -58, 12, -84, 0, -92, -12, -84]).fill(INK);
-      g.moveTo(-14, -50).lineTo(-30, -20).stroke({ width: 4, color: INK });
-      g.moveTo(14, -50).lineTo(30, -20).stroke({ width: 4, color: INK });
-      eyes.circle(-5, -76, 2).fill({ color: eye, alpha: 0.8 }).circle(5, -76, 2).fill({ color: eye, alpha: 0.8 });
-      break;
-    case 'judge':
-      g.rect(-22, -10, 44, 10).fill(INK);
-      g.poly([-18, -10, 18, -10, 14, -62, -14, -62]).fill(INK).circle(0, -72, 10).fill(INK);
-      g.poly([-12, -80, -8, -92, -3, -82, 0, -96, 3, -82, 8, -92, 12, -80]).fill(INK);
-      g.moveTo(16, -50).lineTo(32, -90).stroke({ width: 3, color: INK });
-      eyes.circle(-4, -73, 1.8).fill({ color: eye }).circle(4, -73, 1.8).fill({ color: eye });
-      break;
-  }
-  const glow = new Container();
-  glow.addChild(eyes.clone());
-  glow.filters = [new BlurFilter({ strength: 4 })];
-  c.addChild(g, glow, eyes);
-  return c;
-}
 
 function drawSky(theme: Theme): Graphics {
   const g = new Graphics();

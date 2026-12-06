@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { sfx, speak, stopVoice } from './audio';
 import { displayName, getLine, type Scene } from './lines';
+import { StoryBackdrop } from './StoryBackdrop';
 
 const LINE_GAP_MS = 700;
 const MIN_TEXT_MS = 2500;
@@ -61,6 +62,7 @@ export function SceneView({ scene, seenScenes, onDone }: Props) {
   return (
     <div className="scene">
       <div className="scene-box">
+        <StoryBackdrop scene={scene} step={index} />
         {index < 0 ? (
           <div className="scene-title">
             <h2>{scene.title}</h2>
