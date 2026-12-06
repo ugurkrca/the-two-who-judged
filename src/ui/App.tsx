@@ -322,7 +322,8 @@ function playStage(
         show(t, (s) => s.ability(e.ability, e.damage));
         sfx(ABILITY_SOUND[e.ability], 0.6, t);
         sfx(any(SOUNDS.effort)!, 0.5, t);
-        if (Math.random() < 0.4) say(any(linesWithPrefix('react.strike.')), t + 200);
+        // an ability may have its own barks (ability.<id>.NN); otherwise a generic one
+        if (Math.random() < 0.4) say(any(linesWithPrefix(`ability.${e.ability}.`)) ?? any(linesWithPrefix('react.strike.')), t + 200);
         t += 300;
         break;
       case 'enemyStrike':
