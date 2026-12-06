@@ -591,6 +591,18 @@
       "group": "siege",
       "duration": 3,
       "prompt": "distant ancient war horn sounding an alarm over a besieged city at night, ominous"
+    },
+    {
+      "id": "ember-burn",
+      "group": "combat",
+      "duration": 0.8,
+      "prompt": "short burst of fire catching on cloth, crackle and hiss, close"
+    },
+    {
+      "id": "omen-thunder",
+      "group": "combat",
+      "duration": 2.5,
+      "prompt": "sudden sharp thunderclap overhead with a deep rolling rumble, ancient and ominous"
     }
   ]
 }

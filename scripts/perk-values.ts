@@ -18,7 +18,7 @@ function stateFor(zoneId: string): GameState {
     stars: CORE.slice(0, PROGRESS[zoneId]),
     clearedZones: ['myrrhane-outskirts', 'road-east'],
     seenScenes: ['a2-haros'],
-    armory: zoneId === 'myrrhane-outskirts' ? { forged: {}, equipped: null } : { forged: { 'guards-cuirass': 'hold' }, equipped: 'guards-cuirass' },
+    armory: zoneId === 'myrrhane-outskirts' ? { forged: {}, equipped: null, tempers: {} } : { forged: { 'guards-cuirass': 'hold' }, equipped: 'guards-cuirass', tempers: {} },
   };
 }
 
@@ -39,7 +39,13 @@ function winRate(zoneId: string, start: string | null): number {
 
 const out: Record<string, Record<string, number>> = {};
 for (const zone of ZONES) {
-  const base = winRate(zone.id, null);
+  // only zones this script's starting state can enter (Acts 1-2); later acts are tuned by late-search
+  let base: number;
+  try {
+    base = winRate(zone.id, null);
+  } catch {
+    continue;
+  }
   out[zone.id] = {};
   const rows: [string, number][] = [];
   for (const p of PERKS) {

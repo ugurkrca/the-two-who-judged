@@ -29,7 +29,7 @@
       "vael",
       "gods"
     ],
-    "difficulty": 0.94
+    "difficulty": 0.95
   },
   {
     "id": "road-east",
@@ -66,7 +66,7 @@
       "gods"
     ],
     "requires": "myrrhane-outskirts",
-    "difficulty": 1.08
+    "difficulty": 1.14
   },
   {
     "id": "ur-sakkar",
@@ -109,7 +109,7 @@
       "haros"
     ],
     "requires": "road-east",
-    "difficulty": 1.08
+    "difficulty": 1.14
   },
   {
     "id": "ashes",
@@ -191,7 +191,7 @@
     ],
     "requires": "ashes",
     "requiresScene": "a3-vael",
-    "difficulty": 1.02
+    "difficulty": 1.06
   },
   {
     "id": "shining-road",
@@ -237,7 +237,7 @@
     ],
     "requires": "keepers-hollow",
     "requiresScene": "a3-ilias",
-    "difficulty": 1.27
+    "difficulty": 1.28
   },
   {
     "id": "under-seal",
@@ -283,7 +283,7 @@
     ],
     "requires": "shining-road",
     "requiresScene": "a4-village",
-    "difficulty": 1.04
+    "difficulty": 1.09
   },
   {
     "id": "descent",
@@ -356,7 +356,7 @@
       "gods"
     ],
     "requiresScene": "a4-end",
-    "difficulty": 0.98
+    "difficulty": 1.02
   },
   {
     "id": "the-gate",

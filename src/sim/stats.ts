@@ -8,7 +8,7 @@ export const BASE_STATS: Stats = {
   armor: 0,
   ward: 0,
 
-  radianceThreshold: 7,
+  radianceThreshold: 6,
   judgmentMultiplier: 3,
   marksPerHit: 1,
   critMarks: 2,
@@ -44,6 +44,21 @@ export const BASE_STATS: Stats = {
   prayerMarks: 0,
   unchainPrays: 0,
   unchainMarkBonus: 0,
+  emberOnHit: 0,
+  emberOnJudgment: 0,
+  emberDamage: 0,
+  emberKeep: 0,
+  riposteChance: 0,
+  riposteDamage: 0,
+  omenEvery: 5,
+  omenDamage: 0,
+  omenWard: 0,
+  unchainEmbers: 0,
+  prayerEmbers: 0,
+  riposteMarks: 0,
+  riposteHeal: 0,
+  omenMarks: 0,
+  omenBurden: 0,
 
   towerDamage: 0,
   archerDamage: 0,
@@ -77,5 +92,7 @@ export function applyEffects(base: Stats, effects: StatEffect[]): Stats {
   s.burdenReduction = clamp(s.burdenReduction, 0, 0.75 / s.burdenCap);
   s.burdenKeep = clamp(Math.round(s.burdenKeep), 0, s.burdenCap - 1);
   s.prayerInterval = Math.max(1, Math.round(s.prayerInterval));
+  s.omenEvery = Math.max(2, Math.round(s.omenEvery));
+  s.riposteChance = Math.min(0.75, Math.max(0, s.riposteChance));
   return s;
 }

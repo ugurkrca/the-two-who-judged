@@ -52,6 +52,8 @@ interface Foe {
   hp: number;
   marks: number;
   dead: boolean;
+  /** Embers burning on it; each burns every round, then one goes out. */
+  embers: number;
 }
 
 /**
@@ -74,13 +76,14 @@ export function fightStage(
     events.push({ ...e, round, hp: Math.max(0, hp), ward } as CombatEvent);
   };
   let cooldown = use?.cooldown ?? 0;
-  const foes: Foe[] = enemies.map((def) => ({ def, hp: def.maxHp, marks: 0, dead: false }));
+  const foes: Foe[] = enemies.map((def) => ({ def, hp: def.maxHp, marks: 0, dead: false, embers: 0 }));
 
   let hp = Math.min(startHp, stats.maxHp);
   let ward = stats.ward;
   let burden = paths.burden ? Math.min(stats.startBurden, stats.burdenCap - 1) : 0;
   let devotion = 0;
   let prayers = 0;
+  let strikes = 0;
   let stunned = false;
   let firstHitBlocked = stats.firstHitImmune <= 0;
 
@@ -122,12 +125,15 @@ export function fightStage(
       settle(f);
     }
     if (stats.martyrsHymn && paths.burden) burden = Math.min(stats.burdenCap, burden + MARTYR_BURDEN);
+    // Censer of Dawn: every prayer scatters embers
+    if (stats.prayerEmbers) for (const x of foes) if (!x.dead) x.embers += stats.prayerEmbers;
     // Dawn Chorus: every prayer marks the whole field
     if (stats.prayerMarks && paths.radiance) for (const x of foes) if (!x.dead) x.marks += stats.prayerMarks;
     emit({ type: 'prayer', heal: healed, warded, smite });
   };
 
   const judgment = (f: Foe, boost = 1) => {
+    if (stats.emberOnJudgment) f.embers += stats.emberOnJudgment;
     const raw = stats.power * stats.judgmentMultiplier * boost * (f.def.tags.includes('hollow') ? HOLLOW_JUDGMENT_BONUS : 1);
     // Judgment is light: it ignores armor, and the blinded enemy loses its next strike.
     const dmg = hit(f, raw, true);
@@ -165,6 +171,8 @@ export function fightStage(
     log.push(`Aren breaks his chains on ${f.def.name} (${dmg}).`);
     burden = stats.burdenKeep;
     if (stats.unchainStun) stunned = true;
+    // Molten Chains: the broken links set the whole field alight
+    if (stats.unchainEmbers) for (const x of foes) if (!x.dead) x.embers += stats.unchainEmbers;
     settle(f);
     // Penance Bell: breaking the chains rings a prayer
     if (stats.unchainPrays && paths.prayer) pray();
@@ -215,9 +223,26 @@ export function fightStage(
     const crit = rng.next() < stats.critChance;
     const dmg = hit(f, stats.power * (crit ? stats.critMultiplier : 1));
     if (paths.radiance) f.marks += crit ? stats.critMarks : stats.marksPerHit;
+    if (stats.emberOnHit) f.embers += stats.emberOnHit;
     emit({ type: 'heroStrike', enemyId: f.def.id, crit, damage: dmg, marks: paths.radiance ? f.marks : 0 });
     if (paths.radiance && f.hp > 0 && f.marks >= stats.radianceThreshold) judgment(f);
     settle(f);
+
+    // Omens: every few strikes the old sky answers with thunder on every enemy
+    strikes++;
+    if (stats.omenDamage > 0 && strikes % stats.omenEvery === 0) {
+      let total = 0;
+      for (const x of foes) {
+        if (x.dead) continue;
+        total += hit(x, stats.power * stats.omenDamage, true);
+        if (stats.omenMarks && paths.radiance) x.marks += stats.omenMarks;
+      }
+      ward += stats.omenWard;
+      if (stats.omenBurden && paths.burden) burden = Math.min(stats.burdenCap, burden + stats.omenBurden);
+      emit({ type: 'omen', enemyId: '', damage: total, warded: stats.omenWard });
+      log.push(`The old sky answers: thunder on every enemy (${total}).`);
+      for (const x of foes) settle(x);
+    }
 
     // prayers
     if (paths.prayer && ++devotion % stats.prayerInterval === 0) pray();
@@ -247,6 +272,15 @@ export function fightStage(
     if (stats.bellHeal > 0 && round % 4 === 0) {
       const healed = heal(stats.maxHp * stats.bellHeal);
       emit({ type: 'defense', kind: 'bell', enemyId: '', damage: 0, heal: healed });
+    }
+
+    // embers burn on every enemy, then one goes out
+    for (const x of foes) {
+      if (x.dead || x.embers <= 0 || stats.emberDamage <= 0) continue;
+      const burned = hit(x, x.embers * stats.emberDamage, true);
+      emit({ type: 'ember', enemyId: x.def.id, damage: burned, embers: x.embers });
+      if (!stats.emberKeep) x.embers--;
+      settle(x);
     }
 
     const g = front();
@@ -301,7 +335,15 @@ export function fightStage(
       absorbed,
       burden,
     });
-    if (paths.burden && burden >= stats.burdenCap) unchain(g);
+    // Riposte: the chained strike back
+    if (stats.riposteChance > 0 && !g.dead && rng.next() < stats.riposteChance) {
+      const back = hit(g, stats.power * stats.riposteDamage);
+      if (stats.riposteMarks && paths.radiance) g.marks += stats.riposteMarks;
+      if (stats.riposteHeal) heal(stats.maxHp * stats.riposteHeal);
+      emit({ type: 'riposte', enemyId: g.def.id, damage: back });
+      settle(g);
+    }
+    if (paths.burden && burden >= stats.burdenCap && !g.dead) unchain(g);
   }
 
   const survivor = front();

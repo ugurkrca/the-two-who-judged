@@ -998,5 +998,25 @@
     "loop": false,
     "cost": 33,
     "generatedAt": "2026-12-06T17:28:20.687Z"
+  },
+  "ember-burn.mp3": {
+    "id": "ember-burn",
+    "group": "combat",
+    "hash": "1bcfa807bcacdd60",
+    "prompt": "short burst of fire catching on cloth, crackle and hiss, close",
+    "duration": 0.8,
+    "loop": false,
+    "cost": 9,
+    "generatedAt": "2026-12-06T20:55:27.503Z"
+  },
+  "omen-thunder.mp3": {
+    "id": "omen-thunder",
+    "group": "combat",
+    "hash": "f0be1cb23fe76bb9",
+    "prompt": "sudden sharp thunderclap overhead with a deep rolling rumble, ancient and ominous",
+    "duration": 2.5,
+    "loop": false,
+    "cost": 28,
+    "generatedAt": "2026-12-06T20:55:27.767Z"
   }
 }

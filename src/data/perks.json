@@ -656,5 +656,389 @@
     "corruption": 0,
     "description": "Unchain consumes the enemy's marks: +15% damage per mark.",
     "flavor": "The chains remember the light. They burn where it touched."
+  },
+  {
+    "id": "sunscorch",
+    "name": "Sunscorch",
+    "source": "vael",
+    "mechanic": "embers",
+    "corruption": 1,
+    "effects": [
+      {
+        "stat": "emberOnHit",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "emberDamage",
+        "op": "add",
+        "value": 2
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": -1,
+        "drawback": true
+      }
+    ],
+    "description": "Your hits leave an Ember. Each Ember burns for 2 every round, ignoring armor, then one goes out.",
+    "drawback": "-1 Power.",
+    "flavor": "He does not burn them. He only lets them see how bright it is."
+  },
+  {
+    "id": "kindled-judgment",
+    "name": "Kindled Judgment",
+    "source": "vael",
+    "mechanic": "embers",
+    "corruption": 1,
+    "effects": [
+      {
+        "stat": "emberOnJudgment",
+        "op": "add",
+        "value": 5
+      },
+      {
+        "stat": "emberDamage",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "judgmentMultiplier",
+        "op": "add",
+        "value": -0.5,
+        "drawback": true
+      }
+    ],
+    "description": "Judgment leaves 5 Embers on its target. Embers burn for 1 each.",
+    "drawback": "Judgment deals 0.5x Power less.",
+    "flavor": "Afterward, the ground where they stood stays warm for days."
+  },
+  {
+    "id": "pyre-of-the-envoy",
+    "name": "Pyre of the Envoy",
+    "source": "vael",
+    "mechanic": "embers",
+    "corruption": 2,
+    "effects": [
+      {
+        "stat": "emberOnHit",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "emberKeep",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "emberDamage",
+        "op": "add",
+        "value": 0.5
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -10,
+        "drawback": true
+      }
+    ],
+    "description": "Your hits leave an Ember, and Embers no longer go out. Embers burn for 0.5 more.",
+    "drawback": "-10 Max HP.",
+    "flavor": "Some lights are not meant to be put out. He told you that, once, and smiled."
+  },
+  {
+    "id": "old-reflex",
+    "name": "Old Reflex",
+    "source": "haros",
+    "mechanic": "riposte",
+    "corruption": -1,
+    "effects": [
+      {
+        "stat": "riposteChance",
+        "op": "add",
+        "value": 0.25
+      },
+      {
+        "stat": "riposteDamage",
+        "op": "add",
+        "value": 1.3
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -6,
+        "drawback": true
+      }
+    ],
+    "description": "When struck, 25% chance to strike back at once for 1.3x Power.",
+    "drawback": "-6 Max HP.",
+    "flavor": "A thousand years in chains, and the arm still knows how to answer."
+  },
+  {
+    "id": "rust-and-blood",
+    "name": "Rust and Blood",
+    "source": "haros",
+    "mechanic": "riposte",
+    "corruption": -1,
+    "effects": [
+      {
+        "stat": "riposteDamage",
+        "op": "add",
+        "value": 0.8
+      },
+      {
+        "stat": "riposteChance",
+        "op": "add",
+        "value": 0.1
+      },
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": -1,
+        "drawback": true
+      }
+    ],
+    "description": "Ripostes deal +0.8x Power. +10% riposte chance.",
+    "drawback": "-1 Armor.",
+    "flavor": "The links bite both ways. He has made his peace with that."
+  },
+  {
+    "id": "unbowed",
+    "name": "Unbowed",
+    "source": "haros",
+    "mechanic": "riposte",
+    "corruption": -1,
+    "effects": [
+      {
+        "stat": "riposteChance",
+        "op": "add",
+        "value": 0.2
+      },
+      {
+        "stat": "riposteDamage",
+        "op": "add",
+        "value": 0.3
+      },
+      {
+        "stat": "power",
+        "op": "add",
+        "value": -1,
+        "drawback": true
+      }
+    ],
+    "description": "+20% riposte chance; ripostes deal +0.3x Power.",
+    "drawback": "-1 Power.",
+    "flavor": "Kneeling is not the same as being beaten."
+  },
+  {
+    "id": "omen-of-storms",
+    "name": "Omen of Storms",
+    "source": "gods",
+    "mechanic": "omen",
+    "corruption": 0,
+    "effects": [
+      {
+        "stat": "omenDamage",
+        "op": "add",
+        "value": 1.6
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -6,
+        "drawback": true
+      }
+    ],
+    "description": "Every 5th strike, thunder hits every enemy for 1.6x Power, ignoring armor.",
+    "drawback": "-6 Max HP.",
+    "flavor": "The old gods are quiet. Not silent."
+  },
+  {
+    "id": "augurs-eye",
+    "name": "Augur's Eye",
+    "source": "gods",
+    "mechanic": "omen",
+    "corruption": 0,
+    "effects": [
+      {
+        "stat": "omenEvery",
+        "op": "add",
+        "value": -2
+      },
+      {
+        "stat": "omenDamage",
+        "op": "add",
+        "value": 0.4
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": -0.05,
+        "drawback": true
+      }
+    ],
+    "description": "Omens come 2 strikes sooner and hit for +0.4x Power.",
+    "drawback": "-5% crit chance.",
+    "flavor": "Read the birds. Read the smoke. Strike when they agree."
+  },
+  {
+    "id": "bell-of-the-hours",
+    "name": "Bell of the Hours",
+    "source": "gods",
+    "mechanic": "omen",
+    "corruption": -1,
+    "effects": [
+      {
+        "stat": "omenWard",
+        "op": "add",
+        "value": 10
+      },
+      {
+        "stat": "omenDamage",
+        "op": "add",
+        "value": 0.3
+      },
+      {
+        "stat": "prayerPotency",
+        "op": "mult",
+        "value": 0.9,
+        "drawback": true
+      }
+    ],
+    "description": "Every omen grants 10 Ward. Omens hit for +0.3x Power.",
+    "drawback": "Prayers are 10% weaker.",
+    "flavor": "Every hour, whether anyone listens or not."
+  },
+  {
+    "id": "molten-chains",
+    "name": "Molten Chains",
+    "source": "duo",
+    "requires": [
+      "vael",
+      "haros"
+    ],
+    "needs": [
+      "embers"
+    ],
+    "corruption": 1,
+    "effects": [
+      {
+        "stat": "unchainEmbers",
+        "op": "add",
+        "value": 3
+      }
+    ],
+    "description": "Unchain sets every enemy alight with 3 Embers.",
+    "flavor": "Iron remembers fire. So does he."
+  },
+  {
+    "id": "censer-of-dawn",
+    "name": "Censer of Dawn",
+    "source": "duo",
+    "requires": [
+      "vael",
+      "gods"
+    ],
+    "needs": [
+      "embers"
+    ],
+    "corruption": 1,
+    "effects": [
+      {
+        "stat": "prayerEmbers",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "description": "Every prayer scatters 2 Embers on every enemy.",
+    "flavor": "Incense for the old gods. Fire for everyone else."
+  },
+  {
+    "id": "mirror-guard",
+    "name": "Mirror Guard",
+    "source": "duo",
+    "requires": [
+      "vael",
+      "haros"
+    ],
+    "needs": [
+      "riposte"
+    ],
+    "corruption": 0,
+    "effects": [
+      {
+        "stat": "riposteMarks",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "description": "Each riposte leaves 2 marks.",
+    "flavor": "Strike him and see your own sin shining back."
+  },
+  {
+    "id": "answered-wrath",
+    "name": "Answered Wrath",
+    "source": "duo",
+    "requires": [
+      "haros",
+      "gods"
+    ],
+    "needs": [
+      "riposte"
+    ],
+    "corruption": -1,
+    "effects": [
+      {
+        "stat": "riposteHeal",
+        "op": "add",
+        "value": 0.03
+      }
+    ],
+    "description": "Each riposte heals 3% Max HP.",
+    "flavor": "An eye for an eye, and the gods keep the change."
+  },
+  {
+    "id": "storm-of-judgment",
+    "name": "Storm of Judgment",
+    "source": "duo",
+    "requires": [
+      "vael",
+      "gods"
+    ],
+    "needs": [
+      "omen"
+    ],
+    "corruption": 1,
+    "effects": [
+      {
+        "stat": "omenMarks",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "description": "Every omen leaves 2 marks on every enemy.",
+    "flavor": "Two skies, one storm."
+  },
+  {
+    "id": "iron-thunder",
+    "name": "Iron Thunder",
+    "source": "duo",
+    "requires": [
+      "haros",
+      "gods"
+    ],
+    "needs": [
+      "omen"
+    ],
+    "corruption": -1,
+    "effects": [
+      {
+        "stat": "omenBurden",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "description": "Every omen gives 2 Burden.",
+    "flavor": "The thunder rolls down the chains and into him."
   }
 ]

@@ -139,7 +139,11 @@ function offerablePerks(zone: Zone, owned: string[], sources?: PathSource[]): Pe
     if (owned.includes(p.id)) return false;
     if (p.source === 'duo') {
       if (sources) return false;
-      return (p.requires ?? []).every((s) => counts[s] > 0 && zone.perkSources.includes(s));
+      const mechanics = new Set(owned.map((id) => getPerk(id).mechanic).filter(Boolean));
+      return (
+        (p.requires ?? []).every((s) => counts[s] > 0 && zone.perkSources.includes(s)) &&
+        (p.needs ?? []).every((m) => mechanics.has(m))
+      );
     }
     if (sources) return sources.includes(p.source) && zone.perkSources.includes(p.source);
     return zone.perkSources.includes(p.source);

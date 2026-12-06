@@ -35,6 +35,9 @@ export interface CombatStageApi {
   merc(damage: number): void;
   /** Aren's HP as a share of max: low values make the edges pulse red. */
   danger(ratio: number): void;
+  ember(enemyId: string, damage: number, embers: number): void;
+  riposte(damage: number): void;
+  omen(damage: number, ward: number): void;
 }
 
 interface Theme {
@@ -351,6 +354,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     defense: (k, d, h) => api.current?.defense(k, d, h),
     merc: (d) => api.current?.merc(d),
     danger: (r) => api.current?.danger(r),
+    ember: (id, d, n) => api.current?.ember(id, d, n),
+    riposte: (d) => api.current?.riposte(d),
+    omen: (d, w) => api.current?.omen(d, w),
   }));
 
   useEffect(() => {
@@ -520,6 +526,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       let heroDown = false;
 
       interface EnemyActor {
+        id: string;
         c: Container;
         homeX: number;
         alive: boolean;
@@ -693,6 +700,51 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       const target = () => enemies.find((e) => e.alive);
 
       api.current = {
+        ember(enemyId, damage, embers) {
+          const t = enemies.find((e) => e.alive && e.id === enemyId) ?? target();
+          if (!t) return;
+          const y = GROUND_Y - (t.boss ? 60 : 34);
+          burst(t.c.x, y, Math.min(12, 3 + embers), 0xff8a30, 0.08, -0.0005, 2);
+          floatText(t.c.x + 14, y - 30, `${damage}`, 0xffa050, 12);
+        },
+        riposte(damage) {
+          const t = target();
+          if (!t || heroDown) return;
+          // a short backhanded cut, quicker than a strike
+          const fromX = hero.root.x;
+          tween(180, (k) => {
+            hero.root.x = fromX + 22 * Math.sin(k * Math.PI);
+            hero.sword.rotation = lerp(1.0, -1.4, k);
+          }, () => (hero.sword.rotation = -0.5));
+          setTimeout(() => {
+            burst(t.c.x - 6, GROUND_Y - 40, 8, 0xc0a080, 0.18, 0.0005, 2);
+            floatText(t.c.x, GROUND_Y - 96, `${damage}`, 0xd8b890, 14);
+            squash(t.c, 0.9, 1.06, 160);
+            hitStop(40);
+          }, 90);
+        },
+        omen(damage, ward) {
+          // the old sky answers: a bolt on every enemy
+          flash.alpha = Math.max(flash.alpha, 0.35);
+          shake = Math.max(shake, 8);
+          hitStop(90);
+          for (const t of enemies) {
+            if (!t.alive) continue;
+            const bolt = new Graphics()
+              .moveTo(0, -GROUND_Y)
+              .lineTo(-8, -GROUND_Y * 0.6)
+              .lineTo(6, -GROUND_Y * 0.35)
+              .lineTo(-4, -GROUND_Y * 0.15)
+              .lineTo(0, 0)
+              .stroke({ width: 3, color: 0xe8f0ff });
+            bolt.position.set(t.c.x, GROUND_Y - 20);
+            fx.addChild(bolt);
+            tween(350, (k) => (bolt.alpha = 1 - k), () => bolt.destroy());
+            burst(t.c.x, GROUND_Y - 20, 10, 0xd0e0ff, 0.2, 0.0004, 2);
+          }
+          floatText(STAGE_W * 0.72, GROUND_Y - 130, `${damage}`, 0xd8e4ff, 20);
+          if (ward > 0) floatText(hero.root.x, GROUND_Y - 96, `+${ward} ward`, 0xbfd4ff, 13);
+        },
         danger(ratio) {
           danger = ratio < 0.3 ? Math.min(1, (0.3 - ratio) / 0.2) : 0;
         },
@@ -720,7 +772,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             const marks = new Graphics();
             marks.position.set(0, boss ? -100 : -76);
             c.addChild(marks);
-            return { c, homeX, alive: true, boss, marks };
+            return { id, c, homeX, alive: true, boss, marks };
           });
         },
         heroStrike(crit, damage, marks) {

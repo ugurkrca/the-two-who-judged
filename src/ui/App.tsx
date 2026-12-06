@@ -225,6 +225,24 @@ function playStage(
     // HP and Ward follow the fight beat by beat
     const { hp: liveHp, ward: liveWard } = e;
     later(() => onVitals(liveHp, liveWard), Math.max(0, t + 90));
+    if (e.type === 'ember') {
+      show(t, (s) => s.ember(e.enemyId, e.damage, e.embers));
+      if (Math.random() < 0.5) sfx('ember-burn', 0.25, t);
+      t += 90;
+      continue;
+    }
+    if (e.type === 'riposte') {
+      show(t, (s) => s.riposte(e.damage));
+      sfx(pick('clash-2', 'clash-4', 'hit-sword-4'), 0.45, t + 80);
+      t += 260;
+      continue;
+    }
+    if (e.type === 'omen') {
+      show(t, (s) => s.omen(e.damage, e.warded));
+      sfx('omen-thunder', 0.55, t);
+      t += 500;
+      continue;
+    }
     if (e.type === 'merc') {
       prevType = 'merc';
       show(t + 40, (s) => s.merc(e.damage));

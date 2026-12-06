@@ -49,6 +49,25 @@ export const STAT_KEYS = [
   'prayerMarks',
   'unchainPrays',
   'unchainMarkBonus',
+  // Embers (Vael): hits set enemies burning
+  'emberOnHit',
+  'emberOnJudgment',
+  'emberDamage',
+  'emberKeep',
+  // Riposte (Haros): strike back when struck
+  'riposteChance',
+  'riposteDamage',
+  // Omens (the old gods): every few strikes, thunder hits every enemy
+  'omenEvery',
+  'omenDamage',
+  'omenWard',
+  // entwined gifts built on them
+  'unchainEmbers',
+  'prayerEmbers',
+  'riposteMarks',
+  'riposteHeal',
+  'omenMarks',
+  'omenBurden',
   // Myrrhane's defenses (only during a siege)
   'towerDamage',
   'archerDamage',
@@ -81,6 +100,10 @@ export interface Perk {
   source: PerkSource;
   /** Duo perks: the two paths that must both be owned. */
   requires?: PathSource[];
+  /** The passive mechanic a gift belongs to (embers, riposte, omen). */
+  mechanic?: string;
+  /** Duo perks: mechanics Aren must already carry a gift of. */
+  needs?: string[];
   effects: StatEffect[];
   /** Positive pushes toward the fallen path, negative toward the hero path. */
   corruption: number;
@@ -260,6 +283,9 @@ export type CombatEvent = { round: number; hp: number; ward: number } & (
   | { type: 'ability'; ability: AbilityId; enemyId: string; damage: number }
   | { type: 'defense'; kind: 'tower' | 'archer' | 'stakes' | 'bell'; enemyId: string; damage: number; heal: number }
   | { type: 'merc'; enemyId: string; damage: number }
+  | { type: 'ember'; enemyId: string; damage: number; embers: number }
+  | { type: 'riposte'; enemyId: string; damage: number }
+  | { type: 'omen'; enemyId: string; damage: number; warded: number }
   | { type: 'enemyDeath'; enemyId: string }
   | { type: 'heroDeath'; enemyId: string }
 );

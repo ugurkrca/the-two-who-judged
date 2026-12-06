@@ -216,7 +216,7 @@
     "branch": "radiance",
     "kind": "keystone",
     "name": "Blinding Certainty",
-    "description": "You can no longer crit. Every hit leaves 2 marks.",
+    "description": "You can no longer crit. Every hit leaves 2 marks, but Judgment needs one more.",
     "cost": 180,
     "tier": 5,
     "lane": 0,
@@ -228,6 +228,11 @@
       },
       {
         "stat": "marksPerHit",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "radianceThreshold",
         "op": "add",
         "value": 1
       }
@@ -462,7 +467,7 @@
     "branch": "prayer",
     "kind": "minor",
     "name": "Veil",
-    "description": "Start each stage with 6 Ward.",
+    "description": "Start each stage with 14 Ward.",
     "cost": 80,
     "tier": 3,
     "lane": 0,
@@ -470,7 +475,7 @@
       {
         "stat": "ward",
         "op": "add",
-        "value": 6
+        "value": 14
       }
     ],
     "requires": [
@@ -504,7 +509,7 @@
     "branch": "prayer",
     "kind": "notable",
     "name": "Quick Vespers",
-    "description": "The first prayer of each stage comes at once.",
+    "description": "The first prayer of each stage comes at once. Prayers grant 4 more Ward.",
     "cost": 120,
     "tier": 4,
     "lane": 1,
@@ -513,6 +518,11 @@
         "stat": "firstPrayerInstant",
         "op": "add",
         "value": 1
+      },
+      {
+        "stat": "prayerWardBonus",
+        "op": "add",
+        "value": 4
       }
     ],
     "requires": [

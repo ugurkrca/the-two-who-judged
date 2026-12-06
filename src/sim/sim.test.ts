@@ -438,7 +438,7 @@ describe('mercenaries', () => {
 describe('entwined gifts', () => {
   it('every pair of paths has two', () => {
     for (const pair of [['vael', 'gods'], ['haros', 'gods'], ['vael', 'haros']])
-      expect(PERKS.filter((p) => p.source === 'duo' && pair.every((s) => p.requires?.includes(s as never)))).toHaveLength(2);
+      expect(PERKS.filter((p) => p.source === 'duo' && pair.every((s) => p.requires?.includes(s as never))).length).toBeGreaterThanOrEqual(2);
   });
   it('Penance Bell rings a prayer when the chains break', () => {
     const r = fightStage(stats({ maxHp: 5000, burdenCap: 3, unchainPrays: 1, prayerInterval: 99 }), 5000, [dummy({ maxHp: 2000, damage: 5 })], new Rng(1), {
@@ -449,6 +449,30 @@ describe('entwined gifts', () => {
     const i = r.events.findIndex((e) => e.type === 'unchain');
     expect(i).toBeGreaterThan(-1);
     expect(r.events.slice(i).some((e) => e.type === 'prayer')).toBe(true);
+  });
+});
+
+describe('embers, riposte and omens', () => {
+  const NO_PATHS = { radiance: false, burden: false, prayer: false };
+  it('embers burn every round and go out one at a time', () => {
+    const r = fightStage(stats({ maxHp: 5000, emberOnHit: 1, emberDamage: 2 }), 5000, [dummy({ maxHp: 400, damage: 1 })], new Rng(1), NO_PATHS);
+    const burns = r.events.filter((e) => e.type === 'ember') as { damage: number; embers: number }[];
+    expect(burns.length).toBeGreaterThan(2);
+    expect(burns[0].damage).toBe(2);
+  });
+  it('riposte strikes back only when it rolls, and omens hit every enemy', () => {
+    const none = fightStage(stats({ maxHp: 5000 }), 5000, [dummy({ maxHp: 200, damage: 5 })], new Rng(3), NO_PATHS);
+    expect(none.events.some((e) => e.type === 'riposte' || e.type === 'omen')).toBe(false);
+    const r = fightStage(stats({ maxHp: 5000, riposteChance: 0.5, riposteDamage: 1, omenDamage: 1, omenEvery: 3 }), 5000, [dummy({ maxHp: 300, damage: 5 }), dummy({ maxHp: 300, damage: 5 })], new Rng(3), NO_PATHS);
+    expect(r.events.some((e) => e.type === 'riposte')).toBe(true);
+    expect(r.events.some((e) => e.type === 'omen')).toBe(true);
+  });
+  it('mechanic duos need a gift of that mechanic', () => {
+    const zone = getZone('ur-sakkar');
+    const plain = ['radiant-edge', 'penance'];
+    const offers = (owned: string[]) => new Set(Array.from({ length: 300 }, (_, i) => rollPerkOffer(zone, owned, new Rng(i))).flat());
+    expect(offers(plain).has('molten-chains')).toBe(false);
+    expect(offers([...plain, 'sunscorch']).has('molten-chains')).toBe(true);
   });
 });
 

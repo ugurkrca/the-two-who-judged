@@ -50,7 +50,7 @@ function win(zoneId: string, fav: PathSource): number {
   return (100 * wins) / RUNS;
 }
 
-for (const zone of ZONES) {
+for (const zone of ZONES.filter((z) => z.id in PROGRESS)) {
   const paths: PathSource[] = zone.id === 'ur-sakkar' ? ['vael', 'gods', 'haros'] : ['vael', 'gods'];
   let best = { d: 1, avg: 0, rates: [] as number[] };
   for (let d = 0.9; d <= 1.5001; d += 0.04) {
