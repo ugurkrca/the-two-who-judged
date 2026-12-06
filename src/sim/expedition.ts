@@ -162,7 +162,7 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
   const exp: Expedition = {
     zoneId,
     stageIndex: 0,
-    heroHp: buildHero(state, []).stats.maxHp,
+    heroHp: buildHero(state, [], zone).stats.maxHp,
     perkIds: [],
     offer: [],
     offerAdvances: true,
@@ -197,12 +197,23 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
   const total = zone.stages.length;
   const isBoss = exp.stageIndex === total - 1;
   const rng = new Rng(exp.rngState);
-  const hero = buildHero(state, exp.perkIds);
-  // each New Game+ cycle makes enemies 25% stronger
-  const d = (zone.difficulty ?? 1) * (1 + 0.25 * (state.newGamePlus ?? 0));
-  const enemies = zone.stages[exp.stageIndex]
-    .map(getEnemy)
-    .map((e) => (d === 1 ? e : { ...e, maxHp: Math.round(e.maxHp * d), damage: Math.round(e.damage * d) }));
+  // the zone is passed so that Myrrhane's defenses join a siege
+  const hero = buildHero(state, exp.perkIds, zone);
+  // each New Game+ cycle makes enemies 25% stronger; sieges grow with Aren's progress
+  const siegeScale = zone.siege ? 0.8 + 0.1 * state.clearedZones.length : 1;
+  const d = (zone.difficulty ?? 1) * (1 + 0.25 * (state.newGamePlus ?? 0)) * siegeScale;
+  // a siege wave is drawn from its pool: 2 to 4 attackers, each a little stronger or weaker
+  const wave = zone.siege
+    ? Array.from({ length: 2 + rng.int(3) }, () => {
+        const pool = zone.stages[exp.stageIndex];
+        return { id: pool[rng.int(pool.length)], mult: 0.85 + rng.next() * 0.3 };
+      })
+    : zone.stages[exp.stageIndex].map((id) => ({ id, mult: 1 }));
+  const enemies = wave.map(({ id, mult }) => {
+    const e = getEnemy(id);
+    const m = d * mult;
+    return m === 1 ? e : { ...e, maxHp: Math.round(e.maxHp * m), damage: Math.round(e.damage * m) };
+  });
 
   const result = fightStage(hero.stats, exp.heroHp, enemies, rng, hero.paths, {
     ability: equippedAbility(state),

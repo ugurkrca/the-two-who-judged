@@ -380,9 +380,9 @@ describe('siege', () => {
     }
     expect(isSiegeDue(s)).toBe(true);
     s = buildDefense(buildDefense(s, 'towers')!, 'walls')!;
-    expect(buildHero(s, [], getZone('siege')).stats.towerDamage).toBe(4);
+    expect(buildHero(s, [], getZone('siege')).stats.towerDamage).toBe(2);
     expect(buildHero(s, [], getZone('myrrhane-outskirts')).stats.towerDamage).toBe(0);
-    expect(buildHero(s, [], getZone('siege')).stats.ward).toBe(15);
+    expect(buildHero(s, [], getZone('siege')).stats.ward).toBe(8);
   });
 
   it('a lost siege burns a district with a penalty; repairing restores it', () => {

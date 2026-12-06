@@ -414,7 +414,7 @@
     ],
     "essenceReward": 60,
     "perkSources": [],
-    "difficulty": 0.45
+    "difficulty": 0.55
   },
   {
     "id": "siege-ruins",
@@ -435,11 +435,14 @@
         "grief-wraith"
       ],
       [
-        "mourning-choir"
+        "grief-wraith",
+        "ash-looter",
+        "silence-shade",
+        "ember-hound"
       ]
     ],
     "essenceReward": 200,
     "perkSources": [],
-    "difficulty": 0.4
+    "difficulty": 0.66
   }
 ]
