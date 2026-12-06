@@ -17,6 +17,7 @@ const SOURCES = [
   'writing/armorer-options.md',
   'writing/act3-4-options.md',
   'writing/act5-options.md',
+  'writing/companions-options.md',
 ];
 const md = SOURCES.flatMap((f) => readFileSync(join(ROOT, f), 'utf8').split('\n'));
 
@@ -40,6 +41,11 @@ const SPEAKER_KEYS = {
   'THE TEMPLE HUSK': 'TEMPLE_HUSK',
   'THE SALT COLOSSUS': 'SALT_COLOSSUS',
   'THE LAPIS JUDGE': 'LAPIS_JUDGE',
+  PELOS: 'PELOS',
+  NYSA: 'NYSA',
+  AKHET: 'AKHET',
+  LYSA: 'LYSA',
+  AURIA: 'AURIA',
 };
 
 /** Speaker for lines written without a "SPEAKER:" prefix, by id prefix. */

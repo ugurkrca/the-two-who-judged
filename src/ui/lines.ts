@@ -72,6 +72,11 @@ export const DISPLAY_NAMES: Record<string, string> = {
   TEMPLE_HUSK: 'The Temple Husk',
   SALT_COLOSSUS: 'The Salt Colossus',
   LAPIS_JUDGE: 'The Lapis Judge',
+  PELOS: 'Pelos',
+  NYSA: 'Nysa',
+  AKHET: 'Akhet',
+  LYSA: 'Lysa',
+  AURIA: 'Sister Auria',
 };
 
 /** Vael is "The Envoy" and Haros "The Chained One" until Aren learns who they are. */

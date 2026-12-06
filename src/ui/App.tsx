@@ -138,6 +138,11 @@ const SOUNDS = {
 
 /** Random pick from a list; undefined when the list is empty. */
 const any = (list: string[]): string | undefined => (list.length ? pick(...list) : undefined);
+/** Voice-line names of the companions. */
+const MERC_VOICE: Record<string, string> = { apprentice: 'pelos', whisperer: 'nysa', spear: 'akhet', archer: 'lysa', sister: 'auria' };
+/** A random ticked companion line for a moment (hire, out, kill, hurt, walls, fall). */
+const mercLine = (mercId: string | null, moment: string) =>
+  mercId && MERC_VOICE[mercId] ? any(linesWithPrefix(`merc.${MERC_VOICE[mercId]}.${moment}.`)) : undefined;
 
 const AUTO_FIGHT_MS = 700;
 const BEAT_MS = 330;
@@ -206,6 +211,7 @@ function playStage(
     t += 2600;
   }
   let lowHpVoiced = false;
+  let prevType = '';
   let cultCried = false;
   for (const e of thinEvents(after.lastEvents.filter((ev) => ev.round >= fromRound))) {
     if (e.round !== lastRound) {
@@ -217,6 +223,7 @@ function playStage(
     const { hp: liveHp, ward: liveWard } = e;
     later(() => onVitals(liveHp, liveWard), Math.max(0, t + 90));
     if (e.type === 'merc') {
+      prevType = 'merc';
       show(t + 40, (s) => s.merc(e.damage));
       sfx(companions.merc === 'archer' ? 'arrow-shot' : pick('hit-sword-2', 'clash-1', 'clash-3'), 0.3, t + 40);
       continue;
@@ -294,6 +301,7 @@ function playStage(
           sfx(any(SOUNDS.heroLowHp)!, 0.5, t + 350);
           if (companions.dog) sfx('dog-whine', 0.45, t + 900);
           say('react.lowhp.01', t + 400, true);
+          say(mercLine(companions.merc, 'hurt'), t + 1600);
         } else if (Math.random() < 0.12) {
           say(any(linesWithPrefix('react.hit.')), t + 150);
         }
@@ -303,6 +311,7 @@ function playStage(
         sfx(boss ? 'boss-death' : any(cult ? SOUNDS.cultDeath : SOUNDS.silenceDeath)!, 0.6, t + 120);
         // Story enemies always speak their last words, matching the log.
         if (enemy.deathVoice) say(enemy.deathVoice, t + 200, true);
+        else if (prevType === 'merc' && Math.random() < 0.35) say(mercLine(companions.merc, 'kill'), t + 300);
         t += boss ? 1500 : 250;
         break;
       case 'heroDeath':
@@ -312,12 +321,14 @@ function playStage(
         t += 1400;
         break;
     }
+    prevType = e.type;
     t += BEAT_MS;
   }
   const finale = () => {
     if (after.status === 'lost') {
       sfx('defeat-sting', 0.6);
       say(any(linesWithPrefix('react.lose.')), 900, true);
+      if (Math.random() < 0.7) say(mercLine(companions.merc, 'fall'), 2600);
     } else if (after.status === 'won') {
       sfx('victory-sting', 0.6);
       say('react.win.03', 1200, true);
@@ -550,13 +561,18 @@ export function App() {
     sfx('ui-open', 0.5);
     setExpeditionKey((k) => k + 1);
     setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32)));
+    const merc = activeMerc(state)?.id ?? null;
     if (getZone(zoneId).siege) {
       sfx('war-horn', 0.6, 300);
+      say(mercLine(merc, 'walls'), 1600);
       return;
     }
     const intro = ZONE_INTRO_SCENE[zoneId];
     if (intro && !seen(intro)) queueScene(intro);
-    else say(ZONE_ENTRY_LINE[zoneId], 900);
+    else {
+      say(ZONE_ENTRY_LINE[zoneId], 900);
+      if (Math.random() < 0.4) say(mercLine(merc, 'out'), 2200);
+    }
   };
 
   const choose = (id: string) => {
@@ -893,6 +909,7 @@ export function App() {
           onChange={(next, kind) => {
             setState(next);
             sfx(kind === 'pick' ? 'ui-click' : 'upgrade-buy', 0.5);
+            if (kind === 'hire') say(mercLine(next.mercs.active, 'hire'), 400, true);
           }}
           onClose={() => setMercsOpen(false)}
         />
