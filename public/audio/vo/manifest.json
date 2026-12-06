@@ -2462,5 +2462,117 @@
     "text": "Hush now. Hush. Mother lost all her children to the quiet. You will do.",
     "cost": 31,
     "generatedAt": "2026-12-06T20:52:52.324Z"
+  },
+  "aren.accept.wall.01.mp3": {
+    "id": "aren.accept.wall.01",
+    "speaker": "AREN",
+    "hash": "ca662775dad4e9bb",
+    "text": "Shield up. The wall only works if you're part of it.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T21:17:23.843Z"
+  },
+  "aren.accept.wall.03.mp3": {
+    "id": "aren.accept.wall.03",
+    "speaker": "AREN",
+    "hash": "1fac6d02a5969fe7",
+    "text": "No gods in this one. Just a thousand mornings in the yard.",
+    "cost": 26,
+    "generatedAt": "2026-12-06T21:17:24.227Z"
+  },
+  "aren.accept.wall.04.mp3": {
+    "id": "aren.accept.wall.04",
+    "speaker": "AREN",
+    "hash": "1056295396779602",
+    "text": "[whispers] My own hands. That has to count for something.",
+    "cost": 25,
+    "generatedAt": "2026-12-06T21:17:24.319Z"
+  },
+  "ability.shield-bash.01.mp3": {
+    "id": "ability.shield-bash.01",
+    "speaker": "AREN",
+    "hash": "f6f2f5350b2d2bae",
+    "text": "Down!",
+    "cost": 2,
+    "generatedAt": "2026-12-06T21:17:25.175Z"
+  },
+  "ability.shield-bash.02.mp3": {
+    "id": "ability.shield-bash.02",
+    "speaker": "AREN",
+    "hash": "5169cf0cbf103f23",
+    "text": "Back!",
+    "cost": 2,
+    "generatedAt": "2026-12-06T21:17:25.183Z"
+  },
+  "aren.accept.wall.06.mp3": {
+    "id": "aren.accept.wall.06",
+    "speaker": "AREN",
+    "hash": "b42f5b77b5063ac9",
+    "text": "I don't need to be chosen to stand here.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T21:17:25.260Z"
+  },
+  "ability.shield-bash.03.mp3": {
+    "id": "ability.shield-bash.03",
+    "speaker": "AREN",
+    "hash": "6b38520bfe386099",
+    "text": "Hah!",
+    "cost": 2,
+    "generatedAt": "2026-12-06T21:17:25.756Z"
+  },
+  "aren.accept.wall.08.mp3": {
+    "id": "aren.accept.wall.08",
+    "speaker": "SMITH",
+    "hash": "3c9c45dda99acd72",
+    "text": "Good steel doesn't care who you pray to.",
+    "cost": 18,
+    "generatedAt": "2026-12-06T21:17:27.404Z"
+  },
+  "aren.accept.wall.07.mp3": {
+    "id": "aren.accept.wall.07",
+    "speaker": "SMITH",
+    "hash": "9b32537616e0c53a",
+    "text": "It's a door, lad. Slam it.",
+    "cost": 11,
+    "generatedAt": "2026-12-06T21:17:27.425Z"
+  },
+  "aren.accept.wall.09.mp3": {
+    "id": "aren.accept.wall.09",
+    "speaker": "SMITH",
+    "hash": "c9aecc7070012cda",
+    "text": "I sharpened it twice. Once for you, once for whoever you're cutting.",
+    "cost": 30,
+    "generatedAt": "2026-12-06T21:17:28.493Z"
+  },
+  "aren.accept.wall.11.mp3": {
+    "id": "aren.accept.wall.11",
+    "speaker": "NINE",
+    "hash": "a5ea0a922bbdec24",
+    "text": "You fight like a goat. [laughs softly] The goat always lives.",
+    "cost": 27,
+    "generatedAt": "2026-12-06T21:17:30.892Z"
+  },
+  "aren.accept.wall.13.mp3": {
+    "id": "aren.accept.wall.13",
+    "speaker": "NINE",
+    "hash": "6502b4a8592c5c58",
+    "text": "When you can't be brave, be stubborn. It looks the same from outside.",
+    "cost": 30,
+    "generatedAt": "2026-12-06T21:17:31.025Z"
+  },
+  "aren.accept.wall.12.mp3": {
+    "id": "aren.accept.wall.12",
+    "speaker": "NINE",
+    "hash": "cef720a35b98e37b",
+    "text": "The heroes in my stories never needed a god. They needed breakfast.",
+    "cost": 29,
+    "generatedAt": "2026-12-06T21:17:31.039Z"
+  },
+  "aren.accept.wall.14.mp3": {
+    "id": "aren.accept.wall.14",
+    "speaker": "NINE",
+    "hash": "714d034f241a2c4f",
+    "text": "Stand up straight. Nobody is coming to do it for you.",
+    "cost": 23,
+    "generatedAt": "2026-12-06T21:17:32.628Z"
   }
 }

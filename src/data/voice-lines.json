@@ -1878,5 +1878,92 @@
     "text": "Rise. Rise! He is not done with you.",
     "tts": "Rise. [pause] Rise! He is not done with you.",
     "direction": "beat"
+  },
+  {
+    "id": "aren.accept.wall.01",
+    "speaker": "AREN",
+    "text": "Shield up. The wall only works if you're part of it.",
+    "tts": "Shield up. The wall only works if you're part of it."
+  },
+  {
+    "id": "aren.accept.wall.03",
+    "speaker": "AREN",
+    "text": "No gods in this one. Just a thousand mornings in the yard.",
+    "tts": "No gods in this one. Just a thousand mornings in the yard."
+  },
+  {
+    "id": "aren.accept.wall.04",
+    "speaker": "AREN",
+    "text": "My own hands. That has to count for something.",
+    "tts": "[whispers] My own hands. That has to count for something.",
+    "direction": "quietly"
+  },
+  {
+    "id": "aren.accept.wall.06",
+    "speaker": "AREN",
+    "text": "I don't need to be chosen to stand here.",
+    "tts": "I don't need to be chosen to stand here."
+  },
+  {
+    "id": "aren.accept.wall.07",
+    "speaker": "SMITH",
+    "text": "It's a door, lad. Slam it.",
+    "tts": "It's a door, lad. Slam it."
+  },
+  {
+    "id": "aren.accept.wall.08",
+    "speaker": "SMITH",
+    "text": "Good steel doesn't care who you pray to.",
+    "tts": "Good steel doesn't care who you pray to."
+  },
+  {
+    "id": "aren.accept.wall.09",
+    "speaker": "SMITH",
+    "text": "I sharpened it twice. Once for you, once for whoever you're cutting.",
+    "tts": "I sharpened it twice. Once for you, once for whoever you're cutting."
+  },
+  {
+    "id": "aren.accept.wall.11",
+    "speaker": "NINE",
+    "text": "You fight like a goat. The goat always lives.",
+    "tts": "You fight like a goat. [laughs softly] The goat always lives.",
+    "direction": "laughs"
+  },
+  {
+    "id": "aren.accept.wall.12",
+    "speaker": "NINE",
+    "text": "The heroes in my stories never needed a god. They needed breakfast.",
+    "tts": "The heroes in my stories never needed a god. They needed breakfast."
+  },
+  {
+    "id": "aren.accept.wall.13",
+    "speaker": "NINE",
+    "text": "When you can't be brave, be stubborn. It looks the same from outside.",
+    "tts": "When you can't be brave, be stubborn. It looks the same from outside."
+  },
+  {
+    "id": "aren.accept.wall.14",
+    "speaker": "NINE",
+    "text": "Stand up straight. Nobody is coming to do it for you.",
+    "tts": "Stand up straight. Nobody is coming to do it for you."
+  },
+  {
+    "id": "ability.shield-bash.01",
+    "speaker": "AREN",
+    "text": "Down!",
+    "tts": "Down!"
+  },
+  {
+    "id": "ability.shield-bash.02",
+    "speaker": "AREN",
+    "text": "Back!",
+    "tts": "Back!"
+  },
+  {
+    "id": "ability.shield-bash.03",
+    "speaker": "AREN",
+    "text": "Hah!",
+    "tts": "Hah!",
+    "direction": "a grunt of effort"
   }
 ]
