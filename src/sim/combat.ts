@@ -90,7 +90,8 @@ export function fightStage(
     return hp - before;
   };
   const hit = (f: Foe, raw: number, pierce = false) => {
-    const dmg = Math.max(1, Math.round(raw - (pierce ? 0 : (f.def.armor ?? 0))));
+    const armor = Math.max(0, (f.def.armor ?? 0) - stats.armorShred);
+    const dmg = Math.max(1, Math.round(raw - (pierce ? 0 : armor)));
     f.hp -= dmg;
     return dmg;
   };
@@ -203,6 +204,14 @@ export function fightStage(
 
     // prayers
     if (paths.prayer && ++devotion % stats.prayerInterval === 0) pray();
+
+    // the companion strikes the front enemy
+    const m = front();
+    if (m && stats.mercDamage > 0) {
+      const dmg = hit(m, stats.mercDamage, stats.mercPierce > 0);
+      emit({ type: 'merc', enemyId: m.def.id, damage: dmg });
+      settle(m);
+    }
 
     // Myrrhane's defenses: towers shoot the front enemy, archers whoever they can see, the bell rings
     const t = front();

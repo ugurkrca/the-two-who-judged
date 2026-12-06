@@ -7,7 +7,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { BlurFilter, Container, Graphics, Text, type Application } from 'pixi.js';
 import { GlowFilter } from 'pixi-filters';
 import { getEnemy } from '../sim/content';
-import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawVael, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
+import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawPerson, drawVael, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
 export const STAGE_W = 1100;
@@ -31,6 +31,7 @@ export interface CombatStageApi {
   zealotHeal(amount: number): void;
   ability(id: string, damage: number): void;
   defense(kind: string, damage: number, heal: number): void;
+  merc(damage: number): void;
 }
 
 interface Theme {
@@ -283,6 +284,8 @@ interface Props {
   hasDog?: boolean;
   /** The armor Aren wears tints his silhouette. */
   armorId?: string | null;
+  /** The companion fighting beside Aren. */
+  mercId?: string | null;
 }
 
 const ARMOR_TONE: Record<string, number> = {
@@ -292,7 +295,12 @@ const ARMOR_TONE: Record<string, number> = {
   'penitents-links': 0x3a2a24,
 };
 
-export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStage({ zoneId, starLevel, mode, hasDog = false, armorId = null }, ref) {
+export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStage(
+  { zoneId, starLevel, mode, hasDog = false, armorId = null, mercId = null },
+  ref,
+) {
+  const mercRef = useRef(mercId);
+  mercRef.current = mercId;
   const armorRef = useRef(armorId);
   armorRef.current = armorId;
   const dogRef = useRef(hasDog);
@@ -316,6 +324,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     zealotHeal: (a) => api.current?.zealotHeal(a),
     ability: (id, d) => api.current?.ability(id, d),
     defense: (k, d, h) => api.current?.defense(k, d, h),
+    merc: (d) => api.current?.merc(d),
   }));
 
   useEffect(() => {
@@ -426,6 +435,24 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       const rimFilter = (strength = 1.4) =>
         new GlowFilter({ distance: 6, outerStrength: strength, innerStrength: 0, color: theme.rim, alpha: 0.55, quality: 0.2 });
       hero.root.filters = [rimFilter()];
+      // the companion stands just behind Aren, each with a shape of their own
+      const mercKind = mercRef.current;
+      const merc = new Container();
+      if (mercKind) {
+        const tone = mercKind === 'whisperer' ? 0x2a1a32 : mercKind === 'sister' ? 0x5a4a28 : 0x1c1e24;
+        const body = drawPerson(mercKind === 'archer' || mercKind === 'sister' || mercKind === 'whisperer' ? 'woman' : 'man', tone);
+        merc.addChild(body);
+        const gear = new Graphics();
+        if (mercKind === 'apprentice') gear.roundRect(6, -44, 12, 22, 3).fill(0x3a3a40);
+        if (mercKind === 'spear') gear.moveTo(4, -40).lineTo(34, -64).stroke({ width: 2, color: 0x8a8070 });
+        if (mercKind === 'archer') gear.arc(8, -34, 12, -1.2, 1.2).stroke({ width: 2, color: 0x6a5030 });
+        if (mercKind === 'sister') gear.circle(0, -60, 10).fill({ color: 0xffe08a, alpha: 0.35 });
+        if (mercKind === 'whisperer') gear.circle(10, -34, 3).fill({ color: 0xb080e0, alpha: 0.9 });
+        merc.addChild(gear);
+        merc.position.set(HERO_X - 30, GROUND_Y);
+        merc.filters = [rimFilter(1.1)];
+        actors.addChild(merc);
+      }
       // Ash trots behind Aren
       const dog = drawDog();
       dog.lying.visible = false;
@@ -757,6 +784,22 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             const fromX = spear.x;
             tween(220, (k) => (spear.x = lerp(fromX, t.homeX - 40, easeOut(k))), () => spear.destroy());
           }
+        },
+        merc(damage) {
+          const t = target();
+          if (!t || !mercRef.current) return;
+          const fromX = merc.x;
+          if (mercRef.current === 'archer' || mercRef.current === 'whisperer' || mercRef.current === 'sister') {
+            // a missile: arrow, hex or light
+            const color = mercRef.current === 'archer' ? 0xd8c8a8 : mercRef.current === 'whisperer' ? 0xb080e0 : 0xffe08a;
+            const bolt = new Graphics().circle(0, 0, mercRef.current === 'archer' ? 1.5 : 3).fill(color);
+            bolt.position.set(fromX + 10, GROUND_Y - 40);
+            fx.addChild(bolt);
+            tween(200, (k) => (bolt.x = lerp(fromX + 10, t.homeX, k)), () => bolt.destroy());
+          } else {
+            tween(240, (k) => (merc.x = fromX + 30 * Math.sin(k * Math.PI)));
+          }
+          setTimeout(() => floatText(t.homeX + 12, GROUND_Y - 70, `${damage}`, 0xc8c0b0, 12), 200);
         },
         defense(kind, damage, heal) {
           const t = target();

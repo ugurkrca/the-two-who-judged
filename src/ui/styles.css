@@ -1100,3 +1100,7 @@ button.ability.ready {
 .forge-cold {
   margin-bottom: 8px;
 }
+.panel-links {
+  display: flex;
+  gap: 12px;
+}

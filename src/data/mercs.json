@@ -1,0 +1,129 @@
+[
+  {
+    "id": "apprentice",
+    "name": "Pelos, Brennos's Apprentice",
+    "role": "Shieldbearer",
+    "unlockScene": "smith-meet",
+    "cost": 120,
+    "description": "Holds a shield over Aren and strikes when he can. Aura: +2 Armor, +10 Ward each stage.",
+    "flavor": "\"Master says I'm to come back with all my fingers.\"",
+    "drawback": "Slow: -5% crit chance.",
+    "attack": 2,
+    "perLevel": 0.6,
+    "effects": [
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": 2
+      },
+      {
+        "stat": "ward",
+        "op": "add",
+        "value": 10
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": -0.05,
+        "drawback": true
+      }
+    ]
+  },
+  {
+    "id": "whisperer",
+    "name": "Nysa, the Runaway Whisperer",
+    "role": "Hexer",
+    "unlockScene": "a1-cult",
+    "cost": 150,
+    "description": "A cultist who fled the order. Her curse strips 3 armor from every enemy.",
+    "flavor": "\"I know what they were trying to tell you. I'll tell you when you're ready.\"",
+    "drawback": "The Evening Star brightens: +1 corruption after each expedition.",
+    "attack": 2,
+    "perLevel": 0.5,
+    "effects": [
+      {
+        "stat": "armorShred",
+        "op": "add",
+        "value": 3
+      }
+    ],
+    "corruptionPerExpedition": 1
+  },
+  {
+    "id": "spear",
+    "name": "Akhet of the Salt Road",
+    "role": "Spearman",
+    "unlockScene": "a2-road",
+    "cost": 220,
+    "description": "A desert spearman who fights for coin and nothing else. Hits hard. Aura: +6% crit chance.",
+    "flavor": "\"Your gods, his gods. My spear doesn't pray.\"",
+    "drawback": "Aren guards his flank: -12 Max HP.",
+    "attack": 5,
+    "perLevel": 1.2,
+    "effects": [
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": 0.06
+      },
+      {
+        "stat": "maxHp",
+        "op": "add",
+        "value": -12,
+        "drawback": true
+      }
+    ]
+  },
+  {
+    "id": "archer",
+    "name": "Lysa of the Keepers",
+    "role": "Archer",
+    "unlockScene": "a3-keepers",
+    "cost": 320,
+    "description": "One of Theia's people. Shoots from behind, ignoring armor. Aura: prayers heal 2% more.",
+    "flavor": "\"Theia says I watch your back. I'll decide what else I watch.\"",
+    "drawback": "Fragile cover: -1 Armor.",
+    "attack": 4,
+    "perLevel": 1,
+    "pierce": true,
+    "effects": [
+      {
+        "stat": "prayerHeal",
+        "op": "add",
+        "value": 0.02
+      },
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": -1,
+        "drawback": true
+      }
+    ]
+  },
+  {
+    "id": "sister",
+    "name": "Sister Auria of the Light",
+    "role": "Lightbearer",
+    "unlockScene": "a4-road",
+    "cost": 380,
+    "description": "From a village that prays to the Envoy. Her hymn strengthens Judgment by 1x Power.",
+    "flavor": "\"The Envoy chose you. I only follow where the light points.\"",
+    "drawback": "Unchain deals 20% less; +1 corruption after each expedition.",
+    "attack": 3,
+    "perLevel": 0.8,
+    "effects": [
+      {
+        "stat": "judgmentMultiplier",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "unchainMultiplier",
+        "op": "add",
+        "value": -0.2,
+        "drawback": true
+      }
+    ],
+    "corruptionPerExpedition": 1
+  }
+]

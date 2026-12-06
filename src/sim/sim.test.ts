@@ -36,6 +36,7 @@ import {
 import { Rng } from './rng';
 import { deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
 import { SIEGE_EVERY, buildDefense, isSiegeDue, repairDistrict } from './siege';
+import { hireMerc, trainMerc } from './mercs';
 import { starLevel } from './star';
 import { BASE_STATS, applyEffects } from './stats';
 import { STAT_KEYS, type Enemy, type Expedition, type GameState, type Stats } from './types';
@@ -363,7 +364,7 @@ describe('no idle', () => {
   it('a v8 save drops the Night Watch and refunds it', () => {
     const v8 = { ...newGame(NOW), version: 8, essence: 10, watch: 2 };
     const up = deserialize(JSON.stringify(v8))!;
-    expect(up.version).toBe(10);
+    expect(up.version).toBe(11);
     expect(up.essence).toBe(10 + 40 + 68);
     expect('watch' in up).toBe(false);
   });
@@ -402,6 +403,35 @@ describe('siege', () => {
     const r = fightStage(stats({ maxHp: 5000, towerDamage: 10, thorns: 5 }), 5000, [dummy({ maxHp: 300, damage: 5 })], new Rng(1), NONE);
     expect(r.events.some((e) => e.type === 'defense' && e.kind === 'tower')).toBe(true);
     expect(r.events.some((e) => e.type === 'defense' && e.kind === 'stakes')).toBe(true);
+  });
+});
+
+describe('mercenaries', () => {
+  const s0 = (): GameState => ({ ...newGame(NOW), essence: 5000, seenScenes: ['smith-meet', 'a1-cult'] });
+
+  it('are hired once, join at once, and only after their story moment', () => {
+    expect(hireMerc(s0(), 'spear')).toBeNull();
+    const s = hireMerc(s0(), 'apprentice')!;
+    expect(s.mercs.active).toBe('apprentice');
+    expect(hireMerc(s, 'apprentice')).toBeNull();
+    expect(buildHero(s, []).stats.armor).toBe(2);
+    expect(buildHero(s, []).stats.mercDamage).toBe(2);
+  });
+
+  it('fight each round, train for more damage, and curses strip armor', () => {
+    let s = hireMerc(s0(), 'whisperer')!;
+    s = trainMerc(trainMerc(s, 'whisperer')!, 'whisperer')!;
+    expect(buildHero(s, []).stats.mercDamage).toBeCloseTo(2 + 2 * 0.5);
+    const r = fightStage(stats({ mercDamage: 3, armorShred: 3 }), 100, [dummy({ maxHp: 100, damage: 1, armor: 3 })], new Rng(1), NONE);
+    expect(r.events.some((e) => e.type === 'merc' && e.damage === 3)).toBe(true);
+    const first = r.events.find((e) => e.type === 'heroStrike') as { damage: number };
+    expect(first.damage).toBeGreaterThanOrEqual(10);
+  });
+
+  it('some companions shift corruption after each expedition', () => {
+    const s = { ...hireMerc(s0(), 'whisperer')!, corruption: 5 };
+    const exp: Expedition = { ...startExpedition(s, 'myrrhane-outskirts', 1), status: 'lost' };
+    expect(finishExpedition(s, exp, NOW).state.corruption).toBe(6);
   });
 });
 
@@ -503,7 +533,8 @@ describe('save', () => {
   it('upgrades v1 and v2 saves and refunds old upgrades', () => {
     const v2 = { version: 2, essence: 5, corruption: 3, metaLevels: { vigor: 2, edge: 1 }, clearedZones: [], lastSeen: NOW, seenScenes: ['prologue'] };
     const up = deserialize(JSON.stringify(v2))!;
-    expect(up.version).toBe(10);
+    expect(up.version).toBe(11);
+    expect(up.mercs).toEqual({ owned: [], active: null, levels: {} });
     expect(up.siege).toEqual({ sinceLast: 0, burned: [] });
     expect(up.path).toBeNull();
     expect(up.armory).toEqual({ forged: {}, equipped: null, tempers: {} });

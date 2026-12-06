@@ -15,12 +15,14 @@ import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { ABILITIES, equippedAbility, isAbilityUnlocked } from '../sim/abilities';
 import { equippedArmor, newArmorWaiting } from '../sim/armory';
+import { activeMerc } from '../sim/mercs';
 import { DISTRICT_NAME, DISTRICT_PENALTY, burnTheCity, isSiegeDue, siegeZoneId } from '../sim/siege';
 import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
 import { ArmoryPanel } from './ArmoryPanel';
 import { DefensesPanel } from './DefensesPanel';
+import { MercsPanel } from './MercsPanel';
 import { ConstellationPanel } from './ConstellationPanel';
 import { GLOSSARY, glossaryText } from './glossary';
 import { hasNewTopic, openTopics, type Topic, type TopicChoice } from './topics';
@@ -106,7 +108,7 @@ const ARMOR_LINE: Record<string, string> = {
 };
 
 /** Who travels with Aren; set by the app, read by stage playback. */
-const companions = { dog: false };
+const companions = { dog: false, merc: null as string | null };
 
 const ABILITY_SOUND: Record<AbilityId, string> = {
   'steady-strike': 'hit-crit',
@@ -210,6 +212,11 @@ function playStage(
     // HP and Ward follow the fight beat by beat
     const { hp: liveHp, ward: liveWard } = e;
     later(() => onVitals(liveHp, liveWard), Math.max(0, t + 90));
+    if (e.type === 'merc') {
+      show(t + 40, (s) => s.merc(e.damage));
+      sfx(companions.merc === 'archer' ? 'arrow-shot' : pick('hit-sword-2', 'clash-1', 'clash-3'), 0.3, t + 40);
+      continue;
+    }
     if (e.type === 'defense') {
       // Myrrhane fights beside Aren
       show(t, (s) => s.defense(e.kind, e.damage, e.heal));
@@ -348,6 +355,7 @@ export function App() {
   const [codexOpen, setCodexOpen] = useState(false);
   const [armoryOpen, setArmoryOpen] = useState(false);
   const [defensesOpen, setDefensesOpen] = useState(false);
+  const [mercsOpen, setMercsOpen] = useState(false);
   const [lastReward, setLastReward] = useState<string | null>(null);
   const [muted, setMutedState] = useState(isMuted());
   const [subtitle, setSubtitle] = useState<Subtitle | null>(null);
@@ -360,6 +368,7 @@ export function App() {
   const stateRef = useRef(state);
   stateRef.current = state;
   companions.dog = state.seenScenes.includes('ash-join');
+  companions.merc = activeMerc(state)?.id ?? null;
   const sceneRef = useRef(sceneQueue);
   sceneRef.current = sceneQueue;
 
@@ -772,9 +781,14 @@ export function App() {
           <section className="panel">
             <div className="panel-head">
               <h2>Expeditions</h2>
-              <button className="link" onClick={() => setDefensesOpen(true)}>
-                {state.siege.burned.length ? `Defenses · ${state.siege.burned.length} burned` : 'Defenses'}
-              </button>
+              <span className="panel-links">
+                <button className="link" onClick={() => setMercsOpen(true)}>
+                  {activeMerc(state) ? `Companion · ${activeMerc(state)!.name.split(',')[0].split(' ')[0]}` : 'Companions'}
+                </button>
+                <button className="link" onClick={() => setDefensesOpen(true)}>
+                  {state.siege.burned.length ? `Defenses · ${state.siege.burned.length} burned` : 'Defenses'}
+                </button>
+              </span>
             </div>
             {isSiegeDue(state) && (
               <div className="siege-alert">
@@ -855,6 +869,16 @@ export function App() {
       )}
 
       {codexOpen && <Codex onClose={() => setCodexOpen(false)} />}
+      {mercsOpen && (
+        <MercsPanel
+          state={state}
+          onChange={(next, kind) => {
+            setState(next);
+            sfx(kind === 'pick' ? 'ui-click' : 'upgrade-buy', 0.5);
+          }}
+          onClose={() => setMercsOpen(false)}
+        />
+      )}
       {defensesOpen && (
         <DefensesPanel
           state={state}
@@ -1027,6 +1051,7 @@ function ExpeditionView({
       mode={mode}
       hasDog={state.seenScenes.includes('ash-join')}
       armorId={equippedArmor(state)?.armor.id ?? null}
+      mercId={activeMerc(state)?.id ?? null}
     />
     <div className="columns">
       <section className="panel">

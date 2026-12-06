@@ -1,6 +1,7 @@
 import { equippedAbility } from './abilities';
 import { armorEffects, equippedArmor } from './armory';
 import { DISTRICTS, defenseEffects } from './siege';
+import { activeMerc, mercEffects } from './mercs';
 import { fightStage, type ActivePaths } from './combat';
 import { constellationEffects, startingGiftSources } from './constellation';
 import { PERKS, getEnemy, getPerk, getZone } from './content';
@@ -88,6 +89,7 @@ export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Her
   const counts = pathCounts(perkIds);
   const stats = applyEffects(BASE_STATS, [
     ...(zone ? defenseEffects(state, zone) : []),
+    ...mercEffects(state),
     ...constellationEffects(state),
     ...armorEffects(state),
     ...perkIds.flatMap((id) => getPerk(id).effects),
@@ -305,7 +307,13 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
       essence: state.essence + essence,
       corruption: Math.min(
         100,
-        Math.max(0, state.corruption + exp.corruptionGained + (equippedArmor(state)?.armor.corruptionPerExpedition ?? 0)),
+        Math.max(
+          0,
+          state.corruption +
+            exp.corruptionGained +
+            (equippedArmor(state)?.armor.corruptionPerExpedition ?? 0) +
+            (activeMerc(state)?.corruptionPerExpedition ?? 0),
+        ),
       ),
       clearedZones,
       lastSeen: now,

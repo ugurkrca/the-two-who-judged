@@ -50,6 +50,10 @@ export const STAT_KEYS = [
   'archerDamage',
   'thorns',
   'bellHeal',
+  // the companion who fights beside Aren
+  'mercDamage',
+  'mercPierce',
+  'armorShred',
 ] as const;
 
 export type StatKey = (typeof STAT_KEYS)[number];
@@ -172,6 +176,8 @@ export interface GameState {
   defenses: Record<string, number>;
   /** Expeditions since the last siege, and districts that burned. */
   siege: { sinceLast: number; burned: District[] };
+  /** Companions hired once and for good, the one at Aren's side, and their training. */
+  mercs: { owned: string[]; active: string | null; levels: Record<string, number> };
   /** How many times the story has been finished. */
   newGamePlus: number;
 }
@@ -212,6 +218,25 @@ export interface Defense {
   unlockScene?: string;
 }
 
+export interface Merc {
+  id: string;
+  name: string;
+  role: string;
+  unlockScene: string;
+  cost: number;
+  description: string;
+  flavor: string;
+  drawback: string;
+  /** Damage dealt each round to the front enemy, before training. */
+  attack: number;
+  /** Extra damage per training level. */
+  perLevel: number;
+  /** Ignores armor. */
+  pierce?: boolean;
+  effects: StatEffect[];
+  corruptionPerExpedition?: number;
+}
+
 export type ExpeditionStatus = 'ready' | 'choosing' | 'won' | 'lost';
 
 /** One beat of a fight, in order. The UI turns these into sounds and animation. */
@@ -225,6 +250,7 @@ export type CombatEvent = { round: number; hp: number; ward: number } & (
   | { type: 'zealotHeal'; enemyId: string; amount: number }
   | { type: 'ability'; ability: AbilityId; enemyId: string; damage: number }
   | { type: 'defense'; kind: 'tower' | 'archer' | 'stakes' | 'bell'; enemyId: string; damage: number; heal: number }
+  | { type: 'merc'; enemyId: string; damage: number }
   | { type: 'enemyDeath'; enemyId: string }
   | { type: 'heroDeath'; enemyId: string }
 );
