@@ -13,7 +13,8 @@ import bpy, sys, math, os, json, re
 import numpy as np
 from mathutils import Vector
 
-FRAME_W, FRAME_H = 150, 150
+HD = int(os.environ.get('HD', '2'))  # twice the size; the game halves its scale
+FRAME_W, FRAME_H = 150 * HD, 150 * HD
 ORTHO = 2.6          # metres of height visible in a frame, the same for everyone
 CENTER_Z = 1.15
 COLS = 10

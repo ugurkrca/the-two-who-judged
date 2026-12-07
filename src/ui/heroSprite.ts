@@ -18,7 +18,11 @@ export interface Sheet {
   frames: Texture[];
   fps: number;
   anchorY: number;
+  /** Frame height in pixels: sheets rendered at higher resolution are shown smaller. */
+  h: number;
 }
+/** The frame height every on-screen scale was tuned for. */
+const BASE_FRAME_H = 150;
 export type Sheets<N extends string> = Record<N, Sheet>;
 
 const cache = new Map<string, Promise<Sheets<string>>>();
@@ -45,7 +49,7 @@ export function loadSheets<N extends string>(dir: string, names: readonly N[]): 
                   frame: new Rectangle((i % meta.cols) * meta.w, Math.floor(i / meta.cols) * meta.h, meta.w, meta.h),
                 }),
             );
-            return [name, { frames, fps: meta.fps, anchorY: meta.anchorY }] as const;
+            return [name, { frames, fps: meta.fps, anchorY: meta.anchorY, h: meta.h }] as const;
           }),
         );
         return Object.fromEntries(entries) as Sheets<string>;
@@ -79,7 +83,9 @@ export class FigureAnimator<N extends string> {
     this.current = first;
     this.sprite = new AnimatedSprite(sheets[first].frames);
     this.sprite.anchor.set(0.5, sheets[first].anchorY);
-    this.sprite.scale.set(faceRight ? -scale : scale, scale);
+    // a sheet rendered at twice the resolution is drawn at half the scale: same size, sharper
+    const k = scale * (BASE_FRAME_H / (sheets[first].h || BASE_FRAME_H));
+    this.sprite.scale.set(faceRight ? -k : k, k);
     this.sprite.tint = tint;
     this.rest();
   }

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Aren first
+RA() { /Applications/Blender.app/Contents/MacOS/Blender -b --python art/scripts/render_aren.py -- sheet "art/mixamo/Sword And Shield $1.fbx" public/sprites/aren/$2.png $3 $4 $5 2>&1 | grep -E "SHEET|Error|Traceback"; }
+RA Idle idle 1 77 3; RA Idle-2 flourish 1 261 6; RA Slash slash 6 36 2; RA Slash-2 slash2 14 44 2; RA Block block 1 21 2
+RA Impact impact 1 30 2; RA Death death 1 118 3; RA Walk walk 1 34 2; RA Death kneel 56 64 2
 # Renders every enemy and companion sheet. Run from the repo root.
 B=/Applications/Blender.app/Contents/MacOS/Blender
 M=art/mixamo

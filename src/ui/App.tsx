@@ -1400,8 +1400,12 @@ function ExpeditionView({
 }
 
 /**
- * A Diablo-style orb. Life: red, with Ward as a silver ring, held in Vael's wings.
- * Power: the ability's charge, violet, wrapped in Haros's chains; click it when full.
+ * A Diablo-style orb: living liquid behind glass, in a sculpted frame rendered in
+ * Blender (art/scripts/render_orb_frames.py). Life is red, held in the Envoy's gold
+ * wings, with Ward as an icy arc on the bezel. Power is the ability's charge,
+ * violet, bound in the Chained One's iron; click it when it is full.
+ * The orb reacts: a white flash when hit, a green shimmer when healed, a red
+ * heartbeat when life runs low, a violet pulse when the ability is ready.
  */
 function Orb({
   kind,
@@ -1425,64 +1429,91 @@ function Orb({
   title?: string;
 }) {
   const f = Math.max(0, Math.min(1, fill));
-  const R = 46;
-  const level = 100 - f * 100; // y of the liquid's surface in a 100x100 box
-  const circ = 2 * Math.PI * (R + 4);
+  // the hole in the frame image is a circle of radius 150 in a 512 box
+  const R = 150;
+  const top = 256 - R + (1 - f) * 2 * R; // y of the liquid's surface
+  const prev = useRef(f);
+  const [pulse, setPulse] = useState<'' | 'hit' | 'heal'>('');
+  useEffect(() => {
+    if (kind === 'life' && Math.abs(f - prev.current) > 0.004) {
+      setPulse(f < prev.current ? 'hit' : 'heal');
+      const t = setTimeout(() => setPulse(''), 420);
+      prev.current = f;
+      return () => clearTimeout(t);
+    }
+    prev.current = f;
+  }, [f, kind]);
+  const low = kind === 'life' && f > 0 && f < 0.3;
+  const circ = 2 * Math.PI * (R + 14);
+  const id = `orb-${kind}`;
   return (
-    <div className={`orb orb-${kind} ${ready ? 'ready' : ''} ${onClick ? 'clickable' : ''}`} onClick={onClick} title={title}>
-      <svg viewBox="-20 -20 140 140" className="orb-svg">
+    <div
+      className={`orb orb-${kind} ${ready ? 'ready' : ''} ${onClick ? 'clickable' : ''} ${pulse} ${low ? 'low' : ''}`}
+      onClick={onClick}
+      title={title}
+    >
+      <svg viewBox="0 0 512 512" className="orb-svg">
         <defs>
-          <clipPath id={`orb-clip-${kind}`}>
-            <circle cx="50" cy="50" r={R} />
+          <clipPath id={`${id}-clip`}>
+            <circle cx="256" cy="256" r={R} />
           </clipPath>
-          <radialGradient id={`orb-liquid-${kind}`} cx="40%" cy="35%" r="75%">
-            <stop offset="0%" stopColor={kind === 'life' ? '#ff6a50' : '#b48aff'} />
-            <stop offset="60%" stopColor={kind === 'life' ? '#a0140e' : '#4a2a9a'} />
-            <stop offset="100%" stopColor={kind === 'life' ? '#3a0404' : '#160a36'} />
+          <linearGradient id={`${id}-liquid`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={kind === 'life' ? '#e0402c' : '#9a6ae8'} />
+            <stop offset="45%" stopColor={kind === 'life' ? '#8a0c08' : '#4a24a0'} />
+            <stop offset="100%" stopColor={kind === 'life' ? '#2a0202' : '#140838'} />
+          </linearGradient>
+          <radialGradient id={`${id}-shade`} cx="50%" cy="50%" r="50%">
+            <stop offset="70%" stopColor="#000" stopOpacity="0" />
+            <stop offset="100%" stopColor="#000" stopOpacity="0.75" />
           </radialGradient>
-          <radialGradient id={`orb-glass-${kind}`} cx="35%" cy="25%" r="70%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.45" />
-            <stop offset="40%" stopColor="#ffffff" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0.4" />
+          <radialGradient id={`${id}-shine`} cx="38%" cy="28%" r="42%">
+            <stop offset="0%" stopColor="#fff" stopOpacity="0.55" />
+            <stop offset="45%" stopColor="#fff" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#fff" stopOpacity="0" />
           </radialGradient>
+          {/* slow swirls inside the liquid */}
+          <filter id={`${id}-swirl`} x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed={kind === 'life' ? 3 : 8} result="n">
+              <animate attributeName="baseFrequency" dur="14s" values="0.012 0.03;0.016 0.024;0.012 0.03" repeatCount="indefinite" />
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="26" />
+          </filter>
+          <filter id={`${id}-glow`}>
+            <feGaussianBlur stdDeviation="4" />
+          </filter>
         </defs>
-        {/* the bearer: wings for the Envoy, chains for the Chained One */}
-        {kind === 'life' ? (
-          <g className="orb-wings">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <path key={`l${i}`} d={`M50 60 Q ${10 - i * 4} ${58 - i * 12} ${-12 - i * 2} ${30 - i * 14} Q ${16 - i * 2} ${50 - i * 8} 50 60`} />
+        {/* the empty glass */}
+        <circle cx="256" cy="256" r={R} fill="#0a0608" />
+        <g clipPath={`url(#${id}-clip)`}>
+          <g className="orb-liquid" style={{ transform: `translateY(${top}px)` }}>
+            <g filter={`url(#${id}-swirl)`}>
+              <path
+                className="orb-wave"
+                d="M-300 0 Q -250 -10 -200 0 T -100 0 T 0 0 T 100 0 T 200 0 T 300 0 T 400 0 T 500 0 T 600 0 T 700 0 T 800 0 V 520 H -300 Z"
+                fill={`url(#${id}-liquid)`}
+              />
+            </g>
+            {/* the bright line where the liquid meets the air */}
+            <path className="orb-wave" d="M-300 0 Q -250 -10 -200 0 T -100 0 T 0 0 T 100 0 T 200 0 T 300 0 T 400 0 T 500 0 T 600 0 T 700 0 T 800 0" fill="none" stroke={kind === 'life' ? '#ff9a80' : '#d8c0ff'} strokeWidth="3" opacity="0.7" />
+            {/* bubbles rising */}
+            {[0, 1, 2, 3, 4].map((i) => (
+              <circle key={i} className="orb-bubble" cx={190 + i * 32} cy={260} r={3 + (i % 3)} style={{ animationDelay: `${i * 0.9}s` }} />
             ))}
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <path key={`r${i}`} d={`M50 60 Q ${90 + i * 4} ${58 - i * 12} ${112 + i * 2} ${30 - i * 14} Q ${84 + i * 2} ${50 - i * 8} 50 60`} />
-            ))}
           </g>
-        ) : (
-          <g className="orb-chains">
-            {Array.from({ length: 22 }, (_, i) => {
-              const a = (i / 22) * Math.PI * 2;
-              return <ellipse key={i} cx={50 + Math.cos(a) * (R + 9)} cy={50 + Math.sin(a) * (R + 9)} rx="5" ry="3" transform={`rotate(${(a * 180) / Math.PI + 90} ${50 + Math.cos(a) * (R + 9)} ${50 + Math.sin(a) * (R + 9)})`} />;
-            })}
-          </g>
-        )}
-        <circle cx="50" cy="50" r={R + 2} className="orb-rim" />
-        <circle cx="50" cy="50" r={R} fill="#0a0606" />
-        <g clipPath={`url(#orb-clip-${kind})`}>
-          <g className="orb-liquid" style={{ transform: `translateY(${level}px)` }}>
-            <path className="orb-wave" d="M-100 0 Q -75 -5 -50 0 T 0 0 T 50 0 T 100 0 T 150 0 T 200 0 V 120 H -100 Z" fill={`url(#orb-liquid-${kind})`} />
-          </g>
-          <circle cx="50" cy="50" r={R} fill={`url(#orb-glass-${kind})`} />
+          <circle cx="256" cy="256" r={R} fill={`url(#${id}-shade)`} />
+          <circle className="orb-flash" cx="256" cy="256" r={R} />
         </g>
-        {kind === 'life' && ring > 0 && (
-          <circle
-            cx="50"
-            cy="50"
-            r={R + 4}
-            className="orb-ward"
-            strokeDasharray={`${ring * circ} ${circ}`}
-            transform="rotate(-90 50 50)"
-          />
-        )}
+        {/* the glass: a curved highlight and a thin reflection along the bottom */}
+        <ellipse cx="220" cy="190" rx="105" ry="80" fill={`url(#${id}-shine)`} />
+        <path d={`M ${256 - R * 0.7} ${256 + R * 0.62} Q 256 ${256 + R * 0.92} ${256 + R * 0.7} ${256 + R * 0.62}`} stroke="#fff" strokeOpacity="0.18" strokeWidth="5" fill="none" />
       </svg>
+      <img className="orb-frame" src={`${import.meta.env.BASE_URL}ui/orb-${kind}.png`} alt="" draggable={false} />
+      {kind === 'life' && ring > 0 && (
+        <svg viewBox="0 0 512 512" className="orb-svg orb-over">
+          <circle cx="256" cy="256" r={R + 14} className="orb-ward-glow" strokeDasharray={`${ring * circ} ${circ}`} transform="rotate(-90 256 256)" filter={`url(#${id}-glow)`} />
+          <circle cx="256" cy="256" r={R + 14} className="orb-ward" strokeDasharray={`${ring * circ} ${circ}`} transform="rotate(-90 256 256)" />
+        </svg>
+      )}
       {icon && (
         <span className="orb-icon">
           <GameIcon id={icon} />

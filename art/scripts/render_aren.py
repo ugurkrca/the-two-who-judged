@@ -13,7 +13,10 @@ and follows the hips horizontally, so every animation plays in place.
 import bpy, sys, math, os
 import numpy as np
 
-FRAME_W, FRAME_H = 160, 150
+import os as _os
+# HD=2 renders at twice the size (the game halves the scale to match)
+HD = int(_os.environ.get('HD', '2'))
+FRAME_W, FRAME_H = 160 * HD, 150 * HD
 COLS = 10            # sheets wrap into rows: phones limit texture width
 ORTHO = 2.3          # metres of height visible in a frame (same for every animation)
 CENTER_Z = 0.95      # camera height
