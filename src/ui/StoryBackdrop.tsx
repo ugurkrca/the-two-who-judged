@@ -11,7 +11,6 @@ import {
   drawEnemy,
   drawForge,
   drawHarosChained,
-  drawHero,
   drawIlias,
   drawNan,
   drawNanLying,
@@ -25,6 +24,7 @@ import {
   type Particle,
 } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
+import { drawAnimatedHero } from './heroSprite';
 import { getLine, type Scene } from './lines';
 
 const W = 720;
@@ -199,7 +199,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     for (let x = 0; x < W * 0.55; x += 22) wall.rect(x, GROUND_Y - 102, 12, 12).fill(0x120d0c);
     world.addChild(wall);
     ground(world, 0x0a0706);
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.33);
     aren.root.rotation = -1.45;
     const pilgrims = [0, 1, 2].map((i) => place(drawEnemy('pilgrim', 0xd8b45a), W * 0.72 + i * 48));
@@ -245,7 +245,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     olive(world, W - 90, 0.8);
     temple(world, W * 0.4, GROUND_Y - 6, 0x2b2e2a, 0.55);
     ground(world, 0x0d0e0c);
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.3);
     const vael = place(drawVael(), W * 0.2);
     vael.alpha = 0.3;
@@ -269,7 +269,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     house(world, W * 0.52, true);
     ground(world);
     const nan = place(drawNanStanding(), W * 0.52 + 48);
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.2);
     aren.sword.rotation = 1.35;
     const aura = new Graphics().ellipse(0, -36, 22, 40).fill({ color: 0xffe0a0, alpha: 0.35 });
@@ -292,7 +292,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     house(world, W * 0.52, true);
     ground(world);
     const nan = place(drawNanStanding(), W * 0.52 + 48);
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.38);
     aren.sword.rotation = 1.35;
     const dog = drawDog();
@@ -320,7 +320,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     house(world, W * 0.6, false);
     ground(world);
     const fire = campfire(world, fx, W * 0.45);
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.3);
     aren.sword.rotation = 1.35;
     const smith = drawSmith();
@@ -346,7 +346,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     house(world, W * 0.62, false);
     ground(world);
     const fire = campfire(world, fx, W * 0.42);
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.3);
     aren.sword.rotation = 1.35;
     const ilias = place(drawIlias(), W * 0.53, GROUND_Y, true);
@@ -386,7 +386,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     const thief = place(drawPerson('man'), W * 0.5, GROUND_Y - 46);
     thief.scale.set(0.8);
     const crowd = [0.18, 0.26, 0.7, 0.8, 0.88].map((x, i) => place(drawPerson(i % 2 ? 'woman' : 'man'), W * x));
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.36);
     const vael = place(drawVael(), W * 0.62);
     world.addChild(altarGlow, altar, thief, ...crowd, aren.root, vael);
@@ -410,7 +410,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     const woman = place(drawPerson('woman'), W * 0.24);
     woman.addChild(new Graphics().rect(8, -26, 12, 9).fill(INK));
     const crowd = [W * 0.15, W * 0.31, W * 0.7, W * 0.78].map((x, i) => place(drawPerson(i % 2 ? 'woman' : 'man'), x));
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.5);
     aren.sword.rotation = 1.35;
     const vael = place(drawVael(), W * 0.6);
@@ -436,7 +436,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     world.addChild(new Graphics().rect(W * 0.83, GROUND_Y - 32, 40, 14).fill(0x4a3e36), lampGlow, lamp);
     ground(world, 0x1b1713);
     const fire = campfire(world, fx, W * 0.45);
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.33);
     aren.sword.rotation = 1.35;
     const vael = place(drawVael(), W * 0.58);
@@ -473,7 +473,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     world.addChild(backlight);
     const haros = place(drawHarosChained(0x5a4a40), W * 0.52, GROUND_Y - 40);
     haros.alpha = 0;
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, 20, GROUND_Y - 80);
     aren.sword.rotation = 1.35;
     world.addChild(haros, aren.root);
@@ -504,7 +504,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     eveningStar(world, W * 0.8, 34, 1.4);
     temple(world, W * 0.12, GROUND_Y - 24, 0x141520, 0.7);
     ground(world);
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.35);
     aren.sword.rotation = 1.35;
     const vael = place(drawVael(true), W * 0.58);
@@ -538,7 +538,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     bed.addChild(candle, new Graphics().rect(W * 0.62 - 2, GROUND_Y - 58, 4, 10).fill(0xffe0a0));
     bed.addChild(new Graphics().rect(W * 0.38, GROUND_Y - 22, 150, 8).fill(0x1a1410).rect(W * 0.38, GROUND_Y - 14, 6, 14).fill(0x1a1410).rect(W * 0.38 + 144, GROUND_Y - 14, 6, 14).fill(0x1a1410));
     const nanBed = place(drawNanLying(), W * 0.38 + 80, GROUND_Y - 22);
-    const arenBed = drawHero();
+    const arenBed = drawAnimatedHero();
     place(arenBed.root, W * 0.3);
     arenBed.sword.rotation = 1.35;
     bed.addChild(nanBed, arenBed.root);
@@ -559,7 +559,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     circleGlow.filters = [new BlurFilter({ strength: 12 })];
     circleGlow.position.copyFrom(circle.position);
     circleGlow.alpha = 0;
-    const arenRit = drawHero();
+    const arenRit = drawAnimatedHero();
     place(arenRit.root, W * 0.34);
     const vaelRit = place(drawVael(), W * 0.48);
     ritual.addChild(silence, circleGlow, circle, arenRit.root, vaelRit);
@@ -579,7 +579,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     rubble.alpha = 0;
     const nanRubble = place(drawNanLying(), W * 0.52, GROUND_Y);
     nanRubble.alpha = 0;
-    const arenKneel = drawHero();
+    const arenKneel = drawAnimatedHero('kneel');
     place(arenKneel.root, W * 0.42);
     arenKneel.root.scale.y = 0.8;
     arenKneel.sword.visible = false;
@@ -594,7 +594,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     vaelBig.scale.set(2.4);
     const core = new Graphics().poly([-8, 0, 8, 0, 5, -56, 0, -62, -5, -56]).fill(INK);
     vaelBig.addChild(core);
-    const arenSmall = drawHero();
+    const arenSmall = drawAnimatedHero('kneel');
     place(arenSmall.root, W * 0.28);
     arenSmall.root.scale.set(0.9, 0.75);
     arenSmall.sword.visible = false;
@@ -679,7 +679,7 @@ function ruinsScenes(): Record<string, (ctx: Ctx) => Built> {
         .fill(0x2a2420),
     );
     ground(world, 0x0e0806);
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.35);
     aren.sword.rotation = 1.35;
     const dog = drawDog();
@@ -745,7 +745,7 @@ function sealScenes(): Record<string, (ctx: Ctx) => Built> {
     world.addChild(sealC);
     for (let i = 0; i < 5; i++) world.addChild(new Graphics().rect(W * 0.3 + i * 24, GROUND_Y - 22 - i * 16, 300 - i * 48, 22).fill(0x0e0a1a));
     ground(world, 0x06050c);
-    const aren = drawHero();
+    const aren = drawAnimatedHero();
     place(aren.root, W * 0.4);
     const vael = place(drawVael(gate), W * 0.6);
     world.addChild(aren.root, vael);
@@ -842,7 +842,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
       return k;
     });
     const theia = place(kneeling(), W * 0.56);
-    const arenTop = drawHero();
+    const arenTop = drawAnimatedHero();
     place(arenTop.root, W * 0.4);
     arenTop.sword.rotation = 1.2;
     // the light in his eyes now
@@ -862,7 +862,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
     depths.addChild(glow);
     depths.addChild(new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x050507));
     const haros = place(drawHarosChained(0x5a4a40), W * 0.6, GROUND_Y - 40);
-    const arenLow = drawHero();
+    const arenLow = drawAnimatedHero();
     place(arenLow.root, W * 0.3);
     arenLow.root.addChild(eyes.clone());
     arenLow.sword.visible = false;
@@ -907,7 +907,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
       if (i === 1 || i === 5) throne.rotation = i === 1 ? -0.12 : 0.1;
       heavens.addChild(throne);
     }
-    const arenH = drawHero({ body: 0x2a2620, cloak: 0x2a2620, blade: 0x3a3630 });
+    const arenH = drawAnimatedHero('idle', { body: 0x2a2620, cloak: 0x2a2620, blade: 0x3a3630 });
     place(arenH.root, W * 0.42, GROUND_Y - 6);
     const vaelH = place(drawVael(), W * 0.56, GROUND_Y - 6);
     heavens.addChild(arenH.root, vaelH);
@@ -958,7 +958,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
     years.addChild(shaftY);
     const throne = new Graphics().rect(W * 0.53 - 20, GROUND_Y - 70, 40, 70).fill(0x241810).rect(W * 0.53 - 26, GROUND_Y - 30, 52, 8).fill(0x2a1c12);
     years.addChild(throne);
-    const arenY = drawHero();
+    const arenY = drawAnimatedHero('kneel');
     place(arenY.root, W * 0.53, GROUND_Y - 22);
     arenY.root.scale.set(1, 0.85);
     arenY.sword.rotation = 1.5;

@@ -3,7 +3,8 @@
 
 import { useEffect, useRef } from 'react';
 import { BlurFilter, Container, Graphics, type Application } from 'pixi.js';
-import { INK, drawDog, drawForge, drawHero, drawIlias, drawNan, drawPerson, drawSmith, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
+import { INK, drawDog, drawForge, drawIlias, drawNan, drawPerson, drawSmith, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
+import { drawAnimatedHero } from './heroSprite';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
 const W = 1100;
@@ -162,7 +163,7 @@ export function HubScene({
       vael.alpha = 0;
       world.addChild(vael);
 
-      const aren = drawHero();
+      const aren = drawAnimatedHero();
       aren.sword.rotation = 1.35; // sheathed at home
       aren.sword.position.set(-2, -30);
       aren.root.position.set(AREN_X, GROUND_Y);

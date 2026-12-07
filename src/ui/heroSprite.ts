@@ -1,4 +1,5 @@
 import { AnimatedSprite, Assets, Rectangle, Texture } from 'pixi.js';
+import { INK, drawHero, type HeroPalette } from './pixiKit';
 
 /**
  * Animated silhouettes rendered from Mixamo animations in Blender
@@ -126,3 +127,26 @@ export type FoeAnim = 'idle' | 'attack' | 'hit' | 'death';
 export type CompanionAnim = 'idle' | 'attack' | 'walk';
 export const FOE_ANIMS: FoeAnim[] = ['idle', 'attack', 'hit', 'death'];
 export const COMPANION_ANIMS: CompanionAnim[] = ['idle', 'attack', 'walk'];
+
+/**
+ * Aren for story scenes and the hub: the drawn figure at once (scenes position it
+ * and set its pose), swapped for the animated silhouette when the sheets arrive.
+ * 'kneel' holds the kneeling pose; anything a scene added to the figure later
+ * (the Evening Star in his eyes) is lowered to the rendered head.
+ */
+export function drawAnimatedHero(pose: 'idle' | 'kneel' = 'idle', colors?: HeroPalette) {
+  const hero = drawHero(colors);
+  const original = new Set(hero.root.children);
+  void loadAren().then((sheets) => {
+    if (hero.root.destroyed) return;
+    const anim = new HeroAnimator(sheets, colors?.body ?? INK, () => pose);
+    for (const c of hero.root.children) {
+      if (original.has(c)) c.visible = false;
+      else c.y += 8;
+    }
+    hero.root.addChildAt(anim.sprite, 0);
+    // scenes squash the drawn figure to make it kneel; the sprite kneels by itself
+    if (pose === 'kneel') hero.root.scale.y = Math.abs(hero.root.scale.x);
+  });
+  return hero;
+}
