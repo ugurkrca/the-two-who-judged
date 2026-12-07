@@ -9,7 +9,7 @@ import { AdjustmentFilter } from 'pixi-filters';
 import { GlowFilter } from 'pixi-filters';
 import { getEnemy } from '../sim/content';
 import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawHesper, drawPerson, drawVael, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
-import { acquireApp, releaseApp, type Lease } from './pixiKit';
+import { acquireApp, releaseApp, softGlow, type Lease } from './pixiKit';
 import { COMPANION_ANIMS, FOE_ANIMS, FigureAnimator, HeroAnimator, loadAren, loadSheets, type CompanionAnim, type FoeAnim } from './heroSprite';
 
 /** The world is composed as a 1100x240 strip... */
@@ -399,6 +399,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
 
     function build(app: Application, theme: Theme) {
       const world = new Container();
+      /** Blurred pieces whose drawing never changes: rendered once, then reused as a texture. */
+      const staticBlur: Container[] = [];
       // the camera frames the fight: zoomed in, the strip's ground along the canvas bottom
       const camera = new Container();
       camera.scale.set(CAMERA_SCALE);
@@ -417,8 +419,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       world.addChild(drawSky(theme));
       // sun or moon, low and hazy
       const cel = theme.celestial;
-      const celGlow = new Graphics().circle(0, 0, cel.r * 2.4).fill({ color: cel.color, alpha: 0.28 });
-      celGlow.filters = [new BlurFilter({ strength: 30 })];
+      const celGlow = softGlow(cel.color, cel.r * 4, cel.r * 4, 0.32);
       const celDisk = new Graphics().circle(0, 0, cel.r).fill({ color: cel.color, alpha: 0.55 });
       celDisk.filters = [new BlurFilter({ strength: 3 })];
       const celestial = new Container();
@@ -449,8 +450,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       shafts.blendMode = 'add';
       world.addChild(shafts);
       const star = new Container();
-      const starGlow = new Graphics().circle(0, 0, 14).fill({ color: 0xc8d8ff, alpha: 0.5 });
-      starGlow.filters = [new BlurFilter({ strength: 10 })];
+      const starGlow = softGlow(0xc8d8ff, 24, 24, 0.6);
       const starCore = new Graphics().circle(0, 0, 2.2).fill(0xffffff);
       star.addChild(starGlow, starCore);
       star.position.set(STAGE_W * 0.47, 30);
@@ -466,7 +466,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         const b = drawSceneryTile(theme, layer, seed);
         b.x = STAGE_W;
         c.addChild(a, b);
-        if (layer === 'far') c.filters = [new BlurFilter({ strength: 1.2 })];
+        if (layer === 'far') {
+          c.filters = [new BlurFilter({ strength: 1.2 })];
+          staticBlur.push(c);
+        }
         world.addChild(c);
         layers.push({ c, speed });
         if (layer === 'far') {
@@ -493,29 +496,29 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         const wall = new Graphics().rect(0, GROUND_Y - 96, 110, 96).fill(0x15110e);
         for (let x = 0; x < 110; x += 18) wall.rect(x, GROUND_Y - 108, 10, 12).fill(0x15110e);
         wall.rect(20, GROUND_Y - 170, 40, 74).fill(0x120e0c).poly([14, GROUND_Y - 170, 66, GROUND_Y - 170, 40, GROUND_Y - 196]).fill(0x120e0c);
-        const torch = new Graphics().circle(40, GROUND_Y - 150, 18).fill({ color: 0xff8a30, alpha: 0.4 });
-        torch.filters = [new BlurFilter({ strength: 10 })];
+        const torch = softGlow(0xff8a30, 30, 30, 0.45);
+        torch.position.set(40, GROUND_Y - 150);
         world.addChild(wall, torch);
       }
       // light pools under the fighters
-      const heroPool = new Graphics().ellipse(0, 0, 60, 9).fill({ color: theme.rim, alpha: 0.16 });
-      heroPool.filters = [new BlurFilter({ strength: 8 })];
+      const heroPool = softGlow(theme.rim, 80, 14, 0.2);
       heroPool.position.set(HERO_X, GROUND_Y + 3);
-      const foePool = new Graphics().ellipse(0, 0, 110, 10).fill({ color: theme.rim, alpha: 0.1 });
-      foePool.filters = [new BlurFilter({ strength: 10 })];
+      const foePool = softGlow(theme.rim, 140, 16, 0.14);
       foePool.position.set(STAGE_W * 0.68, GROUND_Y + 3);
       world.addChild(heroPool, foePool);
 
       // campfire (rest mode)
       const fire = new Container();
-      const fireGlow = new Graphics().circle(0, 0, 40).fill({ color: 0xff8a30, alpha: 0.35 });
-      fireGlow.filters = [new BlurFilter({ strength: 16 })];
+      const fireGlow = softGlow(0xff8a30, 64, 64, 0.4);
       const fireCore = new Graphics().poly([-6, 0, 6, 0, 0, -16]).fill(0xffb050);
       fire.addChild(fireGlow, fireCore);
       fire.position.set(HERO_X + 46, GROUND_Y);
       world.addChild(fire);
 
       // actors
+      // soft shadows under everyone's feet ground the figures
+      const shadows = new Graphics();
+      world.addChild(shadows);
       const actors = new Container();
       world.addChild(actors);
       const tone = armorRef.current ? ARMOR_TONE[armorRef.current] : undefined;
@@ -524,7 +527,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       // a thin backlit rim makes the silhouettes read against the sky
       const rimFilter = (strength = 1.4) =>
         new GlowFilter({ distance: 6, outerStrength: strength, innerStrength: 0, color: theme.rim, alpha: 0.55, quality: 0.2 });
-      hero.root.filters = [rimFilter()];
+      // one rim light for every actor at once (a filter per figure cost a pass each)
+      actors.filters = [rimFilter()];
       // the companion stands just behind Aren, each with a shape of their own
       const mercKind = mercRef.current;
       let mercAnim: FigureAnimator<CompanionAnim> | null = null;
@@ -541,7 +545,6 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         if (mercKind === 'whisperer') gear.circle(10, -34, 3).fill({ color: 0xb080e0, alpha: 0.9 });
         merc.addChild(gear);
         merc.position.set(HERO_X - 30, GROUND_Y);
-        merc.filters = [rimFilter(1.1)];
         actors.addChild(merc);
         void loadSheets(`companions/${mercKind}`, COMPANION_ANIMS).then((sheets) => {
           if (!alive || merc.destroyed) return;
@@ -556,7 +559,6 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       dog.standing.visible = true;
       dog.root.scale.x = -1;
       dog.root.position.set(HERO_X - 52, GROUND_Y);
-      dog.root.filters = [rimFilter(1.1)];
       actors.addChild(dog.root);
       // the Evening Star's light shows in Aren's eyes as he falls
       const eyes = new Graphics().circle(3, -63, 1.3).fill(0xffe08a).circle(-1, -63, 1.1).fill(0xffe08a);
@@ -600,8 +602,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       actors.addChild(chains);
       let burdenShown = 0;
       // Prayer: a soft halo over Aren when the gods answer.
-      const halo = new Graphics().ellipse(0, 0, 34, 60).fill({ color: 0xffe2a0, alpha: 0.5 });
-      halo.filters = [new BlurFilter({ strength: 14 })];
+      const halo = softGlow(0xffe2a0, 50, 84, 0.5);
       halo.alpha = 0;
       actors.addChildAt(halo, 0);
       const drawMarks = (g: Graphics, n: number) => {
@@ -631,6 +632,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         foreground.addChild(g);
       }
       foreground.filters = [new BlurFilter({ strength: 2.5 })];
+      staticBlur.push(foreground);
       world.addChild(foreground);
       layers.push({ c: foreground, speed: 0.09 });
 
@@ -668,12 +670,14 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         .rect(-40, -40, CANVAS_W + 80, CANVAS_H + 80)
         .stroke({ width: 110, color: 0x000000, alpha: 0.55 });
       vignette.filters = [new BlurFilter({ strength: 40, quality: 4 })];
+      staticBlur.push(vignette);
       app.stage.addChild(vignette);
       // near death: a red pulse at the edges
       const dangerVignette = new Graphics()
         .rect(-40, -40, CANVAS_W + 80, CANVAS_H + 80)
         .stroke({ width: 120, color: 0x8a0a06, alpha: 0.75 });
       dangerVignette.filters = [new BlurFilter({ strength: 36, quality: 4 })];
+      staticBlur.push(dangerVignette);
       dangerVignette.alpha = 0;
       app.stage.addChild(dangerVignette);
       let danger = 0;
@@ -895,7 +899,6 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             // the two final bosses are figures of light, not silhouettes
             const c = id === 'vael-unbound' ? drawVael() : id === 'hesper' ? drawHesper() : drawEnemy(kind, theme.accent, ENEMY_TONE[kind]);
             // big bosses get a softer rim or they wash out
-            c.filters = [rimFilter(def.tags.includes('boss') ? 0.55 : 1.4)];
             const homeX = STAGE_W * 0.58 + i * 46 + (boss ? 30 : 0);
             c.scale.set(boss ? 1.9 : 1);
             c.position.set(STAGE_W + 60 + i * 40, GROUND_Y);
@@ -1257,56 +1260,236 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           }
         },
         ability(id, damage) {
-          if (!heroDown) anim?.play(id === 'shield-bash' ? 'block' : 'slash2', { ms: 480 });
-          // Every ability opens with Aren gathering himself: a flash in its colour.
-          const color = id === 'dawn-spear' ? 0xffe6a0 : id === 'shoulder-chains' ? 0xd07a4a : id === 'desperate-plea' ? 0xfff0c8 : 0xffffff;
-          const ring = new Graphics().circle(0, 0, 30).stroke({ width: 3, color });
-          ring.position.set(hero.root.x, GROUND_Y - 36);
-          fx.addChild(ring);
-          tween(450, (k) => {
-            ring.scale.set(0.4 + k * 1.6);
-            ring.alpha = 1 - k;
-          }, () => ring.destroy());
+          if (!heroDown) {
+            if (id === 'desperate-plea') anim?.play('kneel', { hold: true });
+            else anim?.play(id === 'shield-bash' ? 'block' : 'slash2', { ms: 480 });
+          }
+          const color = id === 'dawn-spear' ? 0xffe0a0 : id === 'shoulder-chains' ? 0xff7a40 : id === 'desperate-plea' ? 0xfff0c8 : id === 'shield-bash' ? 0xdfe8f2 : 0xffffff;
+          const hx = hero.root.x;
+          // every ability opens the same way: a ring at his feet and light rising around him
+          shockwave(hx, color, 46, 380);
+          for (let i = 0; i < 12; i++) {
+            const g = new Graphics().rect(-0.8, -6, 1.6, 12).fill({ color, alpha: 0.9 });
+            g.blendMode = 'add';
+            g.position.set(hx + (Math.random() - 0.5) * 34, GROUND_Y - Math.random() * 20);
+            fx.addChild(g);
+            const life = 380 + Math.random() * 300;
+            particles.push({ g, vx: 0, vy: -0.12 - Math.random() * 0.12, gravity: 0, life, maxLife: life });
+          }
           flash.tint = color;
-          flash.alpha = Math.max(flash.alpha, 0.22);
+          flash.alpha = Math.max(flash.alpha, 0.18);
+          setTimeout(() => (flash.tint = 0xffffff), 250);
           const t = target();
+
           if (id === 'steady-strike' && t) {
-            const fromX = hero.root.x;
-            tween(320, (k) => {
-              const p = k < 0.4 ? easeOut(k / 0.4) : 1 - easeInOut((k - 0.4) / 0.6);
-              hero.root.x = fromX + 60 * p;
-              hero.sword.rotation = lerp(-2.2, 1.4, Math.min(1, k / 0.35));
-              if (k === 1) hero.sword.rotation = -0.5;
-            });
+            // a lunge with afterimages, a great white crescent, cracks and dust
+            const fromX = hx;
+            const ghosts: Graphics[] = [];
+            tween(
+              320,
+              (k) => {
+                const p = k < 0.4 ? easeOut(k / 0.4) : 1 - easeInOut((k - 0.4) / 0.6);
+                hero.root.x = fromX + 60 * p;
+                if (k < 0.4 && Math.random() < 0.6) {
+                  const ghost = new Graphics().ellipse(0, -34, 10, 30).fill({ color: 0xffffff, alpha: 0.18 });
+                  ghost.blendMode = 'add';
+                  ghost.position.set(hero.root.x - 8, GROUND_Y);
+                  fx.addChild(ghost);
+                  ghosts.push(ghost);
+                  tween(220, (q) => (ghost.alpha = 1 - q), () => ghost.destroy());
+                }
+              },
+            );
             setTimeout(() => {
-              burst(t.homeX, GROUND_Y - 44, 26, 0xffffff, 0.3, 0.0004, 3);
-              floatText(t.homeX, GROUND_Y - 100, `${damage}!`, 0xffffff, 24);
-              shake = Math.max(shake, 10);
+              const x = t.homeX;
+              const crescent = new Graphics();
+              crescent.blendMode = 'add';
+              fx.addChild(crescent);
+              tween(
+                260,
+                (k) => {
+                  if (crescent.destroyed) return;
+                  crescent.clear();
+                  crescent.arc(x - 30, GROUND_Y - 44, 46, -1.6 + k * 0.6, 0.9 + k * 0.6).stroke({ width: 9 * (1 - k) + 1, color: 0xffffff, alpha: 1 - k });
+                  crescent.arc(x - 30, GROUND_Y - 44, 40, -1.4 + k * 0.6, 0.8 + k * 0.6).stroke({ width: 3, color: 0xfff4d0, alpha: (1 - k) * 0.8 });
+                },
+                () => crescent.destroy(),
+              );
+              // cracks running out from the blow
+              const cracks = new Graphics();
+              for (let i = 0; i < 6; i++) {
+                const dir = (i / 5 - 0.5) * 2.6;
+                strokePath(cracks, jagged(x, GROUND_Y, x + Math.sin(dir) * 70, GROUND_Y + 6 - Math.abs(Math.cos(dir)) * 4, 10), 1.4, 0x0a0806, 0.9);
+              }
+              fx.addChild(cracks);
+              tween(1100, (k) => (cracks.alpha = 1 - k * k), () => cracks.destroy());
+              burst(x, GROUND_Y - 4, 22, 0x6a6058, 0.12, 0.0002, 3);
+              shards(x, GROUND_Y - 44, 16, 0xffffff, 0.4, false);
+              shockwave(x, 0xffffff, 70);
+              floatText(x, GROUND_Y - 100, `${damage}!`, 0xffffff, 28);
+              squash(t.c, 0.75, 1.15, 300);
+              shake = Math.max(shake, 11);
+              hitStop(150);
+              punch(x, GROUND_Y - 50, 0.08);
+              void ghosts;
             }, 130);
           }
+
+          if (id === 'dawn-spear' && t) {
+            // a lance of light forms above him, takes aim and flies, leaving a trail
+            const spear = new Container();
+            const shaft = new Graphics().moveTo(-34, 0).lineTo(30, 0).stroke({ width: 3, color: 0xfff6d8, cap: 'round' });
+            const head = new Graphics().poly([30, -5, 44, 0, 30, 5]).fill(0xffffff);
+            const glow = new Graphics().moveTo(-34, 0).lineTo(44, 0).stroke({ width: 12, color: 0xffd070, alpha: 0.6, cap: 'round' });
+            glow.filters = [new BlurFilter({ strength: 6 })];
+            spear.addChild(glow, shaft, head);
+            spear.blendMode = 'add';
+            spear.position.set(hx, GROUND_Y - 110);
+            spear.alpha = 0;
+            fx.addChild(spear);
+            const toX = t.homeX;
+            const toY = GROUND_Y - (t.boss ? 60 : 40);
+            spear.rotation = Math.atan2(toY - spear.y, toX - spear.x);
+            tween(
+              180,
+              (k) => {
+                spear.alpha = k;
+                spear.scale.set(0.4 + 0.6 * k);
+              },
+              () => {
+                const x0 = spear.x;
+                const y0 = spear.y;
+                tween(
+                  140,
+                  (k) => {
+                    const e = k * k;
+                    spear.x = lerp(x0, toX, e);
+                    spear.y = lerp(y0, toY, e);
+                    const trail = new Graphics().moveTo(-40, 0).lineTo(20, 0).stroke({ width: 4, color: 0xffd890, alpha: 0.5, cap: 'round' });
+                    trail.blendMode = 'add';
+                    trail.position.set(spear.x, spear.y);
+                    trail.rotation = spear.rotation;
+                    fx.addChild(trail);
+                    tween(200, (q) => (trail.alpha = 1 - q), () => trail.destroy());
+                  },
+                  () => {
+                    shards(toX, toY, 18, 0xfff0c0, 0.35, false);
+                    burst(toX, toY, 14, 0xffe0a0, 0.2, 0.0002, 2);
+                    tween(160, (k) => (spear.alpha = 1 - k), () => spear.destroy({ children: true }));
+                  },
+                );
+              },
+            );
+          }
+
+          if (id === 'shoulder-chains') {
+            // chains rise from the ground and spiral up around him, glowing hot
+            const coil = new Graphics();
+            const heat = new Graphics();
+            heat.blendMode = 'add';
+            heat.filters = [new BlurFilter({ strength: 5 })];
+            fx.addChild(heat, coil);
+            tween(
+              360,
+              (k) => {
+                if (coil.destroyed) return;
+                coil.clear();
+                heat.clear();
+                const n = Math.floor(30 * k);
+                for (let i = 0; i < n; i++) {
+                  const a = i * 0.55;
+                  const lx = hx + Math.cos(a) * 22;
+                  const ly = GROUND_Y - 4 - i * 2.4 + Math.sin(a) * 6;
+                  link(coil, lx, ly, a + Math.PI / 2, i % 2 === 1, 0x7a5a44, 0.5 + 0.5 * (i / 30));
+                  if (i % 2 === 0) heat.circle(lx, ly, 5).fill({ color: 0xff6a20, alpha: 0.3 });
+                }
+              },
+              () => {
+                tween(160, (k) => (coil.alpha = heat.alpha = 1 - k), () => {
+                  coil.destroy();
+                  heat.destroy();
+                });
+              },
+            );
+            shake = Math.max(shake, 5);
+          }
+
+          if (id === 'desperate-plea') {
+            // a soft column falls on him; gold motes circle as he prays
+            const beam = new Graphics().rect(-30, -SKY_ABOVE - 10, 60, GROUND_Y + SKY_ABOVE + 10).fill({ color: 0xfff2d0, alpha: 0.35 });
+            beam.filters = [new BlurFilter({ strength: 16 })];
+            beam.blendMode = 'add';
+            beam.x = hx;
+            fx.addChild(beam);
+            tween(1100, (k) => (beam.alpha = Math.sin(k * Math.PI)), () => beam.destroy());
+            const motes: Graphics[] = [];
+            for (let i = 0; i < 14; i++) {
+              const m = new Graphics().circle(0, 0, 1.6).fill(0xffe8a0);
+              m.blendMode = 'add';
+              fx.addChild(m);
+              motes.push(m);
+            }
+            tween(
+              1100,
+              (k) => {
+                motes.forEach((m, i) => {
+                  const a = k * 7 + (i / motes.length) * Math.PI * 2;
+                  m.position.set(hx + Math.cos(a) * (28 - 10 * k), GROUND_Y - 20 - k * 50 - i * 2 + Math.sin(a) * 6);
+                  m.alpha = Math.sin(k * Math.PI);
+                });
+              },
+              () => motes.forEach((m) => m.destroy()),
+            );
+            setTimeout(() => anim?.rest(), 1100);
+          }
+
           if (id === 'shield-bash' && t) {
-            // a short, heavy shove with the shield
-            const fromX = hero.root.x;
+            // a heavy shove: a wave off the shield, the enemy thrown back, stars round its head
+            const fromX = hx;
             tween(260, (k) => (hero.root.x = fromX + 48 * Math.sin(k * Math.PI)));
             setTimeout(() => {
-              const arc = new Graphics().arc(0, 0, 18, -1.3, 1.3).stroke({ width: 5, color: 0xdfe8f2 });
-              arc.position.set(t.homeX - 22, GROUND_Y - 40);
-              fx.addChild(arc);
-              tween(320, (k) => (arc.alpha = 1 - k), () => arc.destroy());
-              burst(t.homeX - 10, GROUND_Y - 40, 18, 0xdfe8f2, 0.24, 0.0005, 2.5);
-              floatText(t.homeX, GROUND_Y - 100, `${damage}`, 0xdfe8f2, 20);
+              const x = t.homeX;
+              for (let w = 0; w < 3; w++) {
+                const wave = new Graphics();
+                wave.blendMode = 'add';
+                fx.addChild(wave);
+                tween(
+                  300 + w * 60,
+                  (k) => {
+                    if (wave.destroyed) return;
+                    wave.clear();
+                    wave.arc(x - 30 + k * 50 + w * 8, GROUND_Y - 40, 22 + w * 6, -1.1, 1.1).stroke({ width: 4 - w, color: 0xdfe8f2, alpha: (1 - k) * (1 - w * 0.25) });
+                  },
+                  () => wave.destroy(),
+                );
+              }
+              burst(x - 10, GROUND_Y - 4, 14, 0x6a6058, 0.12, 0.0003, 3);
+              shards(x - 14, GROUND_Y - 40, 12, 0xeef4ff, 0.3, false);
+              floatText(x, GROUND_Y - 100, `${damage}`, 0xdfe8f2, 22);
+              const ex = t.c.x;
+              tween(420, (k) => (t.c.x = ex + 24 * Math.sin(Math.min(1, k * 1.4) * Math.PI * 0.5) * (1 - k * 0.6)));
               squash(t.c, 0.8, 1.12, 280);
               shake = Math.max(shake, 8);
-              hitStop(90);
+              hitStop(100);
+              // stunned: little stars circle the enemy's head
+              const stars = new Graphics();
+              fx.addChild(stars);
+              const headY = GROUND_Y - (t.boss ? 150 : 82);
+              tween(
+                1200,
+                (k) => {
+                  if (stars.destroyed) return;
+                  stars.clear();
+                  for (let i = 0; i < 3; i++) {
+                    const a = k * 10 + (i / 3) * Math.PI * 2;
+                    const sx = t.c.x + Math.cos(a) * 14;
+                    const sy = headY + Math.sin(a) * 4;
+                    stars.star(sx, sy, 4, 3.2, 1.4).fill({ color: 0xfff0b0, alpha: 1 - k * k });
+                  }
+                },
+                () => stars.destroy(),
+              );
             }, 120);
-          }
-          if (id === 'dawn-spear' && t) {
-            const spear = new Graphics().moveTo(0, 0).lineTo(46, 0).stroke({ width: 4, color: 0xffe6a0, cap: 'round' });
-            spear.filters = [new BlurFilter({ strength: 2 })];
-            spear.position.set(hero.root.x + 10, GROUND_Y - 44);
-            fx.addChild(spear);
-            const fromX = spear.x;
-            tween(220, (k) => (spear.x = lerp(fromX, t.homeX - 40, easeOut(k))), () => spear.destroy());
           }
         },
         merc(damage) {
@@ -1381,6 +1564,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           shake = Math.max(shake, 6);
         },
       };
+
+      for (const c of staticBlur) c.cacheAsTexture(true);
 
       lease!.tick((ticker) => {
         const realDt = ticker.deltaMS;
@@ -1482,6 +1667,15 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           }
         }
         // frame-rate independent decay
+        shadows.clear();
+        const foot = (x: number, w: number, a = 1) => {
+          shadows.ellipse(x, GROUND_Y + 1, w * 1.5, w * 0.28).fill({ color: 0x000000, alpha: 0.18 * a });
+          shadows.ellipse(x, GROUND_Y + 1, w, w * 0.18).fill({ color: 0x000000, alpha: 0.35 * a });
+        };
+        if (!heroDown) foot(hero.root.x, 16);
+        if (mercRef.current) foot(merc.x, 13);
+        if (dogRef.current) foot(dog.root.x - 6, 15, 0.8);
+        for (const e of enemies) if (!e.c.destroyed) foot(e.c.x, (e.boss ? 30 : 16) * Math.abs(e.c.scale.y), e.c.alpha);
         shake *= Math.pow(0.86, realDt / 16.7);
         zoom *= Math.pow(0.9, realDt / 16.7);
         // zoom about the focus point, plus shake
@@ -1490,7 +1684,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         world.position.set(focus.x + (Math.random() - 0.5) * shake, focus.y + (Math.random() - 0.5) * shake);
         flash.alpha *= Math.pow(0.85, realDt / 16.7);
         // light shafts breathe slowly
-        for (const b of shaftBits) b.g.alpha = b.base * (0.7 + 0.3 * Math.sin(time / 2600 + b.phase));
+        shafts.alpha = 0.7 + 0.3 * Math.sin(time / 2600);
         // the red edge pulses like a heartbeat when Aren is near death
         const beat = Math.pow(Math.max(0, Math.sin(time / 260)), 6);
         dangerVignette.alpha += ((danger > 0 ? danger * (0.45 + 0.4 * beat) : 0) - dangerVignette.alpha) * 0.15;

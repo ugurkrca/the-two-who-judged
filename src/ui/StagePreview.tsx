@@ -22,6 +22,9 @@ function One({ zone, enemies, star }: { zone: string; enemies: string[]; star: n
     const t4 = setTimeout(() => ref.current?.danger(0.1), 600);
     const t5 = setTimeout(() => ref.current?.unchain(140), 5200);
     const t6 = setTimeout(() => ref.current?.prayer(0, 0, 40), 7600);
+    const t7 = setTimeout(() => ref.current?.ability('steady-strike', 50), 9400);
+    const t8 = setTimeout(() => ref.current?.ability('shield-bash', 20), 11600);
+    const t9 = setTimeout(() => ref.current?.ability('dawn-spear', 0), 13800);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -29,6 +32,9 @@ function One({ zone, enemies, star }: { zone: string; enemies: string[]; star: n
       clearTimeout(t4);
       clearTimeout(t5);
       clearTimeout(t6);
+      clearTimeout(t7);
+      clearTimeout(t8);
+      clearTimeout(t9);
     };
   }, [enemies]);
   return <CombatStage ref={ref} zoneId={zone} starLevel={star} mode="fight" mercId="spear" />;

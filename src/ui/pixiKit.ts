@@ -1,6 +1,6 @@
 // Shared building blocks for the PixiJS scenes (combat strip, hub).
 
-import { BlurFilter, Container, Graphics } from 'pixi.js';
+import { BlurFilter, Container, Graphics, Sprite, Texture } from 'pixi.js';
 
 export const INK = 0x0a0908;
 
@@ -423,6 +423,37 @@ export interface Lease {
 
 const pool: Application[] = [];
 
+let glowTexture: Texture | null = null;
+/**
+ * A soft round glow without any filter: one radial-gradient texture, made once,
+ * tinted and stretched. Far cheaper than blurring a shape every frame, and never
+ * cut off at the shape's edge. Returned in a container so callers can scale it.
+ */
+export function softGlow(color: number, rx: number, ry = rx, alpha = 1): Container {
+  if (!glowTexture) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const g = canvas.getContext('2d')!;
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.35, 'rgba(255,255,255,0.6)');
+    grad.addColorStop(0.7, 'rgba(255,255,255,0.18)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+    glowTexture = Texture.from(canvas);
+  }
+  const sprite = new Sprite(glowTexture);
+  sprite.anchor.set(0.5);
+  sprite.tint = color;
+  sprite.width = rx * 2;
+  sprite.height = ry * 2;
+  const c = new Container();
+  c.addChild(sprite);
+  c.alpha = alpha;
+  return c;
+}
+
 export async function acquireApp(width: number, height: number, background: number): Promise<Lease> {
   const pooled = pool.pop();
   const app = pooled ?? new Application();
@@ -432,7 +463,8 @@ export async function acquireApp(width: number, height: number, background: numb
       height,
       background,
       antialias: true,
-      resolution: Math.min(2, window.devicePixelRatio || 1),
+      // 1.5x is sharp on retina and costs far less to fill than 2x
+      resolution: Math.min(1.5, window.devicePixelRatio || 1),
       autoDensity: true,
     });
   } else {

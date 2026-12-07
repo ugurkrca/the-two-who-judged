@@ -1268,6 +1268,21 @@ function ExpeditionView({
           ? 'idle'
           : 'walk';
   const [chronicleOpen, setChronicleOpen] = useState(false);
+  // a title over the stage as each fight begins: the stage or wave, or a boss's name
+  const [banner, setBanner] = useState<{ title: string; sub?: string; boss: boolean } | null>(null);
+  useEffect(() => {
+    if (!busy) return;
+    const played = exp.status === 'lost' ? exp.stageIndex + 1 : exp.stageIndex;
+    const bossId = exp.lastWave.length === 1 && getEnemy(exp.lastWave[0]).tags.includes('boss') ? exp.lastWave[0] : null;
+    setBanner(
+      bossId
+        ? { title: getEnemy(bossId).name, sub: zone.name, boss: true }
+        : { title: `${zone.siege ? 'Wave' : 'Stage'} ${Math.max(1, played)}`, sub: zone.endless ? undefined : `of ${zone.stages.length}`, boss: false },
+    );
+    const t = setTimeout(() => setBanner(null), 1700);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [busy]);
   const [statsOpen, setStatsOpen] = useState(false);
   const hp = vitals ? vitals.hp : exp.heroHp;
   const ward = vitals ? vitals.ward : stats.ward;
@@ -1286,6 +1301,13 @@ function ExpeditionView({
         armorId={equippedArmor(state)?.armor.id ?? null}
         mercId={activeMerc(state)?.id ?? null}
       />
+
+      {banner && (
+        <div className={`stage-banner ${banner.boss ? 'boss' : ''}`} key={banner.title}>
+          <strong>{banner.title}</strong>
+          {banner.sub && <span>{banner.sub}</span>}
+        </div>
+      )}
 
       {/* top left: where we are */}
       <div className="hud hud-tl">
@@ -1471,13 +1493,6 @@ function Orb({
             <stop offset="45%" stopColor="#fff" stopOpacity="0.08" />
             <stop offset="100%" stopColor="#fff" stopOpacity="0" />
           </radialGradient>
-          {/* slow swirls inside the liquid */}
-          <filter id={`${id}-swirl`} x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed={kind === 'life' ? 3 : 8} result="n">
-              <animate attributeName="baseFrequency" dur="14s" values="0.012 0.03;0.016 0.024;0.012 0.03" repeatCount="indefinite" />
-            </feTurbulence>
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="26" />
-          </filter>
           <filter id={`${id}-glow`}>
             <feGaussianBlur stdDeviation="4" />
           </filter>
@@ -1486,13 +1501,14 @@ function Orb({
         <circle cx="256" cy="256" r={R} fill="#0a0608" />
         <g clipPath={`url(#${id}-clip)`}>
           <g className="orb-liquid" style={{ transform: `translateY(${top}px)` }}>
-            <g filter={`url(#${id}-swirl)`}>
-              <path
-                className="orb-wave"
-                d="M-300 0 Q -250 -10 -200 0 T -100 0 T 0 0 T 100 0 T 200 0 T 300 0 T 400 0 T 500 0 T 600 0 T 700 0 T 800 0 V 520 H -300 Z"
-                fill={`url(#${id}-liquid)`}
-              />
-            </g>
+            <path
+              className="orb-wave"
+              d="M-300 0 Q -250 -10 -200 0 T -100 0 T 0 0 T 100 0 T 200 0 T 300 0 T 400 0 T 500 0 T 600 0 T 700 0 T 800 0 V 520 H -300 Z"
+              fill={`url(#${id}-liquid)`}
+            />
+            {/* slow currents: soft bright patches drifting (cheap, moved on the GPU) */}
+            <ellipse className="orb-current a" cx="200" cy="120" rx="90" ry="40" fill={kind === 'life' ? '#ff6a4a' : '#b090ff'} opacity="0.22" />
+            <ellipse className="orb-current b" cx="320" cy="200" rx="70" ry="30" fill={kind === 'life' ? '#ff8a60' : '#c8a8ff'} opacity="0.16" />
             {/* the bright line where the liquid meets the air */}
             <path className="orb-wave" d="M-300 0 Q -250 -10 -200 0 T -100 0 T 0 0 T 100 0 T 200 0 T 300 0 T 400 0 T 500 0 T 600 0 T 700 0 T 800 0" fill="none" stroke={kind === 'life' ? '#ff9a80' : '#d8c0ff'} strokeWidth="3" opacity="0.7" />
             {/* bubbles rising */}
@@ -1507,6 +1523,7 @@ function Orb({
         <ellipse cx="220" cy="190" rx="105" ry="80" fill={`url(#${id}-shine)`} />
         <path d={`M ${256 - R * 0.7} ${256 + R * 0.62} Q 256 ${256 + R * 0.92} ${256 + R * 0.7} ${256 + R * 0.62}`} stroke="#fff" strokeOpacity="0.18" strokeWidth="5" fill="none" />
       </svg>
+      <span className="orb-aura" />
       <img className="orb-frame" src={`${import.meta.env.BASE_URL}ui/orb-${kind}.png`} alt="" draggable={false} />
       {kind === 'life' && ring > 0 && (
         <svg viewBox="0 0 512 512" className="orb-svg orb-over">

@@ -4,7 +4,7 @@
   power: an iron bezel bound in the Chained One's links, two strands hanging
 
 Usage: blender -b --python art/scripts/render_orb_frames.py -- <life|power> <out.png>
-The image is 512x512 with the orb's hole (radius 150 px) at the centre, transparent.
+The image is 512 tall (704 wide for the winged frame) with the orb's hole (radius 150 px) at the centre.
 """
 import bpy, sys, math
 from mathutils import Vector
@@ -79,7 +79,7 @@ if kind == 'life':
             t = i / 8
             # from nearly straight up to out and slightly down, on the outer side
             ang = math.radians(90 - side * (8 + t * 92))
-            length = (100 + (1 - abs(t - 0.35)) * 52) * U
+            length = (114 + (1 - abs(t - 0.35)) * 62) * U
             feather(root, ang, length, 24 * U, gold if i % 2 == 0 else dark_gold, -20 * U - i * 1.5 * U)
         for i in range(6):
             t = i / 5
@@ -132,14 +132,16 @@ world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.3
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
 scene.collection.objects.link(cam)
 cam.data.type = 'ORTHO'
-cam.data.ortho_scale = 512 * U
+# the winged frame is wider so the wingtips are not cut off; the hole stays centred
+WIDTH = 704 if kind == 'life' else 512
+cam.data.ortho_scale = WIDTH * U
 cam.location = (0, 0, 10)
 scene.camera = cam
 scene.render.engine = 'CYCLES'
 scene.cycles.samples = 96
 scene.cycles.device = 'CPU'
 scene.render.film_transparent = True
-scene.render.resolution_x = 512
+scene.render.resolution_x = WIDTH
 scene.render.resolution_y = 512
 scene.render.image_settings.file_format = 'PNG'
 scene.render.image_settings.color_mode = 'RGBA'
