@@ -13,6 +13,7 @@ interface SheetMeta {
   h: number;
   anchorY: number;
   fps: number;
+  eyes?: [number, number][];
 }
 export interface Sheet {
   frames: Texture[];
@@ -20,6 +21,9 @@ export interface Sheet {
   anchorY: number;
   /** Frame height in pixels: sheets rendered at higher resolution are shown smaller. */
   h: number;
+  w: number;
+  /** Where the eyes are on each frame (frame pixels), for figures whose eyes glow. */
+  eyes?: [number, number][];
 }
 /** The frame height every on-screen scale was tuned for. */
 const BASE_FRAME_H = 150;
@@ -49,7 +53,7 @@ export function loadSheets<N extends string>(dir: string, names: readonly N[]): 
                   frame: new Rectangle((i % meta.cols) * meta.w, Math.floor(i / meta.cols) * meta.h, meta.w, meta.h),
                 }),
             );
-            return [name, { frames, fps: meta.fps, anchorY: meta.anchorY, h: meta.h }] as const;
+            return [name, { frames, fps: meta.fps, anchorY: meta.anchorY, h: meta.h, w: meta.w, eyes: meta.eyes }] as const;
           }),
         );
         return Object.fromEntries(entries) as Sheets<string>;
@@ -114,6 +118,14 @@ export class FigureAnimator<N extends string> {
     const name = this.resting();
     if (this.holds.includes(name)) this.play(name, { hold: true });
     else this.play(name, { loop: true });
+  }
+
+  /** Where the eyes are right now, in the figure's own coordinates (null if unknown). */
+  eyeAt(): [number, number] | null {
+    const sheet = this.sheets[this.current];
+    const e = sheet?.eyes?.[this.sprite.currentFrame];
+    if (!e) return null;
+    return [(e[0] - sheet.w * 0.5) * this.sprite.scale.x, (e[1] - sheet.anchorY * sheet.h) * this.sprite.scale.y];
   }
 
   get playing(): N {

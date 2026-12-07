@@ -326,6 +326,8 @@ interface Props {
   armorId?: string | null;
   /** The companion fighting beside Aren. */
   mercId?: string | null;
+  /** The next fight's enemies, shown waiting far off on the ridge. */
+  waiting?: string[];
 }
 
 /** Animated enemies: on-screen scale and eye position for each kind. */
@@ -346,11 +348,16 @@ const ARMOR_TONE: Record<string, number> = {
 };
 
 export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStage(
-  { zoneId, starLevel, mode, hasDog = false, armorId = null, mercId = null },
+  { zoneId, starLevel, mode, hasDog = false, armorId = null, mercId = null, waiting = [] },
   ref,
 ) {
   const mercRef = useRef(mercId);
   mercRef.current = mercId;
+  const waitingRef = useRef(waiting);
+  waitingRef.current = waiting;
+  const waitingKey = waiting.join(',');
+  const setWaitingRef = useRef<((ids: string[]) => void) | null>(null);
+  useEffect(() => setWaitingRef.current?.(waitingRef.current), [waitingKey]);
   const armorRef = useRef(armorId);
   armorRef.current = armorId;
   const dogRef = useRef(hasDog);
@@ -516,6 +523,28 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       world.addChild(fire);
 
       // actors
+      // the next fight, waiting far off on the ridge: small, dim, in the mist
+      const waitingLayer = new Container();
+      world.addChild(waitingLayer);
+      const setWaiting = (ids: string[]) => {
+        for (const c of waitingLayer.removeChildren()) c.destroy({ children: true });
+        ids.slice(0, 4).forEach((id, i) => {
+          const def = getEnemy(id);
+          const kind = enemyKind(id, def.tags);
+          const c = drawEnemy(kind, theme.accent, theme.far);
+          const boss = def.tags.includes('boss');
+          c.scale.set(boss ? 0.7 : 0.36);
+          c.position.set(STAGE_W * 0.64 + i * 15, GROUND_Y - 30 + (i % 2) * 2);
+          c.alpha = 0.4;
+          waitingLayer.addChild(c);
+        });
+      };
+      setWaitingRef.current = setWaiting;
+      setWaiting(waitingRef.current);
+      const mist = softGlow(theme.skyBottom, 120, 22, 0.35);
+      mist.position.set(STAGE_W * 0.68, GROUND_Y - 26);
+      world.addChild(mist);
+
       // soft shadows under everyone's feet ground the figures
       const shadows = new Graphics();
       world.addChild(shadows);
@@ -595,6 +624,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         marks: Graphics;
         /** The animated silhouette, once its sheets have loaded. */
         anim?: FigureAnimator<FoeAnim>;
+        /** Its glowing eyes, which follow the head frame by frame. */
+        eyes?: Container;
       }
 
       // Burden: chain links that orbit Aren, one per stack.
@@ -635,6 +666,24 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       staticBlur.push(foreground);
       world.addChild(foreground);
       layers.push({ c: foreground, speed: 0.09 });
+      // nearer still: large blurred rocks and grass at the very front, crossing as he walks
+      const nearRnd = seeded(131);
+      const near = new Container();
+      for (const offset of [0, STAGE_W]) {
+        const g = new Graphics();
+        for (let x = 60; x < STAGE_W; x += 220 + nearRnd() * 260) {
+          if (nearRnd() < 0.5) {
+            g.ellipse(x, STAGE_H + 10, 46 + nearRnd() * 40, 26 + nearRnd() * 12).fill(0x030303);
+          } else {
+            for (let k = 0; k < 9; k++) g.poly([x + k * 6, STAGE_H + 6, x + k * 6 + 3, STAGE_H - 30 - nearRnd() * 26, x + k * 6 + 7, STAGE_H + 6]).fill(0x030403);
+          }
+        }
+        g.x = offset;
+        near.addChild(g);
+      }
+      near.filters = [new BlurFilter({ strength: 5 })];
+      staticBlur.push(near);
+      layers.push({ c: near, speed: 0.16 });
 
       // weather
       const weather = new Container();
@@ -695,6 +744,34 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       const particles: Particle[] = [];
       let shake = 0;
       let time = 0;
+      /** Hits in a row without Aren being hurt; shown at the right of the stage. */
+      let combo = 0;
+      let comboShow = 0;
+      const comboText = new Text({
+        text: '',
+        style: {
+          fill: 0xffe6b0,
+          fontSize: 30,
+          fontFamily: 'Georgia, serif',
+          fontWeight: 'bold',
+          letterSpacing: 2,
+          stroke: { color: 0x0a0604, width: 5 },
+          dropShadow: { color: 0x000000, alpha: 0.7, blur: 4, distance: 2, angle: Math.PI / 2 },
+        },
+      });
+      comboText.anchor.set(1, 0.5);
+      comboText.position.set(CANVAS_W - 46, CANVAS_H * 0.3);
+      comboText.alpha = 0;
+      app.stage.addChild(comboText);
+      const bumpCombo = () => {
+        combo++;
+        if (combo < 3) return;
+        comboText.text = `${combo} HITS`;
+        comboShow = 1700;
+        comboText.scale.set(1.35);
+      };
+      /** A slow zoom held on a boss as it arrives, easing back over a couple of seconds. */
+      let holdZoom = 0;
       /** Hit-stop: a few frames where the fight freezes on impact. */
       let freeze = 0;
       const hitStop = (ms: number) => (freeze = Math.max(freeze, ms));
@@ -736,20 +813,56 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       };
 
       const floatText = (x: number, y: number, text: string, color: number, size: number) => {
+        const big = size >= 20;
         const t = new Text({
           text,
-          style: { fill: color, fontSize: size, fontFamily: 'Georgia, serif', fontWeight: 'bold', stroke: { color: 0x000000, width: 3 } },
+          style: {
+            fill: color,
+            fontSize: size,
+            fontFamily: 'Georgia, serif',
+            fontWeight: 'bold',
+            letterSpacing: big ? 1 : 0,
+            stroke: { color: 0x0a0604, width: big ? 5 : 3 },
+            dropShadow: { color: 0x000000, alpha: 0.7, blur: 3, distance: 2, angle: Math.PI / 2 },
+          },
         });
         t.anchor.set(0.5);
-        t.position.set(x, y);
+        // a little spread so numbers in quick succession don't stack on each other
+        const sx = x + (Math.random() - 0.5) * 18;
+        t.position.set(sx, y);
         fx.addChild(t);
         tween(
-          800,
+          big ? 1000 : 800,
           (k) => {
-            t.y = y - 34 * easeOut(k);
-            t.alpha = 1 - k ** 2;
+            // big numbers pop in, then drift up; all fade out at the end
+            const pop = big ? (k < 0.12 ? 1.6 - 0.6 * (k / 0.12) : 1) : 1;
+            t.scale.set(pop);
+            t.y = y - (big ? 40 : 30) * easeOut(k);
+            t.alpha = k < 0.7 ? 1 : 1 - ((k - 0.7) / 0.3) ** 2;
           },
           () => t.destroy(),
+        );
+      };
+      /** Light thrown on the ground and the air by a strike: a brief, wide glow. */
+      const groundLight = (x: number, color: number, size = 1) => {
+        const g = softGlow(color, 150 * size, 46 * size, 0.9);
+        g.blendMode = 'add';
+        g.position.set(x, GROUND_Y - 6);
+        const air = softGlow(color, 70 * size, 120 * size, 0.35);
+        air.blendMode = 'add';
+        air.position.set(x, GROUND_Y - 70);
+        fx.addChildAt(g, 0);
+        fx.addChildAt(air, 0);
+        tween(
+          700,
+          (k) => {
+            g.alpha = 0.9 * (1 - k);
+            air.alpha = 0.35 * (1 - k);
+          },
+          () => {
+            g.destroy({ children: true });
+            air.destroy({ children: true });
+          },
         );
       };
 
@@ -909,7 +1022,12 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               c.x = lerp(fromX, homeX, easeOut(k));
               c.alpha = Math.min(1, k * 2);
             });
-            if (boss) shake = Math.max(shake, 5);
+            if (boss) {
+              shake = Math.max(shake, 5);
+              // the camera leans in on the boss as it arrives
+              holdZoom = 0.09;
+              focus = { x: homeX, y: GROUND_Y - 60 };
+            }
             const marks = new Graphics();
             marks.position.set(0, boss ? -100 : -76);
             c.addChild(marks);
@@ -921,16 +1039,18 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
                 if (c.destroyed || !actor.alive) return;
                 const anim = new FigureAnimator<FoeAnim>(sheets, ENEMY_TONE[kind], () => 'idle', look.scale, false);
                 for (const child of c.children) if (child !== marks) child.visible = false;
-                const eyes = new Graphics()
-                  .circle(look.eyes[0], look.eyes[1], 1.6)
-                  .fill(theme.accent)
-                  .circle(look.eyes[0] - 4, look.eyes[1] + 0.5, 1.3)
-                  .fill(theme.accent);
-                const eyesGlow = eyes.clone();
-                eyesGlow.filters = [new BlurFilter({ strength: 3 })];
+                // two eyes drawn at the origin; each frame they are moved onto the head
+                const eyeDots = new Graphics().circle(0, 0, 1.6).fill(theme.accent).circle(3.6, 0.4, 1.3).fill(theme.accent);
+                const eyeGlow = softGlow(theme.accent, 6, 4, 0.8);
+                eyeGlow.position.set(1.8, 0);
+                const eyes = new Container();
+                eyes.addChild(eyeGlow, eyeDots);
+                const first = anim.eyeAt();
+                eyes.position.set(first?.[0] ?? look.eyes[0], first?.[1] ?? look.eyes[1]);
                 c.addChildAt(anim.sprite, 0);
-                c.addChild(eyesGlow, eyes);
+                c.addChild(eyes);
                 actor.anim = anim;
+                actor.eyes = eyes;
               });
             }
             return actor;
@@ -938,6 +1058,24 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         },
         heroStrike(crit, damage, marks) {
           if (heroDown) return;
+          bumpCombo();
+          // every third blow, Ash darts in and bites
+          if (dogRef.current && combo % 3 === 0) {
+            const tg = target();
+            if (tg) {
+              const dx0 = dog.root.x;
+              tween(
+                460,
+                (k) => {
+                  const p = Math.sin(k * Math.PI);
+                  dog.root.x = dx0 + (tg.homeX - 40 - dx0) * p;
+                  dog.standing.y = -Math.abs(Math.sin(k * Math.PI * 3)) * 4;
+                },
+                () => (dog.root.x = dx0),
+              );
+              setTimeout(() => burst(tg.homeX - 20, GROUND_Y - 18, 8, 0x3a3028, 0.12, 0.0006, 2), 230);
+            }
+          }
           anim?.play(slashTurn++ % 2 ? 'slash2' : 'slash', { ms: crit ? 520 : 440 });
           const tm = target();
           if (tm && marks > 0) setTimeout(() => drawMarks(tm.marks, Math.min(8, marks)), 90);
@@ -986,6 +1124,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           }, 90);
         },
         enemyStrike(damage, absorbed, burden, blocked) {
+          if (damage > 0) {
+            combo = 0;
+            comboShow = Math.min(comboShow, 300);
+          }
           target()?.anim?.play('attack', { ms: 340 });
           if (!heroDown && anim) {
             if (blocked) anim.play('block', { ms: 380 });
@@ -1111,6 +1253,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             flash.tint = 0xffe0a0;
             flash.alpha = Math.max(flash.alpha, 0.35);
             shockwave(x, 0xffe0a0, 90);
+            groundLight(x, 0xffd080, 1.3);
             shards(x, GROUND_Y - 10, 22, 0xfff0c0, 0.35);
             burst(x, GROUND_Y - 40, 18, 0xffe0a0, 0.18, 0.0002, 2);
             // dust of light drifting up after
@@ -1186,6 +1329,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
                 flash.tint = 0xff8040;
                 flash.alpha = Math.max(flash.alpha, 0.3);
                 shockwave(x, 0xff8a40, 80);
+                groundLight(x, 0xff6a30, 1.1);
                 shards(x, toY, 26, 0xffa050, 0.4, false);
                 for (let i = 0; i < 16; i++) {
                   const g = new Graphics();
@@ -1251,6 +1395,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               },
             );
             shards(x, y, 14, 0xe0e8ff, 0.3, false);
+            groundLight(x, 0xb8c8ff, 1);
             const scorch = new Graphics().ellipse(x, GROUND_Y - 1, 18, 4).fill({ color: 0x000000, alpha: 0.6 });
             scorch.filters = [new BlurFilter({ strength: 3 })];
             fx.addChild(scorch);
@@ -1326,6 +1471,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               burst(x, GROUND_Y - 4, 22, 0x6a6058, 0.12, 0.0002, 3);
               shards(x, GROUND_Y - 44, 16, 0xffffff, 0.4, false);
               shockwave(x, 0xffffff, 70);
+              groundLight(x, 0xfff0d0, 0.9);
               floatText(x, GROUND_Y - 100, `${damage}!`, 0xffffff, 28);
               squash(t.c, 0.75, 1.15, 300);
               shake = Math.max(shake, 11);
@@ -1505,7 +1651,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             fx.addChild(bolt);
             tween(200, (k) => (bolt.x = lerp(fromX + 10, t.homeX, k)), () => bolt.destroy());
           } else {
-            tween(240, (k) => (merc.x = fromX + 30 * Math.sin(k * Math.PI)));
+            // shield and spear run in, strike, and fall back beside Aren
+            tween(380, (k) => (merc.x = fromX + (t.homeX - 34 - fromX) * Math.sin(k * Math.PI)), () => (merc.x = fromX));
           }
           setTimeout(() => floatText(t.homeX + 12, GROUND_Y - 70, `${damage}`, 0xc8c0b0, 12), 200);
         },
@@ -1667,6 +1814,12 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           }
         }
         // frame-rate independent decay
+        // eyes ride the head through every frame of every animation
+        for (const e of enemies) {
+          if (!e.anim || !e.eyes || e.eyes.destroyed) continue;
+          const at = e.anim.eyeAt();
+          if (at) e.eyes.position.set(at[0], at[1]);
+        }
         shadows.clear();
         const foot = (x: number, w: number, a = 1) => {
           shadows.ellipse(x, GROUND_Y + 1, w * 1.5, w * 0.28).fill({ color: 0x000000, alpha: 0.18 * a });
@@ -1678,10 +1831,19 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         for (const e of enemies) if (!e.c.destroyed) foot(e.c.x, (e.boss ? 30 : 16) * Math.abs(e.c.scale.y), e.c.alpha);
         shake *= Math.pow(0.86, realDt / 16.7);
         zoom *= Math.pow(0.9, realDt / 16.7);
-        // zoom about the focus point, plus shake
+        holdZoom *= Math.pow(0.992, realDt / 16.7);
+        // zoom about the focus point, plus shake, plus a slow breathing drift
         world.pivot.set(focus.x, focus.y);
-        world.scale.set(1 + zoom);
-        world.position.set(focus.x + (Math.random() - 0.5) * shake, focus.y + (Math.random() - 0.5) * shake);
+        world.scale.set(1 + zoom + holdZoom);
+        world.position.set(
+          focus.x + (Math.random() - 0.5) * shake + Math.sin(time / 3100) * 2.5,
+          focus.y + (Math.random() - 0.5) * shake + Math.sin(time / 2300) * 1.5,
+        );
+        if (comboShow > 0) {
+          comboShow -= realDt;
+          comboText.alpha = Math.min(1, comboShow / 350);
+          comboText.scale.set(1 + (comboText.scale.x - 1) * Math.pow(0.85, realDt / 16.7));
+        } else comboText.alpha = 0;
         flash.alpha *= Math.pow(0.85, realDt / 16.7);
         // light shafts breathe slowly
         shafts.alpha = 0.7 + 0.3 * Math.sin(time / 2600);

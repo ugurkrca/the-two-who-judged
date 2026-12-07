@@ -250,6 +250,7 @@ export function HubScene({
       );
       const theia = drawPerson('woman');
       theia.position.set(NAN_X + 6, GROUND_Y);
+      animateTownsfolk(theia, 'theia');
       ruin.addChild(theia);
       world.addChild(ruin);
 

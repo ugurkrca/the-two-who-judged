@@ -194,6 +194,14 @@ function thinEvents(events: CombatEvent[]): CombatEvent[] {
  * beats last and a finale (outcome sting, perk offer) that the caller plays once
  * nobody is speaking anymore, so voices are never cut off by the stage ending.
  */
+/** The enemies a stage actually fought (sieges draw at random) and whether it is a boss. */
+function stageWave(before: Expedition, after: Expedition) {
+  const zone = getZone(before.zoneId);
+  const wave = after.lastWave?.length ? after.lastWave : zone.stages[before.stageIndex];
+  const isBoss = zone.endless ? (before.stageIndex + 1) % 5 === 0 : before.stageIndex === zone.stages.length - 1;
+  return { wave, isBoss };
+}
+
 function playStage(
   before: Expedition,
   after: Expedition,
@@ -203,26 +211,21 @@ function playStage(
   onRound: (round: number) => void,
   fromRound = 0,
   onVitals: (hp: number, ward: number) => void = () => {},
+  /** The boss has already arrived and spoken: start fighting at once. */
+  introDone = false,
 ): { duration: number; finale: () => void } {
   const zone = getZone(before.zoneId);
   // sieges and the Long Night draw their waves at random: show who was actually fought
-  const wave = after.lastWave?.length ? after.lastWave : zone.stages[before.stageIndex];
-  const isBoss = zone.endless ? (before.stageIndex + 1) % 5 === 0 : before.stageIndex === zone.stages.length - 1;
+  const { wave } = stageWave(before, after);
   /** Visual cue at the same moment as its sound. */
   const show = (at: number, fn: (s: CombatStageApi) => void) => later(() => stage && fn(stage), Math.max(0, at));
   // A replay after a mid-fight ability picks up where the fight was: no new entrance.
-  const resumed = fromRound > 0;
+  const resumed = fromRound > 0 || introDone;
   if (!resumed) show(0, (s) => s.spawn(wave));
   if (!resumed && companions.dog && Math.random() < 0.6) sfx(pick('dog-bark-1', 'dog-bark-2', 'dog-bark-3'), 0.4, 500);
   let t = resumed ? 150 : 700;
   let lastRound = -1;
-  if (isBoss && !resumed) {
-    const bossId = wave[0];
-    sfx('boss-appear', 0.6);
-    say(BOSS_LINE[bossId], 300, true);
-    say('react.boss.03', 3800);
-    t += 2600;
-  }
+  // (a boss's entrance and words are played before the fight; see playback)
   let lowHpVoiced = false;
   let prevType = '';
   let cultCried = false;
@@ -565,13 +568,28 @@ export function App() {
   const [replayRound, setReplayRound] = useState(0);
 
   /** Plays a resolved stage (from a given round) and reveals its log in step with it. */
-  const playback = (before: Expedition, next: Expedition, fromRound: number, shownFrom: number) => {
+  const playback = (before: Expedition, next: Expedition, fromRound: number, shownFrom: number, introDone = false) => {
+    // a boss arrives and has its say first; the fight begins only once the words are done
+    const { wave, isBoss } = stageWave(before, next);
+    if (isBoss && fromRound === 0 && !introDone) {
+      const gen = generation.current;
+      stageRef.current?.spawn(wave);
+      sfx('boss-appear', 0.6);
+      say(BOSS_LINE[wave[0]], 500, true);
+      say('react.boss.03', 0, true);
+      later(() => {
+        void whenQuiet().then(() => {
+          if (gen === generation.current) playback(before, next, fromRound, shownFrom, true);
+        });
+      }, 900);
+      return;
+    }
     const maxHp = buildHero(stateRef.current, before.perkIds, getZone(before.zoneId)).stats.maxHp;
     const { duration, finale } = playStage(before, next, say, vaelCold(), stageRef.current, setReplayRound, fromRound, (hp, ward) => {
       setVitals({ hp, ward });
       // the edges of the strip pulse red when Aren is close to falling
       stageRef.current?.danger(hp / maxHp);
-    });
+    }, introDone);
     const added = next.log.length - shownFrom;
     for (let i = 1; i < added; i++) {
       later(() => setReveal((r) => r && { ...r, shown: Math.max(r.shown, shownFrom + i) }), (duration * i) / added);
@@ -1300,6 +1318,7 @@ function ExpeditionView({
         hasDog={state.seenScenes.includes('ash-join')}
         armorId={equippedArmor(state)?.armor.id ?? null}
         mercId={activeMerc(state)?.id ?? null}
+        waiting={over ? [] : zone.endless ? [] : (zone.stages[exp.stageIndex] ?? [])}
       />
 
       {banner && (
