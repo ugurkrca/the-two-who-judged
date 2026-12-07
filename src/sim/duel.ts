@@ -341,7 +341,8 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     const dmg = hit(f, stats.power * mult * (crit ? stats.critMultiplier : 1) * surge);
     if (stats.momentumPerHit) d.momentum = Math.min(stats.momentumMax, d.momentum + 1 + (crit ? stats.critMomentum : 0));
     if (stats.sunder) f.sundered = Math.min(f.def.armor ?? 0, f.sundered + stats.sunder);
-    if (paths.radiance) f.marks += crit ? stats.critMarks : stats.marksPerHit;
+    // Kindled: light catches more easily where it already burns
+    if (paths.radiance) f.marks += (crit ? stats.critMarks : stats.marksPerHit) + (f.marks > 0 ? Math.round(stats.marksOnMarked) : 0);
     if (stats.emberOnHit) f.embers += stats.emberOnHit;
     // a plain strike gathers Resolve; the Radiance path gathers more from a crit
     if (!ability) gain(STRIKE_RESOLVE);
@@ -662,6 +663,7 @@ export function playerPhase(d: Duel, stats: Stats, paths: ActivePaths, action: D
   else if (action.kind === 'brace') {
     d.bracing = true;
     d.resolve = Math.min(d.resolveMax, d.resolve + BRACE_RESOLVE + Math.round(stats.braceResolve));
+    if (stats.braceMomentum) d.momentum = Math.min(stats.momentumMax, d.momentum + Math.round(stats.braceMomentum));
     e.emit({ type: 'brace' });
     d.log.push('Aren raises his guard.');
   } else {

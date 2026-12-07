@@ -125,6 +125,8 @@ export const BASE_STATS: Stats = {
   resolveStart: 0,
   braceResolve: 0,
   braceGuard: 0,
+  marksOnMarked: 0,
+  braceMomentum: 0,
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

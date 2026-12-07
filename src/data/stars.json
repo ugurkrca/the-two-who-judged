@@ -174,13 +174,13 @@
     "branch": "radiance",
     "kind": "notable",
     "name": "Kindled",
-    "description": "Crits leave one more mark.",
+    "description": "Hits on an enemy that already carries marks leave one more mark.",
     "cost": 120,
     "tier": 4,
     "lane": -1,
     "effects": [
       {
-        "stat": "critMarks",
+        "stat": "marksOnMarked",
         "op": "add",
         "value": 1
       }
@@ -681,7 +681,7 @@
     "branch": "steel",
     "kind": "minor",
     "name": "Planted Feet",
-    "description": "+2 Armor. A heavy blow only halves momentum.",
+    "description": "+2 Armor. Bracing builds 2 momentum.",
     "cost": 120,
     "tier": 4,
     "lane": 1,
@@ -692,9 +692,9 @@
         "value": 2
       },
       {
-        "stat": "momentumHalf",
+        "stat": "braceMomentum",
         "op": "add",
-        "value": 1
+        "value": 2
       }
     ],
     "requires": [

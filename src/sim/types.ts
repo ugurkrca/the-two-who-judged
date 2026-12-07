@@ -135,6 +135,10 @@ export const STAT_KEYS = [
   'resolveStart',
   'braceResolve',
   'braceGuard',
+  // Kindled: hits on an already-marked enemy leave this many more marks
+  'marksOnMarked',
+  // Planted Feet: bracing builds momentum
+  'braceMomentum',
 ] as const;
 
 export type StatKey = (typeof STAT_KEYS)[number];
