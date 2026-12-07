@@ -64,7 +64,8 @@ export function loadSheets<N extends string>(dir: string, names: readonly N[]): 
 }
 
 export type AnimName = 'idle' | 'flourish' | 'slash' | 'slash2' | 'block' | 'impact' | 'death' | 'walk' | 'kneel';
-const AREN: AnimName[] = ['idle', 'flourish', 'slash', 'slash2', 'block', 'impact', 'death', 'walk', 'kneel'];
+// (the flourish sheet exists but nothing plays it yet; it is the largest, so it is not loaded)
+const AREN = ['idle', 'slash', 'slash2', 'block', 'impact', 'death', 'walk', 'kneel'] as AnimName[];
 export const loadAren = () => loadSheets('aren', AREN);
 
 /** Plays one animation at a time; one-shot animations hand back to a resting one. */

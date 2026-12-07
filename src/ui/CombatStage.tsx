@@ -4,13 +4,34 @@
 // desktop "strip mode" will show later.
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { BlurFilter, Container, Graphics, Text, type Application } from 'pixi.js';
+import { BitmapFont, BitmapText, Container, Graphics, type Application } from 'pixi.js';
+import 'pixi.js/prepare';
 import { AdjustmentFilter } from 'pixi-filters';
 import { GlowFilter } from 'pixi-filters';
-import { getEnemy } from '../sim/content';
+import { getEnemy, getZone } from '../sim/content';
 import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawHesper, drawPerson, drawVael, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
-import { acquireApp, releaseApp, softGlow, type Lease } from './pixiKit';
+import { acquireApp, releaseApp, softBlur, softGlow, type Lease } from './pixiKit';
 import { COMPANION_ANIMS, FOE_ANIMS, FigureAnimator, HeroAnimator, loadAren, loadSheets, type CompanionAnim, type FoeAnim } from './heroSprite';
+
+let numbersFont = false;
+/** One bitmap font for every floating number and word, so a hit never builds a texture. */
+function ensureNumbersFont() {
+  if (numbersFont) return;
+  BitmapFont.install({
+    name: 'Strike',
+    style: {
+      fontFamily: 'Georgia, serif',
+      fontSize: 48,
+      fontWeight: 'bold',
+      fill: 0xffffff,
+      stroke: { color: 0x0a0604, width: 7 },
+      dropShadow: { color: 0x000000, alpha: 0.7, blur: 4, distance: 3, angle: Math.PI / 2 },
+    },
+    chars: [['a', 'z'], ['A', 'Z'], ['0', '9'], ' !+-.,:'],
+    resolution: 1,
+  });
+  numbersFont = true;
+}
 
 /** The world is composed as a 1100x240 strip... */
 export const STAGE_W = 1100;
@@ -405,6 +426,22 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       });
 
     function build(app: Application, theme: Theme) {
+      ensureNumbersFont();
+      // load every sheet this zone will need and upload them to the GPU before the fight,
+      // so no enemy's first appearance stalls the frame
+      void (async () => {
+        const zone = getZone(zoneId);
+        const ids = new Set([...zone.stages.flat(), ...(zone.bosses ?? [])]);
+        const kinds = new Set(
+          [...ids].filter((id) => id !== 'vael-unbound' && id !== 'hesper').map((id) => enemyKind(id, getEnemy(id).tags)),
+        );
+        const loads: Promise<Record<string, { frames: import('pixi.js').Texture[] }>>[] = [loadAren()];
+        for (const k of kinds) loads.push(loadSheets(`enemies/${k}`, k === 'hound' ? (['idle', 'death'] as FoeAnim[]) : FOE_ANIMS));
+        if (mercRef.current) loads.push(loadSheets(`companions/${mercRef.current}`, COMPANION_ANIMS));
+        const all = await Promise.all(loads);
+        if (!alive) return;
+        await app.renderer.prepare.upload(all.flatMap((sheets) => Object.values(sheets).map((sh) => sh.frames[0])));
+      })();
       const world = new Container();
       /** Blurred pieces whose drawing never changes: rendered once, then reused as a texture. */
       const staticBlur: Container[] = [];
@@ -428,7 +465,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       const cel = theme.celestial;
       const celGlow = softGlow(cel.color, cel.r * 4, cel.r * 4, 0.32);
       const celDisk = new Graphics().circle(0, 0, cel.r).fill({ color: cel.color, alpha: 0.55 });
-      celDisk.filters = [new BlurFilter({ strength: 3 })];
+      celDisk.filters = [softBlur(3)];
       const celestial = new Container();
       celestial.addChild(celGlow, celDisk);
       celestial.position.set(STAGE_W * cel.x, GROUND_Y * cel.y);
@@ -453,7 +490,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         shafts.addChild(g);
         shaftBits.push({ g, phase: Math.random() * 6, base });
       }
-      shafts.filters = [new BlurFilter({ strength: 14 })];
+      shafts.filters = [softBlur(14)];
       shafts.blendMode = 'add';
       world.addChild(shafts);
       const star = new Container();
@@ -474,7 +511,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         b.x = STAGE_W;
         c.addChild(a, b);
         if (layer === 'far') {
-          c.filters = [new BlurFilter({ strength: 1.2 })];
+          c.filters = [softBlur(1.2)];
           staticBlur.push(c);
         }
         world.addChild(c);
@@ -554,8 +591,12 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       const hero = drawHero(tone ? { ...HERO_COLORS, body: tone } : HERO_COLORS);
       hero.root.position.set(HERO_X, GROUND_Y);
       // a thin backlit rim makes the silhouettes read against the sky
-      const rimFilter = (strength = 1.4) =>
-        new GlowFilter({ distance: 6, outerStrength: strength, innerStrength: 0, color: theme.rim, alpha: 0.55, quality: 0.2 });
+      const rimFilter = (strength = 1.4) => {
+        const f = new GlowFilter({ distance: 6, outerStrength: strength, innerStrength: 0, color: theme.rim, alpha: 0.55, quality: 0.2 });
+        // a soft rim at half resolution looks the same and costs a quarter
+        f.resolution = 0.5;
+        return f;
+      };
       // one rim light for every actor at once (a filter per figure cost a pass each)
       actors.filters = [rimFilter()];
       // the companion stands just behind Aren, each with a shape of their own
@@ -593,7 +634,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       const eyes = new Graphics().circle(3, -63, 1.3).fill(0xffe08a).circle(-1, -63, 1.1).fill(0xffe08a);
       const eyesGlow = new Container();
       eyesGlow.addChild(eyes.clone());
-      eyesGlow.filters = [new BlurFilter({ strength: 3 })];
+      eyesGlow.filters = [softBlur(3)];
       hero.root.addChild(eyesGlow, eyes);
       actors.addChild(hero.root);
       let heroDown = false;
@@ -662,7 +703,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         g.x = offset;
         foreground.addChild(g);
       }
-      foreground.filters = [new BlurFilter({ strength: 2.5 })];
+      foreground.filters = [softBlur(2.5)];
       staticBlur.push(foreground);
       world.addChild(foreground);
       layers.push({ c: foreground, speed: 0.09 });
@@ -681,7 +722,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         g.x = offset;
         near.addChild(g);
       }
-      near.filters = [new BlurFilter({ strength: 5 })];
+      near.filters = [softBlur(5)];
       staticBlur.push(near);
       layers.push({ c: near, speed: 0.16 });
 
@@ -718,14 +759,14 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       const vignette = new Graphics()
         .rect(-40, -40, CANVAS_W + 80, CANVAS_H + 80)
         .stroke({ width: 110, color: 0x000000, alpha: 0.55 });
-      vignette.filters = [new BlurFilter({ strength: 40, quality: 4 })];
+      vignette.filters = [softBlur(40, 4)];
       staticBlur.push(vignette);
       app.stage.addChild(vignette);
       // near death: a red pulse at the edges
       const dangerVignette = new Graphics()
         .rect(-40, -40, CANVAS_W + 80, CANVAS_H + 80)
         .stroke({ width: 120, color: 0x8a0a06, alpha: 0.75 });
-      dangerVignette.filters = [new BlurFilter({ strength: 36, quality: 4 })];
+      dangerVignette.filters = [softBlur(36, 4)];
       staticBlur.push(dangerVignette);
       dangerVignette.alpha = 0;
       app.stage.addChild(dangerVignette);
@@ -747,18 +788,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       /** Hits in a row without Aren being hurt; shown at the right of the stage. */
       let combo = 0;
       let comboShow = 0;
-      const comboText = new Text({
-        text: '',
-        style: {
-          fill: 0xffe6b0,
-          fontSize: 30,
-          fontFamily: 'Georgia, serif',
-          fontWeight: 'bold',
-          letterSpacing: 2,
-          stroke: { color: 0x0a0604, width: 5 },
-          dropShadow: { color: 0x000000, alpha: 0.7, blur: 4, distance: 2, angle: Math.PI / 2 },
-        },
-      });
+      const comboText = new BitmapText({ text: '', style: { fontFamily: 'Strike', fontSize: 32 } });
+      comboText.tint = 0xffe6b0;
       comboText.anchor.set(1, 0.5);
       comboText.position.set(CANVAS_W - 46, CANVAS_H * 0.3);
       comboText.alpha = 0;
@@ -814,18 +845,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
 
       const floatText = (x: number, y: number, text: string, color: number, size: number) => {
         const big = size >= 20;
-        const t = new Text({
-          text,
-          style: {
-            fill: color,
-            fontSize: size,
-            fontFamily: 'Georgia, serif',
-            fontWeight: 'bold',
-            letterSpacing: big ? 1 : 0,
-            stroke: { color: 0x0a0604, width: big ? 5 : 3 },
-            dropShadow: { color: 0x000000, alpha: 0.7, blur: 3, distance: 2, angle: Math.PI / 2 },
-          },
-        });
+        const t = new BitmapText({ text, style: { fontFamily: 'Strike', fontSize: size * 1.1 } });
+        t.tint = color;
         t.anchor.set(0.5);
         // a little spread so numbers in quick succession don't stack on each other
         const sx = x + (Math.random() - 0.5) * 18;
@@ -1230,9 +1251,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           );
           // 3. a column of light falls from the top of the sky
           const glow = new Graphics().rect(-26, 0, 52, GROUND_Y - topY).fill({ color: 0xffc860, alpha: 0.55 });
-          glow.filters = [new BlurFilter({ strength: 14 })];
+          glow.filters = [softBlur(14)];
           const core = new Graphics().rect(-6, 0, 12, GROUND_Y - topY).fill({ color: 0xfffbe8, alpha: 1 });
-          core.filters = [new BlurFilter({ strength: 2 })];
+          core.filters = [softBlur(2)];
           const column = new Container();
           column.addChild(glow, core);
           column.blendMode = 'add';
@@ -1276,7 +1297,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           const chain = new Graphics();
           const heat = new Graphics();
           heat.blendMode = 'add';
-          heat.filters = [new BlurFilter({ strength: 6 })];
+          heat.filters = [softBlur(6)];
           fx.addChild(heat, chain);
           const pointAt = (p: number, whip: number): [number, number] => {
             const cx = (fromX + x) / 2;
@@ -1361,7 +1382,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             const y = GROUND_Y - (t.boss ? 50 : 30);
             const bolt = new Graphics();
             const glowB = new Graphics();
-            glowB.filters = [new BlurFilter({ strength: 6 })];
+            glowB.filters = [softBlur(6)];
             glowB.blendMode = 'add';
             bolt.blendMode = 'add';
             fx.addChild(glowB, bolt);
@@ -1397,7 +1418,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             shards(x, y, 14, 0xe0e8ff, 0.3, false);
             groundLight(x, 0xb8c8ff, 1);
             const scorch = new Graphics().ellipse(x, GROUND_Y - 1, 18, 4).fill({ color: 0x000000, alpha: 0.6 });
-            scorch.filters = [new BlurFilter({ strength: 3 })];
+            scorch.filters = [softBlur(3)];
             fx.addChild(scorch);
             tween(1400, (k) => (scorch.alpha = 1 - k), () => scorch.destroy());
             shake = Math.max(shake, 4);
@@ -1487,7 +1508,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             const shaft = new Graphics().moveTo(-34, 0).lineTo(30, 0).stroke({ width: 3, color: 0xfff6d8, cap: 'round' });
             const head = new Graphics().poly([30, -5, 44, 0, 30, 5]).fill(0xffffff);
             const glow = new Graphics().moveTo(-34, 0).lineTo(44, 0).stroke({ width: 12, color: 0xffd070, alpha: 0.6, cap: 'round' });
-            glow.filters = [new BlurFilter({ strength: 6 })];
+            glow.filters = [softBlur(6)];
             spear.addChild(glow, shaft, head);
             spear.blendMode = 'add';
             spear.position.set(hx, GROUND_Y - 110);
@@ -1533,7 +1554,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             const coil = new Graphics();
             const heat = new Graphics();
             heat.blendMode = 'add';
-            heat.filters = [new BlurFilter({ strength: 5 })];
+            heat.filters = [softBlur(5)];
             fx.addChild(heat, coil);
             tween(
               360,
@@ -1563,7 +1584,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           if (id === 'desperate-plea') {
             // a soft column falls on him; gold motes circle as he prays
             const beam = new Graphics().rect(-30, -SKY_ABOVE - 10, 60, GROUND_Y + SKY_ABOVE + 10).fill({ color: 0xfff2d0, alpha: 0.35 });
-            beam.filters = [new BlurFilter({ strength: 16 })];
+            beam.filters = [softBlur(16)];
             beam.blendMode = 'add';
             beam.x = hx;
             fx.addChild(beam);
@@ -1713,6 +1734,23 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       };
 
       for (const c of staticBlur) c.cacheAsTexture(true);
+
+      // warm-up: draw, nearly invisibly, one of each costly thing the fight will use
+      // (additive light, a blur, the glow), so their GPU programs are built now and
+      // the first Judgment or crit doesn't stall while they compile
+      const warm = new Container();
+      const wa = softGlow(0xffffff, 4, 4, 1);
+      wa.blendMode = 'add';
+      const wb = new Graphics().rect(0, 0, 4, 4).fill(0xffffff);
+      wb.filters = [softBlur(4)];
+      const wc = new Graphics().moveTo(0, 0).lineTo(4, 4).stroke({ width: 1, color: 0xffffff });
+      wc.blendMode = 'add';
+      const wd = new BitmapText({ text: '0123456789!', style: { fontFamily: 'Strike', fontSize: 8 } });
+      warm.addChild(wa, wb, wc, wd);
+      warm.alpha = 0.01;
+      warm.position.set(STAGE_W * 0.5, -SKY_ABOVE);
+      fx.addChild(warm);
+      setTimeout(() => warm.destroy({ children: true }), 1500);
 
       lease!.tick((ticker) => {
         const realDt = ticker.deltaMS;

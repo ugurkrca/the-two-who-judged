@@ -873,6 +873,7 @@ export function App() {
       {expedition ? (
         <ExpeditionView
           key={expeditionKey}
+          debug={debug}
           stageRef={stageRef}
           state={state}
           exp={expedition}
@@ -1238,6 +1239,7 @@ interface ExpeditionViewProps {
   onChoose: (perkId: string) => void;
   onReturn: () => void;
   onWithdraw: () => void;
+  debug?: boolean;
 }
 
 function ExpeditionView({
@@ -1256,6 +1258,7 @@ function ExpeditionView({
   onChoose,
   onReturn,
   onWithdraw,
+  debug = false,
 }: ExpeditionViewProps) {
   const zone = getZone(exp.zoneId);
   const stats = buildHero(state, exp.perkIds).stats;
@@ -1321,6 +1324,7 @@ function ExpeditionView({
         waiting={over ? [] : zone.endless ? [] : (zone.stages[exp.stageIndex] ?? [])}
       />
 
+      {debug && <FrameMeter />}
       {banner && (
         <div className={`stage-banner ${banner.boss ? 'boss' : ''}`} key={banner.title}>
           <strong>{banner.title}</strong>
@@ -1436,6 +1440,40 @@ function ExpeditionView({
           <StatsBlock state={state} perkIds={exp.perkIds} />
         </div>
       )}
+    </div>
+  );
+}
+
+/** Debug: frames per second and the longest frame of the last five seconds. */
+function FrameMeter() {
+  const [shown, setShown] = useState({ fps: 0, worst: 0 });
+  useEffect(() => {
+    let frames = 0;
+    let worst = 0;
+    let last = performance.now();
+    let since = last;
+    const recent: [number, number][] = [];
+    let raf = 0;
+    const tick = (now: number) => {
+      const gap = now - last;
+      last = now;
+      frames++;
+      recent.push([now, gap]);
+      while (recent.length && recent[0][0] < now - 5000) recent.shift();
+      if (now - since > 500) {
+        worst = Math.max(...recent.map((r) => r[1]));
+        setShown({ fps: Math.round((frames * 1000) / (now - since)), worst: Math.round(worst) });
+        frames = 0;
+        since = now;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return (
+    <div className="frame-meter">
+      {shown.fps} fps · worst {shown.worst} ms
     </div>
   );
 }

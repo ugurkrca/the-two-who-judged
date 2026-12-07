@@ -423,6 +423,13 @@ export interface Lease {
 
 const pool: Application[] = [];
 
+/** A blur computed at half resolution: soft effects look the same and cost a quarter. */
+export function softBlur(strength: number, quality?: number): BlurFilter {
+  const f = new BlurFilter({ strength, ...(quality ? { quality } : {}) });
+  f.resolution = 0.5;
+  return f;
+}
+
 let glowTexture: Texture | null = null;
 /**
  * A soft round glow without any filter: one radial-gradient texture, made once,

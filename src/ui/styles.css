@@ -1849,3 +1849,15 @@ button.ability.ready {
   75% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -56%); }
 }
+
+.frame-meter {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  padding: 2px 8px;
+  font: 12px ui-monospace, Menlo, monospace;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 3px;
+}
