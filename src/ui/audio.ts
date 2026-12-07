@@ -60,7 +60,18 @@ export function setMuted(value: boolean): void {
 }
 
 const pendingTimers = new Set<ReturnType<typeof setTimeout>>();
-const playing = new Set<HTMLAudioElement>();
+
+/**
+ * Every sound (effects and voices too, not only loops) plays through one Web Audio
+ * context. Once the first click has woken it, sounds started later by timers still
+ * play in every browser; separate <audio> elements started that way are silently
+ * blocked by some (Safari above all).
+ */
+interface Voice {
+  src: AudioBufferSourceNode;
+  gain: GainNode;
+}
+const playing = new Set<Voice>();
 
 /** Runs fn after delayMs unless cancelPending() is called first. */
 export function later(fn: () => void, delayMs: number): void {
@@ -71,33 +82,83 @@ export function later(fn: () => void, delayMs: number): void {
   pendingTimers.add(t);
 }
 
-function playElement(id: string, volume: number): HTMLAudioElement {
-  const a = new Audio(url(id));
-  a.volume = volume;
-  playing.add(a);
-  a.onended = () => playing.delete(a);
-  void a.play().catch(() => playing.delete(a));
-  return a;
+/** Decoded short effects are kept; voice lines are decoded each time (there are hundreds). */
+const effectBuffers = new Map<string, Promise<AudioBuffer>>();
+function decode(id: string, keep: boolean): Promise<AudioBuffer> {
+  const cached = keep ? effectBuffers.get(id) : undefined;
+  if (cached) return cached;
+  const p = fetch(url(id))
+    .then((r) => {
+      if (!r.ok) throw new Error(`missing sound ${id}`);
+      return r.arrayBuffer();
+    })
+    .then((data) => audio().ctx.decodeAudioData(data));
+  if (keep) {
+    effectBuffers.set(id, p);
+    p.catch(() => effectBuffers.delete(id));
+  }
+  return p;
+}
+
+/** Starts a decoded sound on the master output (not ducked with the music). */
+function start(buffer: AudioBuffer, volume: number): Voice {
+  const { ctx: c } = audio();
+  if (c.state === 'suspended') void c.resume();
+  const src = c.createBufferSource();
+  src.buffer = buffer;
+  const gain = c.createGain();
+  gain.gain.value = volume;
+  src.connect(gain);
+  gain.connect(out!);
+  src.start();
+  return { src, gain };
+}
+
+/** Fades a sound out quickly instead of cutting it off. */
+function fadeAndStop(v: Voice, ms = 250): void {
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  v.gain.gain.cancelScheduledValues(now);
+  v.gain.gain.setValueAtTime(v.gain.gain.value, now);
+  v.gain.gain.linearRampToValueAtTime(0, now + ms / 1000);
+  try {
+    v.src.stop(now + ms / 1000 + 0.02);
+  } catch {
+    // already stopped
+  }
+}
+
+function playEffect(id: string, volume: number): void {
+  decode(id, true)
+    .then((buffer) => {
+      if (muted) return;
+      const v = start(buffer, volume);
+      playing.add(v);
+      v.src.onended = () => playing.delete(v);
+    })
+    .catch(() => {});
 }
 
 export function sfx(id: string, volume = 0.7, delayMs = 0): void {
   if (muted) return;
-  if (delayMs <= 0) playElement(id, volume);
-  else later(() => !muted && playElement(id, volume), delayMs);
+  if (delayMs <= 0) playEffect(id, volume);
+  else later(() => !muted && playEffect(id, volume), delayMs);
 }
 
 /** Cancels every scheduled sound and stops one-shots and speech that are still playing. */
 export function cancelPending(): void {
   for (const t of pendingTimers) clearTimeout(t);
   pendingTimers.clear();
-  for (const a of playing) fadeAndStop(a);
+  for (const v of playing) fadeAndStop(v);
   playing.clear();
   stopVoice();
 }
 
 // ---------- speech ----------
 
-let currentVoice: HTMLAudioElement | null = null;
+let currentVoice: Voice | null = null;
+/** Bumped whenever speech is stopped, so a line still loading never starts late. */
+let voiceToken = 0;
 let voiceDone: (() => void) | null = null;
 const idleWaiters: Array<() => void> = [];
 
@@ -106,32 +167,19 @@ function notifyIdle(): void {
 }
 
 export function isSpeaking(): boolean {
-  return currentVoice !== null;
+  return currentVoice !== null || voiceDone !== null;
 }
 
 /** Resolves as soon as nobody is speaking. */
 export function whenVoiceIdle(): Promise<void> {
-  return currentVoice ? new Promise((r) => idleWaiters.push(r)) : Promise.resolve();
-}
-
-/** Fades an element out quickly instead of cutting it off. */
-function fadeAndStop(a: HTMLAudioElement, ms = 250): void {
-  const steps = 10;
-  const dec = a.volume / steps;
-  let n = 0;
-  const id = setInterval(() => {
-    a.volume = Math.max(0, a.volume - dec);
-    if (++n >= steps) {
-      clearInterval(id);
-      a.pause();
-    }
-  }, ms / steps);
+  return isSpeaking() ? new Promise((r) => idleWaiters.push(r)) : Promise.resolve();
 }
 
 export function stopVoice(): void {
-  const a = currentVoice;
+  voiceToken++;
+  const v = currentVoice;
   currentVoice = null;
-  if (a) fadeAndStop(a);
+  if (v) fadeAndStop(v);
   voiceDone?.();
   voiceDone = null;
   duck(false);
@@ -140,16 +188,14 @@ export function stopVoice(): void {
 
 /** Plays one voice line (vo/<id>.mp3), fading out any line still playing. Resolves when it ends. */
 export function speak(lineId: string, volume = 1): Promise<void> {
-  if (currentVoice) stopVoice();
+  if (isSpeaking()) stopVoice();
   if (muted) return Promise.resolve();
+  const mine = ++voiceToken;
   return new Promise((resolve) => {
-    const a = new Audio(url(`vo/${lineId}`));
-    a.volume = volume;
-    currentVoice = a;
     voiceDone = resolve;
     duck(true);
     const finish = () => {
-      if (currentVoice === a) {
+      if (mine === voiceToken) {
         currentVoice = null;
         voiceDone = null;
         duck(false);
@@ -157,9 +203,14 @@ export function speak(lineId: string, volume = 1): Promise<void> {
       }
       resolve();
     };
-    a.onended = finish;
-    a.onerror = finish;
-    void a.play().catch(finish);
+    decode(`vo/${lineId}`, false)
+      .then((buffer) => {
+        if (mine !== voiceToken || muted) return finish();
+        const v = start(buffer, volume);
+        currentVoice = v;
+        v.src.onended = finish;
+      })
+      .catch(finish);
   });
 }
 
@@ -289,8 +340,15 @@ export function setLoop(slotName: SlotName, id: string | null, volume = 0.35): v
 
 // Unlock audio on the first click or key press.
 if (typeof document !== 'undefined') {
+  // create the context inside the gesture itself (a context first made later, from a
+  // timer, starts suspended), and play one silent sample, which Safari needs
   const resume = () => {
-    if (ctx && ctx.state === 'suspended') void ctx.resume();
+    const { ctx: c } = audio();
+    if (c.state === 'suspended') void c.resume();
+    const src = c.createBufferSource();
+    src.buffer = c.createBuffer(1, 1, 22050);
+    src.connect(c.destination);
+    src.start();
   };
   document.addEventListener('pointerdown', resume);
   document.addEventListener('keydown', resume);

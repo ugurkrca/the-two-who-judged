@@ -46,7 +46,8 @@ function originalIndex(scene: Scene, steps: SceneStep[], index: number): number 
 
 export function SceneView({ scene, seenScenes, starLevel = 0, onChoice, onDone }: Props) {
   const [index, setIndex] = useState(-1);
-  const [auto, setAuto] = useState(true);
+  // a scene seen for the first time waits for the player (Next); a replay plays on its own
+  const [auto, setAuto] = useState(() => seenScenes.includes(scene.id));
   const token = useRef(0);
   // steps for this playthrough: variants filtered, chosen answers spliced in
   const [steps, setSteps] = useState<SceneStep[]>(() =>
