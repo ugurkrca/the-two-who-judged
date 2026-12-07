@@ -760,15 +760,23 @@ export function App() {
    */
   const parryWindow = (slot: number, heavy: boolean, scale = 1) =>
     new Promise<boolean>((resolve) => {
-      const windup = heavy ? 900 : 700;
-      // gifts widen or narrow the window; it never opens before the wind-up starts
-      const open = Math.max(60, windup - parryWindowMs(heavy) * scale);
-      const close = windup + 80;
+      const windup = heavy ? 1100 : 900;
+      // the window is centred a little before the blow lands (when the ring closes);
+      // gifts widen or narrow it; it never opens before the wind-up starts
+      const win = parryWindowMs(heavy) * scale;
+      const open = Math.max(120, windup - win * 0.7);
+      const close = windup + win * 0.3;
+      later(() => sfx('star-pulse', 0.45), open);
       const t0 = performance.now();
       let settled = false;
       let spent = false;
       setParryCue({ heavy });
-      stageRef.current?.windup(slot, heavy, windup, open);
+      // the wind-up is only a picture: if it fails, the blow must still come
+      try {
+        stageRef.current?.windup(slot, heavy, windup, open);
+      } catch {
+        // ignore
+      }
       const done = (ok: boolean) => {
         if (settled) return;
         settled = true;
@@ -781,7 +789,10 @@ export function App() {
         if (settled || spent) return;
         const dt = performance.now() - t0;
         if (dt >= open && dt <= close) done(true);
-        else if (dt < open) spent = true;
+        else if (dt < open) {
+          spent = true;
+          stageRef.current?.parryFeedback('Too early');
+        }
       };
       const onKey = (ev: KeyboardEvent) => {
         if (ev.repeat || !(ev.code === 'Space' || ev.code === 'Enter' || ev.code === 'KeyJ' || ev.code === 'KeyF')) return;
@@ -795,7 +806,18 @@ export function App() {
       };
       window.addEventListener('keydown', onKey, true);
       window.addEventListener('pointerdown', onTap, true);
-      setTimeout(() => done(false), close + 10);
+      setTimeout(() => {
+        if (settled) return;
+        done(false);
+        // a press just after the window closed: say so
+        const late = (ev: KeyboardEvent) => {
+          if (ev.code === 'Space' || ev.code === 'Enter' || ev.code === 'KeyJ' || ev.code === 'KeyF') stageRef.current?.parryFeedback('Too late');
+        };
+        if (!spent) {
+          window.addEventListener('keydown', late, true);
+          setTimeout(() => window.removeEventListener('keydown', late, true), 350);
+        }
+      }, close + 10);
     });
   const [parryCue, setParryCue] = useState<{ heavy: boolean } | null>(null);
 
@@ -1697,7 +1719,7 @@ function ExpeditionView({
       {/* the parry prompt, while a blow winds up (until the player has the hang of it) */}
       {parryCue && parryHints() && (
         <div className={`parry-cue ${parryCue.heavy ? 'heavy' : ''}`}>
-          <kbd>Space</kbd> on the glint to parry
+          <kbd>Space</kbd> as the ring closes to parry
         </div>
       )}
 
@@ -1831,7 +1853,7 @@ const TELL: Record<Intent['kind'], 'heavy' | 'heal' | 'stunned' | null> = {
 /** The parry prompt shows until the player has landed a few parries. */
 function parryHints(): boolean {
   try {
-    return Number(localStorage.getItem('ttwj:parries') ?? 0) < 3;
+    return Number(localStorage.getItem('ttwj:parries') ?? 0) < 5;
   } catch {
     return true;
   }

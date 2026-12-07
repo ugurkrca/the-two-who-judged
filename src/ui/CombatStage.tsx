@@ -70,6 +70,8 @@ export interface CombatStageApi {
   windup(slot: number, heavy: boolean, ms: number, glintAt?: number): void;
   /** A parry landed. */
   parried(): void;
+  /** A missed parry: "Too early" / "Too late". */
+  parryFeedback(text: string): void;
   /** The plates over the enemies' heads (name, HP, intent), by place in the wave; null hides them. */
   plates(info: PlateInfo[] | null): void;
   /** An enemy's HP as a beat lands, so its bar drops with the blow. */
@@ -367,7 +369,7 @@ export function parryWindowMs(heavy: boolean): number {
   } catch {
     // ignore
   }
-  return (heavy ? 120 : 200) * (easy ? 2.5 : 1);
+  return (heavy ? 320 : 450) * (easy ? 2 : 1);
 }
 
 /** Newer abilities borrow the look of the closest older one. */
@@ -479,6 +481,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     drag: (f, t) => api.current?.drag(f, t),
     windup: (sl, h, ms, g) => api.current?.windup(sl, h, ms, g),
     parried: () => api.current?.parried(),
+    parryFeedback: (t) => api.current?.parryFeedback(t),
     plates: (i) => api.current?.plates(i),
     foeHp: (sl, hp) => api.current?.foeHp(sl, hp),
     settled: () => api.current?.settled() ?? Promise.resolve(),
@@ -1260,6 +1263,24 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           if (!t || !t.alive) return;
           const x0 = t.c.x;
           tween(ms, (k) => (t.c.x = x0 + 10 * easeOut(Math.min(1, k * 1.3))), () => (t.c.x = x0));
+          // a ring closes in on the enemy: when it closes, the blow lands. That is the moment.
+          const at0 = t.anim?.eyeAt();
+          const c0 = fx.toLocal(at0 ? t.c.toGlobal({ x: at0[0], y: at0[1] }) : t.c.toGlobal({ x: 0, y: -40 }));
+          const ring = new Graphics();
+          ring.blendMode = 'add';
+          fx.addChild(ring);
+          const ringColor = heavy ? 0xff7a50 : 0xfff0c8;
+          tween(
+            ms,
+            (k) => {
+              if (ring.destroyed) return;
+              const r = 48 - 40 * k;
+              ring.clear();
+              ring.circle(c0.x - 6, c0.y + 10, r).stroke({ width: 2 + 2 * k, color: ringColor, alpha: 0.25 + 0.65 * k });
+              ring.circle(c0.x - 6, c0.y + 10, 8).stroke({ width: 1, color: ringColor, alpha: 0.35 });
+            },
+            () => ring.destroy(),
+          );
           const glintAt = glintMs ?? Math.max(0, ms - parryWindowMs(heavy));
           setTimeout(() => {
             if (!t.alive || t.c.destroyed) return;
@@ -1284,6 +1305,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               star.destroy();
             });
           }, glintAt);
+        },
+        parryFeedback(text) {
+          floatText(HERO_X + 10, GROUND_Y - 96, text, 0xc8c0b0, 18);
         },
         parried() {
           const t = target();
