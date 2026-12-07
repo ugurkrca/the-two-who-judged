@@ -248,6 +248,11 @@ function playStage(
       later(() => onRound(round), Math.max(0, t));
     }
     beatSlot = e.slot ?? null;
+    if (e.slot !== undefined && e.foeHp !== undefined) {
+      const sl = e.slot;
+      const fh = e.foeHp;
+      show(t + 60, (s) => s.foeHp(sl, fh));
+    }
     // HP, Ward and Resolve follow the fight beat by beat
     const { hp: liveHp, ward: liveWard, resolve: liveResolve } = e;
     later(() => onVitals(liveHp, liveWard, liveResolve), Math.max(0, t + 90));
@@ -1334,9 +1339,25 @@ function ExpeditionView({
   const yourTurn = !!duel && !busy && !zone.endless;
   const [target, setTarget] = useState(0);
   const liveTarget = duel ? (duel.foes[target] && !duel.foes[target].dead ? target : duel.foes.findIndex((f) => !f.dead)) : -1;
+  // the plates over the enemies: name, HP and (on Aren's turn) what each means to do
+  const stageApi = stageRef && 'current' in stageRef ? stageRef.current : null;
   useEffect(() => {
-    stageRef && 'current' in stageRef && stageRef.current?.select(yourTurn ? liveTarget : null);
-  }, [yourTurn, liveTarget, stageRef]);
+    if (!duel || over) {
+      stageApi?.plates(null);
+      return;
+    }
+    stageApi?.plates(
+      duel.foes.map((f, i) => ({
+        name: f.def.name,
+        // while a round plays, the bars follow the blows (NaN = leave as shown)
+        hp: busy ? NaN : Math.max(0, f.hp),
+        maxHp: f.def.maxHp,
+        intent: yourTurn ? intentText(f.intent) : '',
+        tone: INTENT_TONE[f.intent.kind],
+        selected: yourTurn && i === liveTarget,
+      })),
+    );
+  });
   const actions: { key: string; label: string; sub: string; icon?: string; ok: boolean; title: string; run: () => void }[] = duel
     ? [
         { key: 'strike', label: 'Strike', sub: `+${STRIKE_RESOLVE} Resolve`, ok: true, title: 'A blow of the blade. Gathers Resolve.', run: () => onAct({ kind: 'strike', target: liveTarget }) },
@@ -1388,6 +1409,7 @@ function ExpeditionView({
         armorId={equippedArmor(state)?.armor.id ?? null}
         mercId={activeMerc(state)?.id ?? null}
         waiting={over ? [] : zone.endless ? [] : (zone.stages[exp.stageIndex + (duel ? 1 : 0)] ?? [])}
+        onTarget={(slot) => yourTurn && setTarget(slot)}
       />
 
       {debug && <FrameMeter />}
@@ -1443,22 +1465,8 @@ function ExpeditionView({
         title="Resolve: gathered by striking and bracing (and each path in its own way), spent on abilities."
       />
 
-      {/* the enemies: who they are, how hurt, and what they mean to do; click to target */}
-      {duel && (
-        <div className={`foe-cards ${yourTurn ? '' : 'waiting'}`} data-tut="foes">
-          {duel.foes.map((f, i) =>
-            f.dead ? null : (
-              <button key={i} className={`foe-card ${i === liveTarget ? 'selected' : ''}`} onClick={() => setTarget(i)} disabled={!yourTurn}>
-                <span className="foe-name">{f.def.name}</span>
-                <span className="foe-hp">
-                  <span style={{ width: `${Math.max(0, (100 * f.hp) / f.def.maxHp)}%` }} />
-                </span>
-                <span className={`intent intent-${f.intent.kind}`}>{intentText(f.intent)}</span>
-              </button>
-            ),
-          )}
-        </div>
-      )}
+      {/* the enemies' plates are drawn over their heads on the stage; this marks the spot for the tutorial */}
+      {duel && <span className="foe-anchor" data-tut="foes" />}
 
       {/* bottom centre: the few controls */}
       <div className="hud hud-bottom">
@@ -1537,6 +1545,16 @@ function ExpeditionView({
     </div>
   );
 }
+
+const INTENT_TONE: Record<Intent['kind'], number> = {
+  strike: 0xf0b08a,
+  heavy: 0xff6a4a,
+  gather: 0xc9a86a,
+  heal: 0x9be09a,
+  chant: 0xa8987c,
+  wait: 0xa8987c,
+  stunned: 0xa8c4ff,
+};
 
 /** What an enemy shows it will do this round. */
 function intentText(i: Intent): string {

@@ -293,7 +293,7 @@ export type ExpeditionStatus = 'ready' | 'fighting' | 'choosing' | 'won' | 'lost
 /** One beat of a fight, in order. The UI turns these into sounds and animation. */
 /** Every beat carries Aren's HP and Ward right after it, so the UI can show them live. */
 /** `slot` is the enemy's place in the wave (names can repeat); `resolve` is Aren's after the event. */
-export type CombatEvent = { round: number; hp: number; ward: number; slot?: number; resolve?: number } & (
+export type CombatEvent = { round: number; hp: number; ward: number; slot?: number; resolve?: number; foeHp?: number } & (
   | { type: 'heroStrike'; enemyId: string; crit: boolean; damage: number; marks: number }
   | { type: 'judgment'; enemyId: string; damage: number }
   | { type: 'unchain'; enemyId: string; damage: number; healed: number }

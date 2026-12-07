@@ -1994,3 +1994,11 @@ button.ability.ready {
 .intent-gather {
   color: #a8987c;
 }
+.foe-anchor {
+  position: absolute;
+  left: 55%;
+  top: 38%;
+  width: 30%;
+  height: 50%;
+  pointer-events: none;
+}

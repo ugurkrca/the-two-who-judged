@@ -143,7 +143,8 @@ export function canUse(d: Duel, a: Ability): boolean {
 function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]) {
   const rng = new Rng(d.rngState);
   const emit = (e: Beat, slot?: number): void => {
-    events.push({ ...e, round: d.round, hp: Math.max(0, d.hp), ward: d.ward, slot, resolve: d.resolve } as CombatEvent);
+    const foeHp = slot !== undefined && d.foes[slot] ? Math.max(0, d.foes[slot].hp) : undefined;
+    events.push({ ...e, round: d.round, hp: Math.max(0, d.hp), ward: d.ward, slot, resolve: d.resolve, foeHp } as CombatEvent);
   };
   const slotOf = (f: DuelFoe) => d.foes.indexOf(f);
   const gain = (n: number) => {

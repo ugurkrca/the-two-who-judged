@@ -4,7 +4,7 @@
 // desktop "strip mode" will show later.
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { BitmapFont, BitmapText, Container, Graphics, type Application } from 'pixi.js';
+import { BitmapFont, BitmapText, Container, Graphics, Text, type Application } from 'pixi.js';
 import 'pixi.js/prepare';
 import { AdjustmentFilter } from 'pixi-filters';
 import { GlowFilter } from 'pixi-filters';
@@ -63,6 +63,10 @@ export interface CombatStageApi {
   select(slot: number | null): void;
   /** Aren raises his guard. */
   brace(): void;
+  /** The plates over the enemies' heads (name, HP, intent), by place in the wave; null hides them. */
+  plates(info: PlateInfo[] | null): void;
+  /** An enemy's HP as a beat lands, so its bar drops with the blow. */
+  foeHp(slot: number, hp: number): void;
   /** Resolves once every death on screen has finished playing (at most a few seconds). */
   settled(): Promise<void>;
   heroDeath(): void;
@@ -345,6 +349,17 @@ function drawSceneryTile(theme: Theme, layer: 'far' | 'near', seed: number): Gra
 
 // ---------- component ----------
 
+export interface PlateInfo {
+  name: string;
+  hp: number;
+  maxHp: number;
+  /** What it means to do, or '' while a round plays. */
+  intent: string;
+  /** Colour of the intent line. */
+  tone: number;
+  selected: boolean;
+}
+
 interface Props {
   zoneId: string;
   starLevel: number;
@@ -357,6 +372,8 @@ interface Props {
   mercId?: string | null;
   /** The next fight's enemies, shown waiting far off on the ridge. */
   waiting?: string[];
+  /** The player clicked an enemy (its place in the wave). */
+  onTarget?: (slot: number) => void;
 }
 
 /** Animated enemies: on-screen scale and eye position for each kind. */
@@ -377,9 +394,11 @@ const ARMOR_TONE: Record<string, number> = {
 };
 
 export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStage(
-  { zoneId, starLevel, mode, hasDog = false, armorId = null, mercId = null, waiting = [] },
+  { zoneId, starLevel, mode, hasDog = false, armorId = null, mercId = null, waiting = [], onTarget },
   ref,
 ) {
+  const onTargetRef = useRef(onTarget);
+  onTargetRef.current = onTarget;
   const mercRef = useRef(mercId);
   mercRef.current = mercId;
   const waitingRef = useRef(waiting);
@@ -406,6 +425,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     focus: (sl) => api.current?.focus(sl),
     select: (sl) => api.current?.select(sl),
     brace: () => api.current?.brace(),
+    plates: (i) => api.current?.plates(i),
+    foeHp: (sl, hp) => api.current?.foeHp(sl, hp),
     settled: () => api.current?.settled() ?? Promise.resolve(),
     heroDeath: () => api.current?.heroDeath(),
     judgment: (d) => api.current?.judgment(d),
@@ -806,6 +827,49 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       comboText.position.set(CANVAS_W - 46, CANVAS_H * 0.3);
       comboText.alpha = 0;
       app.stage.addChild(comboText);
+      // plates over the enemies' heads, in screen space so they stay crisp and level
+      const plateLayer = new Container();
+      app.stage.addChild(plateLayer);
+      let plateInfo: PlateInfo[] | null = null;
+      interface Plate {
+        c: Container;
+        name: Text;
+        intent: Text;
+        bar: Graphics;
+        frame: Graphics;
+        hp: number;
+        shownHp: number;
+        maxHp: number;
+      }
+      const plateFor = new Map<number, Plate>();
+      const PLATE_W = 84;
+      const makePlate = (slot: number): Plate => {
+        const c = new Container();
+        const frame = new Graphics();
+        const bar = new Graphics();
+        const name = new Text({ text: '', style: { fill: 0xeadcc2, fontSize: 11, fontFamily: 'Georgia, serif', fontWeight: 'bold', stroke: { color: 0x000000, width: 3 } } });
+        const intent = new Text({ text: '', style: { fill: 0xffffff, fontSize: 12, fontFamily: 'Georgia, serif', fontWeight: 'bold', stroke: { color: 0x000000, width: 3 } } });
+        name.anchor.set(0.5, 1);
+        intent.anchor.set(0.5, 1);
+        name.position.set(0, -9);
+        intent.position.set(0, -23);
+        c.addChild(frame, bar, name, intent);
+        c.eventMode = 'static';
+        c.cursor = 'pointer';
+        c.hitArea = { contains: (x: number, y: number) => x > -PLATE_W / 2 - 4 && x < PLATE_W / 2 + 4 && y > -40 && y < 10 };
+        c.on('pointertap', () => onTargetRef.current?.(slot));
+        plateLayer.addChild(c);
+        return { c, name, intent, bar, frame, hp: 0, shownHp: 0, maxHp: 1 };
+      };
+      const drawPlate = (p: Plate, selected: boolean) => {
+        p.frame.clear();
+        p.frame.roundRect(-PLATE_W / 2 - 2, -2, PLATE_W + 4, 10, 3).fill({ color: 0x0c0806, alpha: 0.85 });
+        if (selected) {
+          p.frame.roundRect(-PLATE_W / 2 - 3, -3, PLATE_W + 6, 12, 4).stroke({ width: 1.5, color: 0xffd98a });
+          // a small chevron under the bar, pointing at the target
+          p.frame.poly([-5, 11, 5, 11, 0, 17]).fill(0xffd98a);
+        }
+      };
       const bumpCombo = () => {
         combo++;
         if (combo < 3) return;
@@ -1019,6 +1083,32 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           t.c.addChild(marker);
           placeMarker(t);
         },
+        plates(info) {
+          plateInfo = info;
+          if (!info) {
+            for (const pl of plateFor.values()) pl.c.destroy({ children: true });
+            plateFor.clear();
+            return;
+          }
+          info.forEach((inf, slot) => {
+            let pl = plateFor.get(slot);
+            if (!pl) {
+              pl = makePlate(slot);
+              pl.shownHp = Number.isFinite(inf.hp) ? inf.hp : inf.maxHp;
+              plateFor.set(slot, pl);
+            }
+            pl.name.text = inf.name;
+            pl.intent.text = inf.intent;
+            pl.intent.style.fill = inf.tone;
+            if (Number.isFinite(inf.hp)) pl.hp = inf.hp;
+            pl.maxHp = inf.maxHp;
+            drawPlate(pl, inf.selected);
+          });
+        },
+        foeHp(slot, hp) {
+          const pl = plateFor.get(slot);
+          if (pl) pl.hp = hp;
+        },
         brace() {
           if (!heroDown && anim) anim.play('block', { ms: 600 });
           burst(HERO_X + 14, GROUND_Y - 44, 12, 0xd8e4ff, 0.12, 0, 2);
@@ -1085,6 +1175,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         },
         spawn(ids) {
           for (const e of enemies) e.c.destroy({ children: true });
+          for (const pl of plateFor.values()) pl.c.destroy({ children: true });
+          plateFor.clear();
           enemies = ids.map((id, i) => {
             const def = getEnemy(id);
             const boss = def.tags.includes('boss');
@@ -1112,6 +1204,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             marks.position.set(0, boss ? -100 : -76);
             c.addChild(marks);
             const actor: EnemyActor = { id, c, homeX, alive: true, boss, marks };
+            // click an enemy to target it
+            c.eventMode = 'static';
+            c.cursor = 'pointer';
+            c.on('pointertap', () => actor.alive && onTargetRef.current?.(i));
             // the drawn figure stands in until the animated one loads (the two final bosses stay light)
             if (id !== 'vael-unbound' && id !== 'hesper') {
               const look = FOE_LOOK[kind];
@@ -1834,6 +1930,24 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         const dt = freeze > 0 ? realDt * 0.06 : realDt;
         freeze = Math.max(0, freeze - realDt);
         time += dt;
+        // plates ride over their enemies' heads; bars ease toward the HP they show
+        for (const [slot, pl] of plateFor) {
+          const t = enemies[slot];
+          if (!t || !t.alive || !plateInfo) {
+            pl.c.visible = false;
+            continue;
+          }
+          const at = t.anim?.eyeAt();
+          const local = at ? { x: at[0], y: at[1] } : { x: 0, y: t.c.getLocalBounds().y };
+          const g = t.c.toGlobal(local);
+          const p = plateLayer.toLocal(g);
+          pl.c.visible = true;
+          pl.c.position.set(p.x, p.y - 34);
+          pl.shownHp += (pl.hp - pl.shownHp) * Math.min(1, realDt / 120);
+          const k = Math.max(0, Math.min(1, pl.shownHp / pl.maxHp));
+          pl.bar.clear();
+          pl.bar.rect(-PLATE_W / 2, 0, PLATE_W * k, 6).fill(k > 0.35 ? 0xc8402a : 0xe0602a);
+        }
         // the target chevron bobs, and follows its enemy until it falls
         if (markerOn !== null) {
           const t = enemies[markerOn];
