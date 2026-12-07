@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ZONES, getEnemy, getPerk, getZone } from '../sim/content';
+import { STARS, ZONES, getEnemy, getPerk, getZone } from '../sim/content';
+import { isBranchOpen } from '../sim/constellation';
 import {
   PATH_BONUS_TEXT,
   buildHero,
@@ -18,7 +19,7 @@ import { RESOLVE_MAX, BRACE_RESOLVE, STRIKE_RESOLVE, canUse, cooldownOf, pending
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
-import { ABILITIES, LOADOUT_SLOTS, abilityKit, getAbility, isAbilityUnlocked, lockReason } from '../sim/abilities';
+import { ABILITIES, LOADOUT_SLOTS, MASTERY_PER_STAR, abilityKit, getAbility, isAbilityUnlocked, lockReason } from '../sim/abilities';
 import { equippedArmor, newArmorWaiting } from '../sim/armory';
 import { activeMerc } from '../sim/mercs';
 import { DISTRICT_NAME, DISTRICT_PENALTY, burnTheCity, isSiegeDue, siegeZoneId } from '../sim/siege';
@@ -1924,55 +1925,89 @@ function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: Ga
   );
 }
 
-/** Every ability by branch; click to carry or set down (up to four). */
+const TREE_LOOK: Record<string, { name: string; who: string }> = {
+  core: { name: "Aren's own", who: 'the wall' },
+  radiance: { name: 'Radiance', who: 'the Envoy' },
+  burden: { name: 'Burden', who: 'the Chained One' },
+  prayer: { name: 'Prayer', who: 'the forgotten gods' },
+  steel: { name: 'Steel', who: 'Brennos' },
+};
+const TIER_LABEL = ['', '2 stars', '4 stars', '6 stars', 'Keystone'];
+
+/**
+ * The loadout: four sockets above, the trees below, each a little path of four
+ * sigils joined like the stars. Click a sigil to carry it; click a socket to set it down.
+ */
 function LoadoutGrid({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {
   const kit = abilityKit(state);
-  const carried = new Set(kit.map((a) => a.id));
+  const carried = kit.map((a) => a.id);
   const [shown, setShown] = useState<AbilityId>(kit[0]?.id ?? 'steady-strike');
   const current = getAbility(shown);
+  const setLoadout = (ids: AbilityId[]) => ids.length && onChange({ ...state, loadout: ids });
   const toggle = (id: AbilityId) => {
     setShown(id);
     if (!isAbilityUnlocked(state, id)) return;
-    const now = kit.map((a) => a.id);
-    const next = carried.has(id) ? now.filter((x) => x !== id) : now.length < LOADOUT_SLOTS ? [...now, id] : now;
-    if (next.length) onChange({ ...state, loadout: next });
+    if (carried.includes(id)) setLoadout(carried.filter((x) => x !== id));
+    else if (carried.length < LOADOUT_SLOTS) setLoadout([...carried, id]);
   };
-  const branches = ['core', 'radiance', 'burden', 'prayer', 'steel'] as const;
   const reason = lockReason(state, current.id);
-  const mastery = kit.find((a) => a.id === current.id)?.mastery;
+  const masteryOf = (br: string) => 1 + MASTERY_PER_STAR * STARS.filter((x) => x.branch === br && state.stars.includes(x.id)).length;
   return (
-    <div>
-      <div className="loadout-grid">
-        <span className="loadout-count muted">
-          In battle {kit.length}/{LOADOUT_SLOTS}
-        </span>
-        {branches.map((br) => (
-          <div key={br} className={`loadout-branch branch-${br}`}>
-            {ABILITIES.filter((a) => a.branch === br).map((a) => {
-              const open = isAbilityUnlocked(state, a.id);
-              const hidden = !open && lockReason(state, a.id) === 'Its path has not opened yet.';
-              if (hidden) return null;
-              return (
-                <button
-                  key={a.id}
-                  className={`loadout-slot ${carried.has(a.id) ? 'chosen' : ''} ${open ? '' : 'locked'} ${a.id === shown ? 'shown' : ''}`}
-                  onClick={() => toggle(a.id)}
-                  title={a.name}
-                >
-                  <GameIcon id={a.id} className="ability-icon" />
-                  <span>{a.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        ))}
+    <div className="loadout">
+      <div className="sockets">
+        {Array.from({ length: LOADOUT_SLOTS }, (_, i) => {
+          const a = kit[i];
+          return a ? (
+            <button key={i} className={`socket filled tree-${a.branch}`} onClick={() => setLoadout(carried.filter((x) => x !== a.id))} onMouseEnter={() => setShown(a.id)} title="Set it down">
+              <span className="socket-ring">
+                <GameIcon id={a.id} />
+              </span>
+              <strong>{a.name}</strong>
+              <small>
+                {a.cost} Resolve{a.cooldown ? ` · ${a.cooldown}t` : ''}
+              </small>
+            </button>
+          ) : (
+            <div key={i} className="socket empty">
+              <span className="socket-ring" />
+              <small>empty</small>
+            </div>
+          );
+        })}
       </div>
-      <div className="ability-card">
+      <div className="trees">
+        {(['core', 'radiance', 'burden', 'prayer', 'steel'] as const).map((br) => {
+          const list = ABILITIES.filter((a) => a.branch === br);
+          const hidden = br !== 'core' && !isBranchOpen(state, br);
+          return (
+            <div key={br} className={`tree tree-${br} ${hidden ? 'hidden' : ''}`}>
+              <div className="tree-head">
+                <strong>{hidden ? '???' : TREE_LOOK[br].name}</strong>
+                <small>{hidden ? 'not yet' : br === 'core' ? TREE_LOOK[br].who : `mastery +${Math.round((masteryOf(br) - 1) * 100)}%`}</small>
+              </div>
+              <div className="tree-path">
+                {list.map((a) => {
+                  const open = isAbilityUnlocked(state, a.id);
+                  return (
+                    <div key={a.id} className={`lo-sigil ${open ? 'open' : 'locked'} ${carried.includes(a.id) ? 'carried' : ''} ${a.id === shown ? 'shown' : ''} ${a.tier === 4 ? 'capstone' : ''}`}>
+                      <button onClick={() => toggle(a.id)} onMouseEnter={() => setShown(a.id)} disabled={hidden} aria-label={a.name}>
+                        {hidden ? <span className="lo-sigil-q">?</span> : <GameIcon id={a.id} />}
+                      </button>
+                      <span className="lo-sigil-name">{hidden ? '' : a.name}</span>
+                      {!hidden && br !== 'core' && <span className="lo-sigil-tier">{TIER_LABEL[a.tier]}</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className={`ability-card tree-${current.branch}`}>
         <div className="ability-card-head">
           <strong>{current.name}</strong>
           <span className="muted">
             {current.cost} Resolve{current.cooldown ? ` · then ${current.cooldown} rounds` : ''}
-            {mastery && mastery > 1 ? ` · mastery +${Math.round((mastery - 1) * 100)}%` : ''}
           </span>
         </div>
         <div>{current.description}</div>
