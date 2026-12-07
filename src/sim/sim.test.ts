@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS, earnedFromExpedition, earnedFromStage, earnedFromState } from './achievements';
-import { ABILITIES, getAbility, isAbilityUnlocked } from './abilities';
+import { ABILITIES, LOADOUT_SLOTS, MASTERY_PER_STAR, abilityKit, getAbility, isAbilityUnlocked } from './abilities';
 import {
   REENGRAVE_COST,
   TEMPER_ARMOR,
@@ -13,7 +13,7 @@ import {
   temperCost,
 } from './armory';
 import { fightStage, type ActivePaths } from './combat';
-import { BRACE_RESOLVE, RESOLVE_MAX, RESOLVE_START, STRIKE_RESOLVE, canUse, startDuel, stepDuel, takeTurn } from './duel';
+import { BRACE_RESOLVE, RESOLVE_MAX, RESOLVE_START, STRIKE_RESOLVE, canUse, enemyPhase, pendingAttack, playerPhase, startDuel, stepDuel, takeTurn } from './duel';
 import {
   canUnlight,
   constellationEffects,
@@ -37,7 +37,7 @@ import {
   withdrawExpedition,
 } from './expedition';
 import { Rng } from './rng';
-import { deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
+import { SAVE_VERSION, deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
 import { SIEGE_EVERY, buildDefense, isSiegeDue, repairDistrict } from './siege';
 import { hireMerc, trainMerc } from './mercs';
 import { starLevel } from './star';
@@ -249,7 +249,8 @@ describe('expedition', () => {
 });
 
 describe('abilities', () => {
-  const duelOf = (enemies: Enemy[], st = stats({ maxHp: 10000 }), hp = 10000) => startDuel(st, hp, enemies, 1, NONE).duel;
+  const ALL = ABILITIES.map((a) => ({ ...a, mastery: 1 }));
+  const duelOf = (enemies: Enemy[], st = stats({ maxHp: 10000 }), hp = 10000) => startDuel(st, hp, enemies, 1, NONE, ALL).duel;
 
   it('abilities spend Resolve and then wait out their cooldown', () => {
     const st = stats({ maxHp: 10000 });
@@ -333,13 +334,77 @@ describe('abilities', () => {
     expect(duel.round).toBe(2);
   });
 
+  it('deeper abilities need more stars; the capstone needs the keystone; the kit holds four', () => {
+    const rad = STARS.filter((x) => x.branch === 'radiance');
+    const base: GameState = { ...newGame(NOW), stars: rad.slice(0, 4).map((x) => x.id) };
+    expect(isAbilityUnlocked(base, 'sunlance')).toBe(true);
+    expect(isAbilityUnlocked(base, 'blinding-flash')).toBe(false);
+    expect(isAbilityUnlocked(base, 'high-noon')).toBe(false);
+    const all: GameState = { ...base, stars: rad.map((x) => x.id) };
+    expect(isAbilityUnlocked(all, 'high-noon')).toBe(true);
+    const kit = abilityKit(all);
+    expect(kit).toHaveLength(LOADOUT_SLOTS);
+    expect(kit[0].mastery).toBeCloseTo(1 + MASTERY_PER_STAR * rad.length);
+    expect(abilityKit({ ...all, loadout: ['steady-strike', 'sunlance'] }).map((a) => a.id)).toEqual(['steady-strike', 'sunlance']);
+  });
+
+  it('a timed parry takes no damage, answers with a riposte and gathers Resolve', () => {
+    const st = stats({ maxHp: 10000 });
+    const d = duelOf([dummy({ maxHp: 5000, damage: 40 })], st);
+    playerPhase(d, st, NONE, { kind: 'brace' });
+    expect(pendingAttack(d)).toEqual({ slot: 0, heavy: false });
+    const before = d.resolve;
+    const ev = enemyPhase(d, st, NONE, true);
+    const blow = ev.find((e) => e.type === 'enemyStrike') as { damage: number; parried: boolean };
+    expect(blow.damage).toBe(0);
+    expect(blow.parried).toBe(true);
+    expect(ev.some((e) => e.type === 'riposte')).toBe(true);
+    expect(d.resolve).toBe(before + 1);
+  });
+
+  it('Drag Forward pulls a foe from the back; nobody strikes that turn', () => {
+    const st = stats({ maxHp: 10000 });
+    const d = duelOf([dummy({ id: 'front', maxHp: 5000, damage: 10 }), dummy({ id: 'healer', maxHp: 5000, tags: ['zealot'] })], st);
+    d.resolve = 10;
+    const ev = stepDuel(d, st, NONE, { kind: 'ability', id: 'drag-forward', target: 1 });
+    expect(d.foes[0].def.id).toBe('healer');
+    expect(ev.some((e) => e.type === 'drag')).toBe(true);
+    expect(ev.some((e) => e.type === 'enemyStrike')).toBe(false);
+  });
+
+  it('Sunder strips armor, Last Rites finishes the dying, Penance fills Resolve', () => {
+    const st = stats({ maxHp: 10000 });
+    const d = duelOf([dummy({ maxHp: 5000, armor: 4 })], st);
+    d.resolve = 10;
+    stepDuel(d, st, NONE, { kind: 'ability', id: 'sunder', target: 0 });
+    expect(d.foes[0].sundered).toBe(4);
+    const e = duelOf([dummy({ maxHp: 1000 })], st);
+    e.foes[0].hp = 200;
+    e.resolve = 10;
+    stepDuel(e, st, NONE, { kind: 'ability', id: 'last-rites', target: 0 });
+    expect(e.over).toBe('won');
+    const f = duelOf([dummy({ maxHp: 5000, damage: 1 })], st);
+    f.resolve = 0;
+    playerPhase(f, st, NONE, { kind: 'ability', id: 'take-penance', target: 0 });
+    expect(f.resolve).toBe(RESOLVE_MAX);
+    expect(f.hp).toBe(10000 - 1000);
+  });
+
+  it('abilities not carried cannot be used', () => {
+    const st = stats({ maxHp: 10000 });
+    const d = startDuel(st, 10000, [dummy()], 1, NONE, []).duel;
+    d.resolve = 10;
+    expect(() => stepDuel(d, st, NONE, { kind: 'ability', id: 'sunder', target: 0 })).toThrow();
+  });
+
   it('path abilities unlock with two stars in their branch', () => {
     const s: GameState = { ...newGame(NOW), stars: ['core-first-light', 'rad-lumen'] };
     expect(isAbilityUnlocked(s, 'steady-strike')).toBe(true);
     expect(isAbilityUnlocked(s, 'dawn-spear')).toBe(false);
     expect(isAbilityUnlocked({ ...s, stars: [...s.stars, 'rad-lingering'] }, 'dawn-spear')).toBe(true);
     expect(isAbilityUnlocked({ ...s, stars: ['bur-shackle', 'bur-endure'] }, 'shoulder-chains')).toBe(false);
-    expect(ABILITIES).toHaveLength(5);
+    expect(ABILITIES).toHaveLength(17);
+    for (const b of ['radiance', 'burden', 'prayer', 'steel']) expect(ABILITIES.filter((a) => a.branch === b).map((a) => a.tier)).toEqual([1, 2, 3, 4]);
   });
 });
 
@@ -421,7 +486,7 @@ describe('no idle', () => {
   it('a v8 save drops the Night Watch and refunds it', () => {
     const v8 = { ...newGame(NOW), version: 8, essence: 10, watch: 2 };
     const up = deserialize(JSON.stringify(v8))!;
-    expect(up.version).toBe(13);
+    expect(up.version).toBe(SAVE_VERSION);
     expect(up.essence).toBe(10 + 40 + 68);
     expect('watch' in up).toBe(false);
   });
@@ -567,7 +632,7 @@ describe('the Steel branch', () => {
   it('Shield Bash stuns and builds momentum', () => {
     const r = fightStage(stats({ maxHp: 500, momentumPerHit: 0.1 }), 500, [dummy({ maxHp: 400, damage: 5 })], new Rng(1), {
       radiance: false, burden: false, prayer: false,
-    }, [getAbility('shield-bash')]);
+    }, [{ ...getAbility('shield-bash'), mastery: 1 }]);
     expect(r.events.some((e) => e.type === 'ability' && e.ability === 'shield-bash')).toBe(true);
   });
 });
@@ -729,7 +794,7 @@ describe('save', () => {
   it('upgrades v1 and v2 saves and refunds old upgrades', () => {
     const v2 = { version: 2, essence: 5, corruption: 3, metaLevels: { vigor: 2, edge: 1 }, clearedZones: [], lastSeen: NOW, seenScenes: ['prologue'] };
     const up = deserialize(JSON.stringify(v2))!;
-    expect(up.version).toBe(13);
+    expect(up.version).toBe(SAVE_VERSION);
     expect(up.tutorial).toEqual(['skipped']);
     expect(up.longNight).toEqual({ best: 0 });
     expect(up.mercs).toEqual({ owned: [], active: null, levels: {} });

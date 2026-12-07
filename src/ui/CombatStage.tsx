@@ -9,6 +9,7 @@ import 'pixi.js/prepare';
 import { AdjustmentFilter } from 'pixi-filters';
 import { GlowFilter } from 'pixi-filters';
 import { getEnemy, getZone } from '../sim/content';
+import type { AbilityId } from '../sim/types';
 import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawHesper, drawPerson, drawVael, easeInOut, easeOut, enemyKind, lerp, mixColor, seeded, type Particle, type Tween } from './pixiKit';
 import { acquireApp, releaseApp, softBlur, softGlow, type Lease } from './pixiKit';
 import { COMPANION_ANIMS, FOE_ANIMS, FigureAnimator, HeroAnimator, loadAren, loadSheets, type CompanionAnim, type FoeAnim } from './heroSprite';
@@ -63,6 +64,12 @@ export interface CombatStageApi {
   select(slot: number | null): void;
   /** Aren raises his guard. */
   brace(): void;
+  /** Drag Forward: the enemy at `from` moves to place `to` in the line. */
+  drag(from: number, to: number): void;
+  /** An enemy winds up a blow over `ms`; a glint opens the parry window. */
+  windup(slot: number, heavy: boolean, ms: number): void;
+  /** A parry landed. */
+  parried(): void;
   /** The plates over the enemies' heads (name, HP, intent), by place in the wave; null hides them. */
   plates(info: PlateInfo[] | null): void;
   /** An enemy's HP as a beat lands, so its bar drops with the blow. */
@@ -349,6 +356,45 @@ function drawSceneryTile(theme: Theme, layer: 'far' | 'near', seed: number): Gra
 
 // ---------- component ----------
 
+/** How long before the blow lands a parry counts (the window opens with the glint). */
+export function parryWindowMs(heavy: boolean): number {
+  let easy = false;
+  try {
+    easy = localStorage.getItem('ttwj:easy-parry') === '1';
+  } catch {
+    // ignore
+  }
+  return (heavy ? 120 : 200) * (easy ? 2.5 : 1);
+}
+
+/** Newer abilities borrow the look of the closest older one. */
+const ABILITY_LOOK: Partial<Record<AbilityId, AbilityId>> = {
+  sunlance: 'dawn-spear',
+  'last-rites': 'dawn-spear',
+  sunder: 'steady-strike',
+  'brennos-lesson': 'steady-strike',
+  sanctuary: 'desperate-plea',
+  'hymn-of-mending': 'desperate-plea',
+};
+const ABILITY_COLOR: Partial<Record<AbilityId, number>> = {
+  'dawn-spear': 0xffe0a0,
+  sunlance: 0xffe0a0,
+  'blinding-flash': 0xffffff,
+  'high-noon': 0xffd070,
+  'shoulder-chains': 0xff7a40,
+  'drag-forward': 0xb09070,
+  'take-penance': 0xc03a28,
+  'chain-storm': 0xff7a40,
+  'desperate-plea': 0xfff0c8,
+  sanctuary: 0xd8e4ff,
+  'hymn-of-mending': 0xc8f0c0,
+  'last-rites': 0xfff4d8,
+  'shield-bash': 0xdfe8f2,
+  'counter-guard': 0xdfe8f2,
+  sunder: 0xffffff,
+  'brennos-lesson': 0xffffff,
+};
+
 export interface PlateInfo {
   name: string;
   hp: number;
@@ -423,6 +469,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     focus: (sl) => api.current?.focus(sl),
     select: (sl) => api.current?.select(sl),
     brace: () => api.current?.brace(),
+    drag: (f, t) => api.current?.drag(f, t),
+    windup: (sl, h, ms) => api.current?.windup(sl, h, ms),
+    parried: () => api.current?.parried(),
     plates: (i) => api.current?.plates(i),
     foeHp: (sl, hp) => api.current?.foeHp(sl, hp),
     settled: () => api.current?.settled() ?? Promise.resolve(),
@@ -1109,6 +1158,82 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           const pl = plateFor.get(slot);
           if (pl) pl.hp = hp;
         },
+        drag(from, to) {
+          // the chain pulls the enemy at `from` to place `to`; the line closes up behind it
+          const [moved] = enemies.splice(from, 1);
+          if (!moved) return;
+          enemies.splice(to, 0, moved);
+          const pl = [...plateFor.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+          const [pm] = pl.splice(from, 1);
+          if (pm) pl.splice(to, 0, pm);
+          plateFor.clear();
+          pl.forEach((v, i) => plateFor.set(i, v));
+          const chain = new Graphics();
+          fx.addChild(chain);
+          tween(
+            420,
+            (k) => {
+              if (chain.destroyed) return;
+              chain.clear();
+              // links from Aren's hand to the dragged enemy
+              const x1 = HERO_X + 16;
+              const y1 = GROUND_Y - 40;
+              const x2 = moved.c.x;
+              const y2 = GROUND_Y - 30;
+              const a = Math.atan2(y2 - y1, x2 - x1);
+              const n = Math.max(2, Math.floor(Math.hypot(x2 - x1, y2 - y1) / 7));
+              for (let i = 0; i <= n; i++) link(chain, x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, a, i % 2 === 1, 0x8a7a6a, 1 - k);
+            },
+            () => chain.destroy(),
+          );
+          enemies.forEach((e, i) => {
+            const homeX = STAGE_W * 0.58 + i * 46;
+            e.homeX = homeX;
+            const x0 = e.c.x;
+            tween(e === moved ? 420 : 520, (k) => (e.c.x = x0 + (homeX - x0) * easeInOut(k)));
+          });
+        },
+        windup(slot, heavy, ms) {
+          // the enemy draws back; a glint on it opens the parry window
+          const t = enemies[slot];
+          if (!t || !t.alive) return;
+          const x0 = t.c.x;
+          tween(ms, (k) => (t.c.x = x0 + 10 * easeOut(Math.min(1, k * 1.3))), () => (t.c.x = x0));
+          const glintAt = Math.max(0, ms - parryWindowMs(heavy));
+          setTimeout(() => {
+            if (!t.alive || t.c.destroyed) return;
+            const at = t.anim?.eyeAt();
+            const p = at ? t.c.toGlobal({ x: at[0], y: at[1] }) : t.c.toGlobal({ x: 0, y: -40 });
+            const local = fx.toLocal(p);
+            const glint = softGlow(heavy ? 0xff6a40 : 0xffffff, 18, 18, 1);
+            glint.blendMode = 'add';
+            glint.position.set(local.x - 8, local.y + 6);
+            fx.addChild(glint);
+            const star = new Graphics().star(0, 0, 4, 9, 2).fill(0xffffff);
+            star.blendMode = 'add';
+            star.position.copyFrom(glint.position);
+            fx.addChild(star);
+            tween(260, (k) => {
+              glint.alpha = 1 - k;
+              star.alpha = 1 - k;
+              star.scale.set(1 + k);
+              star.rotation = k * 0.8;
+            }, () => {
+              glint.destroy();
+              star.destroy();
+            });
+          }, glintAt);
+        },
+        parried() {
+          const t = target();
+          floatText(HERO_X + 10, GROUND_Y - 96, 'PARRY!', 0xfff0c0, 26);
+          shockwave(HERO_X + 22, 0xffffff, 40, 260);
+          shards(HERO_X + 24, GROUND_Y - 44, 14, 0xffffff, 0.35, false);
+          flash.tint = 0xffffff;
+          flash.alpha = Math.max(flash.alpha, 0.3);
+          hitStop(120);
+          if (t) squash(t.c, 0.86, 1.08, 240);
+        },
         brace() {
           if (!heroDown && anim) anim.play('block', { ms: 600 });
           burst(HERO_X + 14, GROUND_Y - 44, 12, 0xd8e4ff, 0.12, 0, 2);
@@ -1600,12 +1725,25 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             floatText(x, GROUND_Y - 90, `${smite}`, 0xe8eeff, 18);
           }
         },
-        ability(id, damage) {
+        ability(rawId, damage) {
+          // newer abilities borrow the look of the one closest to them
+          const id: string = ABILITY_LOOK[rawId as AbilityId] ?? rawId;
           if (!heroDown) {
             if (id === 'desperate-plea') anim?.play('kneel', { hold: true });
-            else anim?.play(id === 'shield-bash' ? 'block' : 'slash2', { ms: 480 });
+            else if (rawId === 'take-penance') anim?.play('impact', { ms: 520 });
+            else anim?.play(id === 'shield-bash' || rawId === 'counter-guard' ? 'block' : 'slash2', { ms: 480 });
           }
-          const color = id === 'dawn-spear' ? 0xffe0a0 : id === 'shoulder-chains' ? 0xff7a40 : id === 'desperate-plea' ? 0xfff0c8 : id === 'shield-bash' ? 0xdfe8f2 : 0xffffff;
+          const color = ABILITY_COLOR[rawId as AbilityId] ?? 0xffffff;
+          if (rawId === 'blinding-flash') {
+            // the whole field goes white
+            flash.tint = 0xffffff;
+            flash.alpha = 0.85;
+            for (const e of enemies) if (e.alive) squash(e.c, 1.08, 0.92, 260);
+          }
+          if (rawId === 'take-penance') {
+            burst(HERO_X + 6, GROUND_Y - 40, 26, 0xb0281a, 0.14, 0.0002, 2);
+            shake = Math.max(shake, 5);
+          }
           const hx = hero.root.x;
           // every ability opens the same way: a ring at his feet and light rising around him
           shockwave(hx, color, 46, 380);

@@ -4,7 +4,7 @@ import { MERCS } from './mercs';
 import { ZONES } from './content';
 import scenesJson from '../data/scenes.json';
 
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 export function newGame(now: number): GameState {
   return {
@@ -17,6 +17,7 @@ export function newGame(now: number): GameState {
     lastSeen: now,
     seenScenes: [],
     ability: 'steady-strike',
+    loadout: [],
     heardTopics: [],
     choices: {},
     armory: { forged: {}, equipped: null, tempers: {} },
@@ -81,6 +82,8 @@ function migrate(data: Record<string, unknown>): Record<string, unknown> {
   if (data.version === 11) data = { ...data, version: 12, longNight: { best: 0 } };
   // existing players skip the tutorial and are credited what their save already proves
   if (data.version === 12) data = { ...data, version: 13, achievements: earnedFromState(data as unknown as GameState), tutorial: ['skipped'] };
+  // v14: turn-based fights carry a loadout of abilities
+  if (data.version === 13) data = { ...data, version: 14, loadout: [] };
   return data;
 }
 
@@ -96,7 +99,7 @@ export function deserialize(raw: string | null): GameState | null {
     if (typeof data.lastSeen !== 'number' || !Array.isArray(data.clearedZones)) return null;
     if (!Array.isArray(data.stars) || !Array.isArray(data.seenScenes)) return null;
     if (data.activeKeystone !== null && typeof data.activeKeystone !== 'string') return null;
-    if (typeof data.ability !== 'string') return null;
+    if (typeof data.ability !== 'string' || !Array.isArray(data.loadout)) return null;
     if (!Array.isArray(data.heardTopics) || typeof data.choices !== 'object' || data.choices === null) return null;
     if (typeof data.armory !== 'object' || data.armory === null || typeof data.armory.forged !== 'object') return null;
     if (typeof data.armory.tempers !== 'object') return null;

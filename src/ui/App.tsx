@@ -12,18 +12,19 @@ import {
   withdrawExpedition,
   beginStage,
   actInStage,
+  enemyTurn,
 } from '../sim/expedition';
-import { RESOLVE_MAX, BRACE_RESOLVE, STRIKE_RESOLVE, canUse, cooldownOf, type DuelAction, type Intent } from '../sim/duel';
+import { RESOLVE_MAX, BRACE_RESOLVE, STRIKE_RESOLVE, canUse, cooldownOf, pendingAttack, type DuelAction, type Intent } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
-import { ABILITIES, abilityKit, isAbilityUnlocked } from '../sim/abilities';
+import { ABILITIES, LOADOUT_SLOTS, abilityKit, getAbility, isAbilityUnlocked, lockReason } from '../sim/abilities';
 import { equippedArmor, newArmorWaiting } from '../sim/armory';
 import { activeMerc } from '../sim/mercs';
 import { DISTRICT_NAME, DISTRICT_PENALTY, burnTheCity, isSiegeDue, siegeZoneId } from '../sim/siege';
 import { cancelPending, preloadVoices, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { SCENES, displayName, getLine, getScene, linesWithPrefix } from './lines';
-import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
+import { CombatStage, parryWindowMs, type CombatStageApi, type StageMode } from './CombatStage';
 import { ArmoryPanel } from './ArmoryPanel';
 import { ICONS, ICON_AUTHORS } from './icons';
 import { DefensesPanel } from './DefensesPanel';
@@ -129,9 +130,21 @@ const spokenThisRun = new Set<string>();
 const ABILITY_SOUND: Record<AbilityId, string> = {
   'steady-strike': 'hit-crit',
   'dawn-spear': 'perk-vael',
+  sunlance: 'perk-vael',
+  'blinding-flash': 'perk-vael',
+  'high-noon': 'perk-vael',
   'shoulder-chains': 'perk-haros',
+  'drag-forward': 'perk-haros',
+  'take-penance': 'perk-haros',
+  'chain-storm': 'perk-haros',
   'desperate-plea': 'perk-gods',
+  sanctuary: 'perk-gods',
+  'hymn-of-mending': 'perk-gods',
+  'last-rites': 'perk-gods',
   'shield-bash': 'perk-wall',
+  'counter-guard': 'perk-wall',
+  sunder: 'hit-crit',
+  'brennos-lesson': 'hit-crit',
 };
 
 const range = (prefix: string, from: number, to: number) =>
@@ -262,6 +275,20 @@ function playStage(
       t += BEAT_MS;
       continue;
     }
+    if (e.type === 'drag') {
+      const from = e.from;
+      const to = e.slot ?? 0;
+      show(t, (s) => s.drag(from, to));
+      sfx('chains-break', 0.35, t);
+      t += 520;
+      continue;
+    }
+    if (e.type === 'mend') {
+      show(t, (s) => s.prayer(e.heal, 0, 0));
+      sfx('perk-gods', 0.25, t);
+      t += BEAT_MS;
+      continue;
+    }
     if (e.type === 'block') continue; // shown with the strike it turned aside
     if (e.type === 'secondWind') {
       show(t, (s) => s.secondWind(e.heal));
@@ -359,6 +386,10 @@ function playStage(
         t += 300;
         break;
       case 'enemyStrike':
+        if (e.parried) {
+          show(t - 140, (s) => s.parried());
+          sfx('clash-3', 0.7, t - 140);
+        }
         show(t - 100, (s) => s.enemyStrike(e.damage, e.absorbed, e.burden, e.blocked));
         if (e.blocked) sfx(pick('clash-1', 'clash-3'), 0.5, t);
         sfx(any(SOUNDS.enemyHitsHero)!, 0.5, t);
@@ -438,6 +469,13 @@ export function App() {
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const [auto, setAuto] = useState(false);
   const [debug, setDebug] = useState(false);
+  const [easyParry, setEasyParry] = useState(() => {
+    try {
+      return localStorage.getItem('ttwj:easy-parry') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [codexOpen, setCodexOpen] = useState(false);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -591,7 +629,7 @@ export function App() {
   const stageLog = useRef<{ events: CombatEvent[]; startHp: number }>({ events: [], startHp: 0 });
 
   /** Plays a resolved stage (from a given round) and reveals its log in step with it. */
-  const playback = (before: Expedition, next: Expedition, fromRound: number, shownFrom: number, introDone = false) => {
+  const playback = (before: Expedition, next: Expedition, fromRound: number, shownFrom: number, introDone = false, onDone?: () => void) => {
     // a boss arrives and has its say first; the fight begins only once the words are done
     const { wave, isBoss } = stageWave(before, next);
     if (isBoss && fromRound === 0 && !introDone) {
@@ -602,7 +640,7 @@ export function App() {
       say('react.boss.03', 0, true);
       later(() => {
         void whenQuiet().then(() => {
-          if (gen === generation.current) playback(before, next, fromRound, shownFrom, true);
+          if (gen === generation.current) playback(before, next, fromRound, shownFrom, true, onDone);
         });
       }, 900);
       return;
@@ -621,6 +659,10 @@ export function App() {
     later(() => {
       void Promise.all([whenQuiet(), stageRef.current?.settled() ?? Promise.resolve()]).then(() => {
         if (gen !== generation.current) return;
+        if (onDone) {
+          onDone();
+          return;
+        }
         setReveal(null);
         setVitals(null);
         finale();
@@ -650,20 +692,93 @@ export function App() {
     return next;
   };
 
-  /** The player's move in a turn-based fight. */
+  /**
+   * The player's move in a turn-based fight: Aren's half plays; then, if a blow is
+   * coming, the enemy winds up and a parry window opens; then the enemies' half plays.
+   */
   const act = (action: DuelAction) => {
     const e = expedition;
     if (!e || e.status !== 'fighting' || reveal) return;
-    const next = actInStage(stateRef.current, e, action);
-    setExpedition(next);
-    stageLog.current.events.push(...next.lastEvents);
+    const gen = generation.current;
+    const mine = actAt.current;
+    const half = actInStage(stateRef.current, e, action);
+    setExpedition(half);
+    stageLog.current.events.push(...half.lastEvents);
     setReveal({ shown: e.log.length, hp: e.heroHp });
-    playback(e, next, 0, e.log.length, true);
-    if (next.status !== 'fighting') {
-      const feats = earnedFromStage(stageLog.current.events, stageLog.current.startHp, next.heroHp, next.status !== 'lost');
-      if (feats.length) later(() => grant(feats), 1500 + next.lastEvents.length * BEAT_MS);
+    const enemies = (from: Expedition) => {
+      if (gen !== generation.current || mine !== actAt.current) return;
+      const attack = from.duel ? pendingAttack(from.duel) : null;
+      const finish = (parried: boolean) => {
+        if (gen !== generation.current) return;
+        const next = enemyTurn(stateRef.current, from, parried);
+        setExpedition(next);
+        stageLog.current.events.push(...next.lastEvents);
+        playback(from, next, 0, e.log.length, true);
+        if (next.status !== 'fighting') {
+          const feats = earnedFromStage(stageLog.current.events, stageLog.current.startHp, next.heroHp, next.status !== 'lost');
+          if (feats.length) later(() => grant(feats), 1500 + next.lastEvents.length * BEAT_MS);
+        }
+      };
+      if (!attack) return finish(false);
+      void parryWindow(attack.slot, attack.heavy).then((ok) => {
+        if (ok) countParry();
+        finish(ok);
+      });
+    };
+    if (half.status !== 'fighting') {
+      // the fight ended on Aren's move
+      playback(e, half, 0, e.log.length, true);
+      const feats = earnedFromStage(stageLog.current.events, stageLog.current.startHp, half.heroHp, half.status !== 'lost');
+      if (feats.length) later(() => grant(feats), 1500 + half.lastEvents.length * BEAT_MS);
+      return;
     }
+    playback(e, half, 0, e.log.length, true, () => enemies(half));
   };
+  const actAt = useRef(0);
+
+  /**
+   * The enemy draws back, a glint opens the window, and the player has a moment to
+   * press Space (or tap). Too early spends the parry for that blow.
+   */
+  const parryWindow = (slot: number, heavy: boolean) =>
+    new Promise<boolean>((resolve) => {
+      const windup = heavy ? 900 : 700;
+      const open = windup - parryWindowMs(heavy);
+      const close = windup + 80;
+      const t0 = performance.now();
+      let settled = false;
+      let spent = false;
+      setParryCue({ heavy });
+      stageRef.current?.windup(slot, heavy, windup);
+      const done = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('pointerdown', onTap, true);
+        setParryCue(null);
+        resolve(ok);
+      };
+      const press = () => {
+        if (settled || spent) return;
+        const dt = performance.now() - t0;
+        if (dt >= open && dt <= close) done(true);
+        else if (dt < open) spent = true;
+      };
+      const onKey = (ev: KeyboardEvent) => {
+        if (ev.repeat || !(ev.code === 'Space' || ev.code === 'Enter' || ev.code === 'KeyJ' || ev.code === 'KeyF')) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        press();
+      };
+      const onTap = (ev: PointerEvent) => {
+        if (!(ev.target instanceof Element) || !ev.target.closest('.fight-screen')) return;
+        press();
+      };
+      window.addEventListener('keydown', onKey, true);
+      window.addEventListener('pointerdown', onTap, true);
+      setTimeout(() => done(false), close + 10);
+    });
+  const [parryCue, setParryCue] = useState<{ heavy: boolean } | null>(null);
 
   // Auto advances stages; perk choices and scenes always wait for the player.
   useEffect(() => {
@@ -917,6 +1032,7 @@ export function App() {
           onAuto={setAuto}
           onFight={() => setExpedition(fight(expedition))}
           onAct={act}
+          parryCue={parryCue}
           vitals={vitals}
           onChoose={choose}
           onReturn={() => returnHome()}
@@ -1014,7 +1130,7 @@ export function App() {
               );
             })}
             </div>
-            <AbilityPicker state={state} />
+            <AbilityPicker state={state} onChange={setState} />
           </section>
 
           <section className="panel" data-tut="constellation">
@@ -1041,6 +1157,21 @@ export function App() {
             }}
           />{' '}
           Sound
+        </label>
+        <label title="A much wider parry window.">
+          <input
+            type="checkbox"
+            checked={easyParry}
+            onChange={(e) => {
+              try {
+                localStorage.setItem('ttwj:easy-parry', e.target.checked ? '1' : '0');
+              } catch {
+                // ignore
+              }
+              setEasyParry(e.target.checked);
+            }}
+          />{' '}
+          Easy parry
         </label>
         <button className="link" data-tut="codex" onClick={() => setCodexOpen(true)}>
           Codex
@@ -1256,6 +1387,8 @@ function EveningStar({ corruption, debug }: { corruption: number; debug: boolean
 interface ExpeditionViewProps {
   vitals: { hp: number; ward: number; resolve?: number } | null;
   onAct: (action: DuelAction) => void;
+  /** A blow is winding up: the parry window is about to open. */
+  parryCue?: { heavy: boolean } | null;
   stageRef: React.Ref<CombatStageApi>;
   state: GameState;
   exp: Expedition;
@@ -1272,6 +1405,7 @@ interface ExpeditionViewProps {
 function ExpeditionView({
   vitals,
   onAct,
+  parryCue = null,
   stageRef,
   state,
   exp,
@@ -1468,6 +1602,13 @@ function ExpeditionView({
       {/* the enemies' plates are drawn over their heads on the stage; this marks the spot for the tutorial */}
       {duel && <span className="foe-anchor" data-tut="foes" />}
 
+      {/* the parry prompt, while a blow winds up (until the player has the hang of it) */}
+      {parryCue && parryHints() && (
+        <div className={`parry-cue ${parryCue.heavy ? 'heavy' : ''}`}>
+          <kbd>Space</kbd> on the glint to parry
+        </div>
+      )}
+
       {/* bottom centre: the few controls */}
       <div className="hud hud-bottom">
         {over && !busy ? (
@@ -1556,6 +1697,22 @@ const TELL: Record<Intent['kind'], 'heavy' | 'heal' | 'stunned' | null> = {
   wait: null,
   stunned: 'stunned',
 };
+
+/** The parry prompt shows until the player has landed a few parries. */
+function parryHints(): boolean {
+  try {
+    return Number(localStorage.getItem('ttwj:parries') ?? 0) < 3;
+  } catch {
+    return true;
+  }
+}
+function countParry(): void {
+  try {
+    localStorage.setItem('ttwj:parries', String(Number(localStorage.getItem('ttwj:parries') ?? 0) + 1));
+  } catch {
+    // ignore
+  }
+}
 
 /** Debug: frames per second and the longest frame of the last five seconds. */
 function FrameMeter() {
@@ -1728,21 +1885,86 @@ function GiftCard({ perk, index, state, onPick }: { perk: Perk; index: number; s
 }
 
 
-/** Every ability Aren can use in a fight (one per trained branch); pick one to read it. */
-function AbilityPicker({ state }: { state: GameState }) {
+/**
+ * The loadout: every ability, by branch, with what it takes to unlock it. Up to four
+ * are carried into fights (Strike and Brace always are); click to carry or set down.
+ */
+/** In the hub: the four carried abilities on one line, and a button to change them. */
+function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {
   const kit = abilityKit(state);
-  const [shown, setShown] = useState<string>(kit[0]?.id ?? 'steady-strike');
-  const current = kit.find((a) => a.id === shown) ?? kit[0];
-  const locked = ABILITIES.filter((a) => !isAbilityUnlocked(state, a.id));
+  const [open, setOpen] = useState(false);
   return (
     <div className="ability-picker">
       <div className="ability-picker-row">
         <span className="muted">In battle</span>
         {kit.map((a) => (
-          <button key={a.id} className={a.id === current.id ? 'chosen' : ''} onClick={() => setShown(a.id)}>
+          <span key={a.id} className="loadout-chip" title={`${a.name}: ${a.description}`}>
             <GameIcon id={a.id} className="ability-icon" />
             {a.name}
-          </button>
+          </span>
+        ))}
+        <button className="link" onClick={() => setOpen(true)}>
+          Change
+        </button>
+      </div>
+      {open && (
+        <div className="codex-backdrop" onClick={() => setOpen(false)}>
+          <div className="codex armory loadout-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="codex-head">
+              <h2>Abilities</h2>
+              <button className="link" onClick={() => setOpen(false)}>
+                Close
+              </button>
+            </div>
+            <LoadoutGrid state={state} onChange={onChange} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Every ability by branch; click to carry or set down (up to four). */
+function LoadoutGrid({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {
+  const kit = abilityKit(state);
+  const carried = new Set(kit.map((a) => a.id));
+  const [shown, setShown] = useState<AbilityId>(kit[0]?.id ?? 'steady-strike');
+  const current = getAbility(shown);
+  const toggle = (id: AbilityId) => {
+    setShown(id);
+    if (!isAbilityUnlocked(state, id)) return;
+    const now = kit.map((a) => a.id);
+    const next = carried.has(id) ? now.filter((x) => x !== id) : now.length < LOADOUT_SLOTS ? [...now, id] : now;
+    if (next.length) onChange({ ...state, loadout: next });
+  };
+  const branches = ['core', 'radiance', 'burden', 'prayer', 'steel'] as const;
+  const reason = lockReason(state, current.id);
+  const mastery = kit.find((a) => a.id === current.id)?.mastery;
+  return (
+    <div>
+      <div className="loadout-grid">
+        <span className="loadout-count muted">
+          In battle {kit.length}/{LOADOUT_SLOTS}
+        </span>
+        {branches.map((br) => (
+          <div key={br} className={`loadout-branch branch-${br}`}>
+            {ABILITIES.filter((a) => a.branch === br).map((a) => {
+              const open = isAbilityUnlocked(state, a.id);
+              const hidden = !open && lockReason(state, a.id) === 'Its path has not opened yet.';
+              if (hidden) return null;
+              return (
+                <button
+                  key={a.id}
+                  className={`loadout-slot ${carried.has(a.id) ? 'chosen' : ''} ${open ? '' : 'locked'} ${a.id === shown ? 'shown' : ''}`}
+                  onClick={() => toggle(a.id)}
+                  title={a.name}
+                >
+                  <GameIcon id={a.id} className="ability-icon" />
+                  <span>{a.name}</span>
+                </button>
+              );
+            })}
+          </div>
         ))}
       </div>
       <div className="ability-card">
@@ -1750,13 +1972,12 @@ function AbilityPicker({ state }: { state: GameState }) {
           <strong>{current.name}</strong>
           <span className="muted">
             {current.cost} Resolve{current.cooldown ? ` · then ${current.cooldown} rounds` : ''}
+            {mastery && mastery > 1 ? ` · mastery +${Math.round((mastery - 1) * 100)}%` : ''}
           </span>
         </div>
         <div>{current.description}</div>
         <div className="flavor">{current.flavor}</div>
-        {locked.length > 0 && (
-          <div className="ability-hint muted">Light two stars in a branch to add its ability to the fight.</div>
-        )}
+        {reason && <div className="ability-hint muted">Locked: {reason}</div>}
       </div>
     </div>
   );

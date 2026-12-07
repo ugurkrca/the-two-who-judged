@@ -126,19 +126,19 @@ Capstone (with the keystone):
 When an enemy swings, press **Space** (or tap the screen on a phone) at the moment of the blow: a perfect parry takes no damage.
 
 **The window**
-- [ ] A **(recommended)**: about 0.2 s before the blow lands, shown by a flash on the weapon; heavy blows (the red ones) have a tighter window, 0.12 s.
+- [X] A **(recommended)**: about 0.2 s before the blow lands, shown by a flash on the weapon; heavy blows (the red ones) have a tighter window, 0.12 s.
 - [ ] B: the same window for every blow.
 
 **The reward**
-- [ ] A **(recommended)**: no damage, +1 Resolve, and the enemy staggers (a free riposte for 0.5x Power).
+- [X] A **(recommended)**: no damage, +1 Resolve, and the enemy staggers (a free riposte for 0.5x Power).
 - [ ] B: no damage only.
 
 **Against button-mashing**
-- [ ] A **(recommended)**: pressing too early spends the parry for that blow (and Aren is "caught off guard": no Brace bonus that round).
+- [X] A **(recommended)**: pressing too early spends the parry for that blow (and Aren is "caught off guard": no Brace bonus that round).
 - [ ] B: no penalty.
 
 **Accessibility and the Long Night**
-- [ ] A **(recommended)**: an option "Easy parry" (a much wider window) in the footer; Auto (Long Night) never parries.
+- [X] A **(recommended)**: an option "Easy parry" (a much wider window) in the footer; Auto (Long Night) never parries.
 - [ ] B: no option.
 
 ## 6. Free notes

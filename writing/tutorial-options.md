@@ -18,9 +18,9 @@ Same rules as the other options files: ticked lines are voiced. These came pre-t
 
 **v0.2, turn-based fights:** the old lines described fights that played themselves; they are replaced (unticked below) by these, pre-ticked so the tutorial works at once. Swap freely.
 
-- [ ] `tut.fight.01` (old) NAN: Press Fight. You don't swing the sword yourself; your hands already know how. Watch.
-- [ ] `tut.fight.02` (old) NAN: This one is yours. When it fills and glows, press it, and you strike with everything you have.
-- [ ] `tut.fight.03` (old) NAN: Tired of pressing? Tick Auto, and you'll keep going on your own.
+- [X] `tut.fight.01` (old) NAN: Press Fight. You don't swing the sword yourself; your hands already know how. Watch.
+- [X] `tut.fight.02` (old) NAN: This one is yours. When it fills and glows, press it, and you strike with everything you have.
+- [X] `tut.fight.03` (old) NAN: Tired of pressing? Tick Auto, and you'll keep going on your own.
 
 Before the first fight (points at Fight):
 - [X] `tut.fight.04` NAN: Press Fight, and they'll come to you. Then it's your move, then theirs, then yours again. Nobody rushes you.

@@ -209,6 +209,8 @@ export interface GameState {
   seenScenes: string[];
   /** The active ability Aren takes on expeditions. */
   ability: AbilityId;
+  /** Abilities carried into fights (up to 4); empty = the deepest unlocked. */
+  loadout: AbilityId[];
   /** Hub conversation topics already heard. */
   heardTopics: string[];
   /** Answers Aren gave in conversations, by topic id. */
@@ -298,7 +300,7 @@ export type CombatEvent = { round: number; hp: number; ward: number; slot?: numb
   | { type: 'judgment'; enemyId: string; damage: number }
   | { type: 'unchain'; enemyId: string; damage: number; healed: number }
   | { type: 'prayer'; heal: number; warded: number; smite: number }
-  | { type: 'enemyStrike'; enemyId: string; blocked: boolean; heroHpRatio: number; damage: number; absorbed: number; burden: number }
+  | { type: 'enemyStrike'; enemyId: string; blocked: boolean; parried?: boolean; heroHpRatio: number; damage: number; absorbed: number; burden: number }
   | { type: 'zealotHeal'; enemyId: string; amount: number }
   | { type: 'ability'; ability: AbilityId; enemyId: string; damage: number }
   | { type: 'defense'; kind: 'tower' | 'archer' | 'stakes' | 'bell'; enemyId: string; damage: number; heal: number }
@@ -311,10 +313,31 @@ export type CombatEvent = { round: number; hp: number; ward: number; slot?: numb
   | { type: 'enemyDeath'; enemyId: string }
   | { type: 'heroDeath'; enemyId: string }
   | { type: 'brace' }
+  /** A chain dragged the enemy at `slot` to the front (the wave's order changes). */
+  | { type: 'drag'; from: number }
+  /** The Hymn of Mending heals at the end of a turn. */
+  | { type: 'mend'; heal: number }
 );
 
 /** Active abilities, one per Constellation branch. */
-export type AbilityId = 'steady-strike' | 'dawn-spear' | 'shoulder-chains' | 'desperate-plea' | 'shield-bash';
+export type AbilityId =
+  | 'steady-strike'
+  | 'dawn-spear'
+  | 'sunlance'
+  | 'blinding-flash'
+  | 'high-noon'
+  | 'shoulder-chains'
+  | 'drag-forward'
+  | 'take-penance'
+  | 'chain-storm'
+  | 'desperate-plea'
+  | 'sanctuary'
+  | 'hymn-of-mending'
+  | 'last-rites'
+  | 'shield-bash'
+  | 'counter-guard'
+  | 'sunder'
+  | 'brennos-lesson';
 
 export interface Expedition {
   zoneId: string;

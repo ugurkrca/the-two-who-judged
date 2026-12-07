@@ -1,5 +1,5 @@
 import { abilityKit } from './abilities';
-import { startDuel, takeTurn, type DuelAction } from './duel';
+import { startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction } from './duel';
 import { armorEffects, equippedArmor } from './armory';
 import { DISTRICTS, defenseEffects } from './siege';
 import { activeMerc, mercEffects } from './mercs';
@@ -315,29 +315,42 @@ export function fightNextStage(state: GameState, exp: Expedition): Expedition {
 export function beginStage(state: GameState, exp: Expedition): Expedition {
   if (exp.status !== 'ready') throw new Error(`Cannot fight while ${exp.status}`);
   const setup = setupStage(state, exp);
-  const { duel, events } = startDuel(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng.state, setup.hero.paths);
+  const { duel, events } = startDuel(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng.state, setup.hero.paths, abilityKit(state));
   return { ...exp, status: 'fighting', duel, lastEvents: events, lastWave: setup.wave };
 }
 
-/** Plays one of the player's turns; concludes the stage when the fight is decided. */
-export function actInStage(state: GameState, exp: Expedition, action: DuelAction): Expedition {
-  if (exp.status !== 'fighting' || !exp.duel) throw new Error(`Cannot act while ${exp.status}`);
+/** After a half-round: carry on, or conclude the stage if the fight is decided. */
+function afterHalf(state: GameState, exp: Expedition, duel: Duel, events: import('./types').CombatEvent[]): Expedition {
+  if (!duel.over) return { ...exp, duel, lastEvents: events };
   const zone = getZone(exp.zoneId);
   const hero = buildHero(state, exp.perkIds, zone);
-  const { duel, events } = takeTurn(exp.duel, hero.stats, hero.paths, action);
-  if (!duel.over) return { ...exp, duel, lastEvents: events };
   const endless = !!zone.endless;
   const total = endless ? Infinity : zone.stages.length;
   const isBoss = endless ? (exp.stageIndex + 1) % 5 === 0 : exp.stageIndex === total - 1;
-  const rng = new Rng(duel.rngState);
   return concludeStage(
     state,
     exp,
     { zone, endless, total, isBoss, hero },
     { won: duel.over === 'won', heroHp: duel.over === 'won' ? duel.hp : 0, log: duel.log },
-    rng,
+    new Rng(duel.rngState),
     events,
   );
+}
+
+/** Aren's move (and the field's answer). The enemies then act in enemyTurn. */
+export function actInStage(state: GameState, exp: Expedition, action: DuelAction): Expedition {
+  if (exp.status !== 'fighting' || !exp.duel) throw new Error(`Cannot act while ${exp.status}`);
+  const hero = buildHero(state, exp.perkIds, getZone(exp.zoneId));
+  const { duel, events } = takePlayerPhase(exp.duel, hero.stats, hero.paths, action);
+  return afterHalf(state, exp, duel, events);
+}
+
+/** The enemies' half of the round; `parried` = the player timed a parry on the blow. */
+export function enemyTurn(state: GameState, exp: Expedition, parried: boolean): Expedition {
+  if (exp.status !== 'fighting' || !exp.duel) throw new Error(`Cannot act while ${exp.status}`);
+  const hero = buildHero(state, exp.perkIds, getZone(exp.zoneId));
+  const { duel, events } = takeEnemyPhase(exp.duel, hero.stats, hero.paths, parried);
+  return afterHalf(state, exp, duel, events);
 }
 
 /**

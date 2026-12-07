@@ -2002,3 +2002,118 @@ button.ability.ready {
   height: 50%;
   pointer-events: none;
 }
+
+.parry-cue {
+  position: absolute;
+  z-index: 5;
+  left: 27%;
+  top: 46%;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: #fff4dc;
+  background: rgba(10, 7, 4, 0.7);
+  border: 1px solid #8a6a3a;
+  border-radius: 4px;
+  animation: parry-pulse 0.5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.parry-cue.heavy {
+  border-color: #d0583a;
+}
+.parry-cue kbd {
+  font: bold 12px ui-monospace, Menlo, monospace;
+  padding: 0 5px;
+  margin-right: 4px;
+  border: 1px solid #b89656;
+  border-radius: 3px;
+}
+@keyframes parry-pulse {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.loadout-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 4px 0 6px;
+}
+.loadout-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.loadout-slot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  font-size: 11px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.loadout-slot span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.loadout-slot .ability-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.loadout-slot.chosen {
+  border-color: #d8b45a;
+  background: linear-gradient(180deg, #3a2c1c, #1e160e);
+}
+.loadout-slot.locked {
+  opacity: 0.4;
+}
+.loadout-slot.shown {
+  outline: 1px solid #8a6a3a;
+}
+
+.loadout-grid {
+  position: relative;
+  margin-top: 16px;
+}
+.loadout-count {
+  position: absolute;
+  top: -16px;
+  left: 0;
+  font-size: 11px;
+}
+.loadout-slot {
+  padding: 1px 5px;
+  min-height: 0;
+  line-height: 1.5;
+}
+.ability-picker .ability-card {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 12px;
+}
+
+.loadout-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  font-size: 12px;
+  border: 1px solid #6e5532;
+  border-radius: 4px;
+}
+.loadout-chip .ability-icon {
+  width: 14px;
+  height: 14px;
+}
+.loadout-panel {
+  max-width: 820px;
+}
+.loadout-panel .loadout-slot {
+  font-size: 12.5px;
+  padding: 4px 7px;
+}
