@@ -2020,5 +2020,56 @@
     "speaker": "NINE",
     "text": "A gift. Someone up there is offering you a piece of their power. Pick one, and read the cost. There is always a cost.",
     "tts": "A gift. Someone up there is offering you a piece of their power. Pick one, and read the cost. There is always a cost."
+  },
+  {
+    "id": "co.vael.01",
+    "speaker": "YOUNG_VAEL",
+    "text": "Look at them. They lie to each other over breakfast and pray over supper.",
+    "tts": "Look at them. They lie to each other over breakfast and pray over supper."
+  },
+  {
+    "id": "co.haros.01",
+    "speaker": "YOUNG_HAROS",
+    "text": "They kill for bread. For a field. For a word said wrong.",
+    "tts": "They kill for bread. For a field. For a word said wrong."
+  },
+  {
+    "id": "co.vael.02",
+    "speaker": "YOUNG_VAEL",
+    "text": "And they were made in His image. I have never been so insulted.",
+    "tts": "And they were made in His image. [laughs softly] I have never been so insulted.",
+    "direction": "laughs softly"
+  },
+  {
+    "id": "co.haros.02",
+    "speaker": "YOUNG_HAROS",
+    "text": "Give them to us. We would judge them fairly. Every one.",
+    "tts": "Give them to us. We would judge them fairly. Every one."
+  },
+  {
+    "id": "co.gods.01",
+    "speaker": "GODS",
+    "text": "Then go down. Wear their flesh. Hunger as they hunger, and want as they want.",
+    "tts": "Then go down. Wear their flesh. Hunger as they hunger, and want as they want."
+  },
+  {
+    "id": "co.gods.02",
+    "speaker": "GODS",
+    "text": "Judge them from among them. And let us see if you do better.",
+    "tts": "Judge them from among them. And let us see if you do better."
+  },
+  {
+    "id": "co.vael.03",
+    "speaker": "YOUNG_VAEL",
+    "text": "Gladly.",
+    "tts": "Gladly.",
+    "direction": "smiling"
+  },
+  {
+    "id": "co.haros.03",
+    "speaker": "YOUNG_HAROS",
+    "text": "...Gladly.",
+    "tts": "...Gladly.",
+    "direction": "a beat, quieter"
   }
 ]

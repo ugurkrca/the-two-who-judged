@@ -102,5 +102,17 @@
   "HOLLOW_MOTHER": {
     "description": "Ancient, monstrous woman's voice, low and cracked, a lullaby gone wrong: tender and starving at once, with a hollow cave-like echo.",
     "sample": "Hush now. Hush. Mother lost all her children to the quiet. Come closer, little one. Mother is so cold, and you are so very warm. You will do."
+  },
+  "YOUNG_VAEL": {
+    "description": "Young man's voice, bright and beautiful, effortlessly charming, amused by everything below him; perfect diction, a smile that never reaches the eyes.",
+    "sample": "Look at them. They lie to each other over breakfast and pray over supper. And they were made in His image. I have never been so insulted. Gladly, then. Gladly."
+  },
+  "YOUNG_HAROS": {
+    "description": "Young man's voice, clear and resonant, proud and certain of his own righteousness, noble and a little scornful; a judge who has never once doubted himself.",
+    "sample": "They kill for bread. For a field. For a word said wrong. Give them to us, and we would judge them fairly. Every one of them. Every single one."
+  },
+  "GODS": {
+    "description": "A vast chorus of many voices, men and women, speaking in perfect unison, ancient and immense, reverberating as if inside a cathedral; calm, without anger, utterly final.",
+    "sample": "Then go down. Wear their flesh. Hunger as they hunger, and want as they want. Judge them from among them, and let us see if you do better."
   }
 }

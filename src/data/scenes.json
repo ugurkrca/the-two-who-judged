@@ -1,5 +1,55 @@
 [
   {
+    "id": "cold-open",
+    "title": "Before the Tale",
+    "music": "music/heaven",
+    "ambience": "amb-title",
+    "steps": [
+      {
+        "text": "Before the tale. Before the chains. High above Myrrhane, two of the Lord's own looked down."
+      },
+      {
+        "line": "co.vael.01"
+      },
+      {
+        "line": "co.vael.01b"
+      },
+      {
+        "line": "co.haros.01"
+      },
+      {
+        "line": "co.haros.01b"
+      },
+      {
+        "line": "co.vael.02"
+      },
+      {
+        "line": "co.haros.02"
+      },
+      {
+        "text": "The light above them grew, and spoke."
+      },
+      {
+        "line": "co.gods.01"
+      },
+      {
+        "line": "co.gods.02"
+      },
+      {
+        "line": "co.gods.02b"
+      },
+      {
+        "line": "co.vael.03"
+      },
+      {
+        "line": "co.haros.03"
+      },
+      {
+        "text": "They fell like two stars into the evening."
+      }
+    ]
+  },
+  {
     "id": "prologue",
     "title": "The Tale by the Fire",
     "music": "music/title",

@@ -2646,5 +2646,69 @@
     "text": "A gift. Someone up there is offering you a piece of their power. Pick one, and read the cost. There is always a cost.",
     "cost": 51,
     "generatedAt": "2026-12-07T12:58:42.554Z"
+  },
+  "co.vael.03.mp3": {
+    "id": "co.vael.03",
+    "speaker": "YOUNG_VAEL",
+    "hash": "c60568021ae2e372",
+    "text": "Gladly.",
+    "cost": 3,
+    "generatedAt": "2026-12-07T13:11:21.145Z"
+  },
+  "co.vael.02.mp3": {
+    "id": "co.vael.02",
+    "speaker": "YOUNG_VAEL",
+    "hash": "495b801d191658df",
+    "text": "And they were made in His image. [laughs softly] I have never been so insulted.",
+    "cost": 35,
+    "generatedAt": "2026-12-07T13:11:23.130Z"
+  },
+  "co.vael.01.mp3": {
+    "id": "co.vael.01",
+    "speaker": "YOUNG_VAEL",
+    "hash": "2476363bfa893657",
+    "text": "Look at them. They lie to each other over breakfast and pray over supper.",
+    "cost": 32,
+    "generatedAt": "2026-12-07T13:11:23.171Z"
+  },
+  "co.haros.03.mp3": {
+    "id": "co.haros.03",
+    "speaker": "YOUNG_HAROS",
+    "hash": "9bc0df329eb23e18",
+    "text": "...Gladly.",
+    "cost": 4,
+    "generatedAt": "2026-12-07T13:11:25.777Z"
+  },
+  "co.haros.01.mp3": {
+    "id": "co.haros.01",
+    "speaker": "YOUNG_HAROS",
+    "hash": "8cb8b0bcf971c775",
+    "text": "They kill for bread. For a field. For a word said wrong.",
+    "cost": 25,
+    "generatedAt": "2026-12-07T13:11:27.251Z"
+  },
+  "co.haros.02.mp3": {
+    "id": "co.haros.02",
+    "speaker": "YOUNG_HAROS",
+    "hash": "3e3270fc17c3b2b1",
+    "text": "Give them to us. We would judge them fairly. Every one.",
+    "cost": 24,
+    "generatedAt": "2026-12-07T13:11:27.666Z"
+  },
+  "co.gods.01.mp3": {
+    "id": "co.gods.01",
+    "speaker": "GODS",
+    "hash": "c555052262429485",
+    "text": "Then go down. Wear their flesh. Hunger as they hunger, and want as they want.",
+    "cost": 34,
+    "generatedAt": "2026-12-07T13:11:32.037Z"
+  },
+  "co.gods.02.mp3": {
+    "id": "co.gods.02",
+    "speaker": "GODS",
+    "hash": "ca5816acc7e20a39",
+    "text": "Judge them from among them. And let us see if you do better.",
+    "cost": 26,
+    "generatedAt": "2026-12-07T13:11:33.406Z"
   }
 }

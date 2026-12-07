@@ -424,7 +424,7 @@ export function App() {
   const [expeditionKey, setExpeditionKey] = useState(0);
   const stageRef = useRef<CombatStageApi>(null);
   const [sceneQueue, setSceneQueue] = useState<string[]>(() =>
-    initial.state.seenScenes.includes('prologue') ? [] : ['prologue'],
+    initial.state.seenScenes.includes('prologue') ? [] : ['cold-open', 'prologue'],
   );
 
   const stateRef = useRef(state);
@@ -805,7 +805,7 @@ export function App() {
     setState(newGame(Date.now()));
     setExpedition(null);
     setReveal(null);
-    setSceneQueue(['prologue']);
+    setSceneQueue(['cold-open', 'prologue']);
   };
 
   /** Nan's tutorial: the group that fits the moment, if it has not been shown. */
@@ -988,7 +988,7 @@ export function App() {
         <button className="link" onClick={() => setState((s) => ({ ...s, tutorial: [] }))}>
           Tutorial
         </button>
-        <button className="link" onClick={() => setSceneQueue((q) => (q.length ? q : ['prologue']))}>
+        <button className="link" onClick={() => setSceneQueue((q) => (q.length ? q : ['cold-open', 'prologue']))}>
           Replay prologue
         </button>
         <button className="link" onClick={resetGame}>

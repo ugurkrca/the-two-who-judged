@@ -117,5 +117,12 @@
     "prompt": "A slow, golden, hollow anthem of choir and strings: triumph that sounds like grief. Dark fantasy ending.",
     "lengthMs": 120000,
     "generatedAt": "2026-12-06T17:12:08.344Z"
+  },
+  "heaven.mp3": {
+    "id": "heaven",
+    "hash": "c24bb42f0e189d8e",
+    "prompt": "Vast, luminous sacred choir holding long chords in a major key, high voices floating over a deep organ drone, slow and majestic, with soft bells; serene at first, growing immense and slightly ominous towards the end, then a single descending tone like something falling from the sky. Cinematic, instrumental voices without words.",
+    "lengthMs": 75000,
+    "generatedAt": "2026-12-07T13:11:56.333Z"
   }
 }

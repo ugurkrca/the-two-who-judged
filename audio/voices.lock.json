@@ -223,5 +223,32 @@
       "WdoggiG0cHBa8dvRolh2",
       "dg4rwJg2ivmznk4Yrc0V"
     ]
+  },
+  "YOUNG_VAEL": {
+    "voiceId": "6rtXjj73TwzhWkjlvY2R",
+    "chosen": 1,
+    "previews": [
+      "6rtXjj73TwzhWkjlvY2R",
+      "wl5WdBnEzk0wJbkiTKqt",
+      "FNf0wnNJ6SEUbxOO7Flk"
+    ]
+  },
+  "YOUNG_HAROS": {
+    "voiceId": "HiO86fciTI3t9ZBZxMH8",
+    "chosen": 1,
+    "previews": [
+      "HiO86fciTI3t9ZBZxMH8",
+      "huVhau3PgNl4HK8CYrbv",
+      "U3eo8qVVZ1CDa17IkpER"
+    ]
+  },
+  "GODS": {
+    "voiceId": "6XJfUd5vDkeVEtvQllMi",
+    "chosen": 1,
+    "previews": [
+      "6XJfUd5vDkeVEtvQllMi",
+      "maj5S93mApTrnram1Unn",
+      "SzzTI0xGm5uZjEZVvLXb"
+    ]
   }
 }

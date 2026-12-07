@@ -85,6 +85,11 @@
       "id": "ending-fallen",
       "lengthMs": 120000,
       "prompt": "A slow, golden, hollow anthem of choir and strings: triumph that sounds like grief. Dark fantasy ending."
+    },
+    {
+      "id": "heaven",
+      "lengthMs": 75000,
+      "prompt": "Vast, luminous sacred choir holding long chords in a major key, high voices floating over a deep organ drone, slow and majestic, with soft bells; serene at first, growing immense and slightly ominous towards the end, then a single descending tone like something falling from the sky. Cinematic, instrumental voices without words."
     }
   ]
 }

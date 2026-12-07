@@ -399,6 +399,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
 
   ...sealScenes(),
   ...fallenScenes(),
+  'cold-open': coldOpen,
 
   'a1-end'({ world }) {
     sky(world, 0x2a2a3a, 0xe0a070);
@@ -797,6 +798,109 @@ function sealScenes(): Record<string, (ctx: Ctx) => Built> {
     'f5-haros': (ctx) => seal(ctx, 'keepers'),
     'f5-hesper': (ctx) => seal(ctx, 'gate'),
     'f5-end': (ctx) => seal(ctx, 'gate'),
+  };
+}
+
+/** Before the tale: two proud judges on a balcony of heaven; the gods answer; they fall. */
+function coldOpen(ctx: Ctx): Built {
+  const { world, fx, at, last, burst, flash, shake } = ctx;
+  // heaven at dusk: deep blue above, gold below, so figures of light stand out
+  const sky = new Graphics();
+  for (let i = 0; i < 40; i++) sky.rect(0, Math.floor((H * i) / 40), W, Math.ceil(H / 40)).fill(mixColor(0x1c2548, 0xd8a860, (i / 39) ** 1.3));
+  world.addChild(sky);
+  starfield(world, 40, 61);
+  // far below, through a gap in the clouds, the lights of Myrrhane
+  const earth = new Graphics().ellipse(W * 0.5, H + 10, W * 0.3, 50).fill(0x1a2030);
+  const town = new Graphics();
+  const rnd = seeded(23);
+  for (let i = 0; i < 26; i++) town.circle(W * 0.32 + rnd() * W * 0.36, H - 6 - rnd() * 18, 0.8 + rnd() * 0.8).fill({ color: 0xffb060, alpha: 0.9 });
+  world.addChild(earth, town);
+  // drifting cloud banks
+  const clouds: { g: Graphics; speed: number }[] = [];
+  for (let i = 0; i < 9; i++) {
+    const y = H * 0.55 + (i % 3) * 22 + rnd() * 10;
+    const g = new Graphics().ellipse(0, 0, 90 + rnd() * 120, 16 + rnd() * 12).fill({ color: 0xf4d8b0, alpha: 0.45 + rnd() * 0.3 });
+    g.filters = [new BlurFilter({ strength: 8 })];
+    g.position.set(rnd() * W, y);
+    // leave the gap over the town clear
+    if (Math.abs(g.x - W * 0.5) < 110) g.x += g.x < W * 0.5 ? -140 : 140;
+    world.addChild(g);
+    clouds.push({ g, speed: 0.004 + rnd() * 0.006 });
+  }
+  // the balcony: a marble ledge between two columns
+  const ledgeY = H * 0.62;
+  const balcony = new Graphics()
+    .rect(W * 0.2, ledgeY, W * 0.6, 10)
+    .fill(0xe8dcc0)
+    .rect(W * 0.2, ledgeY + 10, W * 0.6, 5)
+    .fill(0xb8a888)
+    .rect(W * 0.2, 0, 22, ledgeY)
+    .fill(0xeadfc6)
+    .rect(W * 0.8 - 22, 0, 22, ledgeY)
+    .fill(0xeadfc6);
+  for (let i = 0; i < 12; i++) balcony.rect(W * 0.23 + i * W * 0.046, ledgeY - 14, 4, 14).fill(0xd8ccae);
+  balcony.rect(W * 0.21, ledgeY - 17, W * 0.58, 4).fill(0xe8dcc0);
+  world.addChild(balcony);
+  // the two judges, figures of light: Vael gold, Haros copper
+  const vael = place(drawVael(), W * 0.42, ledgeY);
+  const haros = place(drawVael(), W * 0.58, ledgeY, true);
+  haros.tint = 0xffd2b4;
+  world.addChild(vael, haros);
+  // the gods: a light above everything that grows when it speaks, with rays reaching down
+  const godLight = new Container();
+  const core = new Graphics().circle(W * 0.5, -30, 150).fill({ color: 0xfff6e0, alpha: 0.95 });
+  core.filters = [new BlurFilter({ strength: 50, quality: 4 })];
+  const rays = new Graphics();
+  for (let i = 0; i < 9; i++) {
+    const a = -0.9 + (i / 8) * 1.8;
+    rays.poly([W * 0.5 - 6, -20, W * 0.5 + 6, -20, W * 0.5 + Math.sin(a) * 420 + 30, H, W * 0.5 + Math.sin(a) * 420 - 30, H]).fill({ color: 0xfff0c8, alpha: 0.12 });
+  }
+  rays.filters = [new BlurFilter({ strength: 10 })];
+  godLight.addChild(rays, core);
+  godLight.alpha = 0;
+  world.addChild(godLight);
+  // the scene fades out over black, not by thinning the world (that shows the sky's seams)
+  const fade = new Graphics().rect(0, 0, W, H).fill(0x000000);
+  fade.alpha = 0;
+  const trails = new Graphics();
+  fx.addChild(trails, fade);
+
+  const godsAt = at('co.gods.01') - 1;
+  const fallAt = last;
+  let fell = false;
+  return {
+    actors: { YOUNG_VAEL: vael, YOUNG_HAROS: haros, GODS: godLight },
+    update: (time, dt, step) => {
+      for (const c of clouds) {
+        c.g.x += c.speed * dt;
+        if (c.g.x > W + 200) c.g.x = -200;
+      }
+      town.alpha = 0.7 + Math.sin(time / 700) * 0.2;
+      const speaking = step >= godsAt && step < fallAt;
+      godLight.alpha = approach(godLight.alpha, speaking ? 1 : 0, dt, 1500);
+      godLight.scale.set(1 + (speaking ? Math.sin(time / 900) * 0.05 : 0));
+      if (step >= fallAt) {
+        if (!fell) {
+          fell = true;
+          flash(0xffffff, 0.6);
+          shake(6);
+        }
+        // they fall through the clouds, trailing light
+        for (const [fig, x0] of [[vael, W * 0.42], [haros, W * 0.58]] as const) {
+          fig.y = approach(fig.y, H + 120, dt, 1600);
+          fig.x = approach(fig.x, x0 + (x0 < W / 2 ? -30 : 30), dt, 1600);
+          fig.alpha = approach(fig.alpha, 0.4, dt, 2000);
+          if (Math.random() < 0.5) burst(fig.x, fig.y - 40, 1, x0 < W / 2 ? 0xffe8a0 : 0xffb890, 0.02, -0.0002, 2);
+        }
+        trails.clear();
+        trails.moveTo(W * 0.42, ledgeY - 40).lineTo(vael.x, vael.y - 40).stroke({ width: 3, color: 0xffe8a0, alpha: 0.5 });
+        trails.moveTo(W * 0.58, ledgeY - 40).lineTo(haros.x, haros.y - 40).stroke({ width: 3, color: 0xffb890, alpha: 0.5 });
+        fade.alpha = approach(fade.alpha, 0.65, dt, 3000);
+      } else {
+        vael.y = ledgeY - Math.sin(time / 900) * 2;
+        haros.y = ledgeY - Math.sin(time / 900 + 1.2) * 2;
+      }
+    },
   };
 }
 

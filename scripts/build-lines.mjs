@@ -20,6 +20,7 @@ const SOURCES = [
   'writing/companions-options.md',
   'writing/steel-options.md',
   'writing/tutorial-options.md',
+  'writing/cold-open-options.md',
 ];
 const md = SOURCES.flatMap((f) => readFileSync(join(ROOT, f), 'utf8').split('\n'));
 
@@ -45,6 +46,9 @@ const SPEAKER_KEYS = {
   'THE LAPIS JUDGE': 'LAPIS_JUDGE',
   'THE GILDED PROPHET': 'GILDED_PROPHET',
   'THE HOLLOW MOTHER': 'HOLLOW_MOTHER',
+  'YOUNG VAEL': 'YOUNG_VAEL',
+  'YOUNG HAROS': 'YOUNG_HAROS',
+  'THE GODS': 'GODS',
   PELOS: 'PELOS',
   NYSA: 'NYSA',
   AKHET: 'AKHET',

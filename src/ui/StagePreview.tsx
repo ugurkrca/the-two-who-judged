@@ -61,6 +61,9 @@ const SCENE_SHOTS: [string, string][] = [
   ['f5-end', '#6'],
   ['f5-end', 'f5.epi.01'],
   ['f5-end', '#13'],
+  ['cold-open', 'co.vael.01'],
+  ['cold-open', 'co.gods.01'],
+  ['cold-open', '#13'],
 ];
 
 export function ScenePreview() {
