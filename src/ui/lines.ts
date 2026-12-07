@@ -32,6 +32,10 @@ export interface SceneStep {
   choice?: ChoiceOption[];
   /** Plays only when the Evening Star is dim (low corruption) or bright (high). */
   when?: 'lowStar' | 'highStar' | `seen:${string}` | `unseen:${string}`;
+  /** A flashback: the backdrop shows a memory instead of the present while these steps play. */
+  memory?: 'well' | 'star';
+  /** Which moment of the memory to show. */
+  beat?: string;
 }
 
 export interface Scene {

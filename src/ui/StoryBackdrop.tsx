@@ -25,6 +25,7 @@ import {
 } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 import { animateTownsfolk, drawAnimatedHero } from './heroSprite';
+import { buildStarMemory, buildWellMemory, pastFrame, type Memory } from './memories';
 import { getLine, type Scene } from './lines';
 
 const W = 720;
@@ -1198,6 +1199,19 @@ export function StoryBackdrop({ scene, step }: Props) {
           },
         };
         const built = builder(ctx);
+        // flashbacks: a memory drawn over the present while its steps play
+        const memoryKinds = new Set(scene.steps.map((st) => st.memory).filter(Boolean));
+        const memories: Partial<Record<'well' | 'star', Memory & { holder: Container }>> = {};
+        for (const kind of memoryKinds) {
+          const m = kind === 'well' ? buildWellMemory(W, H, GROUND_Y) : buildStarMemory(W, H, GROUND_Y);
+          const holder = new Container();
+          holder.addChild(m.root);
+          pastFrame(holder, W, H);
+          holder.alpha = 0;
+          holder.visible = false;
+          app.stage.addChild(holder);
+          memories[kind!] = { ...m, holder };
+        }
         app.stage.addChild(fx, flashG, vignette);
 
         // a soft light behind whoever is speaking
@@ -1215,8 +1229,16 @@ export function StoryBackdrop({ scene, step }: Props) {
           built.update?.(time, dt, s);
 
           const def = s >= 0 ? scene.steps[s] : undefined;
+          for (const [kind, m] of Object.entries(memories)) {
+            const on = def?.memory === kind;
+            // a linear fade that always lands on fully opaque, so the present never shows through
+            m!.holder.alpha = on ? Math.min(1, m!.holder.alpha + dt / 600) : Math.max(0, m!.holder.alpha - dt / 600);
+            m!.holder.visible = m!.holder.alpha > 0.01;
+            if (m!.holder.visible) m!.update(on ? def!.beat ?? '' : '', time, dt);
+          }
           const speaker = def?.line ? lineSpeaker(def.line) : null;
-          const actor = speaker ? built.actors[speaker] : undefined;
+          const inMemory = def?.memory ? memories[def.memory] : undefined;
+          const actor = speaker ? (inMemory?.actors[speaker] ?? built.actors[speaker]) : undefined;
           if (actor && actor.parent && effectiveAlpha(actor) > 0.3) {
             const b = actor.getBounds();
             glow.position.set(b.x + b.width / 2 - world.x, b.y + b.height / 2 - world.y);

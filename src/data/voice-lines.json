@@ -2071,5 +2071,55 @@
     "text": "...Gladly.",
     "tts": "...Gladly.",
     "direction": "a beat, quieter"
+  },
+  {
+    "id": "fb.vael.01",
+    "speaker": "YOUNG_VAEL",
+    "text": "Guilty. Next.",
+    "tts": "Guilty. Next."
+  },
+  {
+    "id": "fb.vael.03",
+    "speaker": "YOUNG_VAEL",
+    "text": "Louder. Heaven is far away. Make sure it hears you.",
+    "tts": "Louder. Heaven is far away. Make sure it hears you.",
+    "direction": "to the crowd"
+  },
+  {
+    "id": "fb.haros.01",
+    "speaker": "YOUNG_HAROS",
+    "text": "Just tonight. Only tonight.",
+    "tts": "[whispers] Just tonight. Only tonight.",
+    "direction": "quietly, to himself"
+  },
+  {
+    "id": "fb.vael.02b",
+    "speaker": "YOUNG_VAEL",
+    "text": "She looks at us as if we were the ones on trial. Death.",
+    "tts": "She looks at us as if we were the ones on trial. Death."
+  },
+  {
+    "id": "fb.haros.02b",
+    "speaker": "YOUNG_HAROS",
+    "text": "Brother. Wait.",
+    "tts": "Brother. Wait."
+  },
+  {
+    "id": "fb.haros.03",
+    "speaker": "YOUNG_HAROS",
+    "text": "You were right about us. About me. Say it again, so I don't forget.",
+    "tts": "You were right about us. About me. Say it again, so I don't forget."
+  },
+  {
+    "id": "fb.vael.04",
+    "speaker": "YOUNG_VAEL",
+    "text": "A child. Of course. Now there are two of them to kill.",
+    "tts": "A child. Of course. Now there are two of them to kill."
+  },
+  {
+    "id": "fb.gods.01",
+    "speaker": "GODS",
+    "text": "You were sent to judge them. You have become just like them.",
+    "tts": "You were sent to judge them. You have become just like them."
   }
 ]

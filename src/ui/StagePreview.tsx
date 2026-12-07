@@ -64,6 +64,14 @@ const SCENE_SHOTS: [string, string][] = [
   ['cold-open', 'co.vael.01'],
   ['cold-open', 'co.gods.01'],
   ['cold-open', '#13'],
+  ['a2-haros', '#9'],
+  ['a2-haros', '#13'],
+  ['a2-haros', '#20'],
+  ['a2-haros', '#23'],
+  ['a2-haros', '#25'],
+  ['a2-haros', '#26'],
+  ['h5-chains', '#8'],
+  ['h5-chains', '#8'],
 ];
 
 export function ScenePreview() {

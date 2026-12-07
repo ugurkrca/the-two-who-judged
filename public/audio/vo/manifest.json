@@ -2710,5 +2710,69 @@
     "text": "Judge them from among them. And let us see if you do better.",
     "cost": 26,
     "generatedAt": "2026-12-07T13:11:33.406Z"
+  },
+  "fb.vael.01.mp3": {
+    "id": "fb.vael.01",
+    "speaker": "YOUNG_VAEL",
+    "hash": "22ce83b6eeeac17c",
+    "text": "Guilty. Next.",
+    "cost": 6,
+    "generatedAt": "2026-12-07T13:35:09.595Z"
+  },
+  "fb.vael.03.mp3": {
+    "id": "fb.vael.03",
+    "speaker": "YOUNG_VAEL",
+    "hash": "e537fcd10bb36c9b",
+    "text": "Louder. Heaven is far away. Make sure it hears you.",
+    "cost": 22,
+    "generatedAt": "2026-12-07T13:35:09.769Z"
+  },
+  "fb.vael.02b.mp3": {
+    "id": "fb.vael.02b",
+    "speaker": "YOUNG_VAEL",
+    "hash": "ff9ee4bd9e7646e2",
+    "text": "She looks at us as if we were the ones on trial. Death.",
+    "cost": 24,
+    "generatedAt": "2026-12-07T13:35:10.061Z"
+  },
+  "fb.vael.04.mp3": {
+    "id": "fb.vael.04",
+    "speaker": "YOUNG_VAEL",
+    "hash": "23056bbd608b1070",
+    "text": "A child. Of course. Now there are two of them to kill. [pause]",
+    "cost": 27,
+    "generatedAt": "2026-12-07T13:39:34.034Z"
+  },
+  "fb.haros.02b.mp3": {
+    "id": "fb.haros.02b",
+    "speaker": "YOUNG_HAROS",
+    "hash": "86c9076c9974def0",
+    "text": "Brother. Wait. [pause]",
+    "cost": 10,
+    "generatedAt": "2026-12-07T13:39:19.812Z"
+  },
+  "fb.haros.01.mp3": {
+    "id": "fb.haros.01",
+    "speaker": "YOUNG_HAROS",
+    "hash": "da0e0047d0e4cd50",
+    "text": "[whispers] Just tonight. Only tonight. [pause]",
+    "cost": 20,
+    "generatedAt": "2026-12-07T13:39:20.124Z"
+  },
+  "fb.haros.03.mp3": {
+    "id": "fb.haros.03",
+    "speaker": "YOUNG_HAROS",
+    "hash": "cdbc1e31a6036ac1",
+    "text": "You were right about us. About me. Say it again, so I don't forget. [pause]",
+    "cost": 33,
+    "generatedAt": "2026-12-07T13:39:34.704Z"
+  },
+  "fb.gods.01.mp3": {
+    "id": "fb.gods.01",
+    "speaker": "GODS",
+    "hash": "daf58b4c5ebab35d",
+    "text": "You were sent to judge them. You have become just like them. [pause]",
+    "cost": 30,
+    "generatedAt": "2026-12-07T13:39:22.743Z"
   }
 }

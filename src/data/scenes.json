@@ -240,6 +240,106 @@
         "line": "a2.haros.tale.a.01"
       },
       {
+        "memory": "well",
+        "beat": "throne",
+        "text": "Ur-Sakkar, a thousand years ago. Two judges sat on a throne of light, and the whole city knelt."
+      },
+      {
+        "memory": "well",
+        "beat": "throne",
+        "line": "fb.vael.01"
+      },
+      {
+        "memory": "well",
+        "beat": "teach",
+        "text": "They were meant to judge. They began to teach: fire that eats stone, words that stop a heart. Men paid in gold, and in worship."
+      },
+      {
+        "memory": "well",
+        "beat": "teach",
+        "line": "fb.vael.03"
+      },
+      {
+        "memory": "well",
+        "beat": "drink",
+        "text": "Every night, one of them drank. Every morning, he lied about it."
+      },
+      {
+        "memory": "well",
+        "beat": "drink",
+        "line": "fb.haros.01"
+      },
+      {
+        "memory": "well",
+        "beat": "woman",
+        "text": "Then a woman was brought before them. Her crime: she had said aloud what the whole city whispered, that the judges were worse than the judged."
+      },
+      {
+        "memory": "well",
+        "beat": "woman",
+        "text": "She would not kneel."
+      },
+      {
+        "memory": "well",
+        "beat": "woman",
+        "line": "fb.vael.02b"
+      },
+      {
+        "memory": "well",
+        "beat": "woman",
+        "line": "fb.haros.02b"
+      },
+      {
+        "memory": "well",
+        "beat": "cell",
+        "text": "Two judges, two verdicts. Neither would yield. So she was locked away to wait."
+      },
+      {
+        "memory": "well",
+        "beat": "cell",
+        "text": "Every night, one of the judges went down to her cell. He stopped drinking. He stopped lying, to her at least."
+      },
+      {
+        "memory": "well",
+        "beat": "cell",
+        "line": "fb.haros.03"
+      },
+      {
+        "memory": "well",
+        "beat": "child",
+        "text": "A year went by. Then a child cried in the dark of the cell, and Vael heard it."
+      },
+      {
+        "memory": "well",
+        "beat": "child",
+        "line": "fb.vael.04"
+      },
+      {
+        "memory": "well",
+        "beat": "word",
+        "text": "That night he stole his brother's word, the one that opens heaven, and gave it to her."
+      },
+      {
+        "memory": "well",
+        "beat": "rise",
+        "text": "She spoke it, and rose. The child stayed behind in his arms. And the sky, silent for so long, finally answered."
+      },
+      {
+        "memory": "well",
+        "beat": "rise",
+        "line": "fb.gods.01"
+      },
+      {
+        "memory": "well",
+        "beat": "keepers",
+        "text": "Before the chains closed, he gave the child to the few he trusted. They swore to keep it hidden, it and every child after. They called themselves the Keepers."
+      },
+      {
+        "memory": "well",
+        "beat": "chains",
+        "text": "The gods chained them both in the Well, and closed the door behind them."
+      },
+      {
         "line": "a2.haros.tale.a.02"
       },
       {
@@ -750,6 +850,26 @@
         "line": "h5.haros.last.01"
       },
       {
+        "memory": "star",
+        "beat": "star-rise",
+        "text": "She was holding a child the night she spoke the word."
+      },
+      {
+        "memory": "star",
+        "beat": "star-left",
+        "text": "Heaven took her. It did not take the child."
+      },
+      {
+        "memory": "star",
+        "beat": "star-watch",
+        "text": "She could not touch them, or speak to them. So she shone. Every night, for every one of them."
+      },
+      {
+        "memory": "star",
+        "beat": "star-fire",
+        "text": "An old woman who told the tale every winter. A boy who fell asleep before the end."
+      },
+      {
         "sfx": "star-brighten",
         "text": "Far above, the Evening Star flares once."
       },
@@ -857,6 +977,26 @@
     "steps": [
       {
         "text": "The seal breaks. The sky splits. The Evening Star comes down."
+      },
+      {
+        "memory": "star",
+        "beat": "star-rise",
+        "text": "She was holding a child the night she spoke the word."
+      },
+      {
+        "memory": "star",
+        "beat": "star-left",
+        "text": "Heaven took her. It did not take the child."
+      },
+      {
+        "memory": "star",
+        "beat": "star-watch",
+        "text": "She could not touch them, or speak to them. So she shone. Every night, for every one of them."
+      },
+      {
+        "memory": "star",
+        "beat": "star-fire",
+        "text": "An old woman who told the tale every winter. A boy who fell asleep before the end."
       },
       {
         "line": "f5.hesper.02"
