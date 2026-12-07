@@ -139,6 +139,8 @@ export const STAT_KEYS = [
   'marksOnMarked',
   // Planted Feet: bracing builds momentum
   'braceMomentum',
+  // Vael's Answer: each Judgment heals this share of Max HP
+  'judgmentHeal',
 ] as const;
 
 export type StatKey = (typeof STAT_KEYS)[number];
@@ -170,6 +172,8 @@ export interface Perk {
   ability?: AbilityId;
   /** Never offered (the curse of a cursed choice). */
   hidden?: boolean;
+  /** Offered only when this story condition holds (see sim/story.ts). */
+  requiresStory?: string;
   effects: StatEffect[];
   /** Positive pushes toward the fallen path, negative toward the hero path. */
   corruption: number;
@@ -216,6 +220,12 @@ export interface Zone {
   difficulty?: number;
   /** Story scene that must have played before the zone opens. */
   requiresScene?: string;
+  /** A story condition (see sim/story.ts): side roads opened by a choice. */
+  requiresStory?: string;
+  /** A side road: off the main story. */
+  side?: boolean;
+  /** Corruption gained each time an expedition here ends. */
+  corruptionPerRun?: number;
   /** Only on this path after the point of no return. */
   path?: 'hero' | 'fallen';
   /** Story act, used for grouping on the hub. */
@@ -262,6 +272,8 @@ export interface GameState {
   seenScenes: string[];
   /** The active ability Aren takes on expeditions. */
   ability: AbilityId;
+  /** The thief's stall (after the golden altar): its lot, and a gift waiting for the next road. */
+  trader?: { visit: number; bought: boolean; pending: string | null };
   /** Abilities carried into fights (up to 4); empty = the deepest unlocked. */
   loadout: AbilityId[];
   /** Hub conversation topics already heard. */

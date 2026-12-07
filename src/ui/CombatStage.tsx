@@ -288,6 +288,9 @@ const THEMES: Record<string, Theme> = {
     weather: 'embers',
   },
 };
+// side roads borrow the look of the place they lie in
+THEMES['sweepers-sermon'] = THEMES.ashes;
+THEMES['gilded-village'] = THEMES['shining-road'];
 
 // ---------- silhouettes ----------
 

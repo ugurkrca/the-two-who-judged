@@ -145,6 +145,21 @@
       },
       {
         "line": "a1.cult.04"
+      },
+      {
+        "text": "The cultist lies in the dust, breathing badly."
+      },
+      {
+        "choice": [
+          {
+            "line": "a1.cult.finish",
+            "corruption": 1
+          },
+          {
+            "label": "(Let him crawl away.)",
+            "corruption": -1
+          }
+        ]
       }
     ]
   },
@@ -659,7 +674,8 @@
           },
           {
             "label": "(Look away.)",
-            "corruption": 1
+            "corruption": 1,
+            "thenText": "By morning, Ilias is gone. Someone saw him walking toward the old shrines."
           }
         ]
       }
@@ -901,6 +917,22 @@
         "when": "highStar"
       },
       {
+        "text": "Up in Myrrhane, by the fire, an old sweeper tells the tale every winter.",
+        "when": "iliasStays"
+      },
+      {
+        "line": "h5.ilias.tale",
+        "when": "iliasStays"
+      },
+      {
+        "line": "h5.grave.truth",
+        "when": "choice:a4-grave=a4.grave.truth"
+      },
+      {
+        "line": "h5.grave.silent",
+        "when": "!choice:a4-grave=a4.grave.truth"
+      },
+      {
         "text": "THE END. Aren keeps the tale, in the dark, for whoever comes down."
       }
     ]
@@ -1037,13 +1069,32 @@
         "text": "Years later."
       },
       {
-        "line": "f5.epi.01"
+        "text": "Theia comes to the gate some evenings, grey now, and sits a while.",
+        "when": "choice:f5-haros=(Let her go.)"
       },
       {
-        "line": "f5.epi.02"
+        "line": "f5.theia.spared",
+        "when": "choice:f5-haros=(Let her go.)"
       },
       {
-        "line": "f5.epi.03"
+        "text": "There are no Keepers in Myrrhane anymore. No one remembers what they kept.",
+        "when": "choice:f5-haros=f5.theia.judge"
+      },
+      {
+        "text": "No one comes to ask him to teach. Ilias left long ago.",
+        "when": "iliasGone"
+      },
+      {
+        "line": "f5.epi.01",
+        "when": "iliasStays"
+      },
+      {
+        "line": "f5.epi.02",
+        "when": "iliasStays"
+      },
+      {
+        "line": "f5.epi.03",
+        "when": "iliasStays"
       },
       {
         "line": "f5.epi.low",
@@ -1054,7 +1105,138 @@
         "when": "highStar"
       },
       {
+        "line": "f5.grave.truth",
+        "when": "choice:a4-grave=a4.grave.truth"
+      },
+      {
+        "line": "f5.grave.silent",
+        "when": "!choice:a4-grave=a4.grave.truth"
+      },
+      {
         "text": "THE END. Something moves in the empty sky."
+      }
+    ]
+  },
+  {
+    "id": "a3-cultist",
+    "title": "The Burned Robe",
+    "ambience": "whispers",
+    "requires": "choice:a1-cult=(Let him crawl away.)",
+    "steps": [
+      {
+        "text": "In the ashes of the temple, a man in a burned robe is waiting. Aren knows the voice."
+      },
+      {
+        "line": "a3.cultist.01"
+      },
+      {
+        "line": "a3.cultist.02"
+      },
+      {
+        "line": "a3.cultist.03"
+      },
+      {
+        "line": "a3.cultist.04"
+      }
+    ]
+  },
+  {
+    "id": "a4-ilias",
+    "title": "What the Light Was",
+    "requires": "iliasStays",
+    "steps": [
+      {
+        "text": "Ilias is waiting by the fire. He has been to see the Keepers."
+      },
+      {
+        "line": "a4.ilias.lie.01",
+        "when": "choice:a3-ashes=a3.ilias.answer.lie"
+      },
+      {
+        "line": "a4.ilias.lie.02",
+        "when": "choice:a3-ashes=a3.ilias.answer.lie"
+      },
+      {
+        "line": "a4.ilias.lie.03",
+        "when": "choice:a3-ashes=a3.ilias.answer.lie"
+      },
+      {
+        "line": "a4.ilias.lie.04",
+        "when": "choice:a3-ashes=a3.ilias.answer.lie"
+      },
+      {
+        "text": "Ilias walks out of Myrrhane before dawn. He does not come back to the fire.",
+        "when": "choice:a3-ashes=a3.ilias.answer.lie"
+      },
+      {
+        "line": "a4.ilias.kept.01",
+        "when": "!choice:a3-ashes=a3.ilias.answer.lie"
+      },
+      {
+        "line": "a4.ilias.kept.02",
+        "when": "!choice:a3-ashes=a3.ilias.answer.lie"
+      },
+      {
+        "line": "a4.ilias.kept.03",
+        "when": "!choice:a3-ashes=a3.ilias.answer.lie"
+      },
+      {
+        "line": "a4.ilias.kept.04",
+        "when": "!choice:a3-ashes=a3.ilias.answer.lie"
+      },
+      {
+        "line": "a4.ilias.kept.05",
+        "when": "!choice:a3-ashes=a3.ilias.answer.lie"
+      }
+    ]
+  },
+  {
+    "id": "a4-sermon",
+    "title": "The Sweeper's Sermon",
+    "ambience": "whispers",
+    "steps": [
+      {
+        "text": "In a ruined shrine, Ilias stands where the priest used to. The Hollow kneel before him."
+      },
+      {
+        "line": "a4.sermon.01"
+      },
+      {
+        "line": "a4.sermon.02"
+      }
+    ]
+  },
+  {
+    "id": "a4-gilded",
+    "title": "The Gilded Village",
+    "steps": [
+      {
+        "text": "The village has a new altar now, and a new name. They call themselves the Gilded."
+      },
+      {
+        "text": "The thief's post is still there, gilded too."
+      }
+    ]
+  },
+  {
+    "id": "a4-grave",
+    "title": "Nan's Grave",
+    "steps": [
+      {
+        "text": "Before the last night, Aren climbs to the olive grove where they buried Nan."
+      },
+      {
+        "line": "a4.grave.01"
+      },
+      {
+        "choice": [
+          {
+            "line": "a4.grave.truth"
+          },
+          {
+            "label": "(Leave the flowers. Say nothing.)"
+          }
+        ]
       }
     ]
   }

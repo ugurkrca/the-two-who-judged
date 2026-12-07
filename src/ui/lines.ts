@@ -22,6 +22,8 @@ export interface ChoiceOption {
   path?: 'hero' | 'fallen';
   /** Lines that follow this answer. */
   then?: string[];
+  /** Narration that follows this answer (after its lines). */
+  thenText?: string;
 }
 
 export interface SceneStep {
@@ -31,7 +33,7 @@ export interface SceneStep {
   /** Aren chooses; the scene waits. */
   choice?: ChoiceOption[];
   /** Plays only when the Evening Star is dim (low corruption) or bright (high). */
-  when?: 'lowStar' | 'highStar' | `seen:${string}` | `unseen:${string}`;
+  when?: string;
   /** A flashback: the backdrop shows a memory instead of the present while these steps play. */
   memory?: 'well' | 'star';
   /** Which moment of the memory to show. */
@@ -44,6 +46,8 @@ export interface Scene {
   music?: string;
   ambience?: string;
   steps: SceneStep[];
+  /** Plays only when this story condition holds (see sim/story.ts). */
+  requires?: string;
 }
 
 export const LINES = linesJson as VoiceLine[];

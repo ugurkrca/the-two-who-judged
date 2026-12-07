@@ -286,6 +286,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     d.log.push(`Judgment falls on ${f.def.name} (${dmg}).`);
     d.ward += stats.judgmentWard;
     if (stats.judgmentResolve) gain(stats.judgmentResolve);
+    if (stats.judgmentHeal) heal(stats.maxHp * stats.judgmentHeal);
     if (stats.judgmentChain) {
       const other = d.foes.find((o) => !o.dead && o !== f);
       if (other) {

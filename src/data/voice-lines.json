@@ -2109,6 +2109,168 @@
     "direction": "a beat, quieter"
   },
   {
+    "id": "a1.cult.finish",
+    "speaker": "AREN",
+    "text": "Vael's right. Be quiet now.",
+    "tts": "Vael's right. Be quiet now."
+  },
+  {
+    "id": "a3.cultist.01",
+    "speaker": "CULTIST",
+    "text": "You let me crawl away. So I'll give you something back, boy.",
+    "tts": "You let me crawl away. So I'll give you something back, boy."
+  },
+  {
+    "id": "a3.cultist.02",
+    "speaker": "CULTIST",
+    "text": "The light that keeps you company? It has chosen a guard before. Ask it what happened to the last one.",
+    "tts": "The light that keeps you company? It has chosen a guard before. Ask it what happened to the last one."
+  },
+  {
+    "id": "a3.cultist.03",
+    "speaker": "AREN",
+    "text": "Why tell me now?",
+    "tts": "Why tell me now?"
+  },
+  {
+    "id": "a3.cultist.04",
+    "speaker": "CULTIST",
+    "text": "Because the Well is listening. And it says you were worth one answer.",
+    "tts": "Because the Well is listening. And it says you were worth one answer."
+  },
+  {
+    "id": "a4.ilias.lie.01",
+    "speaker": "ILIAS",
+    "text": "I asked the Keepers what the light was. The night the temple burned.",
+    "tts": "I asked the Keepers what the light was. The night the temple burned."
+  },
+  {
+    "id": "a4.ilias.lie.02",
+    "speaker": "ILIAS",
+    "text": "They told me. You stood in the ashes and looked me in the eye and said it was the Silence.",
+    "tts": "They told me. You stood in the ashes and looked me in the eye and said it was the Silence."
+  },
+  {
+    "id": "a4.ilias.lie.03",
+    "speaker": "AREN",
+    "text": "I didn't know what it was either.",
+    "tts": "I didn't know what it was either."
+  },
+  {
+    "id": "a4.ilias.lie.04",
+    "speaker": "ILIAS",
+    "text": "You knew it wasn't the Silence. ...Keep your fire. I'll find my own.",
+    "tts": "You knew it wasn't the Silence. ...Keep your fire. I'll find my own."
+  },
+  {
+    "id": "a4.ilias.kept.01",
+    "speaker": "ILIAS",
+    "text": "The Keepers told me what the light was. The night the temple burned.",
+    "tts": "The Keepers told me what the light was. The night the temple burned."
+  },
+  {
+    "id": "a4.ilias.kept.02",
+    "speaker": "ILIAS",
+    "text": "You never said it wasn't you. You never said it was. I hated you for that, for a while.",
+    "tts": "You never said it wasn't you. You never said it was. I hated you for that, for a while."
+  },
+  {
+    "id": "a4.ilias.kept.03",
+    "speaker": "ILIAS",
+    "text": "Now I think it was the only honest thing anyone did that year.",
+    "tts": "Now I think it was the only honest thing anyone did that year."
+  },
+  {
+    "id": "a4.ilias.kept.04",
+    "speaker": "AREN",
+    "text": "I still don't know what I am.",
+    "tts": "I still don't know what I am."
+  },
+  {
+    "id": "a4.ilias.kept.05",
+    "speaker": "ILIAS",
+    "text": "Then stay by the fire until you find out. I'll keep it going.",
+    "tts": "Then stay by the fire until you find out. I'll keep it going."
+  },
+  {
+    "id": "a4.sermon.01",
+    "speaker": "ILIAS",
+    "text": "You had power and you wouldn't use it. They didn't hesitate.",
+    "tts": "You had power and you wouldn't use it. They didn't hesitate."
+  },
+  {
+    "id": "a4.sermon.02",
+    "speaker": "ILIAS",
+    "text": "Look at them listen, Aren. Nobody ever listened to the sweeper.",
+    "tts": "Look at them listen, Aren. Nobody ever listened to the sweeper."
+  },
+  {
+    "id": "boss.ilias.01",
+    "speaker": "ILIAS",
+    "text": "I'm not asking anymore.",
+    "tts": "I'm not asking anymore."
+  },
+  {
+    "id": "enemy.ilias.death",
+    "speaker": "ILIAS",
+    "text": "I only wanted... someone to answer.",
+    "tts": "I only wanted... someone to answer."
+  },
+  {
+    "id": "siege.ilias.01",
+    "speaker": "ILIAS",
+    "text": "I'll take the east wall. Go.",
+    "tts": "I'll take the east wall. Go."
+  },
+  {
+    "id": "a4.grave.01",
+    "speaker": "AREN",
+    "text": "I'm going down to Ur-Sakkar tonight. I don't know which way I'll come back.",
+    "tts": "I'm going down to Ur-Sakkar tonight. I don't know which way I'll come back."
+  },
+  {
+    "id": "a4.grave.truth",
+    "speaker": "AREN",
+    "text": "You knew. All along, whose blood I carry. I'm not angry. I just wanted you to hear me say it.",
+    "tts": "You knew. All along, whose blood I carry. I'm not angry. I just wanted you to hear me say it."
+  },
+  {
+    "id": "h5.grave.truth",
+    "speaker": "AREN",
+    "text": "I told her, at the end. I think she heard.",
+    "tts": "I told her, at the end. I think she heard."
+  },
+  {
+    "id": "h5.grave.silent",
+    "speaker": "AREN",
+    "text": "I never told her. Some stories you keep for yourself.",
+    "tts": "I never told her. Some stories you keep for yourself."
+  },
+  {
+    "id": "f5.grave.truth",
+    "speaker": "AREN",
+    "text": "Somewhere below, an old woman's grave has flowers on it. I made sure.",
+    "tts": "Somewhere below, an old woman's grave has flowers on it. I made sure."
+  },
+  {
+    "id": "f5.grave.silent",
+    "speaker": "AREN",
+    "text": "I never went back to her grave. Gods don't.",
+    "tts": "I never went back to her grave. Gods don't."
+  },
+  {
+    "id": "h5.ilias.tale",
+    "speaker": "ILIAS",
+    "text": "There were two who judged... and a guard who sat with them in the dark.",
+    "tts": "There were two who judged... and a guard who sat with them in the dark."
+  },
+  {
+    "id": "f5.theia.spared",
+    "speaker": "THEIA",
+    "text": "I kept the tale, Aren. Not yours. Hers.",
+    "tts": "I kept the tale, Aren. Not yours. Hers."
+  },
+  {
     "id": "fb.vael.01",
     "speaker": "YOUNG_VAEL",
     "text": "Guilty. Next.",

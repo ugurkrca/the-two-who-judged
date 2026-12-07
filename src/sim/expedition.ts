@@ -1,5 +1,6 @@
 import { abilityKit, getAbility } from './abilities';
 import { startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction } from './duel';
+import { chose, storyWhen } from './story';
 import { armorEffects, equippedArmor } from './armory';
 import { DISTRICTS, defenseEffects } from './siege';
 import { activeMerc, mercEffects } from './mercs';
@@ -166,6 +167,7 @@ export function isZoneUnlocked(state: GameState, zone: Zone): boolean {
   if (zone.requires && !state.clearedZones.includes(zone.requires)) return false;
   if (zone.requiresScene && !state.seenScenes.includes(zone.requiresScene)) return false;
   if (zone.path && state.path !== zone.path) return false;
+  if (zone.requiresStory && !storyWhen(state, zone.requiresStory)) return false;
   return true;
 }
 
@@ -173,13 +175,16 @@ export function isZoneUnlocked(state: GameState, zone: Zone): boolean {
 export function isZoneVisible(state: GameState, zone: Zone): boolean {
   if (zone.siege) return false;
   if (zone.path && state.path !== zone.path) return false;
+  // a side road shows only once it is open
+  if (zone.side) return isZoneUnlocked(state, zone);
   return isZoneUnlocked(state, zone) || !zone.requiresScene || state.seenScenes.includes(zone.requiresScene);
 }
 
-function offerablePerks(zone: Zone, owned: string[], sources?: PathSource[], kit?: string[]): Perk[] {
+function offerablePerks(zone: Zone, owned: string[], sources?: PathSource[], kit?: string[], allow?: (when: string) => boolean): Perk[] {
   const counts = pathCounts(owned);
   return PERKS.filter((p) => {
     if (p.hidden) return false;
+    if (p.requiresStory && !(allow?.(p.requiresStory) ?? false)) return false;
     // a gift already carried can come again to level up, up to the most levels
     if (giftLevel(owned, p.id) >= MAX_GIFT_LEVEL) return false;
     // an ability's gift only while that ability is carried
@@ -205,13 +210,23 @@ export function rollPerkOffer(
   sources?: PathSource[],
   corruption = 0,
   kit?: string[],
+  /** What Aren chose: unlocks story gifts and leans the weights. */
+  story?: Pick<GameState, 'choices' | 'seenScenes'>,
 ): string[] {
-  const pool = offerablePerks(zone, owned, sources, kit);
+  const pool = offerablePerks(zone, owned, sources, kit, story ? (w) => storyWhen(story, w) : undefined);
+  const lean = (s: PerkSource) =>
+    !story
+      ? 1
+      : s === 'vael'
+        ? chose(story, 'vaelAsked') ? 1.25 : 1
+        : s === 'haros'
+          ? (chose(story, 'vaelLeft') ? 1.25 : 1) * (chose(story, 'cultSpared') ? 1.15 : 1)
+          : 1;
   const picked: string[] = [];
   // the brighter the Evening Star, the more often the Envoy comes bearing gifts
   const level = starLevel(corruption);
   const weight = (s: PerkSource) =>
-    SOURCE_WEIGHT[s] * (s === 'vael' ? 1 + 0.25 * level : s === 'haros' ? 1 + 0.2 * Math.max(0, 2 - level) : 1);
+    SOURCE_WEIGHT[s] * lean(s) * (s === 'vael' ? 1 + 0.25 * level : s === 'haros' ? 1 + 0.2 * Math.max(0, 2 - level) : 1);
   while (picked.length < count && pool.length > 0) {
     const total = pool.reduce((sum, p) => sum + weight(p.source), 0);
     let roll = rng.next() * total;
@@ -236,12 +251,13 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
   const exp: Expedition = {
     zoneId,
     stageIndex: 0,
-    heroHp: buildHero(state, [], zone).stats.maxHp,
-    perkIds: [],
+    heroHp: buildHero(state, state.trader?.pending ? [state.trader.pending] : [], zone).stats.maxHp,
+    // a gift bought from the thief rides along
+    perkIds: state.trader?.pending ? [state.trader.pending] : [],
     offer: [],
     offerAdvances: true,
     status: 'ready',
-    log: [`Aren sets out for ${zone.name}.`],
+    log: [`Aren sets out for ${zone.name}.`, ...(state.trader?.pending ? [`The thief's gift rides along: ${getPerk(state.trader.pending).name}.`] : [])],
     rngState: rng.state,
     corruptionGained: 0,
     lastEvents: [],
@@ -251,7 +267,7 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
   // A well-lit branch of the Constellation grants a starting gift from its path.
   const sources = startingGiftSources(state).filter((s) => zone.perkSources.includes(s));
   if (sources.length) {
-    const offer = rollPerkOffer(zone, [], rng, OFFER_SIZE, sources, state.corruption, abilityKit(state).map((a) => a.id));
+    const offer = rollPerkOffer(zone, [], rng, OFFER_SIZE, sources, state.corruption, abilityKit(state).map((a) => a.id), state);
     if (offer.length) {
       return { ...exp, offer, offerAdvances: false, status: 'choosing', rngState: rng.state, log: [...exp.log, 'The stars offer a gift before the road.'] };
     }
@@ -340,7 +356,7 @@ function concludeStage(
       rngState: rng.state,
     };
   }
-  const offer = giftWave ? rollPerkOffer(zone, exp.perkIds, rng, size, undefined, state.corruption, kitIds) : [];
+  const offer = giftWave ? rollPerkOffer(zone, exp.perkIds, rng, size, undefined, state.corruption, kitIds, state) : [];
   if (offer.length === 0) {
     return { ...base, status: 'ready', heroHp: rested, stageIndex: exp.stageIndex + 1, log, rngState: rng.state };
   }
@@ -518,6 +534,7 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
           0,
           state.corruption +
             exp.corruptionGained +
+            (zone.corruptionPerRun ?? 0) +
             (equippedArmor(state)?.armor.corruptionPerExpedition ?? 0) +
             (activeMerc(state)?.corruptionPerExpedition ?? 0),
         ),

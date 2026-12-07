@@ -2854,5 +2854,221 @@
     "text": "Theia says I watch your back. I'll decide what else I watch.",
     "cost": 26,
     "generatedAt": "2026-12-07T22:10:48.168Z"
+  },
+  "a1.cult.finish.mp3": {
+    "id": "a1.cult.finish",
+    "speaker": "AREN",
+    "hash": "c686a406028fe339",
+    "text": "Vael's right. Be quiet now.",
+    "cost": 12,
+    "generatedAt": "2026-12-07T22:19:58.610Z"
+  },
+  "a3.cultist.01.mp3": {
+    "id": "a3.cultist.01",
+    "speaker": "CULTIST",
+    "hash": "e78115af96a3a445",
+    "text": "You let me crawl away. So I'll give you something back, boy.",
+    "cost": 26,
+    "generatedAt": "2026-12-07T22:19:59.758Z"
+  },
+  "a3.cultist.03.mp3": {
+    "id": "a3.cultist.03",
+    "speaker": "AREN",
+    "hash": "7a9e9b6e6b9b3a65",
+    "text": "Why tell me now?",
+    "cost": 7,
+    "generatedAt": "2026-12-07T22:20:00.199Z"
+  },
+  "a3.cultist.02.mp3": {
+    "id": "a3.cultist.02",
+    "speaker": "CULTIST",
+    "hash": "c72620906a326647",
+    "text": "The light that keeps you company? It has chosen a guard before. Ask it what happened to the last one.",
+    "cost": 44,
+    "generatedAt": "2026-12-07T22:20:01.319Z"
+  },
+  "a3.cultist.04.mp3": {
+    "id": "a3.cultist.04",
+    "speaker": "CULTIST",
+    "hash": "6e4caf21821f1cb3",
+    "text": "Because the Well is listening. And it says you were worth one answer.",
+    "cost": 30,
+    "generatedAt": "2026-12-07T22:20:01.728Z"
+  },
+  "a4.ilias.lie.01.mp3": {
+    "id": "a4.ilias.lie.01",
+    "speaker": "ILIAS",
+    "hash": "3a099818b6ef4398",
+    "text": "I asked the Keepers what the light was. The night the temple burned.",
+    "cost": 30,
+    "generatedAt": "2026-12-07T22:20:02.636Z"
+  },
+  "a4.ilias.lie.03.mp3": {
+    "id": "a4.ilias.lie.03",
+    "speaker": "AREN",
+    "hash": "16f97e1dd49e9b14",
+    "text": "I didn't know what it was either.",
+    "cost": 15,
+    "generatedAt": "2026-12-07T22:20:03.007Z"
+  },
+  "a4.ilias.lie.02.mp3": {
+    "id": "a4.ilias.lie.02",
+    "speaker": "ILIAS",
+    "hash": "2457d3d8a69da8cd",
+    "text": "They told me. You stood in the ashes and looked me in the eye and said it was the Silence.",
+    "cost": 40,
+    "generatedAt": "2026-12-07T22:20:03.661Z"
+  },
+  "a4.ilias.lie.04.mp3": {
+    "id": "a4.ilias.lie.04",
+    "speaker": "ILIAS",
+    "hash": "b116815bea05d88d",
+    "text": "You knew it wasn't the Silence. ...Keep your fire. I'll find my own.",
+    "cost": 30,
+    "generatedAt": "2026-12-07T22:20:04.709Z"
+  },
+  "a4.ilias.kept.01.mp3": {
+    "id": "a4.ilias.kept.01",
+    "speaker": "ILIAS",
+    "hash": "ebd233e614f45923",
+    "text": "The Keepers told me what the light was. The night the temple burned.",
+    "cost": 30,
+    "generatedAt": "2026-12-07T22:20:04.923Z"
+  },
+  "a4.ilias.kept.04.mp3": {
+    "id": "a4.ilias.kept.04",
+    "speaker": "AREN",
+    "hash": "040b3c11dfe78589",
+    "text": "I still don't know what I am.",
+    "cost": 13,
+    "generatedAt": "2026-12-07T22:20:05.922Z"
+  },
+  "a4.ilias.kept.03.mp3": {
+    "id": "a4.ilias.kept.03",
+    "speaker": "ILIAS",
+    "hash": "64e9ac84739ee1c3",
+    "text": "Now I think it was the only honest thing anyone did that year.",
+    "cost": 27,
+    "generatedAt": "2026-12-07T22:20:06.233Z"
+  },
+  "a4.ilias.kept.02.mp3": {
+    "id": "a4.ilias.kept.02",
+    "speaker": "ILIAS",
+    "hash": "84364ddf7499587e",
+    "text": "You never said it wasn't you. You never said it was. I hated you for that, for a while.",
+    "cost": 38,
+    "generatedAt": "2026-12-07T22:20:07.134Z"
+  },
+  "a4.sermon.01.mp3": {
+    "id": "a4.sermon.01",
+    "speaker": "ILIAS",
+    "hash": "2fe2cfb399a88610",
+    "text": "You had power and you wouldn't use it. They didn't hesitate.",
+    "cost": 26,
+    "generatedAt": "2026-12-07T22:20:07.967Z"
+  },
+  "a4.sermon.02.mp3": {
+    "id": "a4.sermon.02",
+    "speaker": "ILIAS",
+    "hash": "8a0fc135810257b3",
+    "text": "Look at them listen, Aren. Nobody ever listened to the sweeper.",
+    "cost": 28,
+    "generatedAt": "2026-12-07T22:20:08.770Z"
+  },
+  "a4.ilias.kept.05.mp3": {
+    "id": "a4.ilias.kept.05",
+    "speaker": "ILIAS",
+    "hash": "7a0f0b7417a826f9",
+    "text": "Then stay by the fire until you find out. I'll keep it going.",
+    "cost": 27,
+    "generatedAt": "2026-12-07T22:20:08.984Z"
+  },
+  "boss.ilias.01.mp3": {
+    "id": "boss.ilias.01",
+    "speaker": "ILIAS",
+    "hash": "f55aa7548081aa3b",
+    "text": "I'm not asking anymore.",
+    "cost": 10,
+    "generatedAt": "2026-12-07T22:20:09.494Z"
+  },
+  "siege.ilias.01.mp3": {
+    "id": "siege.ilias.01",
+    "speaker": "ILIAS",
+    "hash": "3440ae150ddf5c8f",
+    "text": "I'll take the east wall. Go.",
+    "cost": 12,
+    "generatedAt": "2026-12-07T22:20:10.310Z"
+  },
+  "enemy.ilias.death.mp3": {
+    "id": "enemy.ilias.death",
+    "speaker": "ILIAS",
+    "hash": "c40f3a80bca675f2",
+    "text": "I only wanted... someone to answer.",
+    "cost": 15,
+    "generatedAt": "2026-12-07T22:20:10.966Z"
+  },
+  "a4.grave.01.mp3": {
+    "id": "a4.grave.01",
+    "speaker": "AREN",
+    "hash": "7a488b3bd7137826",
+    "text": "I'm going down to Ur-Sakkar tonight. I don't know which way I'll come back.",
+    "cost": 33,
+    "generatedAt": "2026-12-07T22:20:11.716Z"
+  },
+  "h5.grave.truth.mp3": {
+    "id": "h5.grave.truth",
+    "speaker": "AREN",
+    "hash": "3c941f7fb4ea2ba0",
+    "text": "I told her, at the end. I think she heard.",
+    "cost": 18,
+    "generatedAt": "2026-12-07T22:20:12.339Z"
+  },
+  "h5.grave.silent.mp3": {
+    "id": "h5.grave.silent",
+    "speaker": "AREN",
+    "hash": "c09f565be1c02676",
+    "text": "I never told her. Some stories you keep for yourself.",
+    "cost": 23,
+    "generatedAt": "2026-12-07T22:20:13.655Z"
+  },
+  "f5.grave.silent.mp3": {
+    "id": "f5.grave.silent",
+    "speaker": "AREN",
+    "hash": "d0beadb77cdf073f",
+    "text": "I never went back to her grave. Gods don't.",
+    "cost": 19,
+    "generatedAt": "2026-12-07T22:20:15.005Z"
+  },
+  "f5.grave.truth.mp3": {
+    "id": "f5.grave.truth",
+    "speaker": "AREN",
+    "hash": "17f337c8a97e9e00",
+    "text": "Somewhere below, an old woman's grave has flowers on it. I made sure.",
+    "cost": 30,
+    "generatedAt": "2026-12-07T22:20:15.088Z"
+  },
+  "h5.ilias.tale.mp3": {
+    "id": "h5.ilias.tale",
+    "speaker": "ILIAS",
+    "hash": "9836a1c8e1dd80aa",
+    "text": "There were two who judged... and a guard who sat with them in the dark.",
+    "cost": 31,
+    "generatedAt": "2026-12-07T22:20:17.226Z"
+  },
+  "f5.theia.spared.mp3": {
+    "id": "f5.theia.spared",
+    "speaker": "THEIA",
+    "hash": "7ad81acdf4289c4b",
+    "text": "I kept the tale, Aren. Not yours. Hers.",
+    "cost": 17,
+    "generatedAt": "2026-12-07T22:20:17.241Z"
+  },
+  "a4.grave.truth.mp3": {
+    "id": "a4.grave.truth",
+    "speaker": "AREN",
+    "hash": "a4f6f7ff6ab4a1d5",
+    "text": "You knew. All along, whose blood I carry. I'm not angry. I just wanted you to hear me say it.",
+    "cost": 41,
+    "generatedAt": "2026-12-07T22:20:17.320Z"
   }
 }

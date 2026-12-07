@@ -1,3 +1,4 @@
+import { chose, iliasStays } from './story';
 import defensesJson from '../data/defenses.json';
 import type { Defense, District, GameState, StatEffect, Zone } from './types';
 
@@ -26,11 +27,16 @@ export function buildDefense(state: GameState, id: string): GameState | null {
 }
 
 /** Defense effects apply only while Myrrhane itself is under siege. */
+/** Ilias, refused the power he asked for, keeps watch on the wall in every siege. */
+export const ILIAS_WATCH = 3;
+
 export function defenseEffects(state: GameState, zone: Zone): StatEffect[] {
   if (!zone.siege) return [];
-  return DEFENSES.filter((d) => isDefenseOpen(state, d)).flatMap((d) =>
-    d.effects.map((e) => ({ ...e, value: e.value * (state.defenses[d.id] ?? 0) })),
-  );
+  const watch: StatEffect[] = chose(state, 'iliasRefused') && iliasStays(state) ? [{ stat: 'archerDamage', op: 'add', value: ILIAS_WATCH }] : [];
+  return [
+    ...DEFENSES.filter((d) => isDefenseOpen(state, d)).flatMap((d) => d.effects.map((e) => ({ ...e, value: e.value * (state.defenses[d.id] ?? 0) }))),
+    ...watch,
+  ];
 }
 
 export const isSiegeDue = (state: GameState) => state.siege.sinceLast >= SIEGE_EVERY;

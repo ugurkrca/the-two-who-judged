@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { STARS, ZONES, getEnemy, getPerk, getZone } from '../sim/content';
+import { chose, iliasStays, storyWhen } from '../sim/story';
+import { TRADER_PRICE, buyFromTrader, nextTraderVisit, traderOpen, traderStock } from '../sim/trader';
 import { isBranchOpen } from '../sim/constellation';
 import {
   PATH_BONUS_TEXT,
@@ -53,6 +55,8 @@ const ZONE_AMBIENCE: Record<string, string> = {
   ashes: 'amb-ashes',
   'keepers-hollow': 'amb-hollow',
   'shining-road': 'amb-shining-road',
+  'gilded-village': 'amb-shining-road',
+  'sweepers-sermon': 'amb-ashes',
   'under-seal': 'amb-under-seal',
   descent: 'amb-well',
   'last-keepers': 'amb-under-seal',
@@ -68,6 +72,8 @@ const ZONE_MUSIC: Record<string, string> = {
   ashes: 'music/ashes',
   'keepers-hollow': 'music/hollow',
   'shining-road': 'music/shining-road',
+  'gilded-village': 'music/shining-road',
+  'sweepers-sermon': 'music/ashes',
   'under-seal': 'music/under-seal',
   descent: 'music/vael-unbound',
   'last-keepers': 'music/under-seal',
@@ -88,6 +94,7 @@ const BOSS_LINE: Record<string, string> = {
   'mourning-choir': 'boss.choir.01',
   'seal-warden': 'boss.warden.01',
   'gilded-prophet': 'boss.prophet.01',
+  'ilias-sermon': 'boss.ilias.01',
   'hollow-mother': 'boss.mother.01',
   theia: 'boss.theia.01',
   'vael-unbound': 'h5.boss.intro',
@@ -96,10 +103,12 @@ const BOSS_LINE: Record<string, string> = {
 /** Scenes that play the first time Aren sets out for a zone. */
 /** Scenes that play the first time a zone is cleared. */
 const ZONE_CLEAR_SCENES: Record<string, string[]> = {
-  ashes: ['a3-keepers', 'a3-letters', 'a3-vael'],
+  ashes: ['a3-keepers', 'a3-letters', 'a3-vael', 'a3-cultist'],
   'keepers-hollow': ['a3-ilias'],
-  'shining-road': ['a4-village'],
-  'under-seal': ['a4-end'],
+  // Ilias learns what the light was (if he is still at the fire), then the altar
+  'shining-road': ['a4-ilias', 'a4-village'],
+  // Nan's grave, then the point of no return
+  'under-seal': ['a4-grave', 'a4-end'],
   descent: ['h5-chains'],
   'last-keepers': ['f5-haros'],
   'the-gate': ['f5-end'],
@@ -112,6 +121,8 @@ const ZONE_INTRO_SCENE: Record<string, string> = {
   'ur-sakkar': 'a2-haros',
   ashes: 'a3-ashes',
   'shining-road': 'a4-road',
+  'sweepers-sermon': 'a4-sermon',
+  'gilded-village': 'a4-gilded',
   'under-seal': 'a4-haros',
   descent: 'h5-down',
   'last-keepers': 'f5-hand',
@@ -486,6 +497,7 @@ export function App() {
   const toastKey = useRef(0);
   const dismissToast = useCallback((key: number) => setToasts((t) => t.filter((x) => x.key !== key)), []);
   const [armoryOpen, setArmoryOpen] = useState(false);
+  const [traderOpen_, setTraderOpen] = useState(false);
   const [defensesOpen, setDefensesOpen] = useState(false);
   const [mercsOpen, setMercsOpen] = useState(false);
   const [lastReward, setLastReward] = useState<string | null>(null);
@@ -525,6 +537,8 @@ export function App() {
   }, [state]);
   const seen = (id: string) => stateRef.current.seenScenes.includes(id) || sceneRef.current.includes(id);
   const queueScene = (id: string) => {
+    const req = getScene(id)?.requires;
+    if (req && !storyWhen(stateRef.current, req)) return;
     if (!seen(id)) setSceneQueue((q) => [...q, id]);
   };
   const [ending, setEnding] = useState<string | null>(null);
@@ -799,6 +813,8 @@ export function App() {
     sfx('ui-open', 0.5);
     setExpeditionKey((k) => k + 1);
     setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32)));
+    // the thief's gift has been handed over
+    if (state.trader?.pending) setState((s) => ({ ...s, trader: s.trader && { ...s.trader, pending: null } }));
     spokenThisRun.clear();
     const merc = activeMerc(state)?.id ?? null;
     // fetch every line the fight might speak now, so barks land on their blow
@@ -822,6 +838,8 @@ export function App() {
     if (getZone(zoneId).siege) {
       sfx('war-horn', 0.6, 300);
       say(mercLine(merc, 'walls'), 1600);
+      // Ilias, refused, keeps watch on the wall
+      if (chose(state, 'iliasRefused') && iliasStays(state)) say('siege.ilias.01', 3400, true);
       return;
     }
     const intro = ZONE_INTRO_SCENE[zoneId];
@@ -864,7 +882,7 @@ export function App() {
     const newlyCleared = outcome.state.clearedZones.length > state.clearedZones.length;
     if (newlyCleared) sfx('zone-unlock', 0.5, 300);
 
-    setState(outcome.state);
+    setState(nextTraderVisit(outcome.state));
     const zoneOf = getZone(exp.zoneId);
     if (zoneOf.endless) {
       const waves = exp.stageIndex;
@@ -906,8 +924,13 @@ export function App() {
     // after the catastrophe it is too late for introductions: Ilias is met in the ashes instead
     else if (scenes.length === 0 && seen('ash-join') && seen('smith-meet') && !seen('ilias-meet') && !seen('a2-catastrophe'))
       scenes.push('ilias-meet');
-    scenes.forEach(queueScene);
-    if (scenes.some((id) => !seen(id))) return;
+    // scenes whose story condition does not hold (a choice not made) are skipped
+    const playable = scenes.filter((id) => {
+      const req = getScene(id)?.requires;
+      return !req || storyWhen(stateRef.current, req);
+    });
+    playable.forEach(queueScene);
+    if (playable.some((id) => !seen(id))) return;
 
     // Otherwise the hub greets Aren.
     const afterWell = vaelCold();
@@ -919,7 +942,7 @@ export function App() {
     const tookVael = exp.perkIds.some((id) => getPerk(id).source === 'vael');
     if (seen('a2-catastrophe')) {
       // Nan is gone; the survivors greet him instead
-      say(any([...linesWithPrefix('smith.bark.04'), ...linesWithPrefix('ilias.bark.05'), ...linesWithPrefix('ilias.bark.06')]), t, true);
+      say(any([...linesWithPrefix('smith.bark.04'), ...(iliasStays(stateRef.current) ? [...linesWithPrefix('ilias.bark.05'), ...linesWithPrefix('ilias.bark.06')] : [])]), t, true);
       return;
     }
     let nine: string | undefined;
@@ -930,7 +953,7 @@ export function App() {
     else nine = any(linesWithPrefix('hub.nine.0'));
     say(nine, t, true);
     const roll = Math.random();
-    if (seen('ilias-meet') && roll < 0.35) {
+    if (iliasStays(stateRef.current) && roll < 0.35) {
       say(any(linesWithPrefix(afterWell ? 'ilias.bark.0' : 'ilias.bark.0').filter((id) => (afterWell ? id >= 'ilias.bark.05' : id < 'ilias.bark.05'))), t + 5000);
     } else if (roll < 0.7) {
       say(any(linesWithPrefix(afterWell ? 'hub.vael.a2.' : 'hub.vael.a1.')), t + 5000);
@@ -1064,7 +1087,7 @@ export function App() {
           hasTheia={state.seenScenes.includes('a3-keepers') && state.path !== 'fallen'}
           onNanClick={() => openTalk('NINE')}
           hasDog={state.seenScenes.includes('ash-join')}
-          hasIlias={state.seenScenes.includes('ilias-meet')}
+          hasIlias={iliasStays(state)}
           onIliasClick={() => openTalk('ILIAS')}
           nanHasNews={hasNewTopic(state, 'NINE')}
           hasSmith={state.seenScenes.includes('smith-meet')}
@@ -1074,10 +1097,10 @@ export function App() {
             setArmoryOpen(true);
             if (Math.random() < 0.5) say(any(linesWithPrefix('smith.bark.0')), 300);
           }}
-          iliasHasNews={state.seenScenes.includes('ilias-meet') && hasNewTopic(state, 'ILIAS')}
+          iliasHasNews={iliasStays(state) && hasNewTopic(state, 'ILIAS')}
           onDogClick={() => {
             sfx(pick('dog-yip', 'dog-pant', 'dog-sniff'), 0.5);
-            if (state.seenScenes.includes('ilias-meet') && !isSpeaking() && Math.random() < 0.25) say('ilias.bark.02');
+            if (iliasStays(state) && !isSpeaking() && Math.random() < 0.25) say('ilias.bark.02');
           }}
         />
         {talk && (
@@ -1104,6 +1127,11 @@ export function App() {
                     onClick={() => setOut('long-night')}
                   >
                     Long Night{state.longNight.best ? ` · best ${state.longNight.best}` : ''}
+                  </button>
+                )}
+                {traderOpen(state) && (
+                  <button className="link" onClick={() => setTraderOpen(true)}>
+                    The Thief's Stall
                   </button>
                 )}
                 <button className="link" onClick={() => setMercsOpen(true)}>
@@ -1309,6 +1337,46 @@ export function App() {
           onClose={() => setDefensesOpen(false)}
         />
       )}
+      {traderOpen_ && (
+        <div className="codex-backdrop" onClick={() => setTraderOpen(false)}>
+          <div className="codex armory trader" onClick={(e) => e.stopPropagation()}>
+            <div className="codex-head">
+              <h2>The Thief's Stall</h2>
+              <button className="link" onClick={() => setTraderOpen(false)}>
+                Close
+              </button>
+            </div>
+            <div className="muted">
+              The man Aren untied at the golden altar. "Found these. Don't ask where." One a visit, {TRADER_PRICE} Essence; it rides along on the
+              next road. ({Math.floor(state.essence)} Essence)
+            </div>
+            {state.trader?.pending ? (
+              <div className="star-moral light">Bought: {getPerk(state.trader.pending).name}. It goes with you next time you set out.</div>
+            ) : state.trader?.bought ? (
+              <div className="muted">He's packing up. Come back after your next road.</div>
+            ) : (
+              <div className="gift-row">
+                {traderStock(state).map((id, i) => {
+                  const next = buyFromTrader(state, id);
+                  return (
+                    <GiftCard
+                      key={id}
+                      perk={getPerk(id)}
+                      index={i}
+                      state={next ? undefined : 'dimmed'}
+                      onPick={() => {
+                        if (!next) return;
+                        setState(next);
+                        sfx('upgrade-buy', 0.6);
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       {armoryOpen && (
         <ArmoryPanel
           state={state}
@@ -1347,6 +1415,7 @@ export function App() {
           key={activeScene.id}
           scene={activeScene}
           seenScenes={state.seenScenes}
+          choices={state.choices}
           starLevel={starLevel(state.corruption)}
           onChoice={(o) => {
             const delta = o.corruption ?? (o.line ? getLine(o.line)?.corruption ?? 0 : 0);

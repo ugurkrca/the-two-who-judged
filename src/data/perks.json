@@ -1926,5 +1926,21 @@
     "description": "A gift taken three times over, for a price.",
     "flavor": "Some gifts come with a second hand behind them.",
     "drawback": "-15% Max HP for the rest of the expedition."
+  },
+  {
+    "id": "vaels-answer",
+    "name": "Vael's Answer",
+    "source": "vael",
+    "requiresStory": "choice:a3-vael=a3.vael.answer.why",
+    "effects": [
+      {
+        "stat": "judgmentHeal",
+        "op": "add",
+        "value": 0.02
+      }
+    ],
+    "corruption": 1,
+    "description": "Every Judgment heals Aren for 2% of his Max HP.",
+    "flavor": "\"Because you would ask,\" he said. \"No one else ever did.\""
   }
 ]

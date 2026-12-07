@@ -341,5 +341,19 @@
       "boss"
     ],
     "armor": 5
+  },
+  {
+    "id": "ilias-sermon",
+    "name": "Ilias, Who Preaches",
+    "maxHp": 700,
+    "damage": 24,
+    "tags": [
+      "cult",
+      "zealot",
+      "boss"
+    ],
+    "armor": 4,
+    "deathLine": "I only wanted... someone to answer.",
+    "deathVoice": "enemy.ilias.death"
   }
 ]

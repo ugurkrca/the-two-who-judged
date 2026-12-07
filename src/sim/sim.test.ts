@@ -32,12 +32,15 @@ import {
   fightNextStage,
   finishExpedition,
   isZoneUnlocked,
+  isZoneVisible,
   pathCounts,
   rollPerkOffer,
   startExpedition,
   withdrawExpedition,
 } from './expedition';
 import { Rng } from './rng';
+import { storyWhen, iliasStays } from './story';
+import { TRADER_PRICE, buyFromTrader, traderStock } from './trader';
 import { SAVE_VERSION, deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
 import { SIEGE_EVERY, buildDefense, isSiegeDue, repairDistrict } from './siege';
 import { hireMerc, trainMerc } from './mercs';
@@ -875,5 +878,50 @@ describe('content integrity', () => {
       if (zone.requires) expect(() => getZone(zone.requires!)).not.toThrow();
     }
     expect(pathCounts(['radiant-edge', 'penance', 'burning-chains'])).toEqual({ vael: 1, haros: 1, gods: 0, wall: 0 });
+  });
+});
+
+describe('choices that change the road', () => {
+  const at = (choices: Record<string, string>, seen: string[] = []): GameState => ({
+    ...newGame(NOW),
+    choices,
+    seenScenes: ['ilias-meet', ...seen],
+    clearedZones: ['myrrhane-outskirts', 'road-east', 'ur-sakkar', 'ashes', 'keepers-hollow', 'shining-road'],
+  });
+
+  it('reads choices back as story conditions', () => {
+    const lied = at({ 'a3-ashes': 'a3.ilias.answer.lie' });
+    expect(storyWhen(lied, 'choice:a3-ashes=a3.ilias.answer.lie')).toBe(true);
+    expect(storyWhen(lied, '!choice:a3-ashes=a3.ilias.answer.lie')).toBe(false);
+    // the lie comes back once Ilias has learned the truth
+    expect(iliasStays(lied)).toBe(true);
+    expect(iliasStays({ ...lied, seenScenes: [...lied.seenScenes, 'a4-ilias'] })).toBe(false);
+    expect(iliasStays(at({ 'a3-ilias': '(Look away.)' }))).toBe(false);
+  });
+
+  it('opens a side road only after its choice', () => {
+    const sermon = getZone('sweepers-sermon');
+    expect(isZoneVisible(at({}, ['a4-road']), sermon)).toBe(false);
+    expect(isZoneVisible(at({ 'a3-ilias': '(Look away.)' }, ['a4-road']), sermon)).toBe(true);
+    const gilded = getZone('gilded-village');
+    expect(isZoneUnlocked(at({ 'a4-village': 'a4.village.mercy' }, ['a4-village']), gilded)).toBe(false);
+    expect(isZoneUnlocked(at({ 'a4-village': '(Nod. Let it be done.)' }, ['a4-village']), gilded)).toBe(true);
+  });
+
+  it('the thief sells one gift a visit, and it rides along', () => {
+    const s = { ...at({ 'a4-village': 'a4.village.mercy' }), essence: 500 };
+    const lot = traderStock(s);
+    expect(lot).toHaveLength(3);
+    const bought = buyFromTrader(s, lot[0])!;
+    expect(bought.essence).toBe(500 - TRADER_PRICE);
+    expect(buyFromTrader(bought, lot[1])).toBeNull();
+    expect(startExpedition(bought, 'myrrhane-outskirts', 1).perkIds).toEqual([lot[0]]);
+    expect(traderStock(at({}))).toEqual([]);
+  });
+
+  it('Ilias keeps watch in sieges if Aren refused him', () => {
+    const refused = at({ 'a3-ilias': 'a3.ilias.ask.refuse' });
+    const fx = (st: GameState) => buildHero(st, [], getZone('siege')).stats.archerDamage;
+    expect(fx(refused)).toBeGreaterThan(fx(at({})));
   });
 });

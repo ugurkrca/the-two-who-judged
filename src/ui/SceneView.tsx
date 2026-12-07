@@ -1,3 +1,4 @@
+import { storyWhen } from '../sim/story';
 import { useEffect, useRef, useState } from 'react';
 import { preloadVoices, sfx, speak, stopVoice } from './audio';
 import { displayName, getLine, type ChoiceOption, type Scene, type SceneStep } from './lines';
@@ -12,18 +13,18 @@ interface Props {
   seenScenes: string[];
   /** Evening Star level, for steps that depend on corruption. */
   starLevel?: number;
+  /** What Aren chose earlier (by scene), for steps that remember it. */
+  choices?: Record<string, string>;
   onChoice?: (option: ChoiceOption) => void;
   onDone: () => void;
 }
 
 /** A dim star is level 0-1, a bright one 3-4; level 2 plays neither variant. */
-function applies(step: SceneStep, starLevel: number, seenScenes: string[]): boolean {
+function applies(step: SceneStep, starLevel: number, seenScenes: string[], choices: Record<string, string>): boolean {
   if (step.when === 'lowStar') return starLevel <= 1;
   if (step.when === 'highStar') return starLevel >= 3;
-  // "seen:<scene>" / "unseen:<scene>": steps that depend on what Aren has lived through
-  if (step.when?.startsWith('seen:')) return seenScenes.includes(step.when.slice(5));
-  if (step.when?.startsWith('unseen:')) return !seenScenes.includes(step.when.slice(7));
-  return true;
+  // what Aren has lived through and what he chose (see sim/story.ts)
+  return storyWhen({ seenScenes, choices }, step.when);
 }
 
 /**
@@ -44,14 +45,14 @@ function originalIndex(scene: Scene, steps: SceneStep[], index: number): number 
   return index < 0 ? -1 : 0;
 }
 
-export function SceneView({ scene, seenScenes, starLevel = 0, onChoice, onDone }: Props) {
+export function SceneView({ scene, seenScenes, choices = {}, starLevel = 0, onChoice, onDone }: Props) {
   const [index, setIndex] = useState(-1);
   // a scene seen for the first time waits for the player (Next); a replay plays on its own
   const [auto, setAuto] = useState(() => seenScenes.includes(scene.id));
   const token = useRef(0);
   // steps for this playthrough: variants filtered, chosen answers spliced in
   const [steps, setSteps] = useState<SceneStep[]>(() =>
-    scene.steps.filter((s) => applies(s, starLevel, seenScenes) && (!s.line || getLine(s.line) || s.text || s.sfx)),
+    scene.steps.filter((s) => applies(s, starLevel, seenScenes, choices) && (!s.line || getLine(s.line) || s.text || s.sfx)),
   );
 
   const step = index >= 0 ? steps[index] : null;
@@ -73,9 +74,10 @@ export function SceneView({ scene, seenScenes, starLevel = 0, onChoice, onDone }
 
   const choose = (option: ChoiceOption) => {
     onChoice?.(option);
-    const follow: SceneStep[] = [option.line, ...(option.then ?? [])]
-      .filter((id): id is string => !!id && !!getLine(id))
-      .map((id) => ({ line: id }));
+    const follow: SceneStep[] = [
+      ...[option.line, ...(option.then ?? [])].filter((id): id is string => !!id && !!getLine(id)).map((id) => ({ line: id })),
+      ...(option.thenText ? [{ text: option.thenText }] : []),
+    ];
     setSteps((all) => [...all.slice(0, index + 1), ...follow, ...all.slice(index + 1)]);
     setIndex(index + 1);
   };

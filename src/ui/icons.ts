@@ -135,5 +135,6 @@ const ALIAS: Record<string, string> = {
   'deep-well': 'votive-flame',
   'second-breath': 'second-wind',
   'cursed-bargain': 'burning-chains',
+  'vaels-answer': 'envoys-grace',
 };
 for (const [id, from] of Object.entries(ALIAS)) if (ICONS[from]) ICONS[id] = ICONS[from];

@@ -2394,3 +2394,8 @@ button.ability.ready {
   font-size: 12px;
   margin-top: 4px;
 }
+
+.trader .gift-row {
+  margin-top: 12px;
+  justify-content: center;
+}

@@ -246,6 +246,91 @@
     "difficulty": 1.34
   },
   {
+    "id": "sweepers-sermon",
+    "name": "The Sweeper's Sermon",
+    "act": 4,
+    "description": "A ruined shrine where a sweeper preaches to the Hollow. They listen.",
+    "scenery": "ashes",
+    "stages": [
+      [
+        "whisper-cultist",
+        "whisper-cultist"
+      ],
+      [
+        "keeper-of-the-steps",
+        "whisper-warden"
+      ],
+      [
+        "whisper-warden",
+        "keeper-of-the-steps",
+        "whisper-cultist"
+      ],
+      [
+        "keeper-of-the-steps",
+        "keeper-of-the-steps"
+      ],
+      [
+        "ilias-sermon"
+      ]
+    ],
+    "essenceReward": 420,
+    "perkSources": [
+      "vael",
+      "gods",
+      "haros",
+      "wall"
+    ],
+    "requires": "keepers-hollow",
+    "requiresScene": "a4-road",
+    "requiresStory": "choice:a3-ilias=(Look away.)",
+    "difficulty": 1.25,
+    "side": true
+  },
+  {
+    "id": "gilded-village",
+    "name": "The Gilded Village",
+    "act": 4,
+    "description": "The village that let it be done. Gold on the altar, gold on the post.",
+    "scenery": "shining",
+    "stages": [
+      [
+        "envoy-zealot",
+        "envoy-zealot"
+      ],
+      [
+        "gilded-hound",
+        "envoy-zealot",
+        "gilded-hound"
+      ],
+      [
+        "envoy-zealot",
+        "envoy-zealot",
+        "gilded-hound"
+      ],
+      [
+        "gilded-hound",
+        "gilded-hound",
+        "envoy-zealot"
+      ],
+      [
+        "gilded-prophet"
+      ]
+    ],
+    "essenceReward": 520,
+    "perkSources": [
+      "vael",
+      "vael",
+      "gods",
+      "wall"
+    ],
+    "requires": "shining-road",
+    "requiresScene": "a4-village",
+    "requiresStory": "choice:a4-village=(Nod. Let it be done.)",
+    "difficulty": 1.45,
+    "corruptionPerRun": 2,
+    "side": true
+  },
+  {
     "id": "under-seal",
     "name": "Ur-Sakkar Under the Seal",
     "act": 4,
