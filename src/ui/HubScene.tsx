@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react';
 import { BlurFilter, Container, Graphics, type Application } from 'pixi.js';
 import { INK, drawDog, drawForge, drawIlias, drawNan, drawPerson, drawSmith, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
-import { drawAnimatedHero } from './heroSprite';
+import { animateTownsfolk, drawAnimatedHero } from './heroSprite';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
 const W = 1100;
@@ -171,6 +171,7 @@ export function HubScene({
 
       const nan = drawNan();
       nan.root.position.set(NAN_X, GROUND_Y);
+      animateTownsfolk(nan.root, 'nan');
           // warm rim light behind Nan when she speaks
       const nanGlow = new Graphics().ellipse(NAN_X, GROUND_Y - 30, 30, 34).fill({ color: 0xffb060, alpha: 0.45 });
       nanGlow.filters = [new BlurFilter({ strength: 14 })];
@@ -198,6 +199,7 @@ export function HubScene({
       // Ilias by the olive tree, broom in hand
       const ilias = drawIlias();
       ilias.position.set(W * 0.3, GROUND_Y);
+      animateTownsfolk(ilias, 'ilias');
       const iliasGlow = new Graphics().ellipse(W * 0.3, GROUND_Y - 30, 26, 36).fill({ color: 0xc8d4e0, alpha: 0.35 });
       iliasGlow.filters = [new BlurFilter({ strength: 12 })];
       iliasGlow.alpha = 0;
@@ -213,6 +215,8 @@ export function HubScene({
       forge.root.position.set(FORGE_X, GROUND_Y);
       const smith = drawSmith();
       smith.root.position.set(FORGE_X - 36, GROUND_Y);
+      const smithBody = animateTownsfolk(smith.root, 'brennos');
+      let lastCycle = 0;
       const smithGlow = new Graphics().ellipse(FORGE_X - 36, GROUND_Y - 34, 30, 40).fill({ color: 0xff8a40, alpha: 0.35 });
       smithGlow.filters = [new BlurFilter({ strength: 12 })];
       smithGlow.alpha = 0;
@@ -390,6 +394,9 @@ export function HubScene({
         smithArea.visible = live.current.hasSmith;
         if (live.current.hasSmith) {
           const cycle = (time % 1400) / 1400;
+          // the animated Brennos swings so the hammer lands as the sparks fly
+          if (smithBody.anim && lastCycle < 0.25 && cycle >= 0.25) smithBody.anim.play('hammer', { ms: 1300 });
+          lastCycle = cycle;
           smith.arm.rotation = cycle < 0.7 ? -1.1 * (cycle / 0.7) : -1.1 + 1.1 * ((cycle - 0.7) / 0.3);
           if (cycle > 0.97 && Math.random() < 0.5) {
             for (let k = 0; k < 4; k++) spawn(W * 0.9 - 14, GROUND_Y - 26, 0xffb050, (Math.random() - 0.3) * 0.06, -0.03 - Math.random() * 0.04, 500, 1);

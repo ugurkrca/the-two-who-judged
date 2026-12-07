@@ -24,7 +24,7 @@ import {
   type Particle,
 } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
-import { drawAnimatedHero } from './heroSprite';
+import { animateTownsfolk, drawAnimatedHero } from './heroSprite';
 import { getLine, type Scene } from './lines';
 
 const W = 720;
@@ -269,6 +269,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     house(world, W * 0.52, true);
     ground(world);
     const nan = place(drawNanStanding(), W * 0.52 + 48);
+    animateTownsfolk(nan, 'nan');
     const aren = drawAnimatedHero();
     place(aren.root, W * 0.2);
     aren.sword.rotation = 1.35;
@@ -292,6 +293,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     house(world, W * 0.52, true);
     ground(world);
     const nan = place(drawNanStanding(), W * 0.52 + 48);
+    animateTownsfolk(nan, 'nan');
     const aren = drawAnimatedHero();
     place(aren.root, W * 0.38);
     aren.sword.rotation = 1.35;
@@ -324,6 +326,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     place(aren.root, W * 0.3);
     aren.sword.rotation = 1.35;
     const smith = drawSmith();
+    animateTownsfolk(smith.root, 'brennos');
     place(smith.root, W * 0.53, GROUND_Y, true);
     smith.arm.rotation = 0.9;
     const dog = drawDog();
@@ -350,6 +353,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     place(aren.root, W * 0.3);
     aren.sword.rotation = 1.35;
     const ilias = place(drawIlias(), W * 0.53, GROUND_Y, true);
+    animateTownsfolk(ilias, 'ilias');
     const dog = drawDog();
     place(dog.root, W * 0.36, GROUND_Y, true);
     world.addChild(aren.root, ilias, dog.root);
@@ -416,6 +420,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     const vael = place(drawVael(), W * 0.6);
     vael.alpha = 0.75;
     const nan = place(drawNanStanding(), W * 0.88);
+    animateTownsfolk(nan, 'nan');
     nan.scale.set(0.8);
     world.addChild(...crowd, woman, vael, aren.root, nan);
     return {
@@ -691,12 +696,15 @@ function ruinsScenes(): Record<string, (ctx: Ctx) => Built> {
     let vael: Container | null = null;
     if (extra === 'ash') {
       const ilias = place(drawIlias(), W * 0.55, GROUND_Y, true);
+      animateTownsfolk(ilias, 'ilias');
       const smith = drawSmith();
+      animateTownsfolk(smith.root, 'brennos');
       place(smith.root, W * 0.8, GROUND_Y, true);
       world.addChild(ilias, smith.root);
       Object.assign(actors, { ILIAS: ilias, SMITH: smith.root });
     } else if (extra === 'keepers') {
       const theia = place(drawPerson('woman'), W * 0.58);
+      animateTownsfolk(theia, 'theia');
       const hoods = [0.66, 0.74, 0.82].map((x) => place(drawEnemy('cult', 0), W * x));
       world.addChild(theia, ...hoods);
       actors.THEIA = theia;
@@ -708,6 +716,7 @@ function ruinsScenes(): Record<string, (ctx: Ctx) => Built> {
       actors.VAEL = vael;
     } else {
       const ilias = place(drawIlias(), W * 0.55, GROUND_Y, true);
+      animateTownsfolk(ilias, 'ilias');
       world.addChild(ilias);
       actors.ILIAS = ilias;
     }
@@ -759,6 +768,7 @@ function sealScenes(): Record<string, (ctx: Ctx) => Built> {
     }
     if (mode === 'keepers' || mode === 'hand') {
       const theia = place(drawPerson('woman'), W * 0.2);
+      animateTownsfolk(theia, 'theia');
       world.addChild(theia);
       actors.THEIA = theia;
     }
@@ -933,6 +943,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
     const forge = drawForge();
     forge.root.position.set(W * 0.8, GROUND_Y);
     const smith = drawSmith();
+    animateTownsfolk(smith.root, 'brennos');
     place(smith.root, W * 0.86, GROUND_Y, true);
     kneel.addChild(forge.root, smith.root);
 
@@ -969,6 +980,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
     const vaelGhost = place(drawVael(), W * 0.62, GROUND_Y - 20);
     vaelGhost.alpha = 0.35;
     const ilias = place(drawIlias(), W * 0.38, GROUND_Y);
+    animateTownsfolk(ilias, 'ilias');
     ilias.scale.set(-1, 0.7);
     const candles = new Graphics();
     for (const x of [0.44, 0.62]) candles.rect(W * x, GROUND_Y - 14, 3, 14).fill(0xd8c8a0).circle(W * x + 1.5, GROUND_Y - 17, 2.5).fill(0xffc060);

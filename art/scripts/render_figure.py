@@ -5,7 +5,7 @@ every character. Usage (Blender, headless):
 
   blender -b --python art/scripts/render_figure.py -- <model.fbx> <anim.fbx> <out.png> <first> <last> <step> [props]
 
-props: none | sword | sword_shield | staff   (Mixamo animations come without props)
+props: none | sword | sword_shield | staff | hammer   (Mixamo animations come without props)
        add ',noturn' to keep the camera fixed (for crawling animations)
 Writes a white silhouette sheet (rows of up to 10 frames) and a .json beside it.
 """
@@ -41,12 +41,14 @@ meshes = [o for o in model_objs if o.type == 'MESH']
 # the model's own height, measured in its own (T-)pose before any animation
 dg = bpy.context.evaluated_depsgraph_get()
 zs = [(m.evaluated_get(dg).matrix_world @ v.co).z for m in meshes for v in m.evaluated_get(dg).data.vertices]
-print('HEIGHT', round(max(zs) - min(zs), 2))
+HEIGHT = max(zs) - min(zs)
+print('HEIGHT', round(HEIGHT, 2))
 
 # take the animation from the animation file, then throw its own figure away
 anim_objs = import_fbx(anim_path)
 src = next(o for o in anim_objs if o.type == 'ARMATURE')
 action = src.animation_data.action
+src_hips_z = next(b.head_local.length for b in src.data.bones if b.name.endswith('Hips'))
 for o in anim_objs:
     bpy.data.objects.remove(o, do_unlink=True)
 
@@ -54,12 +56,30 @@ for o in anim_objs:
 prefix = next(b.name.split(':')[0] for b in arm.data.bones if ':' in b.name)
 for fc in action.fcurves if hasattr(action, 'fcurves') else []:
     fc.data_path = re.sub(r'mixamorig\d*:', prefix + ':', fc.data_path)
+# the hips' travel is stored in the source skeleton's units: scale it to this one,
+# so a model authored at another size (Medea comes in at a hundredth) still fits
+model_hips_z = next(b.head_local.length for b in arm.data.bones if b.name.endswith('Hips'))
+ratio = model_hips_z / src_hips_z if src_hips_z else 1
+if abs(ratio - 1) > 0.05:
+    for fc in action.fcurves if hasattr(action, 'fcurves') else []:
+        if fc.data_path.endswith('Hips"].location'):
+            for kp in fc.keyframe_points:
+                kp.co.y *= ratio
+                kp.handle_left.y *= ratio
+                kp.handle_right.y *= ratio
+    print('HIPS RATIO', round(ratio, 4))
 arm.animation_data_create()
 arm.animation_data.action = action
 if hasattr(arm.animation_data, 'action_slot') and action.slots:
     arm.animation_data.action_slot = action.slots[0]
 
-K = 1 / arm.scale.x
+if HEIGHT < 0.8:
+    f = 1.8 / HEIGHT
+    for o in model_objs:
+        if o.parent is None:
+            o.scale = [v * f for v in o.scale]
+    bpy.context.view_layer.update()
+K = 1 / arm.matrix_world.to_scale().x
 def bone(name):
     return f'{prefix}:{name}'
 
@@ -84,6 +104,9 @@ if props in ('sword', 'sword_shield'):
 if props == 'sword_shield':
     bpy.ops.mesh.primitive_cylinder_add(radius=0.28 * K, depth=0.04 * K, vertices=32)
     attach(bpy.context.active_object, 'LeftForeArm', (0, -0.12, 0.08), (0, 0, 90))
+if props == 'hammer':
+    box((0.42, 0.03, 0.03), 'RightHand', (-0.2, 0.06, 0))
+    box((0.07, 0.09, 0.16), 'RightHand', (-0.42, 0.06, 0))
 if props == 'staff':
     box((1.7, 0.035, 0.035), 'RightHand', (-0.2, 0.06, 0), (0, 90, 0))
 

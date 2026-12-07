@@ -150,3 +150,37 @@ export function drawAnimatedHero(pose: 'idle' | 'kneel' = 'idle', colors?: HeroP
   });
   return hero;
 }
+
+/**
+ * Gives a drawn figure an animated body once its sheets load: the drawing stands in
+ * until then and is hidden after. The handle's `anim` is set when ready.
+ */
+export function animatePerson<N extends string>(
+  container: import('pixi.js').Container,
+  dir: string,
+  anims: readonly N[],
+  opts: { scale: number; faceRight: boolean; tint: number; resting?: N },
+): { anim: FigureAnimator<N> | null } {
+  const handle: { anim: FigureAnimator<N> | null } = { anim: null };
+  const original = [...container.children];
+  void loadSheets(`people/${dir}`, anims).then((sheets) => {
+    if (container.destroyed) return;
+    const anim = new FigureAnimator<N>(sheets, opts.tint, () => opts.resting ?? anims[0], opts.scale, opts.faceRight);
+    for (const c of original) c.visible = false;
+    container.addChildAt(anim.sprite, 0);
+    handle.anim = anim;
+  });
+  return handle;
+}
+
+/** Townsfolk sheets and how each faces when drawn (the renders face left). */
+export const PEOPLE = {
+  nan: { anims: ['idle'] as const, faceRight: false, tint: 0x0e0e12 },
+  ilias: { anims: ['idle'] as const, faceRight: true, tint: 0x1c1e24 },
+  brennos: { anims: ['idle', 'hammer'] as const, faceRight: true, tint: 0x1a1714 },
+  theia: { anims: ['idle'] as const, faceRight: false, tint: 0x14161a },
+};
+export function animateTownsfolk(container: import('pixi.js').Container, who: keyof typeof PEOPLE, scale = 0.58) {
+  const p = PEOPLE[who];
+  return animatePerson<string>(container, who, p.anims, { scale, faceRight: p.faceRight, tint: p.tint });
+}

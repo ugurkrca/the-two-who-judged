@@ -39,4 +39,11 @@ companion "Nightshade J Friedrich" $C/whisperer "$M/Spell Cast.fbx" 1 35 none
 companion "Vampire A Lusth" $C/sister "$M/Spell Cast.fbx" 1 35 staff
 companion "Warzombie F Pedroso" $C/spear "$SS Slash-2.fbx" 14 44 staff
 companion "Knight D Pelegrini" $C/apprentice "$SS Slash-2.fbx" 14 44 sword_shield
+P=public/sprites/people
+# townsfolk use the calm idles that came with their downloads
+R "new-Idle-2" $P/nan/idle.png "$M/new-Idle-2.fbx" 1 60 3 none
+R "new-Idle-3" $P/ilias/idle.png "$M/new-Idle-3.fbx" 1 60 3 none
+R "new-Idle" $P/theia/idle.png "$M/new-Idle.fbx" 1 60 3 none
+R "Peasant Man" $P/brennos/idle.png "$M/new-Idle-4.fbx" 1 60 3 none
+R "Peasant Man" $P/brennos/hammer.png "$SS Slash-2.fbx" 14 44 2 hammer
 echo CAST DONE
