@@ -122,7 +122,7 @@ export const ABILITIES: Ability[] = [
     name: 'Desperate Plea',
     branch: 'prayer',
     tier: 1,
-    cost: 5,
+    cost: 6,
     cooldown: 3,
     description: 'A prayer without ceremony, shouted at a silent sky: an immediate prayer at double strength, with all its heals, wards and smites.',
     flavor: 'Nan says the gods hear the loud ones first. Nan says a lot of things.',
@@ -134,7 +134,7 @@ export const ABILITIES: Ability[] = [
     tier: 2,
     cost: 4,
     cooldown: 3,
-    description: 'Ward equal to 15% of Max HP, and the next blow this stage glances off entirely.',
+    description: 'Ward equal to 12% of Max HP, and the next blow this stage glances off entirely.',
     flavor: 'An old circle in the dirt. It still remembers what it was for.',
   },
   {
@@ -144,7 +144,7 @@ export const ABILITIES: Ability[] = [
     tier: 3,
     cost: 4,
     cooldown: 4,
-    description: 'A low hymn that keeps going: heals 6% of Max HP at the end of each of the next 3 turns.',
+    description: 'A low hymn that keeps going: heals 4% of Max HP at the end of each of the next 3 turns.',
     flavor: 'Nobody remembers the words. The tune is enough.',
   },
   {

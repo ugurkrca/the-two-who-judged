@@ -7,7 +7,7 @@ import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expediti
 import { newGame } from '../src/sim/state';
 import type { GameState, PathSource } from '../src/sim/types';
 
-const TARGET = 65;
+const TARGET = Number(process.env.TARGET ?? 65);
 const RUNS = 120;
 const CORE = ['core-first-light', 'core-hardened', 'core-old-scars', 'core-keen-eye'];
 const BRANCH: Record<PathSource, string[]> = {

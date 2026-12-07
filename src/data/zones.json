@@ -30,7 +30,7 @@
       "gods",
       "wall"
     ],
-    "difficulty": 0.94
+    "difficulty": 1.1
   },
   {
     "id": "road-east",
@@ -68,7 +68,7 @@
       "wall"
     ],
     "requires": "myrrhane-outskirts",
-    "difficulty": 1.06
+    "difficulty": 1.14
   },
   {
     "id": "ur-sakkar",
@@ -112,7 +112,7 @@
       "wall"
     ],
     "requires": "road-east",
-    "difficulty": 1.14
+    "difficulty": 1.26
   },
   {
     "id": "ashes",
@@ -154,7 +154,7 @@
       "wall"
     ],
     "requiresScene": "a2-catastrophe",
-    "difficulty": 1.21
+    "difficulty": 1.48
   },
   {
     "id": "keepers-hollow",
@@ -196,7 +196,7 @@
     ],
     "requires": "ashes",
     "requiresScene": "a3-vael",
-    "difficulty": 1.06
+    "difficulty": 1.21
   },
   {
     "id": "shining-road",
@@ -243,7 +243,7 @@
     ],
     "requires": "keepers-hollow",
     "requiresScene": "a3-ilias",
-    "difficulty": 1.21
+    "difficulty": 1.5
   },
   {
     "id": "under-seal",
@@ -328,7 +328,7 @@
       "wall"
     ],
     "requiresScene": "a4-end",
-    "difficulty": 0.89
+    "difficulty": 1.17
   },
   {
     "id": "last-keepers",
@@ -365,7 +365,7 @@
       "wall"
     ],
     "requiresScene": "a4-end",
-    "difficulty": 0.99
+    "difficulty": 1.2
   },
   {
     "id": "the-gate",
@@ -398,7 +398,7 @@
     ],
     "requires": "last-keepers",
     "requiresScene": "f5-haros",
-    "difficulty": 0.71
+    "difficulty": 0.96
   },
   {
     "id": "siege",
@@ -424,7 +424,7 @@
     ],
     "essenceReward": 60,
     "perkSources": [],
-    "difficulty": 0.55
+    "difficulty": 0.57
   },
   {
     "id": "siege-ruins",
@@ -453,7 +453,7 @@
     ],
     "essenceReward": 200,
     "perkSources": [],
-    "difficulty": 0.66
+    "difficulty": 0.7
   },
   {
     "id": "long-night",
