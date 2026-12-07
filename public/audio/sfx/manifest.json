@@ -1028,5 +1028,15 @@
     "loop": false,
     "cost": 17,
     "generatedAt": "2026-12-06T21:04:00.569Z"
+  },
+  "achievement.mp3": {
+    "id": "achievement",
+    "group": "ui",
+    "hash": "70007bfd4ed52135",
+    "prompt": "a soft, bright chime of two small bells rising, warm and rewarding, with a gentle shimmer tail, fantasy UI",
+    "duration": 1.8,
+    "loop": false,
+    "cost": 20,
+    "generatedAt": "2026-12-07T12:58:44.938Z"
   }
 }

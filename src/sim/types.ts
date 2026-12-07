@@ -221,6 +221,10 @@ export interface GameState {
   defenses: Record<string, number>;
   /** Expeditions since the last siege, and districts that burned. */
   siege: { sinceLast: number; burned: District[] };
+  /** Achievements earned, in order. */
+  achievements: string[];
+  /** Tutorial steps already shown. */
+  tutorial: string[];
   /** The Long Night: best wave reached. */
   longNight: { best: number };
   /** Companions hired once and for good, the one at Aren's side, and their training. */

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ACHIEVEMENTS, earnedFromExpedition, earnedFromStage, earnedFromState } from './achievements';
 import { ABILITIES, getAbility, isAbilityUnlocked } from './abilities';
 import {
   REENGRAVE_COST,
@@ -365,7 +366,7 @@ describe('no idle', () => {
   it('a v8 save drops the Night Watch and refunds it', () => {
     const v8 = { ...newGame(NOW), version: 8, essence: 10, watch: 2 };
     const up = deserialize(JSON.stringify(v8))!;
-    expect(up.version).toBe(12);
+    expect(up.version).toBe(13);
     expect(up.essence).toBe(10 + 40 + 68);
     expect('watch' in up).toBe(false);
   });
@@ -516,6 +517,18 @@ describe('the Steel branch', () => {
   });
 });
 
+describe('achievements', () => {
+  it('are earned from the save, a stage and an expedition', () => {
+    const s: GameState = { ...newGame(NOW), clearedZones: ['myrrhane-outskirts', 'road-east'], longNight: { best: 12 } };
+    expect(earnedFromState(s)).toEqual(expect.arrayContaining(['first-night', 'salt-and-bones', 'long-night']));
+    expect(earnedFromState(s)).not.toContain('where-it-began');
+    expect(earnedFromStage([{ type: 'judgment', enemyId: 'x', damage: 120, round: 1, hp: 50, ward: 0 }], 50, 50, true)).toEqual(['judged', 'untouched']);
+    const exp: Expedition = { ...startExpedition(s, 'road-east', 1), perkIds: ['radiant-edge', 'envoys-grace', 'searing-gaze'], status: 'won', heroHp: 5 };
+    expect(earnedFromExpedition(exp, 100, false)).toEqual(['radiant', 'close-call']);
+    for (const a of ACHIEVEMENTS) expect(ACHIEVEMENTS.filter((b) => b.id === a.id)).toHaveLength(1);
+  });
+});
+
 describe('paths without a giver', () => {
   it('a trained Burden still works where Haros gives no gifts', () => {
     const s: GameState = { ...newGame(NOW), stars: ['core-first-light', 'bur-shackle', 'bur-endure'] };
@@ -661,7 +674,8 @@ describe('save', () => {
   it('upgrades v1 and v2 saves and refunds old upgrades', () => {
     const v2 = { version: 2, essence: 5, corruption: 3, metaLevels: { vigor: 2, edge: 1 }, clearedZones: [], lastSeen: NOW, seenScenes: ['prologue'] };
     const up = deserialize(JSON.stringify(v2))!;
-    expect(up.version).toBe(12);
+    expect(up.version).toBe(13);
+    expect(up.tutorial).toEqual(['skipped']);
     expect(up.longNight).toEqual({ best: 0 });
     expect(up.mercs).toEqual({ owned: [], active: null, levels: {} });
     expect(up.siege).toEqual({ sinceLast: 0, burned: [] });

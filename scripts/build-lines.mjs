@@ -19,6 +19,7 @@ const SOURCES = [
   'writing/act5-options.md',
   'writing/companions-options.md',
   'writing/steel-options.md',
+  'writing/tutorial-options.md',
 ];
 const md = SOURCES.flatMap((f) => readFileSync(join(ROOT, f), 'utf8').split('\n'));
 

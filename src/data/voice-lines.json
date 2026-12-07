@@ -1965,5 +1965,60 @@
     "text": "Hah!",
     "tts": "Hah!",
     "direction": "a grunt of effort"
+  },
+  {
+    "id": "tut.hub.01",
+    "speaker": "NINE",
+    "text": "Sit a moment, little one. Before you run off, let an old woman show you how the world works.",
+    "tts": "Sit a moment, little one. Before you run off, let an old woman show you how the world works."
+  },
+  {
+    "id": "tut.hub.02",
+    "speaker": "NINE",
+    "text": "These are the roads out of Myrrhane. Pick one and press Set out. Each road is a handful of fights, one after another.",
+    "tts": "These are the roads out of Myrrhane. Pick one and press Set out. Each road is a handful of fights, one after another."
+  },
+  {
+    "id": "tut.hub.03",
+    "speaker": "NINE",
+    "text": "Whatever you bring home, the Essence, you spend here, on the stars. Every one you light makes you a little harder to kill.",
+    "tts": "Whatever you bring home, the Essence, you spend here, on the stars. Every one you light makes you a little harder to kill."
+  },
+  {
+    "id": "tut.hub.04",
+    "speaker": "NINE",
+    "text": "And when you want to talk, click on any of us by the fire. We do love to talk.",
+    "tts": "And when you want to talk, click on any of us by the fire. [laughs softly] We do love to talk.",
+    "direction": "laughs softly"
+  },
+  {
+    "id": "tut.hub.05",
+    "speaker": "NINE",
+    "text": "Forget a word? The Codex remembers for you. Now go. The outskirts first.",
+    "tts": "Forget a word? The Codex remembers for you. Now go. The outskirts first."
+  },
+  {
+    "id": "tut.fight.01",
+    "speaker": "NINE",
+    "text": "Press Fight. You don't swing the sword yourself; your hands already know how. Watch.",
+    "tts": "Press Fight. You don't swing the sword yourself; your hands already know how. Watch."
+  },
+  {
+    "id": "tut.fight.02",
+    "speaker": "NINE",
+    "text": "This one is yours. When it fills and glows, press it, and you strike with everything you have.",
+    "tts": "This one is yours. When it fills and glows, press it, and you strike with everything you have."
+  },
+  {
+    "id": "tut.fight.03",
+    "speaker": "NINE",
+    "text": "Tired of pressing? Tick Auto, and you'll keep going on your own.",
+    "tts": "Tired of pressing? Tick Auto, and you'll keep going on your own."
+  },
+  {
+    "id": "tut.gift.01",
+    "speaker": "NINE",
+    "text": "A gift. Someone up there is offering you a piece of their power. Pick one, and read the cost. There is always a cost.",
+    "tts": "A gift. Someone up there is offering you a piece of their power. Pick one, and read the cost. There is always a cost."
   }
 ]

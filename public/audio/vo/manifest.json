@@ -2574,5 +2574,77 @@
     "text": "Stand up straight. Nobody is coming to do it for you.",
     "cost": 23,
     "generatedAt": "2026-12-06T21:17:32.628Z"
+  },
+  "tut.hub.01.mp3": {
+    "id": "tut.hub.01",
+    "speaker": "NINE",
+    "hash": "a5a39c212457ef82",
+    "text": "Sit a moment, little one. Before you run off, let an old woman show you how the world works.",
+    "cost": 40,
+    "generatedAt": "2026-12-07T12:58:33.409Z"
+  },
+  "tut.hub.03.mp3": {
+    "id": "tut.hub.03",
+    "speaker": "NINE",
+    "hash": "6610a5f7689c968f",
+    "text": "Whatever you bring home, the Essence, you spend here, on the stars. Every one you light makes you a little harder to kill.",
+    "cost": 54,
+    "generatedAt": "2026-12-07T12:58:34.218Z"
+  },
+  "tut.hub.02.mp3": {
+    "id": "tut.hub.02",
+    "speaker": "NINE",
+    "hash": "baf9aecdb6668c2d",
+    "text": "These are the roads out of Myrrhane. Pick one and press Set out. Each road is a handful of fights, one after another.",
+    "cost": 51,
+    "generatedAt": "2026-12-07T12:58:34.361Z"
+  },
+  "tut.hub.04.mp3": {
+    "id": "tut.hub.04",
+    "speaker": "NINE",
+    "hash": "f1b72fa3049982b3",
+    "text": "And when you want to talk, click on any of us by the fire. [laughs softly] We do love to talk.",
+    "cost": 41,
+    "generatedAt": "2026-12-07T12:58:36.887Z"
+  },
+  "tut.hub.05.mp3": {
+    "id": "tut.hub.05",
+    "speaker": "NINE",
+    "hash": "4fd47da6754beba7",
+    "text": "Forget a word? The Codex remembers for you. Now go. The outskirts first.",
+    "cost": 32,
+    "generatedAt": "2026-12-07T12:58:37.242Z"
+  },
+  "tut.fight.01.mp3": {
+    "id": "tut.fight.01",
+    "speaker": "NINE",
+    "hash": "a6477371c1f367cd",
+    "text": "Press Fight. You don't swing the sword yourself; your hands already know how. Watch.",
+    "cost": 37,
+    "generatedAt": "2026-12-07T12:58:38.664Z"
+  },
+  "tut.fight.02.mp3": {
+    "id": "tut.fight.02",
+    "speaker": "NINE",
+    "hash": "03474d78fb4c6db3",
+    "text": "This one is yours. When it fills and glows, press it, and you strike with everything you have.",
+    "cost": 41,
+    "generatedAt": "2026-12-07T12:58:39.550Z"
+  },
+  "tut.fight.03.mp3": {
+    "id": "tut.fight.03",
+    "speaker": "NINE",
+    "hash": "72ea2137f9fb2c27",
+    "text": "Tired of pressing? Tick Auto, and you'll keep going on your own.",
+    "cost": 28,
+    "generatedAt": "2026-12-07T12:58:39.705Z"
+  },
+  "tut.gift.01.mp3": {
+    "id": "tut.gift.01",
+    "speaker": "NINE",
+    "hash": "d62b6725b1407237",
+    "text": "A gift. Someone up there is offering you a piece of their power. Pick one, and read the cost. There is always a cost.",
+    "cost": 51,
+    "generatedAt": "2026-12-07T12:58:42.554Z"
   }
 }

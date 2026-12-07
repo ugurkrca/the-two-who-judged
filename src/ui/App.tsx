@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ZONES, getEnemy, getPerk, getZone } from '../sim/content';
 import {
   PATH_BONUS_TEXT,
@@ -24,6 +24,9 @@ import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage'
 import { ArmoryPanel } from './ArmoryPanel';
 import { ICONS, ICON_AUTHORS } from './icons';
 import { DefensesPanel } from './DefensesPanel';
+import { AchievementToasts, AchievementsPanel, type Toast } from './Achievements';
+import { Tutorial, type TutorialGroup } from './Tutorial';
+import { ACHIEVEMENTS, earnedFromExpedition, earnedFromStage, earnedFromState } from '../sim/achievements';
 import { MercsPanel } from './MercsPanel';
 import { ConstellationPanel } from './ConstellationPanel';
 import { GLOSSARY, glossaryText } from './glossary';
@@ -408,6 +411,10 @@ export function App() {
   const [auto, setAuto] = useState(false);
   const [debug, setDebug] = useState(false);
   const [codexOpen, setCodexOpen] = useState(false);
+  const [achievementsOpen, setAchievementsOpen] = useState(false);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const toastKey = useRef(0);
+  const dismissToast = useCallback((key: number) => setToasts((t) => t.filter((x) => x.key !== key)), []);
   const [armoryOpen, setArmoryOpen] = useState(false);
   const [defensesOpen, setDefensesOpen] = useState(false);
   const [mercsOpen, setMercsOpen] = useState(false);
@@ -428,6 +435,22 @@ export function App() {
   sceneRef.current = sceneQueue;
 
   const activeScene = sceneQueue.length ? getScene(sceneQueue[0]) : undefined;
+
+  /** Records achievements not yet earned and announces each one. */
+  const announced = useRef(new Set<string>());
+  const grant = (ids: string[]) => {
+    const fresh = [...new Set(ids)].filter((id) => !stateRef.current.achievements.includes(id) && !announced.current.has(id));
+    if (!fresh.length) return;
+    fresh.forEach((id) => announced.current.add(id));
+    setState((s) => ({ ...s, achievements: [...s.achievements, ...fresh.filter((id) => !s.achievements.includes(id))] }));
+    sfx('achievement', 0.55);
+    setToasts((t) => [...t, ...fresh.map((id) => ({ id, key: ++toastKey.current }))]);
+  };
+  // whatever the save itself proves is granted as soon as it is true
+  useEffect(() => {
+    grant(earnedFromState(state));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
   const seen = (id: string) => stateRef.current.seenScenes.includes(id) || sceneRef.current.includes(id);
   const queueScene = (id: string) => {
     if (!seen(id)) setSceneQueue((q) => [...q, id]);
@@ -566,6 +589,9 @@ export function App() {
     setReveal({ shown: e.log.length, hp: e.heroHp });
     setVitals({ hp: e.heroHp, ward: buildHero(stateRef.current, e.perkIds).stats.ward });
     playback(e, next, 0, e.log.length);
+    // stage feats are announced once the fight has played out
+    const feats = earnedFromStage(next.lastEvents, e.heroHp, next.heroHp, next.status !== 'lost');
+    if (feats.length) later(() => grant(feats), 2500 + next.lastEvents.length * BEAT_MS);
     return next;
   };
 
@@ -637,6 +663,8 @@ export function App() {
     setReveal(null);
     const outcome = finishExpedition(state, exp, Date.now());
     sfx('ui-close', 0.5);
+    const zoneDone = getZone(exp.zoneId);
+    grant(earnedFromExpedition(exp, buildHero(state, exp.perkIds, zoneDone).stats.maxHp, !!zoneDone.siege));
 
     const starBefore = starLevel(state.corruption);
     const starAfter = starLevel(outcome.state.corruption);
@@ -780,6 +808,20 @@ export function App() {
     setSceneQueue(['prologue']);
   };
 
+  /** Nan's tutorial: the group that fits the moment, if it has not been shown. */
+  const tutorialDone = (g: string) => state.tutorial.includes(g) || state.tutorial.includes('skipped');
+  const tutorialGroup: TutorialGroup | null = activeScene || ending || !state.seenScenes.includes('prologue')
+    ? null
+    : !expedition
+      ? tutorialDone('hub') ? null : 'hub'
+      : reveal !== null
+        ? null
+        : expedition.status === 'ready' && !tutorialDone('fight')
+          ? 'fight'
+          : expedition.status === 'choosing' && !tutorialDone('gift')
+            ? 'gift'
+            : null;
+
   return (
     <div className="app">
       <header className="header">
@@ -822,7 +864,7 @@ export function App() {
         />
       ) : (
         <>
-        <div className="hub-wrap">
+        <div className="hub-wrap" data-tut="hub">
         <HubScene
           starLevel={starLevel(state.corruption)}
           speaker={subtitle?.speaker ?? null}
@@ -859,7 +901,7 @@ export function App() {
         )}
         </div>
         <div className="columns">
-          <section className="panel">
+          <section className="panel" data-tut="zones">
             <div className="panel-head">
               <h2>Expeditions</h2>
               <span className="panel-links">
@@ -912,7 +954,7 @@ export function App() {
             <AbilityPicker state={state} onChange={setState} />
           </section>
 
-          <section className="panel">
+          <section className="panel" data-tut="constellation">
             <h2>
               The Constellation <span className="muted">· {Math.floor(state.essence)} Essence</span>
             </h2>
@@ -937,8 +979,14 @@ export function App() {
           />{' '}
           Sound
         </label>
-        <button className="link" onClick={() => setCodexOpen(true)}>
+        <button className="link" data-tut="codex" onClick={() => setCodexOpen(true)}>
           Codex
+        </button>
+        <button className="link" onClick={() => setAchievementsOpen(true)}>
+          Achievements {state.achievements.length}/{ACHIEVEMENTS.length}
+        </button>
+        <button className="link" onClick={() => setState((s) => ({ ...s, tutorial: [] }))}>
+          Tutorial
         </button>
         <button className="link" onClick={() => setSceneQueue((q) => (q.length ? q : ['prologue']))}>
           Replay prologue
@@ -948,7 +996,7 @@ export function App() {
         </button>
       </footer>
 
-      {subtitle && !activeScene && (
+      {subtitle && !activeScene && !tutorialGroup && (
         <div className="subtitle-bar">
           {displayName(subtitle.speaker, state.seenScenes) && (
             <span className={`speaker speaker-${subtitle.speaker.toLowerCase()}`}>
@@ -960,6 +1008,23 @@ export function App() {
       )}
 
       {codexOpen && <Codex onClose={() => setCodexOpen(false)} />}
+      {achievementsOpen && <AchievementsPanel state={state} onClose={() => setAchievementsOpen(false)} />}
+      <AchievementToasts toasts={toasts} onDone={dismissToast} />
+      {tutorialGroup && (
+        <Tutorial
+          key={tutorialGroup}
+          group={tutorialGroup}
+          say={(id) => {
+            cancelVoices();
+            say(id, 0, true);
+          }}
+          onDone={() => setState((s) => ({ ...s, tutorial: [...s.tutorial, tutorialGroup] }))}
+          onSkip={() => {
+            cancelVoices();
+            setState((s) => ({ ...s, tutorial: [...s.tutorial, 'skipped'] }));
+          }}
+        />
+      )}
       {mercsOpen && (
         <MercsPanel
           state={state}
@@ -977,6 +1042,7 @@ export function App() {
           onChange={(next, kind) => {
             setState(next);
             sfx(kind === 'build' ? 'upgrade-buy' : 'zone-unlock', 0.5);
+            if (kind === 'repair') grant(['rebuilt']);
           }}
           onClose={() => setDefensesOpen(false)}
         />
@@ -1170,7 +1236,7 @@ function ExpeditionView({
           {over && !busy ? (
             <button onClick={onReturn}>Return to Myrrhane</button>
           ) : (
-            <button onClick={onFight} disabled={busy || exp.status !== 'ready'}>
+            <button data-tut="fight" onClick={onFight} disabled={busy || exp.status !== 'ready'}>
               {busy ? 'Fighting...' : zone.siege ? 'Fight next wave' : 'Fight next stage'}
             </button>
           )}
@@ -1189,7 +1255,7 @@ function ExpeditionView({
             flavor={equippedAbility(state).flavor}
             abilityId={equippedAbility(state).id}
           />
-          <label>
+          <label data-tut="auto">
             <input type="checkbox" checked={auto} onChange={(e) => onAuto(e.target.checked)} /> Auto
           </label>
           {auto && exp.status === 'choosing' && !busy && <span className="muted">Auto waits for your choice.</span>}
@@ -1199,7 +1265,7 @@ function ExpeditionView({
 
       <section className="panel">
         {exp.status === 'choosing' && !busy ? (
-          <>
+          <div data-tut="gifts">
             <h2>Choose a gift</h2>
             {exp.offer.map((id, i) => (
               <PerkCard
@@ -1210,7 +1276,7 @@ function ExpeditionView({
                 state={picked ? (picked === id ? 'picked' : 'dimmed') : undefined}
               />
             ))}
-          </>
+          </div>
         ) : (
           <>
             <h2>Gifts accepted</h2>
@@ -1249,7 +1315,7 @@ function AbilityButton({
   const ready = active && wait === 0;
   const fill = cooldown > 0 ? 1 - Math.min(wait, cooldown) / cooldown : 1;
   return (
-    <span className="ability-wrap">
+    <span className="ability-wrap" data-tut="ability">
       <span className="ability-tip">
         <strong>{name}</strong>
         <span>{description}</span>

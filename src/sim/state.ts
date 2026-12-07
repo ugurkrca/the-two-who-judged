@@ -1,6 +1,7 @@
+import { earnedFromState } from './achievements';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 export function newGame(now: number): GameState {
   return {
@@ -22,6 +23,8 @@ export function newGame(now: number): GameState {
     siege: { sinceLast: 0, burned: [] },
     mercs: { owned: [], active: null, levels: {} },
     longNight: { best: 0 },
+    achievements: [],
+    tutorial: [],
   };
 }
 
@@ -73,6 +76,8 @@ function migrate(data: Record<string, unknown>): Record<string, unknown> {
   if (data.version === 9) data = { ...data, version: 10, defenses: {}, siege: { sinceLast: 0, burned: [] } };
   if (data.version === 10) data = { ...data, version: 11, mercs: { owned: [], active: null, levels: {} } };
   if (data.version === 11) data = { ...data, version: 12, longNight: { best: 0 } };
+  // existing players skip the tutorial and are credited what their save already proves
+  if (data.version === 12) data = { ...data, version: 13, achievements: earnedFromState(data as unknown as GameState), tutorial: ['skipped'] };
   return data;
 }
 
@@ -96,6 +101,7 @@ export function deserialize(raw: string | null): GameState | null {
     if (typeof data.defenses !== 'object' || typeof data.siege !== 'object' || data.siege === null) return null;
     if (typeof data.mercs !== 'object' || data.mercs === null || !Array.isArray(data.mercs.owned)) return null;
     if (typeof data.longNight !== 'object' || data.longNight === null) return null;
+    if (!Array.isArray(data.achievements) || !Array.isArray(data.tutorial)) return null;
     return data as GameState;
   } catch {
     return null;
