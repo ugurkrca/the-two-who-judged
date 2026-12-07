@@ -30,7 +30,7 @@
       "gods",
       "wall"
     ],
-    "difficulty": 1.1
+    "difficulty": 1.02
   },
   {
     "id": "road-east",
@@ -68,7 +68,7 @@
       "wall"
     ],
     "requires": "myrrhane-outskirts",
-    "difficulty": 1.14
+    "difficulty": 1.06
   },
   {
     "id": "ur-sakkar",
@@ -112,7 +112,7 @@
       "wall"
     ],
     "requires": "road-east",
-    "difficulty": 1.26
+    "difficulty": 1.14
   },
   {
     "id": "ashes",
@@ -154,7 +154,7 @@
       "wall"
     ],
     "requiresScene": "a2-catastrophe",
-    "difficulty": 1.48
+    "difficulty": 1.33
   },
   {
     "id": "keepers-hollow",
@@ -196,7 +196,7 @@
     ],
     "requires": "ashes",
     "requiresScene": "a3-vael",
-    "difficulty": 1.21
+    "difficulty": 1.08
   },
   {
     "id": "shining-road",
@@ -243,7 +243,7 @@
     ],
     "requires": "keepers-hollow",
     "requiresScene": "a3-ilias",
-    "difficulty": 1.5
+    "difficulty": 1.34
   },
   {
     "id": "under-seal",
@@ -290,7 +290,7 @@
     ],
     "requires": "shining-road",
     "requiresScene": "a4-village",
-    "difficulty": 1.08
+    "difficulty": 0.99
   },
   {
     "id": "descent",
@@ -328,7 +328,7 @@
       "wall"
     ],
     "requiresScene": "a4-end",
-    "difficulty": 1.17
+    "difficulty": 0.98
   },
   {
     "id": "last-keepers",
@@ -365,10 +365,11 @@
       "wall"
     ],
     "requiresScene": "a4-end",
-    "difficulty": 1.2
+    "difficulty": 1.08
   },
   {
     "id": "the-gate",
+    "unchainResist": 0.25,
     "name": "The Gate",
     "act": 5,
     "description": "The last seal is broken. Someone comes down from the sky to stand in the way.",
@@ -398,7 +399,7 @@
     ],
     "requires": "last-keepers",
     "requiresScene": "f5-haros",
-    "difficulty": 0.96
+    "difficulty": 0.86
   },
   {
     "id": "siege",

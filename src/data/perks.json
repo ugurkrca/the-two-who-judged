@@ -1348,5 +1348,583 @@
     ],
     "description": "Every prayer adds 2 momentum.",
     "flavor": "Old soldiers pray in rhythm. It keeps the feet moving."
+  },
+  {
+    "id": "spear-of-the-morning",
+    "name": "Spear of the Morning",
+    "source": "vael",
+    "ability": "dawn-spear",
+    "effects": [
+      {
+        "stat": "dawnSpearSpread",
+        "op": "add",
+        "value": 3
+      },
+      {
+        "stat": "dawnSpearCost",
+        "op": "add",
+        "value": 1,
+        "drawback": true
+      }
+    ],
+    "corruption": 1,
+    "description": "Dawn Spear leaves 3 marks on every other enemy.",
+    "flavor": "The morning does not choose where it falls.",
+    "drawback": "Dawn Spear costs 1 more Resolve."
+  },
+  {
+    "id": "lance-through-ranks",
+    "name": "Lance Through Ranks",
+    "source": "vael",
+    "ability": "sunlance",
+    "effects": [
+      {
+        "stat": "sunlanceAll",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "sunlanceDelta",
+        "op": "add",
+        "value": -0.2,
+        "drawback": true
+      }
+    ],
+    "corruption": 1,
+    "description": "Sunlance pierces every enemy behind the target.",
+    "flavor": "A line of them, and one line of light.",
+    "drawback": "Sunlance deals 0.8x instead of 1x."
+  },
+  {
+    "id": "white-hour",
+    "name": "White Hour",
+    "source": "vael",
+    "ability": "blinding-flash",
+    "effects": [
+      {
+        "stat": "flashMarks",
+        "op": "add",
+        "value": 2
+      },
+      {
+        "stat": "flashCooldown",
+        "op": "add",
+        "value": 1,
+        "drawback": true
+      }
+    ],
+    "corruption": 1,
+    "description": "Blinding Flash leaves 2 marks on everything it blinds.",
+    "flavor": "What the light touched, it remembers.",
+    "drawback": "Blinding Flash rests 1 turn longer."
+  },
+  {
+    "id": "long-noon",
+    "name": "Long Noon",
+    "source": "vael",
+    "ability": "high-noon",
+    "effects": [
+      {
+        "stat": "noonTurns",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "maxHp",
+        "op": "mult",
+        "value": 0.9,
+        "drawback": true
+      }
+    ],
+    "corruption": 2,
+    "description": "High Noon lasts 4 turns.",
+    "flavor": "The sun forgot to set. Someone paid for it.",
+    "drawback": "-10% Max HP."
+  },
+  {
+    "id": "burning-halo",
+    "name": "Burning Halo",
+    "source": "vael",
+    "effects": [
+      {
+        "stat": "judgmentResolve",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "radianceThreshold",
+        "op": "add",
+        "value": 1,
+        "drawback": true
+      }
+    ],
+    "corruption": 1,
+    "description": "Every Judgment gives +1 Resolve.",
+    "flavor": "Each verdict feeds the next.",
+    "drawback": "Judgment needs 1 more mark."
+  },
+  {
+    "id": "hooked-chain",
+    "name": "Hooked Chain",
+    "source": "haros",
+    "ability": "drag-forward",
+    "effects": [
+      {
+        "stat": "dragStun",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "dragCooldown",
+        "op": "add",
+        "value": 1,
+        "drawback": true
+      }
+    ],
+    "corruption": -1,
+    "description": "An enemy dragged forward is stunned for its next action.",
+    "flavor": "It arrives the way he did: on its knees.",
+    "drawback": "Drag Forward rests 2 turns."
+  },
+  {
+    "id": "cheap-penance",
+    "name": "Cheap Penance",
+    "source": "haros",
+    "ability": "take-penance",
+    "effects": [
+      {
+        "stat": "penanceDelta",
+        "op": "add",
+        "value": -0.04
+      },
+      {
+        "stat": "penanceCooldown",
+        "op": "add",
+        "value": 1,
+        "drawback": true
+      }
+    ],
+    "corruption": -1,
+    "description": "Penance costs 6% of Max HP instead of 10%.",
+    "flavor": "He has had practice.",
+    "drawback": "Penance rests 5 turns."
+  },
+  {
+    "id": "every-link-counts",
+    "name": "Every Link Counts",
+    "source": "haros",
+    "ability": "chain-storm",
+    "effects": [
+      {
+        "stat": "stormHits",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "stormBurdenLoss",
+        "op": "add",
+        "value": 0.5,
+        "drawback": true
+      }
+    ],
+    "corruption": -1,
+    "description": "Chain Storm hits every enemy twice.",
+    "flavor": "A thousand years of links, and all of them swing.",
+    "drawback": "Aren loses half his Burden afterwards."
+  },
+  {
+    "id": "heavier-than-it-looks",
+    "name": "Heavier Than It Looks",
+    "source": "haros",
+    "ability": "shoulder-chains",
+    "effects": [
+      {
+        "stat": "chainsLash",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "chainsCost",
+        "op": "add",
+        "value": 1,
+        "drawback": true
+      }
+    ],
+    "corruption": -1,
+    "description": "Shoulder the Chains lashes every other enemy at full Unchain strength.",
+    "flavor": "Everyone near him feels the weight.",
+    "drawback": "Shoulder the Chains costs 1 more Resolve."
+  },
+  {
+    "id": "bearing-it",
+    "name": "Bearing It",
+    "source": "haros",
+    "effects": [
+      {
+        "stat": "fullBurdenResolve",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "armor",
+        "op": "add",
+        "value": -1,
+        "drawback": true
+      }
+    ],
+    "corruption": -1,
+    "description": "Every blow taken while Burden is full gives +1 Resolve.",
+    "flavor": "Full chains, empty excuses.",
+    "drawback": "-1 Armor."
+  },
+  {
+    "id": "loud-prayer",
+    "name": "Loud Prayer",
+    "source": "gods",
+    "ability": "desperate-plea",
+    "effects": [
+      {
+        "stat": "pleaCancels",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "pleaCooldown",
+        "op": "add",
+        "value": 1,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "Desperate Plea also undoes every heavy blow and heal the enemies were winding up.",
+    "flavor": "Shout loud enough and even the Silence flinches.",
+    "drawback": "Desperate Plea rests 1 turn longer."
+  },
+  {
+    "id": "holy-ground",
+    "name": "Holy Ground",
+    "source": "gods",
+    "ability": "sanctuary",
+    "effects": [
+      {
+        "stat": "sanctuaryBlows",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "sanctuaryWardDelta",
+        "op": "add",
+        "value": -0.5,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "Sanctuary turns aside the next two blows, not one.",
+    "flavor": "Older than the temple. Older than the gods who blessed it.",
+    "drawback": "Its Ward is halved."
+  },
+  {
+    "id": "hymn-without-end",
+    "name": "Hymn Without End",
+    "source": "gods",
+    "ability": "hymn-of-mending",
+    "effects": [
+      {
+        "stat": "hymnTurns",
+        "op": "add",
+        "value": 2
+      },
+      {
+        "stat": "hymnDelta",
+        "op": "add",
+        "value": -0.01,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "Hymn of Mending lasts 5 turns.",
+    "flavor": "Nobody remembers how it ends. So it doesn't.",
+    "drawback": "It heals 3% a turn instead of 4%."
+  },
+  {
+    "id": "punctual-gods",
+    "name": "Punctual Gods",
+    "source": "gods",
+    "ability": "last-rites",
+    "effects": [
+      {
+        "stat": "ritesDelta",
+        "op": "add",
+        "value": 0.1
+      },
+      {
+        "stat": "ritesSmiteDelta",
+        "op": "add",
+        "value": -0.5,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "Last Rites kills enemies below 35% of their HP.",
+    "flavor": "They have been waiting a long time. They are not late.",
+    "drawback": "Above that, it smites for 1.5x instead of 2x."
+  },
+  {
+    "id": "answered-in-kind",
+    "name": "Answered in Kind",
+    "source": "gods",
+    "effects": [
+      {
+        "stat": "prayerRandomSmite",
+        "op": "add",
+        "value": 0.5
+      },
+      {
+        "stat": "prayerHeal",
+        "op": "mult",
+        "value": 0.8,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "Every prayer also smites another enemy for 0.5x Power.",
+    "flavor": "The old gods were never the gentle kind.",
+    "drawback": "Prayers heal 20% less."
+  },
+  {
+    "id": "shield-wall",
+    "name": "Shield Wall",
+    "source": "wall",
+    "ability": "shield-bash",
+    "effects": [
+      {
+        "stat": "bashWard",
+        "op": "add",
+        "value": 6
+      },
+      {
+        "stat": "bashDelta",
+        "op": "add",
+        "value": -0.3,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "Shield Bash also gives 6 Ward.",
+    "flavor": "\"The shield is for you first,\" Brennos said. \"Them second.\"",
+    "drawback": "It deals 1.2x instead of 1.5x."
+  },
+  {
+    "id": "patient-counter",
+    "name": "Patient Counter",
+    "source": "wall",
+    "ability": "counter-guard",
+    "effects": [
+      {
+        "stat": "counterTurns",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "counterCooldown",
+        "op": "add",
+        "value": 2,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "Counter Stance lasts 2 turns.",
+    "flavor": "Wait. Wait. Now.",
+    "drawback": "It rests 4 turns."
+  },
+  {
+    "id": "open-seam",
+    "name": "Open Seam",
+    "source": "wall",
+    "ability": "sunder",
+    "effects": [
+      {
+        "stat": "sunderExpose",
+        "op": "add",
+        "value": 0.2
+      },
+      {
+        "stat": "sunderCost",
+        "op": "add",
+        "value": 1,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "An enemy hit by Sunder takes 20% more from everything for the rest of the stage.",
+    "flavor": "Once the seam is open, everything finds it.",
+    "drawback": "Sunder costs 1 more Resolve."
+  },
+  {
+    "id": "fourth-lesson",
+    "name": "The Fourth Lesson",
+    "source": "wall",
+    "ability": "brennos-lesson",
+    "effects": [
+      {
+        "stat": "lessonStrikes",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "lessonDelta",
+        "op": "add",
+        "value": -0.1,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "Brennos's Lesson strikes four times.",
+    "flavor": "\"There is a fourth,\" Brennos said. \"I never needed it.\"",
+    "drawback": "Each strike is 0.7x instead of 0.8x."
+  },
+  {
+    "id": "perfect-timing",
+    "name": "Perfect Timing",
+    "source": "wall",
+    "effects": [
+      {
+        "stat": "parryResolve",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "parryWindow",
+        "op": "mult",
+        "value": 0.8,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "A parry gives +2 Resolve instead of +1.",
+    "flavor": "Half a heartbeat. That is all a guard ever gets.",
+    "drawback": "The parry window is 20% narrower."
+  },
+  {
+    "id": "steady-hands",
+    "name": "Steady Hands",
+    "source": "wall",
+    "effects": [
+      {
+        "stat": "parryWindow",
+        "op": "mult",
+        "value": 1.3
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": -0.05,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "The parry window is 30% wider.",
+    "flavor": "Calm hands catch more than quick ones.",
+    "drawback": "-5% crit chance."
+  },
+  {
+    "id": "riposte-of-light",
+    "name": "Riposte of Light",
+    "source": "duo",
+    "requires": [
+      "vael",
+      "wall"
+    ],
+    "effects": [
+      {
+        "stat": "parryMarks",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "corruption": 0,
+    "description": "A parry leaves 2 marks on the enemy.",
+    "flavor": "The Envoy's light, on a smith's edge."
+  },
+  {
+    "id": "chain-parry",
+    "name": "Chain Parry",
+    "source": "duo",
+    "requires": [
+      "haros",
+      "wall"
+    ],
+    "effects": [
+      {
+        "stat": "parryBurden",
+        "op": "add",
+        "value": 2
+      }
+    ],
+    "corruption": 0,
+    "description": "A parry gives 2 Burden.",
+    "flavor": "Every blow he turns aside, he keeps a little of."
+  },
+  {
+    "id": "deep-well",
+    "name": "Deep Well",
+    "source": "gods",
+    "effects": [
+      {
+        "stat": "resolveMax",
+        "op": "add",
+        "value": 2
+      },
+      {
+        "stat": "resolveStart",
+        "op": "add",
+        "value": -2,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "Resolve can reach 12 instead of 10.",
+    "flavor": "A deeper well takes longer to fill.",
+    "drawback": "Each stage starts with 1 Resolve instead of 3."
+  },
+  {
+    "id": "second-breath",
+    "name": "Second Breath",
+    "source": "haros",
+    "effects": [
+      {
+        "stat": "braceResolve",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "braceGuard",
+        "op": "add",
+        "value": 0.1,
+        "drawback": true
+      }
+    ],
+    "corruption": -1,
+    "description": "Brace gives +4 Resolve instead of +3.",
+    "flavor": "Breathe in. Hold it. Hit back.",
+    "drawback": "Bracing only lowers damage to 60%."
+  },
+  {
+    "id": "cursed-bargain",
+    "name": "A Cursed Bargain",
+    "source": "duo",
+    "hidden": true,
+    "effects": [
+      {
+        "stat": "maxHp",
+        "op": "mult",
+        "value": 0.85,
+        "drawback": true
+      }
+    ],
+    "corruption": 2,
+    "description": "A gift taken three times over, for a price.",
+    "flavor": "Some gifts come with a second hand behind them.",
+    "drawback": "-15% Max HP for the rest of the expedition."
   }
 ]

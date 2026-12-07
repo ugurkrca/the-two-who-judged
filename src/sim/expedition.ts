@@ -1,4 +1,4 @@
-import { abilityKit } from './abilities';
+import { abilityKit, getAbility } from './abilities';
 import { startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction } from './duel';
 import { armorEffects, equippedArmor } from './armory';
 import { DISTRICTS, defenseEffects } from './siege';
@@ -9,13 +9,21 @@ import { PERKS, STARS, getEnemy, getPerk, getZone } from './content';
 import { Rng } from './rng';
 import { starLevel } from './star';
 import { BASE_STATS, applyEffects } from './stats';
-import type { Expedition, GameState, Perk, PathSource, PerkSource, StatEffect, Stats, Zone } from './types';
+import type { AbilityId, Expedition, GameState, Perk, PathSource, PerkSource, StatEffect, Stats, Zone } from './types';
 
 /** Share of max HP restored at the campfire between stages. */
 export const REST_HEAL = 0.2;
 /** Share of the zone reward kept on defeat, scaled by stages cleared. */
 export const DEFEAT_REWARD_SHARE = 0.5;
 export const OFFER_SIZE = 3;
+/** How often an offered gift comes blessed, a cursed choice appears, Brennos tempers instead. */
+export const BLESSED_CHANCE = 0.12;
+export const CURSED_CHANCE = 0.3;
+export const BRENNOS_CHANCE = 0.15;
+/** Each tempering makes an ability this much stronger for the rest of the expedition. */
+export const TEMPER_STEP = 0.25;
+/** The hidden gift that carries a cursed choice's price. */
+export const CURSE_ID = 'cursed-bargain';
 
 /** Vael's gifts appear most often; duo gifts are rare treats once unlocked. */
 const SOURCE_WEIGHT: Record<PerkSource, number> = { vael: 3, gods: 3, haros: 3, wall: 3, duo: 3 };
@@ -24,7 +32,7 @@ export type PathCounts = Record<PathSource, number>;
 
 export function pathCounts(perkIds: string[]): PathCounts {
   const counts: PathCounts = { vael: 0, haros: 0, gods: 0, wall: 0 };
-  for (const id of perkIds) {
+  for (const id of new Set(perkIds)) {
     const source = getPerk(id).source;
     if (source !== 'duo') counts[source]++;
   }
@@ -105,9 +113,10 @@ export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Her
     ...mercEffects(state),
     ...constellationEffects(state),
     ...armorEffects(state),
-    ...perkIds.flatMap((id) => getPerk(id).effects),
+    ...giftEffects(perkIds),
     ...pathBonusEffects(counts),
     ...corruptionEffects(state),
+    ...(zone?.unchainResist ? [{ stat: 'unchainMultiplier' as const, op: 'mult' as const, value: 1 - zone.unchainResist }] : []),
   ]);
   // where a path gives no gifts (Haros on the fallen road), Aren's own training keeps it alive
   const trained = (source: PathSource) =>
@@ -121,6 +130,27 @@ export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Her
       prayer: counts.gods > 0 || trained('gods'),
     },
   };
+}
+
+/** The most levels one gift can reach. */
+export const MAX_GIFT_LEVEL = 3;
+/** Each level past the first adds this much of a gift's good effect (its cost stays the same). */
+export const LEVEL_STEP = 0.5;
+
+/** A gift's level: how many times it is carried. */
+export const giftLevel = (perkIds: string[], id: string) => perkIds.filter((x) => x === id).length;
+
+/** Every gift's effects, its good part scaled by its level. */
+export function giftEffects(perkIds: string[]): StatEffect[] {
+  const fx: StatEffect[] = [];
+  for (const id of new Set(perkIds)) {
+    const k = 1 + LEVEL_STEP * (giftLevel(perkIds, id) - 1);
+    for (const e of getPerk(id).effects) {
+      if (e.drawback || k === 1) fx.push(e);
+      else fx.push({ ...e, value: e.op === 'add' ? e.value * k : 1 + (e.value - 1) * k });
+    }
+  }
+  return fx;
 }
 
 /** Constellation stars a path needs before it works without its giver's gifts. */
@@ -146,10 +176,14 @@ export function isZoneVisible(state: GameState, zone: Zone): boolean {
   return isZoneUnlocked(state, zone) || !zone.requiresScene || state.seenScenes.includes(zone.requiresScene);
 }
 
-function offerablePerks(zone: Zone, owned: string[], sources?: PathSource[]): Perk[] {
+function offerablePerks(zone: Zone, owned: string[], sources?: PathSource[], kit?: string[]): Perk[] {
   const counts = pathCounts(owned);
   return PERKS.filter((p) => {
-    if (owned.includes(p.id)) return false;
+    if (p.hidden) return false;
+    // a gift already carried can come again to level up, up to the most levels
+    if (giftLevel(owned, p.id) >= MAX_GIFT_LEVEL) return false;
+    // an ability's gift only while that ability is carried
+    if (p.ability && !(kit ?? []).includes(p.ability)) return false;
     if (p.source === 'duo') {
       if (sources) return false;
       const mechanics = new Set(owned.map((id) => getPerk(id).mechanic).filter(Boolean));
@@ -170,8 +204,9 @@ export function rollPerkOffer(
   count = OFFER_SIZE,
   sources?: PathSource[],
   corruption = 0,
+  kit?: string[],
 ): string[] {
-  const pool = offerablePerks(zone, owned, sources);
+  const pool = offerablePerks(zone, owned, sources, kit);
   const picked: string[] = [];
   // the brighter the Evening Star, the more often the Envoy comes bearing gifts
   const level = starLevel(corruption);
@@ -185,8 +220,11 @@ export function rollPerkOffer(
       roll -= weight(pool[index].source);
       if (roll < 0) break;
     }
-    picked.push(pool[index].id);
+    const chosen = pool[index];
+    picked.push(chosen.id);
     pool.splice(index, 1);
+    // at most one ability gift per offer, so stat gifts still show up
+    if (chosen.ability) for (let i = pool.length - 1; i >= 0; i--) if (pool[i].ability) pool.splice(i, 1);
   }
   return picked;
 }
@@ -213,7 +251,7 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
   // A well-lit branch of the Constellation grants a starting gift from its path.
   const sources = startingGiftSources(state).filter((s) => zone.perkSources.includes(s));
   if (sources.length) {
-    const offer = rollPerkOffer(zone, [], rng, OFFER_SIZE, sources, state.corruption);
+    const offer = rollPerkOffer(zone, [], rng, OFFER_SIZE, sources, state.corruption, abilityKit(state).map((a) => a.id));
     if (offer.length) {
       return { ...exp, offer, offerAdvances: false, status: 'choosing', rngState: rng.state, log: [...exp.log, 'The stars offer a gift before the road.'] };
     }
@@ -288,14 +326,39 @@ function concludeStage(
   const size = state.siege.burned.includes('temple') ? 2 : OFFER_SIZE;
   // in the Long Night a gift comes every third wave
   const giftWave = !endless || exp.stageIndex % 3 === 2;
-  const offer = giftWave ? rollPerkOffer(zone, exp.perkIds, rng, size, undefined, state.corruption) : [];
+  // Brennos at the fire: sometimes, instead of a gift, he tempers one of Aren's abilities
+  const kitIds = abilityKit(state).map((a) => a.id);
+  if (giftWave && kitIds.length && state.seenScenes.includes('smith-meet') && exp.stageIndex > 0 && rng.next() < BRENNOS_CHANCE) {
+    return {
+      ...base,
+      heroHp: rested,
+      offer: [],
+      temperOffer: kitIds,
+      offerAdvances: true,
+      status: 'choosing',
+      log: [...log, 'Brennos sits down by the fire and holds out his hand for a blade.'],
+      rngState: rng.state,
+    };
+  }
+  const offer = giftWave ? rollPerkOffer(zone, exp.perkIds, rng, size, undefined, state.corruption, kitIds) : [];
   if (offer.length === 0) {
     return { ...base, status: 'ready', heroHp: rested, stageIndex: exp.stageIndex + 1, log, rngState: rng.state };
+  }
+  // some gifts come blessed (two levels at once)
+  const blessed = offer.filter((id) => getPerk(id).source !== 'duo' && rng.next() < BLESSED_CHANCE);
+  // once an expedition, one gift may come cursed: three levels at once, for a price
+  let cursed: string | null = null;
+  if (!exp.cursedSeen && exp.stageIndex > 0 && rng.next() < CURSED_CHANCE) {
+    const plain = offer.filter((id) => getPerk(id).source !== 'duo' && !blessed.includes(id));
+    if (plain.length) cursed = plain[rng.int(plain.length)];
   }
   return {
     ...base,
     heroHp: rested,
     offer,
+    blessed,
+    cursed,
+    cursedSeen: exp.cursedSeen || cursed !== null,
     offerAdvances: true,
     status: 'choosing',
     log: [...log, 'Aren rests by the fire. Something offers a gift.'],
@@ -303,11 +366,16 @@ function concludeStage(
   };
 }
 
+/** The kit for this expedition: Brennos's tempering on top of mastery. */
+export function temperedKit(state: GameState, exp: Expedition) {
+  return abilityKit(state).map((a) => ({ ...a, mastery: a.mastery * (1 + TEMPER_STEP * (exp.tempers?.[a.id] ?? 0)) }));
+}
+
 /** Fights the next stage to the end with the automatic player (the Long Night, tests, balance tools). */
 export function fightNextStage(state: GameState, exp: Expedition): Expedition {
   if (exp.status !== 'ready') throw new Error(`Cannot fight while ${exp.status}`);
   const setup = setupStage(state, exp);
-  const result = fightStage(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng, setup.hero.paths, abilityKit(state));
+  const result = fightStage(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng, setup.hero.paths, temperedKit(state, exp));
   return concludeStage(state, { ...exp, lastWave: setup.wave }, setup, result, setup.rng, result.events);
 }
 
@@ -315,7 +383,7 @@ export function fightNextStage(state: GameState, exp: Expedition): Expedition {
 export function beginStage(state: GameState, exp: Expedition): Expedition {
   if (exp.status !== 'ready') throw new Error(`Cannot fight while ${exp.status}`);
   const setup = setupStage(state, exp);
-  const { duel, events } = startDuel(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng.state, setup.hero.paths, abilityKit(state));
+  const { duel, events } = startDuel(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng.state, setup.hero.paths, temperedKit(state, exp));
   return { ...exp, status: 'fighting', duel, lastEvents: events, lastWave: setup.wave };
 }
 
@@ -362,11 +430,30 @@ export function withdrawExpedition(exp: Expedition): Expedition | null {
   return { ...exp, status: 'won', log: [...exp.log, `Aren withdraws behind the walls after ${exp.stageIndex} waves.`] };
 }
 
+/** Brennos tempers one of the abilities Aren carries. */
+export function chooseTemper(exp: Expedition, id: AbilityId): Expedition {
+  if (exp.status !== 'choosing' || !exp.temperOffer?.includes(id)) throw new Error(`Cannot temper ${id}`);
+  return {
+    ...exp,
+    temperOffer: [],
+    tempers: { ...(exp.tempers ?? {}), [id]: (exp.tempers?.[id] ?? 0) + 1 },
+    status: 'ready',
+    stageIndex: exp.stageIndex + (exp.offerAdvances ? 1 : 0),
+    offerAdvances: true,
+    log: [...exp.log, `Brennos tempers ${getAbility(id).name}.`],
+  };
+}
+
 export function choosePerk(state: GameState, exp: Expedition, perkId: string): Expedition {
   if (exp.status !== 'choosing') throw new Error(`Cannot choose a perk while ${exp.status}`);
+  // Brennos's offer (the automatic tools pick from the gift list; give them the first blade)
+  if (exp.temperOffer?.length) return chooseTemper(exp, (exp.temperOffer as string[]).includes(perkId) ? (perkId as AbilityId) : exp.temperOffer[0]);
   if (!exp.offer.includes(perkId)) throw new Error(`Perk not offered: ${perkId}`);
   const perk = getPerk(perkId);
-  const perkIds = [...exp.perkIds, perkId];
+  // a blessed gift comes at two levels, a cursed one at three and brings its curse
+  const times = exp.cursed === perkId ? 3 : exp.blessed?.includes(perkId) ? 2 : 1;
+  const room = MAX_GIFT_LEVEL - giftLevel(exp.perkIds, perkId);
+  const perkIds = [...exp.perkIds, ...Array(Math.max(1, Math.min(times, room))).fill(perkId), ...(exp.cursed === perkId ? [CURSE_ID] : [])];
   // Max HP gains apply to current HP too, so a health gift is not wasted mid-run.
   const gained = buildHero(state, perkIds).stats.maxHp - buildHero(state, exp.perkIds).stats.maxHp;
   return {
@@ -374,10 +461,12 @@ export function choosePerk(state: GameState, exp: Expedition, perkId: string): E
     perkIds,
     heroHp: exp.heroHp + Math.max(0, gained),
     offer: [],
+    blessed: [],
+    cursed: null,
     status: 'ready',
     stageIndex: exp.stageIndex + (exp.offerAdvances ? 1 : 0),
     offerAdvances: true,
-    corruptionGained: exp.corruptionGained + perk.corruption,
+    corruptionGained: exp.corruptionGained + perk.corruption + (exp.cursed === perkId ? getPerk(CURSE_ID).corruption : 0),
     log: [...exp.log, `Aren accepts ${perk.name}.`],
   };
 }

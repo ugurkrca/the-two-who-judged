@@ -67,7 +67,7 @@ export interface CombatStageApi {
   /** Drag Forward: the enemy at `from` moves to place `to` in the line. */
   drag(from: number, to: number): void;
   /** An enemy winds up a blow over `ms`; a glint opens the parry window. */
-  windup(slot: number, heavy: boolean, ms: number): void;
+  windup(slot: number, heavy: boolean, ms: number, glintAt?: number): void;
   /** A parry landed. */
   parried(): void;
   /** The plates over the enemies' heads (name, HP, intent), by place in the wave; null hides them. */
@@ -470,7 +470,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     select: (sl) => api.current?.select(sl),
     brace: () => api.current?.brace(),
     drag: (f, t) => api.current?.drag(f, t),
-    windup: (sl, h, ms) => api.current?.windup(sl, h, ms),
+    windup: (sl, h, ms, g) => api.current?.windup(sl, h, ms, g),
     parried: () => api.current?.parried(),
     plates: (i) => api.current?.plates(i),
     foeHp: (sl, hp) => api.current?.foeHp(sl, hp),
@@ -1193,13 +1193,13 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             tween(e === moved ? 420 : 520, (k) => (e.c.x = x0 + (homeX - x0) * easeInOut(k)));
           });
         },
-        windup(slot, heavy, ms) {
+        windup(slot, heavy, ms, glintMs) {
           // the enemy draws back; a glint on it opens the parry window
           const t = enemies[slot];
           if (!t || !t.alive) return;
           const x0 = t.c.x;
           tween(ms, (k) => (t.c.x = x0 + 10 * easeOut(Math.min(1, k * 1.3))), () => (t.c.x = x0));
-          const glintAt = Math.max(0, ms - parryWindowMs(heavy));
+          const glintAt = glintMs ?? Math.max(0, ms - parryWindowMs(heavy));
           setTimeout(() => {
             if (!t.alive || t.c.destroyed) return;
             const at = t.anim?.eyeAt();

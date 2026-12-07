@@ -231,11 +231,22 @@ export function isAbilityUnlocked(state: GameState, id: AbilityId): boolean {
   return lockReason(state, id) === null;
 }
 
-/** The abilities Aren carries into fights: the chosen loadout, or (until he chooses) the deepest ones he has. */
+/**
+ * The abilities Aren carries into fights: the chosen loadout or, until he chooses, a
+ * sensible default: the deepest branch's capstone if he has one, Steady Strike, each
+ * trained branch's first ability, then the next ones in his deepest branch.
+ */
 export function abilityKit(state: GameState): KitAbility[] {
   const open = ABILITIES.filter((a) => isAbilityUnlocked(state, a.id));
   const chosen = (state.loadout ?? []).filter((id) => open.some((a) => a.id === id));
-  const ids = chosen.length ? chosen : [...open].sort((a, b) => b.tier - a.tier).map((a) => a.id);
+  const depth = (a: Ability) => (a.branch === 'core' ? 0 : branchStars(state, a.branch).length);
+  const fallback = [
+    ...open.filter((a) => a.tier === 4),
+    ...open.filter((a) => a.branch === 'core'),
+    ...open.filter((a) => a.tier === 1 && a.branch !== 'core').sort((a, b) => depth(b) - depth(a)),
+    ...open.filter((a) => a.tier === 2 || a.tier === 3).sort((a, b) => depth(b) - depth(a) || a.tier - b.tier),
+  ].map((a) => a.id);
+  const ids = chosen.length ? chosen : [...new Set(fallback)];
   return ids.slice(0, LOADOUT_SLOTS).map((id) => {
     const a = getAbility(id);
     const stars = a.branch === 'core' ? 0 : branchStars(state, a.branch).length;

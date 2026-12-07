@@ -808,7 +808,9 @@ export function autoAction(d: Duel, stats: Stats, kit: Ability[]): DuelAction {
   if (hurt < 0.6 && d.hymn === 0 && ready('hymn-of-mending')) return use('hymn-of-mending');
   const heavy = front.f.intent.kind === 'heavy' && (front.f.intent.damage ?? 0) > stats.maxHp * 0.12;
   if (heavy) {
-    for (const id of ['shield-bash', 'blinding-flash', 'dawn-spear', 'sanctuary', 'counter-guard'] as AbilityId[]) if (ready(id)) return use(id);
+    // a stun that also hurts first; the whole-field flash only when there is a field
+    const answers: AbilityId[] = ['shield-bash', 'dawn-spear', ...(alive.length >= 2 ? (['blinding-flash'] as AbilityId[]) : []), 'sanctuary', 'counter-guard'];
+    for (const id of answers) if (ready(id)) return use(id);
     if (hurt < 0.6) return { kind: 'brace' };
   }
   // a healer behind the line: drag it forward

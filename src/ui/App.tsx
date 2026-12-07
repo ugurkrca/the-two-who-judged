@@ -14,8 +14,11 @@ import {
   beginStage,
   actInStage,
   enemyTurn,
+  giftLevel,
+  MAX_GIFT_LEVEL,
+  CURSE_ID,
 } from '../sim/expedition';
-import { RESOLVE_MAX, BRACE_RESOLVE, STRIKE_RESOLVE, canUse, cooldownOf, pendingAttack, type DuelAction, type Intent } from '../sim/duel';
+import { RESOLVE_MAX, BRACE_RESOLVE, STRIKE_RESOLVE, canUse, cooldownOf, costOf, pendingAttack, type DuelAction, type Intent } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
@@ -721,7 +724,7 @@ export function App() {
         }
       };
       if (!attack) return finish(false);
-      void parryWindow(attack.slot, attack.heavy).then((ok) => {
+      void parryWindow(attack.slot, attack.heavy, from.duel?.parryWindow ?? 1).then((ok) => {
         if (ok) countParry();
         finish(ok);
       });
@@ -741,16 +744,17 @@ export function App() {
    * The enemy draws back, a glint opens the window, and the player has a moment to
    * press Space (or tap). Too early spends the parry for that blow.
    */
-  const parryWindow = (slot: number, heavy: boolean) =>
+  const parryWindow = (slot: number, heavy: boolean, scale = 1) =>
     new Promise<boolean>((resolve) => {
       const windup = heavy ? 900 : 700;
-      const open = windup - parryWindowMs(heavy);
+      // gifts widen or narrow the window; it never opens before the wind-up starts
+      const open = Math.max(60, windup - parryWindowMs(heavy) * scale);
       const close = windup + 80;
       const t0 = performance.now();
       let settled = false;
       let spent = false;
       setParryCue({ heavy });
-      stageRef.current?.windup(slot, heavy, windup);
+      stageRef.current?.windup(slot, heavy, windup, open);
       const done = (ok: boolean) => {
         if (settled) return;
         settled = true;
@@ -830,6 +834,13 @@ export function App() {
 
   const choose = (id: string) => {
     if (!expedition) return;
+    // Brennos's offer: a blade to temper, not a gift
+    if (expedition.temperOffer?.length) {
+      sfx('perk-wall', 0.6);
+      sfx('clash-1', 0.4, 300);
+      setExpedition(choosePerk(state, expedition, id));
+      return;
+    }
     const source = getPerk(id).source;
     sfx(`perk-${source}`, 0.6);
     if (Math.random() < 0.5) say(any(linesWithPrefix(`aren.accept.${source}.`)), 700, true);
@@ -1503,9 +1514,9 @@ function ExpeditionView({
             key: a.id,
             label: a.name,
             icon: a.id,
-            sub: cd > 0 ? `ready in ${cd}` : `${a.cost} Resolve`,
+            sub: cd > 0 ? `ready in ${cd}` : `${costOf(duel, a.id)} Resolve`,
             ok: canUse(duel, a),
-            title: `${a.name} (${a.cost} Resolve${a.cooldown ? `, then ${a.cooldown} rounds` : ''}): ${a.description}`,
+            title: `${a.name} (${costOf(duel, a.id)} Resolve): ${a.description}`,
             run: () => onAct({ kind: 'ability', id: a.id, target: liveTarget }),
           };
         }),
@@ -1573,11 +1584,13 @@ function ExpeditionView({
 
       {/* top right: the gifts carried */}
       <div className="hud hud-tr">
-        {exp.perkIds.map((id) => {
+        {[...new Set(exp.perkIds)].map((id) => {
           const p = getPerk(id);
+          const lv = giftLevel(exp.perkIds, id);
           return (
-            <span key={id} className={`gift-pip perk-${p.source}`} tabIndex={0}>
+            <span key={id} className={`gift-pip perk-${p.source} ${id === CURSE_ID ? 'curse' : ''}`} tabIndex={0}>
               <GameIcon id={id} />
+              {lv > 1 && <span className="gift-pip-level">{lv}</span>}
               <span className="gift-tip">
                 <strong>{p.name}</strong>
                 <span>{p.description}</span>
@@ -1593,9 +1606,9 @@ function ExpeditionView({
       {/* bottom right: the ability, bound in the Chained One's links */}
       <Orb
         kind="power"
-        fill={resolve / RESOLVE_MAX}
-        ready={resolve >= RESOLVE_MAX}
-        label={`${resolve}/${RESOLVE_MAX}`}
+        fill={resolve / (duel?.resolveMax ?? RESOLVE_MAX)}
+        ready={resolve >= (duel?.resolveMax ?? RESOLVE_MAX)}
+        label={`${resolve}/${duel?.resolveMax ?? RESOLVE_MAX}`}
         sub="Resolve"
         title="Resolve: gathered by striking and bracing (and each path in its own way), spent on abilities."
       />
@@ -1648,12 +1661,50 @@ function ExpeditionView({
       {/* the gift: the fight darkens and the offer appears in its place */}
       {choosing && (
         <div className="gift-overlay" data-tut="gifts">
-          <h2>Choose a gift</h2>
-          <div className="gift-row">
-            {exp.offer.map((id, i) => (
-              <GiftCard key={id} perk={getPerk(id)} index={i} state={picked ? (picked === id ? 'picked' : 'dimmed') : undefined} onPick={() => pick(id)} />
-            ))}
-          </div>
+          {exp.temperOffer?.length ? (
+            <>
+              <h2>Brennos holds out his hand</h2>
+              <span className="muted">"Give me one of them. I'll put an edge back on it." (+25% for the rest of the road)</span>
+              <div className="gift-row">
+                {exp.temperOffer.map((id, i) => {
+                  const a = getAbility(id);
+                  const times = exp.tempers?.[id] ?? 0;
+                  return (
+                    <button
+                      key={id}
+                      className={`gift-card perk-wall temper ${picked ? (picked === id ? 'picked' : 'dimmed') : ''}`}
+                      style={{ animationDelay: `${i * 110}ms` }}
+                      onClick={() => pick(id)}
+                    >
+                      <span className="gift-card-icon">
+                        <GameIcon id={id} />
+                      </span>
+                      <strong>{a.name}</strong>
+                      <span className="perk-source">Tempered by Brennos{times ? ` · ${times + 1}x` : ''}</span>
+                      <span className="gift-card-desc">{a.description}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <>
+              <h2>Choose a gift</h2>
+              <div className="gift-row">
+                {exp.offer.map((id, i) => (
+                  <GiftCard
+                    key={id}
+                    perk={getPerk(id)}
+                    index={i}
+                    level={giftLevel(exp.perkIds, id)}
+                    kind={exp.cursed === id ? 'cursed' : exp.blessed?.includes(id) ? 'blessed' : undefined}
+                    state={picked ? (picked === id ? 'picked' : 'dimmed') : undefined}
+                    onPick={() => pick(id)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
           {auto && <span className="muted">Auto waits for your choice.</span>}
         </div>
       )}
@@ -1871,12 +1922,36 @@ function Orb({
 }
 
 /** A Hades-style gift card for the offer overlay. */
-function GiftCard({ perk, index, state, onPick }: { perk: Perk; index: number; state?: 'picked' | 'dimmed'; onPick: () => void }) {
+function GiftCard({
+  perk,
+  index,
+  state,
+  onPick,
+  level = 0,
+  kind,
+}: {
+  perk: Perk;
+  index: number;
+  state?: 'picked' | 'dimmed';
+  onPick: () => void;
+  /** Levels already carried (0 = new). */
+  level?: number;
+  kind?: 'blessed' | 'cursed';
+}) {
+  const gain = kind === 'cursed' ? 3 : kind === 'blessed' ? 2 : 1;
+  const to = Math.min(MAX_GIFT_LEVEL, level + gain);
   return (
-    <button className={`gift-card perk-${perk.source} ${state ?? ''}`} style={{ animationDelay: `${index * 110}ms` }} onClick={onPick}>
+    <button className={`gift-card perk-${perk.source} ${state ?? ''} ${kind ?? ''}`} style={{ animationDelay: `${index * 110}ms` }} onClick={onPick}>
+      {kind && <span className={`gift-ribbon ${kind}`}>{kind === 'blessed' ? 'Blessed' : 'Cursed'}</span>}
       <span className="gift-card-icon">{ICONS[perk.id] ? <GameIcon id={perk.id} /> : <Sigil source={perk.source} />}</span>
       <strong>{perk.name}</strong>
-      <span className="perk-source">{SOURCE_LABEL[perk.source]}</span>
+      <span className="perk-source">
+        {SOURCE_LABEL[perk.source]}
+        {(level > 0 || gain > 1) && ` · level ${to}`}
+      </span>
+      {level > 0 && <span className="gift-level-note">Already carried: its effect grows by half.</span>}
+      {kind === 'blessed' && <span className="gift-level-note">Comes at two levels at once.</span>}
+      {kind === 'cursed' && <span className="perk-drawback">Comes at three levels, and Aren loses 15% Max HP for the rest of the road.</span>}
       <span className="gift-card-desc">{perk.description}</span>
       {perk.drawback && <span className="perk-drawback">Cost: {perk.drawback}</span>}
       <em className="gift-card-flavor">"{perk.flavor}"</em>

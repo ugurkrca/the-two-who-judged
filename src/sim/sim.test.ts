@@ -181,10 +181,29 @@ describe('paths and offers', () => {
     expect(four.stats.judgmentChain).toBe(1);
   });
 
+  it('gifts level up: the good part grows by half a level, the cost does not', () => {
+    const one = buildHero(newGame(NOW), ['lantern-of-the-envoy']).stats;
+    const two = buildHero(newGame(NOW), ['lantern-of-the-envoy', 'lantern-of-the-envoy']).stats;
+    expect(two.judgmentMultiplier - BASE_STATS.judgmentMultiplier).toBeCloseTo(1.5 * (one.judgmentMultiplier - BASE_STATS.judgmentMultiplier));
+    expect(two.maxHp).toBe(one.maxHp);
+  });
+
+  it('ability gifts come only for carried abilities, one per offer; hidden gifts never', () => {
+    const zone = getZone('ur-sakkar');
+    for (let seed = 0; seed < 200; seed++) {
+      const offer = rollPerkOffer(zone, [], new Rng(seed), 3, undefined, 0, ['dawn-spear', 'sunlance']);
+      const abilityGifts = offer.filter((id) => getPerk(id).ability);
+      expect(abilityGifts.length).toBeLessThanOrEqual(1);
+      for (const id of abilityGifts) expect(['dawn-spear', 'sunlance']).toContain(getPerk(id).ability);
+      expect(offer).not.toContain('cursed-bargain');
+    }
+  });
+
   it('offers distinct perks from the zone sources only; duo perks need both paths', () => {
     const zone = getZone('myrrhane-outskirts');
     for (let seed = 0; seed < 60; seed++) {
-      const offer = rollPerkOffer(zone, ['radiant-edge'], new Rng(seed));
+      // a gift at its last level is not offered again (below that it can come back to level up)
+      const offer = rollPerkOffer(zone, ['radiant-edge', 'radiant-edge', 'radiant-edge'], new Rng(seed));
       expect(new Set(offer).size).toBe(offer.length);
       expect(offer).not.toContain('radiant-edge');
       for (const id of offer) {
@@ -831,7 +850,7 @@ describe('content integrity', () => {
     }
     for (const p of PERKS) {
       expect(['vael', 'gods', 'haros', 'wall', 'duo']).toContain(p.source);
-      if (p.source === 'duo') expect(p.requires).toHaveLength(2);
+      if (p.source === 'duo' && !p.hidden) expect(p.requires).toHaveLength(2);
     }
     for (const s of STARS) for (const r of s.requires ?? []) expect(() => getStar(r)).not.toThrow();
     for (const zone of ZONES) {

@@ -162,6 +162,10 @@ export interface Perk {
   mechanic?: string;
   /** Duo perks: mechanics Aren must already carry a gift of. */
   needs?: string[];
+  /** A gift that changes an ability: offered only while it is in the loadout. */
+  ability?: AbilityId;
+  /** Never offered (the curse of a cursed choice). */
+  hidden?: boolean;
   effects: StatEffect[];
   /** Positive pushes toward the fallen path, negative toward the hero path. */
   corruption: number;
@@ -196,6 +200,8 @@ export interface Zone {
   name: string;
   act: number;
   description: string;
+  /** Share of Unchain damage the zone's enemies shrug off (Haros's own prison resists his chains). */
+  unchainResist?: number;
   /** Enemy ids per stage. The last stage is the boss stage. */
   stages: string[][];
   essenceReward: number;
@@ -400,6 +406,16 @@ export interface Expedition {
   abilityCooldown: number;
   /** Enemy ids actually fought in the last stage (waves can be drawn at random). */
   lastWave: string[];
+  /** Offered gifts that come blessed (two levels at once). */
+  blessed?: string[];
+  /** The offered gift that comes cursed (three levels and a curse), if any. */
+  cursed?: string | null;
+  /** A cursed choice has been offered this expedition already. */
+  cursedSeen?: boolean;
+  /** Brennos's offer: the carried abilities, one of which he will temper. */
+  temperOffer?: AbilityId[];
+  /** How many times Brennos has tempered each ability this expedition. */
+  tempers?: Partial<Record<AbilityId, number>>;
   /** The fight in progress, while status is 'fighting'. */
   duel?: import('./duel').Duel | null;
 }
