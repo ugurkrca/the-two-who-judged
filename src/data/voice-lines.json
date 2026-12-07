@@ -1880,6 +1880,36 @@
     "direction": "beat"
   },
   {
+    "id": "merc.pelos.pick.01",
+    "speaker": "PELOS",
+    "text": "Master says I'm to come back with all my fingers.",
+    "tts": "Master says I'm to come back with all my fingers."
+  },
+  {
+    "id": "merc.nysa.pick.01",
+    "speaker": "NYSA",
+    "text": "I know what they were trying to tell you. I'll tell you when you're ready.",
+    "tts": "I know what they were trying to tell you. I'll tell you when you're ready."
+  },
+  {
+    "id": "merc.akhet.pick.01",
+    "speaker": "AKHET",
+    "text": "Your gods, his gods. My spear doesn't pray.",
+    "tts": "Your gods, his gods. My spear doesn't pray."
+  },
+  {
+    "id": "merc.lysa.pick.01",
+    "speaker": "LYSA",
+    "text": "Theia says I watch your back. I'll decide what else I watch.",
+    "tts": "Theia says I watch your back. I'll decide what else I watch."
+  },
+  {
+    "id": "merc.auria.pick.01",
+    "speaker": "AURIA",
+    "text": "The Envoy chose you. I only follow where the light points.",
+    "tts": "The Envoy chose you. I only follow where the light points."
+  },
+  {
     "id": "aren.accept.wall.01",
     "speaker": "AREN",
     "text": "Shield up. The wall only works if you're part of it.",

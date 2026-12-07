@@ -2814,5 +2814,45 @@
     "text": "Watch them before you swing. One that burns red is about to hit hard; one that glows pale is about to mend. Click the one that matters most.",
     "cost": 62,
     "generatedAt": "2026-12-07T21:11:40.566Z"
+  },
+  "merc.nysa.pick.01.mp3": {
+    "id": "merc.nysa.pick.01",
+    "speaker": "NYSA",
+    "hash": "c5898e81b250aa7d",
+    "text": "I know what they were trying to tell you. I'll tell you when you're ready.",
+    "cost": 33,
+    "generatedAt": "2026-12-07T22:10:44.427Z"
+  },
+  "merc.akhet.pick.01.mp3": {
+    "id": "merc.akhet.pick.01",
+    "speaker": "AKHET",
+    "hash": "41b7f52b3c013be9",
+    "text": "Your gods, his gods. My spear doesn't pray.",
+    "cost": 19,
+    "generatedAt": "2026-12-07T22:10:44.677Z"
+  },
+  "merc.pelos.pick.01.mp3": {
+    "id": "merc.pelos.pick.01",
+    "speaker": "PELOS",
+    "hash": "55cefad79a404b7e",
+    "text": "Master says I'm to come back with all my fingers.",
+    "cost": 22,
+    "generatedAt": "2026-12-07T22:10:45.424Z"
+  },
+  "merc.auria.pick.01.mp3": {
+    "id": "merc.auria.pick.01",
+    "speaker": "AURIA",
+    "hash": "debfdfaefa48fecf",
+    "text": "The Envoy chose you. I only follow where the light points.",
+    "cost": 26,
+    "generatedAt": "2026-12-07T22:10:47.578Z"
+  },
+  "merc.lysa.pick.01.mp3": {
+    "id": "merc.lysa.pick.01",
+    "speaker": "LYSA",
+    "hash": "f347b749d24791d6",
+    "text": "Theia says I watch your back. I'll decide what else I watch.",
+    "cost": 26,
+    "generatedAt": "2026-12-07T22:10:48.168Z"
   }
 }

@@ -1291,6 +1291,9 @@ export function App() {
             setState(next);
             sfx(kind === 'pick' ? 'ui-click' : 'upgrade-buy', 0.5);
             if (kind === 'hire') say(mercLine(next.mercs.active, 'hire'), 400, true);
+            // brought along: the companion says so, aloud
+            const brought = next.mercs.active;
+            if (kind === 'pick' && brought && MERC_VOICE[brought]) say(`merc.${MERC_VOICE[brought]}.pick.01`, 250, true);
           }}
           onClose={() => setMercsOpen(false)}
         />

@@ -55,7 +55,6 @@ export function MercsPanel({ state, onChange, onClose }: Props) {
                 {m.description} Strikes for {(m.attack + m.perLevel * level).toFixed(1)} each round{m.pierce ? ', ignoring armor' : ''}.
               </div>
               <div className="perk-drawback">Cost: {m.drawback}</div>
-              <div className="flavor">{m.flavor}</div>
               {owned && (
                 <div className="temper">
                   <span className="temper-pips">

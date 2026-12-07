@@ -192,3 +192,15 @@ Walls:
 Fall:
 - [X] `merc.auria.fall.01` AURIA: This is not the end the Envoy promised.
 - [X] `merc.auria.fall.02` AURIA: Rise. (beat) Rise! He is not done with you.
+
+---
+
+## Brought along (spoken when you press "Bring along" in the Companions panel)
+
+These were the lines printed under each companion in the panel; now they are spoken instead. Pre-ticked; swap freely.
+
+- [X] `merc.pelos.pick.01` PELOS: Master says I'm to come back with all my fingers.
+- [X] `merc.nysa.pick.01` NYSA: I know what they were trying to tell you. I'll tell you when you're ready.
+- [X] `merc.akhet.pick.01` AKHET: Your gods, his gods. My spear doesn't pray.
+- [X] `merc.lysa.pick.01` LYSA: Theia says I watch your back. I'll decide what else I watch.
+- [X] `merc.auria.pick.01` AURIA: The Envoy chose you. I only follow where the light points.
