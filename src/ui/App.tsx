@@ -1352,8 +1352,8 @@ function ExpeditionView({
         // while a round plays, the bars follow the blows (NaN = leave as shown)
         hp: busy ? NaN : Math.max(0, f.hp),
         maxHp: f.def.maxHp,
-        intent: yourTurn ? intentText(f.intent) : '',
-        tone: INTENT_TONE[f.intent.kind],
+        // no words or numbers: only the big moves show, as a tell on the enemy
+        tell: yourTurn ? TELL[f.intent.kind] : null,
         selected: yourTurn && i === liveTarget,
       })),
     );
@@ -1546,35 +1546,16 @@ function ExpeditionView({
   );
 }
 
-const INTENT_TONE: Record<Intent['kind'], number> = {
-  strike: 0xf0b08a,
-  heavy: 0xff6a4a,
-  gather: 0xc9a86a,
-  heal: 0x9be09a,
-  chant: 0xa8987c,
-  wait: 0xa8987c,
-  stunned: 0xa8c4ff,
+/** Which intents give themselves away on the stage; the rest are left to guess. */
+const TELL: Record<Intent['kind'], 'heavy' | 'heal' | 'stunned' | null> = {
+  strike: null,
+  heavy: 'heavy',
+  gather: null,
+  heal: 'heal',
+  chant: null,
+  wait: null,
+  stunned: 'stunned',
 };
-
-/** What an enemy shows it will do this round. */
-function intentText(i: Intent): string {
-  switch (i.kind) {
-    case 'strike':
-      return `Attacks · ${i.damage}`;
-    case 'heavy':
-      return `Heavy blow · ${i.damage}`;
-    case 'gather':
-      return 'Gathering strength';
-    case 'heal':
-      return `Will heal · ${i.amount}`;
-    case 'chant':
-      return 'Chanting';
-    case 'stunned':
-      return 'Stunned';
-    default:
-      return 'Waiting';
-  }
-}
 
 /** Debug: frames per second and the longest frame of the last five seconds. */
 function FrameMeter() {

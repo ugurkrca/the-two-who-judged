@@ -2004,10 +2004,10 @@
     "tts": "Press Fight, and they'll come to you. Then it's your move, then theirs, then yours again. Nobody rushes you."
   },
   {
-    "id": "tut.turn.01",
+    "id": "tut.turn.04",
     "speaker": "NINE",
-    "text": "Look at them before you swing. Each one shows you what it means to do next. Click the one that matters most.",
-    "tts": "Look at them before you swing. Each one shows you what it means to do next. Click the one that matters most."
+    "text": "Watch them before you swing. One that burns red is about to hit hard; one that glows pale is about to mend. Click the one that matters most.",
+    "tts": "Watch them before you swing. One that burns red is about to hit hard; one that glows pale is about to mend. Click the one that matters most."
   },
   {
     "id": "tut.turn.02",

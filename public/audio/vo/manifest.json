@@ -2806,5 +2806,13 @@
     "text": "That's your resolve, there in the chains. Fill it up, then spend it on the right head.",
     "cost": 38,
     "generatedAt": "2026-12-07T20:55:31.302Z"
+  },
+  "tut.turn.04.mp3": {
+    "id": "tut.turn.04",
+    "speaker": "NINE",
+    "hash": "17e694d04d86767e",
+    "text": "Watch them before you swing. One that burns red is about to hit hard; one that glows pale is about to mend. Click the one that matters most.",
+    "cost": 62,
+    "generatedAt": "2026-12-07T21:11:40.566Z"
   }
 }

@@ -24,7 +24,7 @@ export const TUTORIAL: Record<TutorialGroup, Step[]> = {
   ],
   fight: [{ line: 'tut.fight.04', target: 'fight' }],
   turn: [
-    { line: 'tut.turn.01', target: 'foes' },
+    { line: 'tut.turn.04', target: 'foes' },
     { line: 'tut.turn.02', target: 'ability' },
     { line: 'tut.turn.03', target: 'resolve' },
   ],

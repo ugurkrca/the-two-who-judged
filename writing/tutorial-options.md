@@ -1,4 +1,4 @@
-# Tutorial Options v0.2: Nan shows Aren how things work
+# Tutorial Options v0.3: Nan shows Aren how things work
 
 Same rules as the other options files: ticked lines are voiced. These came pre-ticked so the tutorial works at once; edit or swap freely and they are re-voiced.
 
@@ -26,9 +26,11 @@ Before the first fight (points at Fight):
 - [X] `tut.fight.04` NAN: Press Fight, and they'll come to you. Then it's your move, then theirs, then yours again. Nobody rushes you.
 - [ ] `tut.fight.04b` NAN: Press Fight. They come, you answer. One blow at a time, like a conversation. A rude one.
 
-When the enemies are on the field (points at the enemy cards):
-- [X] `tut.turn.01` NAN: Look at them before you swing. Each one shows you what it means to do next. Click the one that matters most.
-- [ ] `tut.turn.01b` NAN: They're not clever, these things. They tell you what they'll do. Listen, and choose who falls first.
+When the enemies are on the field (points at the enemies). **v0.3:** enemies no longer announce their moves; only the big ones show a tell (a red glow before a heavy blow, a pale light before a heal), so the line changes:
+- [ ] `tut.turn.01` (old) NAN: Look at them before you swing. Each one shows you what it means to do next. Click the one that matters most.
+- [ ] `tut.turn.01b` (old) NAN: They're not clever, these things. They tell you what they'll do. Listen, and choose who falls first.
+- [X] `tut.turn.04` NAN: Watch them before you swing. One that burns red is about to hit hard; one that glows pale is about to mend. Click the one that matters most.
+- [ ] `tut.turn.04b` NAN: They won't tell you what they'll do. But a beast about to hit hard can't hide it; look for the red. Choose who falls first.
 
 The action bar:
 - [X] `tut.turn.02` NAN: Strike, and your resolve grows. Brace when something heavy is coming. The rest you pay for.

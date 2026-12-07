@@ -353,10 +353,8 @@ export interface PlateInfo {
   name: string;
   hp: number;
   maxHp: number;
-  /** What it means to do, or '' while a round plays. */
-  intent: string;
-  /** Colour of the intent line. */
-  tone: number;
+  /** A tell on the enemy itself for its big moves (no words, no numbers); null for the rest. */
+  tell: 'heavy' | 'heal' | 'stunned' | null;
   selected: boolean;
 }
 
@@ -834,8 +832,11 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       interface Plate {
         c: Container;
         name: Text;
-        intent: Text;
         bar: Graphics;
+        tell: PlateInfo['tell'];
+        /** The tell drawn on the enemy (a glow or circling stars). */
+        aura: Container | null;
+        auraKind: PlateInfo['tell'];
         frame: Graphics;
         hp: number;
         shownHp: number;
@@ -848,18 +849,15 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         const frame = new Graphics();
         const bar = new Graphics();
         const name = new Text({ text: '', style: { fill: 0xeadcc2, fontSize: 11, fontFamily: 'Georgia, serif', fontWeight: 'bold', stroke: { color: 0x000000, width: 3 } } });
-        const intent = new Text({ text: '', style: { fill: 0xffffff, fontSize: 12, fontFamily: 'Georgia, serif', fontWeight: 'bold', stroke: { color: 0x000000, width: 3 } } });
         name.anchor.set(0.5, 1);
-        intent.anchor.set(0.5, 1);
-        name.position.set(0, -9);
-        intent.position.set(0, -23);
-        c.addChild(frame, bar, name, intent);
+        name.position.set(0, -4);
+        c.addChild(frame, bar, name);
         c.eventMode = 'static';
         c.cursor = 'pointer';
-        c.hitArea = { contains: (x: number, y: number) => x > -PLATE_W / 2 - 4 && x < PLATE_W / 2 + 4 && y > -40 && y < 10 };
+        c.hitArea = { contains: (x: number, y: number) => x > -PLATE_W / 2 - 4 && x < PLATE_W / 2 + 4 && y > -22 && y < 10 };
         c.on('pointertap', () => onTargetRef.current?.(slot));
         plateLayer.addChild(c);
-        return { c, name, intent, bar, frame, hp: 0, shownHp: 0, maxHp: 1 };
+        return { c, name, bar, frame, hp: 0, shownHp: 0, maxHp: 1, tell: null, aura: null, auraKind: null };
       };
       const drawPlate = (p: Plate, selected: boolean) => {
         p.frame.clear();
@@ -1086,7 +1084,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         plates(info) {
           plateInfo = info;
           if (!info) {
-            for (const pl of plateFor.values()) pl.c.destroy({ children: true });
+            for (const pl of plateFor.values()) {
+              pl.c.destroy({ children: true });
+              if (pl.aura && !pl.aura.destroyed) pl.aura.destroy({ children: true });
+            }
             plateFor.clear();
             return;
           }
@@ -1098,8 +1099,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               plateFor.set(slot, pl);
             }
             pl.name.text = inf.name;
-            pl.intent.text = inf.intent;
-            pl.intent.style.fill = inf.tone;
+            pl.tell = inf.tell;
             if (Number.isFinite(inf.hp)) pl.hp = inf.hp;
             pl.maxHp = inf.maxHp;
             drawPlate(pl, inf.selected);
@@ -1175,7 +1175,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         },
         spawn(ids) {
           for (const e of enemies) e.c.destroy({ children: true });
-          for (const pl of plateFor.values()) pl.c.destroy({ children: true });
+          for (const pl of plateFor.values()) {
+            pl.c.destroy({ children: true });
+            pl.aura?.destroy({ children: true });
+          }
           plateFor.clear();
           enemies = ids.map((id, i) => {
             const def = getEnemy(id);
@@ -1935,9 +1938,50 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           const t = enemies[slot];
           if (!t || !t.alive || !plateInfo) {
             pl.c.visible = false;
+            if (pl.aura && !pl.aura.destroyed) pl.aura.destroy({ children: true });
+            pl.aura = null;
+            pl.auraKind = null;
             continue;
           }
           const at = t.anim?.eyeAt();
+          // the tell: built when it changes, then animated on the enemy itself
+          if (pl.auraKind !== pl.tell) {
+            if (pl.aura && !pl.aura.destroyed) pl.aura.destroy({ children: true });
+            pl.aura = null;
+            pl.auraKind = pl.tell;
+            if (pl.tell) {
+              const aura = new Container();
+              const sx = 1 / Math.max(0.01, t.c.scale.x);
+              const sy = 1 / Math.max(0.01, t.c.scale.y);
+              if (pl.tell === 'stunned') {
+                for (let k = 0; k < 3; k++) {
+                  const star = new Graphics().star(0, 0, 5, 4, 1.8).fill(0xfff0a0);
+                  star.scale.set(sx, sy);
+                  aura.addChild(star);
+                }
+              } else {
+                const glow = softGlow(pl.tell === 'heavy' ? 0xff3a1e : 0xa8f0a0, 34 * sx, 46 * sy, 1);
+                glow.blendMode = 'add';
+                aura.addChild(glow);
+              }
+              t.c.addChild(aura);
+              pl.aura = aura;
+            }
+          }
+          if (pl.aura && at) {
+            if (pl.tell === 'stunned') {
+              pl.aura.position.set(at[0], at[1] - 10 / Math.max(0.01, t.c.scale.y));
+              pl.aura.children.forEach((st, k) => {
+                const a = time / 260 + (k * Math.PI * 2) / 3;
+                st.position.set((Math.cos(a) * 11) / t.c.scale.x, (Math.sin(a) * 4) / t.c.scale.y);
+                st.alpha = 0.6 + 0.4 * Math.sin(a);
+              });
+            } else {
+              // a slow pulse around the body: red before a heavy blow, pale green before a heal
+              pl.aura.position.set(at[0] * 0.6, at[1] * 0.55);
+              pl.aura.alpha = (pl.tell === 'heavy' ? 0.42 : 0.32) + 0.18 * Math.sin(time / 220);
+            }
+          }
           const local = at ? { x: at[0], y: at[1] } : { x: 0, y: t.c.getLocalBounds().y };
           const g = t.c.toGlobal(local);
           const p = plateLayer.toLocal(g);
