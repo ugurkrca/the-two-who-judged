@@ -20,11 +20,15 @@ function One({ zone, enemies, star }: { zone: string; enemies: string[]; star: n
     const t2 = setTimeout(() => ref.current?.heroStrike(true, 24, 3), 2200);
     const t3 = setTimeout(() => ref.current?.judgment(88), 3400);
     const t4 = setTimeout(() => ref.current?.danger(0.1), 600);
+    const t5 = setTimeout(() => ref.current?.unchain(140), 5200);
+    const t6 = setTimeout(() => ref.current?.prayer(0, 0, 40), 7600);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
       clearTimeout(t4);
+      clearTimeout(t5);
+      clearTimeout(t6);
     };
   }, [enemies]);
   return <CombatStage ref={ref} zoneId={zone} starLevel={star} mode="fight" mercId="spear" />;

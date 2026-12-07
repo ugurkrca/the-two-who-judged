@@ -1748,3 +1748,8 @@ button.ability.ready {
   top: 46px;
   bottom: auto;
 }
+/* every combat canvas shows its whole 2:1 frame (the hub keeps its own strip) */
+.combat-stage:not(.hub-scene) {
+  aspect-ratio: 1280 / 640;
+  height: auto;
+}

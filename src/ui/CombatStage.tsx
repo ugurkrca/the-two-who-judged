@@ -749,6 +749,77 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         );
       };
 
+      // ---- effect helpers ----
+      /** A jagged lightning path from (x1,y1) to (x2,y2): midpoint displacement. */
+      const jagged = (x1: number, y1: number, x2: number, y2: number, spread: number) => {
+        let pts: [number, number][] = [
+          [x1, y1],
+          [x2, y2],
+        ];
+        let d = spread;
+        for (let pass = 0; pass < 6; pass++) {
+          const next: [number, number][] = [pts[0]];
+          for (let i = 1; i < pts.length; i++) {
+            const [ax, ay] = pts[i - 1];
+            const [bx, by] = pts[i];
+            next.push([(ax + bx) / 2 + (Math.random() - 0.5) * d, (ay + by) / 2 + (Math.random() - 0.5) * d * 0.3], pts[i]);
+          }
+          pts = next;
+          d *= 0.55;
+        }
+        return pts;
+      };
+      const strokePath = (g: Graphics, pts: [number, number][], width: number, color: number, alpha = 1) => {
+        g.moveTo(pts[0][0], pts[0][1]);
+        for (const [x, y] of pts.slice(1)) g.lineTo(x, y);
+        g.stroke({ width, color, alpha, cap: 'round', join: 'round' });
+      };
+      /** One chain link, shaded, at (x,y), turned by `a`; every other link stands on edge. */
+      const link = (g: Graphics, x: number, y: number, a: number, edge: boolean, color: number, hot: number) => {
+        const rx = edge ? 1.6 : 4.2;
+        const ry = edge ? 2.6 : 2.6;
+        const c = Math.cos(a);
+        const sn = Math.sin(a);
+        const pts: number[] = [];
+        for (let i = 0; i < 12; i++) {
+          const t = (i / 12) * Math.PI * 2;
+          const px = Math.cos(t) * rx;
+          const py = Math.sin(t) * ry;
+          pts.push(x + px * c - py * sn, y + px * sn + py * c);
+        }
+        g.poly(pts).stroke({ width: 1.9, color: 0x1a120c });
+        g.poly(pts).stroke({ width: 1.1, color: mixColor(color, 0xff6a20, hot) });
+      };
+      /** An expanding ring on the ground. */
+      const shockwave = (x: number, color: number, size: number, ms = 450) => {
+        const ring = new Graphics();
+        ring.blendMode = 'add';
+        fx.addChild(ring);
+        tween(
+          ms,
+          (k) => {
+            if (ring.destroyed) return;
+            ring.clear();
+            ring.ellipse(x, GROUND_Y - 2, 8 + size * easeOut(k), (8 + size * easeOut(k)) * 0.22).stroke({ width: 4 * (1 - k) + 0.5, color, alpha: 1 - k });
+          },
+          () => ring.destroy(),
+        );
+      };
+      /** Thin streaks flying out from a point (light shards, sparks). */
+      const shards = (x: number, y: number, n: number, color: number, speed: number, up = true) => {
+        for (let i = 0; i < n; i++) {
+          const a = up ? -Math.PI / 2 + (Math.random() - 0.5) * 2.2 : Math.random() * Math.PI * 2;
+          const v = speed * (0.5 + Math.random());
+          const g = new Graphics().moveTo(0, 0).lineTo(-Math.cos(a) * 7, -Math.sin(a) * 7).stroke({ width: 1.4, color, cap: 'round' });
+          g.blendMode = 'add';
+          g.position.set(x, y);
+          g.rotation = 0;
+          fx.addChild(g);
+          const life = 300 + Math.random() * 300;
+          particles.push({ g, vx: Math.cos(a) * v, vy: Math.sin(a) * v, gravity: up ? 0.0003 : 0.0006, life, maxLife: life });
+        }
+      };
+
       // ambient motes
       for (let i = 0; i < 26; i++) {
         const g = new Graphics().circle(0, 0, 1 + Math.random()).fill({ color: theme.mote, alpha: 0.25 + Math.random() * 0.3 });
@@ -984,43 +1055,150 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         judgment(damage) {
           const t = target();
           const x = t ? t.homeX : STAGE_W * 0.66;
-          const beam = new Graphics().rect(-12, -STAGE_H, 24, STAGE_H).fill({ color: 0xffe6a0, alpha: 0.85 });
-          beam.filters = [new BlurFilter({ strength: 6 })];
-          beam.position.set(x, GROUND_Y);
-          fx.addChild(beam);
-          tween(650, (k) => (beam.alpha = 1 - k), () => beam.destroy());
-          flash.alpha = Math.max(flash.alpha, 0.28);
-          burst(x, GROUND_Y - 40, 24, 0xffe0a0, 0.25, 0.0002, 2.5);
-          floatText(x, GROUND_Y - (t?.boss ? 120 : 96), `${damage}`, 0xffe9a8, 24);
-          if (t) t.marks.clear();
-          shake = Math.max(shake, 5);
-          hitStop(110);
-          punch(x, GROUND_Y - 50, 0.06);
-          if (t) squash(t.c, 0.82, 1.15, 300);
+          const topY = -SKY_ABOVE - 10;
+          // 1. the marks flare
+          if (t) {
+            t.marks.alpha = 1;
+            tween(120, (k) => t.marks.scale.set(1 + k * 0.6), () => t.marks.clear());
+          }
+          // 2. a sigil turns on the ground beneath the enemy
+          const sigil = new Graphics();
+          sigil.blendMode = 'add';
+          sigil.position.set(x, GROUND_Y - 1);
+          fx.addChild(sigil);
+          tween(
+            900,
+            (k) => {
+              if (sigil.destroyed) return;
+              const r = 20 + 30 * easeOut(Math.min(1, k * 2));
+              sigil.clear();
+              sigil.ellipse(0, 0, r, r * 0.24).stroke({ width: 1.6, color: 0xffe6a0, alpha: 1 - k });
+              sigil.ellipse(0, 0, r * 0.72, r * 0.72 * 0.24).stroke({ width: 1, color: 0xffe6a0, alpha: (1 - k) * 0.8 });
+              for (let i = 0; i < 12; i++) {
+                const ang = (i / 12) * Math.PI * 2 + k * 2.2;
+                const ix = Math.cos(ang) * r * 0.86;
+                const iy = Math.sin(ang) * r * 0.86 * 0.24;
+                sigil.moveTo(ix, iy - 1.5).lineTo(ix, iy + 1.5).stroke({ width: 1.4, color: 0xfff4d0, alpha: 1 - k });
+              }
+            },
+            () => sigil.destroy(),
+          );
+          // 3. a column of light falls from the top of the sky
+          const glow = new Graphics().rect(-26, 0, 52, GROUND_Y - topY).fill({ color: 0xffc860, alpha: 0.55 });
+          glow.filters = [new BlurFilter({ strength: 14 })];
+          const core = new Graphics().rect(-6, 0, 12, GROUND_Y - topY).fill({ color: 0xfffbe8, alpha: 1 });
+          core.filters = [new BlurFilter({ strength: 2 })];
+          const column = new Container();
+          column.addChild(glow, core);
+          column.blendMode = 'add';
+          column.position.set(x, topY);
+          column.scale.y = 0;
+          fx.addChild(column);
+          tween(
+            820,
+            (k) => {
+              column.scale.y = Math.min(1, k / 0.16);
+              column.scale.x = k < 0.4 ? 1 : 1 - (k - 0.4) / 0.6;
+              column.alpha = k < 0.4 ? 1 : 1 - (k - 0.4) / 0.6;
+            },
+            () => column.destroy({ children: true }),
+          );
+          // 4. the strike
+          setTimeout(() => {
+            flash.tint = 0xffe0a0;
+            flash.alpha = Math.max(flash.alpha, 0.35);
+            shockwave(x, 0xffe0a0, 90);
+            shards(x, GROUND_Y - 10, 22, 0xfff0c0, 0.35);
+            burst(x, GROUND_Y - 40, 18, 0xffe0a0, 0.18, 0.0002, 2);
+            // dust of light drifting up after
+            for (let i = 0; i < 14; i++) burst(x + (Math.random() - 0.5) * 40, GROUND_Y - Math.random() * 60, 1, 0xffe6a0, 0.02, -0.00012, 1.6);
+            floatText(x, GROUND_Y - (t?.boss ? 120 : 96), `${damage}`, 0xffe9a8, 26);
+            shake = Math.max(shake, 6);
+            hitStop(120);
+            punch(x, GROUND_Y - 50, 0.07);
+            if (t) squash(t.c, 0.82, 1.15, 300);
+            setTimeout(() => (flash.tint = 0xffffff), 300);
+          }, 130);
         },
         unchain(damage) {
           const t = target();
           const x = t ? t.homeX : STAGE_W * 0.66;
-          // links fly from Aren to the enemy
-          for (let i = 0; i < 8; i++) {
-            const link = new Graphics().ellipse(0, 0, 4, 2.5).stroke({ width: 2, color: 0xc0704a });
-            link.position.set(HERO_X + 10, GROUND_Y - 40);
-            fx.addChild(link);
-            const delay = i * 25;
-            tween(260 + delay, (k) => {
-              const p = Math.max(0, (k * (260 + delay) - delay) / 260);
-              link.x = lerp(HERO_X + 10, x, easeOut(p));
-              link.y = GROUND_Y - 40 - Math.sin(p * Math.PI) * 30 + i;
-              link.rotation = p * 6;
-            }, () => link.destroy());
-          }
-          setTimeout(() => {
-            burst(x, GROUND_Y - 40, 30, 0xd07a4a, 0.28, 0.0005, 3);
-            floatText(x, GROUND_Y - 100, `${damage}`, 0xe8946a, 24);
-            shake = Math.max(shake, 9);
-            hitStop(120);
-            punch(x, GROUND_Y - 50, 0.06);
-          }, 260);
+          const fromX = hero.root.x + 12;
+          const fromY = GROUND_Y - 42;
+          const toY = GROUND_Y - (t?.boss ? 60 : 38);
+          // 1. the chains whip out from Aren to the enemy
+          const chain = new Graphics();
+          const heat = new Graphics();
+          heat.blendMode = 'add';
+          heat.filters = [new BlurFilter({ strength: 6 })];
+          fx.addChild(heat, chain);
+          const pointAt = (p: number, whip: number): [number, number] => {
+            const cx = (fromX + x) / 2;
+            const cy = Math.min(fromY, toY) - 40 + whip;
+            const u = 1 - p;
+            return [u * u * fromX + 2 * u * p * cx + p * p * x, u * u * fromY + 2 * u * p * cy + p * p * toY];
+          };
+          // each step starts when the last one ends (fight time, so hit-stop slows them all alike)
+          const wrap = () =>
+            tween(
+              140,
+              (k) => {
+                if (chain.destroyed) return;
+                chain.clear();
+                heat.clear();
+                for (let r = 0; r < 3; r++) {
+                  const rx = 26 - 8 * k;
+                  for (let i = 0; i < 14; i++) {
+                    const ang = (i / 14) * Math.PI * 2;
+                    link(chain, x + Math.cos(ang) * rx, toY - 14 + r * 14 + Math.sin(ang) * rx * 0.28, ang + Math.PI / 2, i % 2 === 1, 0x6a5444, 0.6 + 0.4 * k);
+                  }
+                }
+              },
+              () => shatter(),
+            );
+          tween(
+            280,
+            (k) => {
+              if (chain.destroyed) return;
+              chain.clear();
+              heat.clear();
+              const reach = easeOut(k);
+              const whip = Math.sin(k * Math.PI * 2) * 18 * (1 - k);
+              const n = 26;
+              for (let i = 0; i <= n * reach; i++) {
+                const p = i / n;
+                const [px, py] = pointAt(p, whip);
+                const [qx, qy] = pointAt(Math.min(1, p + 0.01), whip);
+                link(chain, px, py, Math.atan2(qy - py, qx - px), i % 2 === 1, 0x6a5444, 0.4 + 0.6 * p);
+                if (i % 2 === 0) heat.circle(px, py, 4).fill({ color: 0xff7a30, alpha: 0.25 });
+              }
+            },
+            () => wrap(),
+          );
+          // 3. they break: sparks, falling iron, a burst of heat
+          const shatter = () => {
+
+                chain.destroy();
+                heat.destroy();
+                flash.tint = 0xff8040;
+                flash.alpha = Math.max(flash.alpha, 0.3);
+                shockwave(x, 0xff8a40, 80);
+                shards(x, toY, 26, 0xffa050, 0.4, false);
+                for (let i = 0; i < 16; i++) {
+                  const g = new Graphics();
+                  link(g, 0, 0, Math.random() * 6, i % 2 === 1, 0x5a4434, 0.8);
+                  g.position.set(x + (Math.random() - 0.5) * 30, toY + (Math.random() - 0.5) * 30);
+                  fx.addChild(g);
+                  const life = 600 + Math.random() * 400;
+                  particles.push({ g, vx: (Math.random() - 0.5) * 0.25, vy: -0.1 - Math.random() * 0.15, gravity: 0.0009, life, maxLife: life });
+                }
+                floatText(x, GROUND_Y - 100, `${damage}`, 0xff9a60, 26);
+                shake = Math.max(shake, 10);
+                hitStop(130);
+                punch(x, GROUND_Y - 50, 0.07);
+                if (t) squash(t.c, 0.78, 1.12, 280);
+                setTimeout(() => (flash.tint = 0xffffff), 300);
+          };
           burdenShown = 0;
         },
         prayer(heal, ward, smite) {
@@ -1031,11 +1209,51 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           if (ward > 0) floatText(hero.root.x + 20, GROUND_Y - 96, `+${ward} ward`, 0xbfd4ff, 13);
           const t = target();
           if (smite > 0 && t) {
-            const bolt = new Graphics().moveTo(0, -STAGE_H).lineTo(-6, -90).lineTo(6, -70).lineTo(0, 0).stroke({ width: 3, color: 0xfff4c0 });
-            bolt.position.set(t.homeX, GROUND_Y - 30);
-            fx.addChild(bolt);
-            tween(300, (k) => (bolt.alpha = 1 - k), () => bolt.destroy());
-            floatText(t.homeX, GROUND_Y - 90, `${smite}`, 0xfff4c0, 16);
+            // the old sky strikes: a forked bolt that flickers twice, then scorches the ground
+            const x = t.homeX;
+            const y = GROUND_Y - (t.boss ? 50 : 30);
+            const bolt = new Graphics();
+            const glowB = new Graphics();
+            glowB.filters = [new BlurFilter({ strength: 6 })];
+            glowB.blendMode = 'add';
+            bolt.blendMode = 'add';
+            fx.addChild(glowB, bolt);
+            const draw = () => {
+              if (bolt.destroyed) return;
+              bolt.clear();
+              glowB.clear();
+              const main = jagged(x + (Math.random() - 0.5) * 60, -SKY_ABOVE - 10, x, y, 90);
+              strokePath(glowB, main, 9, 0xc8d8ff, 0.8);
+              strokePath(bolt, main, 2.4, 0xffffff);
+              // one or two forks off the main stroke
+              for (let f = 0; f < 2; f++) {
+                const from = main[Math.floor(main.length * (0.3 + Math.random() * 0.4))];
+                const fork = jagged(from[0], from[1], from[0] + (Math.random() - 0.5) * 120, from[1] + 40 + Math.random() * 50, 30);
+                strokePath(glowB, fork, 5, 0xc8d8ff, 0.5);
+                strokePath(bolt, fork, 1.2, 0xf0f4ff, 0.9);
+              }
+            };
+            draw();
+            flash.alpha = Math.max(flash.alpha, 0.3);
+            tween(
+              320,
+              (k) => {
+                if (k > 0.35 && k < 0.45) draw();
+                const on = k < 0.2 || (k > 0.35 && k < 0.6);
+                bolt.alpha = glowB.alpha = on ? 1 : 0.15 * (1 - k);
+              },
+              () => {
+                bolt.destroy();
+                glowB.destroy();
+              },
+            );
+            shards(x, y, 14, 0xe0e8ff, 0.3, false);
+            const scorch = new Graphics().ellipse(x, GROUND_Y - 1, 18, 4).fill({ color: 0x000000, alpha: 0.6 });
+            scorch.filters = [new BlurFilter({ strength: 3 })];
+            fx.addChild(scorch);
+            tween(1400, (k) => (scorch.alpha = 1 - k), () => scorch.destroy());
+            shake = Math.max(shake, 4);
+            floatText(x, GROUND_Y - 90, `${smite}`, 0xe8eeff, 18);
           }
         },
         ability(id, damage) {
@@ -1211,9 +1429,17 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         }
         // Burden links orbit Aren
         chains.clear();
-        for (let i = 0; i < Math.min(15, burdenShown); i++) {
-          const a = time / 900 + (i / Math.max(1, Math.min(15, burdenShown))) * Math.PI * 2;
-          chains.ellipse(hero.root.x + Math.cos(a) * 22, GROUND_Y - 36 + Math.sin(a) * 10, 3.5, 2.2).stroke({ width: 1.8, color: 0xa0603e, alpha: 0.9 });
+        {
+          const n = Math.min(15, burdenShown);
+          // the heavier the Burden, the hotter the iron glows
+          const hot = Math.min(1, burdenShown / 10);
+          for (let i = 0; i < n; i++) {
+            const a = time / 900 + (i / Math.max(1, n)) * Math.PI * 2;
+            const lx = hero.root.x + Math.cos(a) * 24;
+            const ly = GROUND_Y - 38 + Math.sin(a) * 11;
+            if (hot > 0.5) chains.circle(lx, ly, 4 + hot * 2).fill({ color: 0xff5a20, alpha: 0.12 * hot });
+            link(chains, lx, ly, a + Math.PI / 2, i % 2 === 1, 0x7a5a44, hot * (0.6 + 0.4 * Math.sin(time / 120 + i)));
+          }
         }
         if (m !== 'fight') burdenShown = 0;
         fire.visible = m === 'rest';
