@@ -1,4 +1,4 @@
-# Tutorial Options v0.3: Nan shows Aren how things work
+# Tutorial Options v0.4: Nan shows Aren how things work
 
 Same rules as the other options files: ticked lines are voiced. These came pre-ticked so the tutorial works at once; edit or swap freely and they are re-voiced.
 
@@ -33,7 +33,8 @@ When the enemies are on the field (points at the enemies). **v0.3:** enemies no 
 - [ ] `tut.turn.04b` NAN: They won't tell you what they'll do. But a beast about to hit hard can't hide it; look for the red. Choose who falls first.
 
 The action bar:
-- [X] `tut.turn.02` NAN: Strike, and your resolve grows. Brace when something heavy is coming. The rest you pay for.
+- [ ] `tut.turn.02` (old, Brace is gone) NAN: Strike, and your resolve grows. Brace when something heavy is coming. The rest you pay for.
+- [X] `tut.turn.05` NAN: Strike, and your resolve grows. When one of them swings, watch the ring close, and turn the blow aside. The rest you pay for.
 - [ ] `tut.turn.02b` NAN: A plain blow builds you up. Bracing saves your skin. The bigger tricks cost you.
 
 The power orb (Resolve):

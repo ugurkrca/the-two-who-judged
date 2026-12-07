@@ -4,7 +4,7 @@ import { Rng } from './rng';
 import type { AbilityId, CombatEvent, Enemy, StatKey, Stats } from './types';
 
 /**
- * A turn-based fight. Each round the player picks one action (a strike, a brace or
+ * A turn-based fight. Each round the player picks one action (a strike or
  * an ability) and a target; then the field answers: prayers, the companion, the
  * defenses, embers; then the enemies act on the intents they showed beforehand.
  *
@@ -56,7 +56,6 @@ export interface Duel {
   resolve: number;
   /** Rounds until each ability can be used again. */
   cooldowns: Partial<Record<AbilityId, number>>;
-  bracing: boolean;
   /** The abilities carried, with their mastery and their cost and cooldown after gifts. */
   kit: { id: AbilityId; mastery: number; cost: number; cooldown: number }[];
   /** Turns left of High Noon, the Hymn of Mending and Counter Stance. */
@@ -81,7 +80,6 @@ export interface Duel {
 
 export type DuelAction =
   | { kind: 'strike'; target: number }
-  | { kind: 'brace' }
   | { kind: 'ability'; id: AbilityId; target: number };
 
 export const RESOLVE_MAX = 10;
@@ -89,8 +87,6 @@ export const RESOLVE_START = 3;
 /** Resolve gained by a plain strike. */
 export const STRIKE_RESOLVE = 2;
 /** Bracing gathers more Resolve and halves the blows of that round. */
-export const BRACE_RESOLVE = 3;
-export const BRACE_GUARD = 0.5;
 /** A round limit so an unbreakable fight ends as a loss. */
 export const MAX_ROUNDS = 300;
 
@@ -190,7 +186,9 @@ const COOLDOWN_MOD: Partial<Record<AbilityId, StatKey>> = {
 };
 
 /** Parry: Aren's answer to a blow, timed by the player. */
-export const PARRY_RIPOSTE = 0.5;
+export const PARRY_RIPOSTE = 1;
+/** Resolve a parry gives (on top of gifts). */
+export const PARRY_RESOLVE = 2;
 
 /** The blow about to land this round, if any (for the parry window). */
 export function pendingAttack(d: Duel): { slot: number; heavy: boolean } | null {
@@ -346,7 +344,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     if (paths.radiance) f.marks += (crit ? stats.critMarks : stats.marksPerHit) + (f.marks > 0 ? Math.round(stats.marksOnMarked) : 0);
     if (stats.emberOnHit) f.embers += stats.emberOnHit;
     // a plain strike gathers Resolve; the Radiance path gathers more from a crit
-    if (!ability) gain(STRIKE_RESOLVE);
+    if (!ability) gain(STRIKE_RESOLVE + Math.round(stats.strikeResolve));
     if (crit && paths.radiance) gain(1);
     if (ability) emit({ type: 'ability', ability, enemyId: f.def.id, damage: dmg }, slotOf(f));
     else emit({ type: 'heroStrike', enemyId: f.def.id, crit, damage: dmg, marks: paths.radiance ? f.marks : 0 }, slotOf(f));
@@ -518,7 +516,6 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     const blocked = parried || (chance > 0 && rng.next() < chance);
     let incoming = blocked ? 0 : Math.max(1, Math.round(raw - stats.armor));
     if (paths.burden) incoming = Math.max(1, Math.round(incoming * (1 - d.burden * stats.burdenReduction)));
-    if (d.bracing && !blocked) incoming = Math.max(1, Math.round(incoming * Math.min(1, BRACE_GUARD + stats.braceGuard)));
     if (!d.firstHitBlocked) {
       d.firstHitBlocked = true;
       d.ward += incoming;
@@ -534,8 +531,11 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     d.hp -= incoming - absorbed;
     const slot = slotOf(g);
     if (parried) {
+      // a parry is a perfect block (whose +1 Resolve is counted below), and more
+      gain(PARRY_RESOLVE - 1 + Math.round(stats.parryResolve));
+      // Planted Feet: the turned blow builds momentum
+      if (stats.parryMomentum) d.momentum = Math.min(stats.momentumMax, d.momentum + Math.round(stats.parryMomentum));
       // Perfect Timing, Riposte of Light, Chain Parry
-      if (stats.parryResolve) gain(Math.round(stats.parryResolve));
       if (stats.parryMarks) g.marks += Math.round(stats.parryMarks);
       if (stats.parryBurden && paths.burden) d.burden = Math.min(stats.burdenCap, d.burden + Math.round(stats.parryBurden));
     }
@@ -613,7 +613,6 @@ export function startDuel(
     firstHitBlocked: stats.firstHitImmune <= 0,
     resolve: Math.max(0, RESOLVE_START + Math.round(stats.resolveStart)),
     cooldowns: {},
-    bracing: false,
     kit: kit.map((k) => ({
       id: k.id,
       mastery: k.mastery,
@@ -661,13 +660,7 @@ export function playerPhase(d: Duel, stats: Stats, paths: ActivePaths, action: D
 
   // 1. Aren's move
   if (action.kind === 'strike') e.strike(targetOf(action.target));
-  else if (action.kind === 'brace') {
-    d.bracing = true;
-    d.resolve = Math.min(d.resolveMax, d.resolve + BRACE_RESOLVE + Math.round(stats.braceResolve));
-    if (stats.braceMomentum) d.momentum = Math.min(stats.momentumMax, d.momentum + Math.round(stats.braceMomentum));
-    e.emit({ type: 'brace' });
-    d.log.push('Aren raises his guard.');
-  } else {
+  else {
     const a = getAbility(action.id);
     if (!canUse(d, a)) throw new Error(`Cannot use ${a.id} now`);
     e.cast(a, targetOf(action.target));
@@ -750,7 +743,6 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parried = 
   }
   if (d.noon > 0) d.noon--;
   if (d.counter > 0) d.counter--;
-  d.bracing = false;
   d.phase = 'player';
   d.attacker = null;
   for (const id of Object.keys(d.cooldowns) as AbilityId[]) d.cooldowns[id] = Math.max(0, (d.cooldowns[id] ?? 0) - 1);
@@ -798,7 +790,7 @@ export function takeEnemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parrie
 
 /**
  * A sensible player, for the Long Night and the balance tools: mend when low, answer
- * a heavy blow (stun, ward, brace), pull a healer forward, spend Resolve on the
+ * a heavy blow (stun or ward), pull a healer forward, spend Resolve on the
  * strongest ready ability, otherwise strike the front. It never parries.
  */
 export function autoAction(d: Duel, stats: Stats, kit: Ability[]): DuelAction {
@@ -814,7 +806,6 @@ export function autoAction(d: Duel, stats: Stats, kit: Ability[]): DuelAction {
     // a stun that also hurts first; the whole-field flash only when there is a field
     const answers: AbilityId[] = ['shield-bash', 'dawn-spear', ...(alive.length >= 2 ? (['blinding-flash'] as AbilityId[]) : []), 'sanctuary', 'counter-guard'];
     for (const id of answers) if (ready(id)) return use(id);
-    if (hurt < 0.6) return { kind: 'brace' };
   }
   // a healer behind the line: drag it forward
   const healer = alive.find(({ f, i }) => i !== front.i && f.def.tags.includes('zealot'));

@@ -3070,5 +3070,13 @@
     "text": "You knew. All along, whose blood I carry. I'm not angry. I just wanted you to hear me say it.",
     "cost": 41,
     "generatedAt": "2026-12-07T22:20:17.320Z"
+  },
+  "tut.turn.05.mp3": {
+    "id": "tut.turn.05",
+    "speaker": "NINE",
+    "hash": "25f5a0bbd5b0ef37",
+    "text": "Strike, and your resolve grows. When one of them swings, watch the ring close, and turn the blow aside. The rest you pay for.",
+    "cost": 55,
+    "generatedAt": "2026-12-07T22:42:00.793Z"
   }
 }

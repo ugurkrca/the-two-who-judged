@@ -48,6 +48,7 @@ Every gift keeps the usual shape: one good effect and a cost.
 - [X] **Chain Parry** (duo, Burden + Steel): a parry gives 2 Burden. Cost: none beyond being a duo.
 - [X] **Deep Well**: Resolve can reach 12 instead of 10. Cost: each stage starts with 1 Resolve instead of 3.
 - [X] **Second Breath**: Brace gives +4 Resolve instead of +3. Cost: Brace only halves damage to 60%.
+  - (Brace was removed: Second Breath now makes strikes gather 3 Resolve instead of 2, for -5% Max HP.)
 
 ---
 

@@ -123,10 +123,9 @@ export const BASE_STATS: Stats = {
   parryBurden: 0,
   resolveMax: 0,
   resolveStart: 0,
-  braceResolve: 0,
-  braceGuard: 0,
+  strikeResolve: 0,
   marksOnMarked: 0,
-  braceMomentum: 0,
+  parryMomentum: 0,
   judgmentHeal: 0,
 };
 

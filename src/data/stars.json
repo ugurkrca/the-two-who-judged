@@ -681,7 +681,7 @@
     "branch": "steel",
     "kind": "minor",
     "name": "Planted Feet",
-    "description": "+2 Armor. Bracing builds 2 momentum.",
+    "description": "+2 Armor. A parry builds 2 momentum.",
     "cost": 120,
     "tier": 4,
     "lane": 1,
@@ -692,7 +692,7 @@
         "value": 2
       },
       {
-        "stat": "braceMomentum",
+        "stat": "parryMomentum",
         "op": "add",
         "value": 2
       }

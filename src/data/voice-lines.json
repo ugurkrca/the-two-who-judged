@@ -2040,10 +2040,10 @@
     "tts": "Watch them before you swing. One that burns red is about to hit hard; one that glows pale is about to mend. Click the one that matters most."
   },
   {
-    "id": "tut.turn.02",
+    "id": "tut.turn.05",
     "speaker": "NINE",
-    "text": "Strike, and your resolve grows. Brace when something heavy is coming. The rest you pay for.",
-    "tts": "Strike, and your resolve grows. Brace when something heavy is coming. The rest you pay for."
+    "text": "Strike, and your resolve grows. When one of them swings, watch the ring close, and turn the blow aside. The rest you pay for.",
+    "tts": "Strike, and your resolve grows. When one of them swings, watch the ring close, and turn the blow aside. The rest you pay for."
   },
   {
     "id": "tut.turn.03",

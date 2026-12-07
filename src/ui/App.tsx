@@ -20,7 +20,7 @@ import {
   MAX_GIFT_LEVEL,
   CURSE_ID,
 } from '../sim/expedition';
-import { RESOLVE_MAX, BRACE_RESOLVE, STRIKE_RESOLVE, canUse, cooldownOf, costOf, pendingAttack, type DuelAction, type Intent } from '../sim/duel';
+import { RESOLVE_MAX, STRIKE_RESOLVE, canUse, cooldownOf, costOf, pendingAttack, type DuelAction, type Intent } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
@@ -284,12 +284,6 @@ function playStage(
     // HP, Ward and Resolve follow the fight beat by beat
     const { hp: liveHp, ward: liveWard, resolve: liveResolve } = e;
     later(() => onVitals(liveHp, liveWard, liveResolve), Math.max(0, t + 90));
-    if (e.type === 'brace') {
-      show(t, (s) => s.brace());
-      sfx(pick('clash-1', 'clash-3'), 0.3, t);
-      t += BEAT_MS;
-      continue;
-    }
     if (e.type === 'drag') {
       const from = e.from;
       const to = e.slot ?? 0;
@@ -760,7 +754,7 @@ export function App() {
    */
   const parryWindow = (slot: number, heavy: boolean, scale = 1) =>
     new Promise<boolean>((resolve) => {
-      const windup = heavy ? 1100 : 900;
+      const windup = heavy ? 700 : 550;
       // the window is centred a little before the blow lands (when the ring closes);
       // gifts widen or narrow it; it never opens before the wind-up starts
       const win = parryWindowMs(heavy) * scale;
@@ -1606,7 +1600,6 @@ function ExpeditionView({
   const actions: { key: string; label: string; sub: string; icon?: string; ok: boolean; title: string; run: () => void }[] = duel
     ? [
         { key: 'strike', label: 'Strike', sub: `+${STRIKE_RESOLVE} Resolve`, ok: true, title: 'A blow of the blade. Gathers Resolve.', run: () => onAct({ kind: 'strike', target: liveTarget }) },
-        { key: 'brace', label: 'Brace', sub: `+${BRACE_RESOLVE} · half damage`, ok: true, title: 'Raise the guard: this round\'s blows land at half strength, and Resolve gathers faster.', run: () => onAct({ kind: 'brace' }) },
         ...kit.map((a) => {
           const cd = cooldownOf(duel, a.id);
           return {
@@ -2063,7 +2056,7 @@ function GiftCard({
 
 /**
  * The loadout: every ability, by branch, with what it takes to unlock it. Up to four
- * are carried into fights (Strike and Brace always are); click to carry or set down.
+ * are carried into fights (Strike always is); click to carry or set down.
  */
 /** In the hub: the four carried abilities on one line, and a button to change them. */
 function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {

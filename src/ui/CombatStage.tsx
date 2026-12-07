@@ -62,8 +62,6 @@ export interface CombatStageApi {
   focus(slot: number | null): void;
   /** Marks the player's chosen target; null hides the marker. */
   select(slot: number | null): void;
-  /** Aren raises his guard. */
-  brace(): void;
   /** Drag Forward: the enemy at `from` moves to place `to` in the line. */
   drag(from: number, to: number): void;
   /** An enemy winds up a blow over `ms`; a glint opens the parry window. */
@@ -477,7 +475,6 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     enemyDeath: () => api.current?.enemyDeath(),
     focus: (sl) => api.current?.focus(sl),
     select: (sl) => api.current?.select(sl),
-    brace: () => api.current?.brace(),
     drag: (f, t) => api.current?.drag(f, t),
     windup: (sl, h, ms, g) => api.current?.windup(sl, h, ms, g),
     parried: () => api.current?.parried(),
@@ -1318,15 +1315,6 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           flash.alpha = Math.max(flash.alpha, 0.3);
           hitStop(120);
           if (t) squash(t.c, 0.86, 1.08, 240);
-        },
-        brace() {
-          if (!heroDown && anim) anim.play('block', { ms: 600 });
-          burst(HERO_X + 14, GROUND_Y - 44, 12, 0xd8e4ff, 0.12, 0, 2);
-          const ring = softGlow(0xbfd4ff, 30, 46, 0.5);
-          ring.position.set(HERO_X + 6, GROUND_Y - 40);
-          ring.blendMode = 'add';
-          fx.addChild(ring);
-          tween(700, (k) => (ring.alpha = 0.5 * (1 - k)), () => ring.destroy());
         },
         ember(enemyId, damage, embers) {
           const t = enemies.find((e) => e.alive && e.id === enemyId) ?? target();

@@ -1893,21 +1893,21 @@
     "source": "haros",
     "effects": [
       {
-        "stat": "braceResolve",
+        "stat": "strikeResolve",
         "op": "add",
         "value": 1
       },
       {
-        "stat": "braceGuard",
-        "op": "add",
-        "value": 0.1,
+        "stat": "maxHp",
+        "op": "mult",
+        "value": 0.95,
         "drawback": true
       }
     ],
     "corruption": -1,
-    "description": "Brace gives +4 Resolve instead of +3.",
-    "flavor": "Breathe in. Hold it. Hit back.",
-    "drawback": "Bracing only lowers damage to 60%."
+    "description": "Strikes gather 3 Resolve instead of 2.",
+    "flavor": "Breathe in. Hit. Breathe out. Hit again.",
+    "drawback": "-5% Max HP."
   },
   {
     "id": "cursed-bargain",

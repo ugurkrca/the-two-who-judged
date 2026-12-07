@@ -206,7 +206,7 @@ export const ABILITIES: Ability[] = [
  * A branch has seven stars but two pairs are either-or, so five is the most one can hold.
  */
 export const TIER_STARS: Record<1 | 2 | 3, number> = { 1: 2, 2: 3, 3: 4 };
-/** Abilities carried into a fight, besides Strike and Brace. */
+/** Abilities carried into a fight, besides Strike. */
 export const LOADOUT_SLOTS = 4;
 /** The tree's own armor counts as this many more stars of mastery. */
 export const ARMOR_MASTERY_STARS = 2;

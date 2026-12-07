@@ -14,7 +14,7 @@ import {
   makeLegendary,
 } from './armory';
 import { fightStage, type ActivePaths } from './combat';
-import { BRACE_RESOLVE, RESOLVE_MAX, RESOLVE_START, STRIKE_RESOLVE, canUse, enemyPhase, pendingAttack, playerPhase, startDuel, stepDuel, takeTurn } from './duel';
+import { PARRY_RESOLVE, RESOLVE_MAX, RESOLVE_START, STRIKE_RESOLVE, canUse, enemyPhase, pendingAttack, playerPhase, startDuel, stepDuel, takeTurn } from './duel';
 import {
   canUnlight,
   constellationEffects,
@@ -285,7 +285,7 @@ describe('abilities', () => {
     expect(d.resolve).toBe(10 - bash.cost);
     expect(canUse(d, bash)).toBe(false);
     expect(() => stepDuel(d, st, NONE, { kind: 'ability', id: 'shield-bash', target: 0 })).toThrow();
-    for (let i = 1; i < bash.cooldown; i++) stepDuel(d, st, NONE, { kind: 'brace' });
+    for (let i = 1; i < bash.cooldown; i++) stepDuel(d, st, NONE, { kind: 'strike', target: 0 });
     expect(canUse(d, bash)).toBe(true);
   });
 
@@ -295,8 +295,8 @@ describe('abilities', () => {
     expect(d.resolve).toBe(RESOLVE_START);
     stepDuel(d, st, NONE, { kind: 'strike', target: 0 });
     expect(d.resolve).toBe(RESOLVE_START + STRIKE_RESOLVE);
-    stepDuel(d, st, NONE, { kind: 'brace' });
-    expect(d.resolve).toBe(Math.min(RESOLVE_MAX, RESOLVE_START + STRIKE_RESOLVE + BRACE_RESOLVE));
+    stepDuel(d, st, NONE, { kind: 'strike', target: 0 });
+    expect(d.resolve).toBe(Math.min(RESOLVE_MAX, RESOLVE_START + 2 * STRIKE_RESOLVE));
     const e = duelOf([dummy()], st);
     e.resolve = 0;
     expect(() => stepDuel(e, st, NONE, { kind: 'ability', id: 'dawn-spear', target: 0 })).toThrow();
@@ -322,10 +322,10 @@ describe('abilities', () => {
     const quiet = stepDuel(d, st, NONE, { kind: 'strike', target: 0 });
     expect(quiet.some((e) => e.type === 'enemyStrike')).toBe(false);
     expect(d.foes[0].intent).toEqual({ kind: 'heavy', damage: 20 });
-    // bracing halves the heavy blow
-    const braced = stepDuel(d, st, NONE, { kind: 'brace' });
-    const blow = braced.find((e) => e.type === 'enemyStrike') as { damage: number; absorbed: number };
-    expect(blow.damage + blow.absorbed).toBe(10);
+    // the heavy blow lands as shown
+    const heavy = stepDuel(d, st, NONE, { kind: 'strike', target: 0 });
+    const blow = heavy.find((e) => e.type === 'enemyStrike') as { damage: number; absorbed: number };
+    expect(blow.damage + blow.absorbed).toBe(20);
   });
 
   it('a stunned foe loses its action, and one that steps up waits a round', () => {
@@ -375,7 +375,7 @@ describe('abilities', () => {
   it('a timed parry takes no damage, answers with a riposte and gathers Resolve', () => {
     const st = stats({ maxHp: 10000 });
     const d = duelOf([dummy({ maxHp: 5000, damage: 40 })], st);
-    playerPhase(d, st, NONE, { kind: 'brace' });
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
     expect(pendingAttack(d)).toEqual({ slot: 0, heavy: false });
     const before = d.resolve;
     const ev = enemyPhase(d, st, NONE, true);
@@ -383,7 +383,7 @@ describe('abilities', () => {
     expect(blow.damage).toBe(0);
     expect(blow.parried).toBe(true);
     expect(ev.some((e) => e.type === 'riposte')).toBe(true);
-    expect(d.resolve).toBe(before + 1);
+    expect(d.resolve).toBe(before + PARRY_RESOLVE);
   });
 
   it('Drag Forward pulls a foe from the back; nobody strikes that turn', () => {

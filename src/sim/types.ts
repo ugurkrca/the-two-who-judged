@@ -133,12 +133,11 @@ export const STAT_KEYS = [
   'parryBurden',
   'resolveMax',
   'resolveStart',
-  'braceResolve',
-  'braceGuard',
+  'strikeResolve',
   // Kindled: hits on an already-marked enemy leave this many more marks
   'marksOnMarked',
-  // Planted Feet: bracing builds momentum
-  'braceMomentum',
+  // Planted Feet: a parry builds momentum
+  'parryMomentum',
   // Vael's Answer: each Judgment heals this share of Max HP
   'judgmentHeal',
 ] as const;
@@ -389,7 +388,6 @@ export type CombatEvent = { round: number; hp: number; ward: number; slot?: numb
   | { type: 'secondWind'; enemyId: string; heal: number }
   | { type: 'enemyDeath'; enemyId: string }
   | { type: 'heroDeath'; enemyId: string }
-  | { type: 'brace' }
   /** A chain dragged the enemy at `slot` to the front (the wave's order changes). */
   | { type: 'drag'; from: number }
   /** The Hymn of Mending heals at the end of a turn. */
