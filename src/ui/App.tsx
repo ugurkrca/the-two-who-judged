@@ -18,7 +18,7 @@ import { ABILITIES, equippedAbility, isAbilityUnlocked } from '../sim/abilities'
 import { equippedArmor, newArmorWaiting } from '../sim/armory';
 import { activeMerc } from '../sim/mercs';
 import { DISTRICT_NAME, DISTRICT_PENALTY, burnTheCity, isSiegeDue, siegeZoneId } from '../sim/siege';
-import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
+import { cancelPending, preloadVoices, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { SCENES, displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
 import { ArmoryPanel } from './ArmoryPanel';
@@ -596,7 +596,7 @@ export function App() {
     }
     const gen = generation.current;
     later(() => {
-      void whenQuiet().then(() => {
+      void Promise.all([whenQuiet(), stageRef.current?.settled() ?? Promise.resolve()]).then(() => {
         if (gen !== generation.current) return;
         stageRun.current = null;
         setReveal(null);
@@ -666,6 +666,24 @@ export function App() {
     setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32)));
     spokenThisRun.clear();
     const merc = activeMerc(state)?.id ?? null;
+    // fetch every line the fight might speak now, so barks land on their blow
+    {
+      const z = getZone(zoneId);
+      const foes = [...new Set([...z.stages.flat(), ...(z.bosses ?? [])])];
+      preloadVoices([
+        ZONE_ENTRY_LINE[zoneId],
+        ...foes.map((id) => BOSS_LINE[id]),
+        ...foes.map((id) => getEnemy(id).deathVoice),
+        'react.boss.03',
+        'react.lowhp.01',
+        'react.win.03',
+        ...linesWithPrefix('react.'),
+        ...linesWithPrefix(`ability.${state.ability}.`),
+        ...linesWithPrefix('perk.'),
+        ...linesWithPrefix('aren.accept.'),
+        ...(merc && MERC_VOICE[merc] ? linesWithPrefix(`merc.${MERC_VOICE[merc]}.`) : []),
+      ]);
+    }
     if (getZone(zoneId).siege) {
       sfx('war-horn', 0.6, 300);
       say(mercLine(merc, 'walls'), 1600);

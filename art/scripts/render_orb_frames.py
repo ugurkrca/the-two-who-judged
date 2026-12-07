@@ -4,7 +4,7 @@
   power: an iron bezel bound in the Chained One's links, two strands hanging
 
 Usage: blender -b --python art/scripts/render_orb_frames.py -- <life|power> <out.png>
-The image is 512 tall (704 wide for the winged frame) with the orb's hole (radius 150 px) at the centre.
+The image is 512 tall (800 wide for the winged frame) with the orb's hole (radius 150 px) at the centre.
 """
 import bpy, sys, math
 from mathutils import Vector
@@ -71,20 +71,33 @@ def feather(root, angle, length, width, mat, z):
 
 
 if kind == 'life':
-    # two wings rising from behind the bezel, primaries longest, coverts layered over them
+    # two raised wings: a curved leading edge (the "bone") rises from the bezel's upper
+    # side up and out; long flight feathers hang from it outward, coverts layered on top
     for side in (-1, 1):
-        # the wing grows from the side of the bezel, outside the hole
-        root = Vector((side * (HOLE + 6 * U), 36 * U, 0))
-        for i in range(9):
-            t = i / 8
-            # from nearly straight up to out and slightly down, on the outer side
-            ang = math.radians(90 - side * (8 + t * 92))
-            length = (114 + (1 - abs(t - 0.35)) * 62) * U
-            feather(root, ang, length, 24 * U, gold if i % 2 == 0 else dark_gold, -20 * U - i * 1.5 * U)
-        for i in range(6):
-            t = i / 5
-            ang = math.radians(90 - side * (20 + t * 70))
-            feather(root + Vector((side * 6 * U, -4 * U, 0)), ang, (70 + t * 25) * U, 20 * U, gold, -8 * U + i * U)
+        def bone(s):
+            return Vector((side * (HOLE + 8 * U + 110 * U * s ** 1.15), (40 + 150 * math.sin(s * math.pi / 2)) * U, 0))
+
+        def aim(deg):
+            a = math.radians(deg)
+            return math.atan2(math.sin(a), side * math.cos(a))
+
+        n = 13
+        for i in range(n):
+            s = i / (n - 1)
+            # inner feathers droop down and out; the outer ones sweep up with the tip
+            deg = -55 + 75 * s
+            length = (80 + 85 * math.sin(s * math.pi * 0.85)) * U
+            feather(bone(s), aim(deg), length, (22 - 6 * s) * U, gold if i % 2 == 0 else dark_gold, -24 * U - i * 1.2 * U)
+        # secondaries: shorter, a layer above
+        for i in range(10):
+            s = 0.05 + i / 9 * 0.85
+            deg = -40 + 70 * s
+            feather(bone(s), aim(deg), (52 + 55 * math.sin(s * math.pi * 0.9)) * U, 20 * U, gold, -12 * U + i * 0.8 * U)
+        # coverts along the bone itself
+        for i in range(8):
+            s = i / 7
+            deg = -20 + 60 * s
+            feather(bone(s) + Vector((0, -6 * U, 0)), aim(deg), (34 + 16 * s) * U, 18 * U, dark_gold, -2 * U + i * 0.6 * U)
     # a small star at the crown of the bezel: the Evening Star watching
     bpy.ops.mesh.primitive_ico_sphere_add(radius=9 * U, location=(0, HOLE + 30 * U, 14 * U))
     obj(bpy.context.active_object, gold)
@@ -133,7 +146,7 @@ cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
 scene.collection.objects.link(cam)
 cam.data.type = 'ORTHO'
 # the winged frame is wider so the wingtips are not cut off; the hole stays centred
-WIDTH = 704 if kind == 'life' else 512
+WIDTH = 800 if kind == 'life' else 512
 cam.data.ortho_scale = WIDTH * U
 cam.location = (0, 0, 10)
 scene.camera = cam

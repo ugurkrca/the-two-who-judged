@@ -82,17 +82,63 @@ export function later(fn: () => void, delayMs: number): void {
   pendingTimers.add(t);
 }
 
-/** Decoded short effects are kept; voice lines are decoded each time (there are hundreds). */
+/**
+ * Voice lines are kept as the compressed file (small) once fetched, and decoded when
+ * played. Preloading them ahead of time means a line starts on its cue, not after a
+ * round trip to the server.
+ */
+const voiceData = new Map<string, Promise<ArrayBuffer>>();
+function fetchData(id: string): Promise<ArrayBuffer> {
+  let p = voiceData.get(id);
+  if (!p) {
+    p = fetch(url(id)).then((r) => {
+      if (!r.ok) throw new Error(`missing sound ${id}`);
+      return r.arrayBuffer();
+    });
+    voiceData.set(id, p);
+    p.catch(() => voiceData.delete(id));
+  }
+  return p;
+}
+
+const preloadQueue: string[] = [];
+let preloading = 0;
+function pumpPreload(): void {
+  while (preloading < 4 && preloadQueue.length) {
+    const id = preloadQueue.shift()!;
+    if (voiceData.has(`vo/${id}`)) continue;
+    preloading++;
+    fetchData(`vo/${id}`)
+      .catch(() => {})
+      .finally(() => {
+        preloading--;
+        pumpPreload();
+      });
+  }
+}
+
+/** Fetches voice lines ahead of time; `urgent` ones (a scene about to play) go first, all at once. */
+export function preloadVoices(ids: (string | undefined)[], urgent = false): void {
+  const wanted = ids.filter((id): id is string => !!id && !voiceData.has(`vo/${id}`));
+  if (urgent) for (const id of wanted) void fetchData(`vo/${id}`).catch(() => {});
+  else {
+    preloadQueue.push(...wanted);
+    pumpPreload();
+  }
+}
+
+/** Decoded short effects are kept; voice lines are decoded from their fetched data each time. */
 const effectBuffers = new Map<string, Promise<AudioBuffer>>();
 function decode(id: string, keep: boolean): Promise<AudioBuffer> {
   const cached = keep ? effectBuffers.get(id) : undefined;
   if (cached) return cached;
-  const p = fetch(url(id))
-    .then((r) => {
-      if (!r.ok) throw new Error(`missing sound ${id}`);
-      return r.arrayBuffer();
-    })
-    .then((data) => audio().ctx.decodeAudioData(data));
+  const p = (keep
+    ? fetch(url(id)).then((r) => {
+        if (!r.ok) throw new Error(`missing sound ${id}`);
+        return r.arrayBuffer();
+      })
+    : fetchData(id).then((data) => data.slice(0))
+  ).then((data) => audio().ctx.decodeAudioData(data));
   if (keep) {
     effectBuffers.set(id, p);
     p.catch(() => effectBuffers.delete(id));

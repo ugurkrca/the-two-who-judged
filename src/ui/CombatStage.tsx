@@ -57,6 +57,8 @@ export interface CombatStageApi {
   /** burden = Aren's Burden after the hit (0 when the path is off). */
   enemyStrike(damage: number, absorbed: number, burden: number, blocked?: boolean): void;
   enemyDeath(): void;
+  /** Resolves once every death on screen has finished playing (at most a few seconds). */
+  settled(): Promise<void>;
   heroDeath(): void;
   judgment(damage: number): void;
   unchain(damage: number): void;
@@ -395,6 +397,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     heroStrike: (c, d, m) => api.current?.heroStrike(c, d, m),
     enemyStrike: (d, a, b, bl) => api.current?.enemyStrike(d, a, b, bl),
     enemyDeath: () => api.current?.enemyDeath(),
+    settled: () => api.current?.settled() ?? Promise.resolve(),
     heroDeath: () => api.current?.heroDeath(),
     judgment: (d) => api.current?.judgment(d),
     unchain: (d) => api.current?.unchain(d),
@@ -966,6 +969,12 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         particles.push({ g, vx: -0.004 - Math.random() * 0.01, vy: -0.002 + Math.random() * 0.004, gravity: 0, life: Infinity, maxLife: Infinity });
       }
 
+      /** Deaths still playing, and when the last began (for settled()). */
+
+      let dying = 0;
+
+      let lastDeath = 0;
+
       const target = () => enemies.find((e) => e.alive);
 
       api.current = {
@@ -1187,10 +1196,24 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             });
           }, 100);
         },
+        settled() {
+          // the screen can fall behind the clock (hit-stops, a held zoom, a slow machine):
+          // wait for the dying to finish, then a breath
+          return new Promise<void>((resolve) => {
+            const start = performance.now();
+            const check = () => {
+              if (!alive || (dying === 0 && performance.now() - lastDeath > 350) || performance.now() - start > 4000) resolve();
+              else setTimeout(check, 60);
+            };
+            check();
+          });
+        },
         enemyDeath() {
           const t = target();
           if (!t) return;
           t.alive = false;
+          dying++;
+          lastDeath = performance.now();
           const c = t.c;
           t.anim?.play('death', { hold: true, ms: t.boss ? 1300 : 650 });
           t.marks.clear();
@@ -1214,7 +1237,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               c.y = GROUND_Y + 10 * k;
               if (!t.anim) c.rotation = 0.15 * k;
             },
-            () => c.destroy({ children: true }),
+            () => {
+              dying = Math.max(0, dying - 1);
+              c.destroy({ children: true });
+            },
           );
           if (t.boss) shake = Math.max(shake, 9);
         },

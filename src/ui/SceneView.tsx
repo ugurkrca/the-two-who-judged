@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { sfx, speak, stopVoice } from './audio';
+import { preloadVoices, sfx, speak, stopVoice } from './audio';
 import { displayName, getLine, type ChoiceOption, type Scene, type SceneStep } from './lines';
 import { StoryBackdrop } from './StoryBackdrop';
 
@@ -107,6 +107,11 @@ export function SceneView({ scene, seenScenes, starLevel = 0, onChoice, onDone }
   }, [index, auto]);
 
   useEffect(() => () => stopVoice(), []);
+  // fetch every line of the scene now, so each one starts on its cue
+  useEffect(() => {
+    preloadVoices(steps.map((st) => st.line), true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="scene">

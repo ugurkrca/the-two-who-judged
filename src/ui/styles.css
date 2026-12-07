@@ -1797,11 +1797,12 @@ button.ability.ready {
 
 /* the winged frame is rendered wider (704x512) so the wingtips fit; centred on the orb */
 .orb-life .orb-frame {
-  width: 137.5%;
-  left: -18.75%;
+  /* the winged frame is 800x512 around a square orb: wider, the orb centred */
+  width: 156.25%;
+  left: -28.125%;
 }
 .orb-life {
-  left: 30px;
+  left: 62px;
 }
 
 /* a title as each fight begins; bosses get a larger card */
