@@ -11,6 +11,7 @@ import {
   isArmorOffered,
   temperArmor,
   temperCost,
+  makeLegendary,
 } from './armory';
 import { fightStage, type ActivePaths } from './combat';
 import { BRACE_RESOLVE, RESOLVE_MAX, RESOLVE_START, STRIKE_RESOLVE, canUse, enemyPhase, pendingAttack, playerPhase, startDuel, stepDuel, takeTurn } from './duel';
@@ -451,7 +452,8 @@ describe('corruption', () => {
 });
 
 describe('armory', () => {
-  const met: GameState = { ...newGame(NOW), essence: 500, seenScenes: ['smith-meet'] };
+  // a tree needs 3 stars before Brennos forges its armor
+  const met: GameState = { ...newGame(NOW), essence: 500, seenScenes: ['smith-meet'], stars: ['stl-grip', 'stl-shieldwork', 'stl-scars'] };
 
   it('offers armors as the story unlocks them', () => {
     expect(isArmorOffered(met, 'guards-cuirass')).toBe(true);
@@ -480,15 +482,29 @@ describe('armory', () => {
   });
 
   it('worn armor shifts corruption after each expedition', () => {
-    const s = { ...forgeArmor({ ...met, seenScenes: ['smith-meet', 'a1-end'] }, 'gilded-mail', 'sunlit')!, corruption: 10 };
+    const s = { ...forgeArmor({ ...met, seenScenes: ['smith-meet', 'a1-end'], stars: ['rad-lumen', 'rad-lingering', 'rad-glare'] }, 'gilded-mail', 'sunlit')!, corruption: 10 };
     const exp: Expedition = { ...startExpedition(s, 'myrrhane-outskirts', 1), status: 'lost' };
     expect(finishExpedition(s, exp, NOW).state.corruption).toBe(11);
   });
 });
 
 describe('essence sinks', () => {
+  it("an armor needs its tree trained; wearing it makes the tree's abilities cheaper; it can become legendary", () => {
+    const bare: GameState = { ...newGame(NOW), essence: 5000, seenScenes: ['smith-meet'] };
+    expect(forgeArmor(bare, 'guards-cuirass', 'quick')).toBeNull();
+    const steel: GameState = { ...bare, stars: ['core-first-light', 'stl-grip', 'stl-shieldwork', 'stl-scars'] };
+    const worn = forgeArmor(steel, 'guards-cuirass', 'quick')!;
+    const bash = (s: GameState) => abilityKit({ ...s, loadout: ['shield-bash'] })[0];
+    expect(bash(worn).cost).toBe(getAbility('shield-bash').cost - 1);
+    expect(bash(worn).mastery).toBeGreaterThan(bash(steel).mastery);
+    expect(makeLegendary(worn, 'guards-cuirass')).toBeNull();
+    const keyed = { ...worn, stars: [...worn.stars, 'stl-edge', 'stl-unbroken'] };
+    const legend = makeLegendary(keyed, 'guards-cuirass')!;
+    expect(buildHero(legend, []).stats.blockChance).toBeGreaterThan(buildHero(keyed, []).stats.blockChance);
+  });
+
   it('tempering hardens the worn armor and grows in cost', () => {
-    let s: GameState = { ...newGame(NOW), essence: 5000, seenScenes: ['smith-meet'] };
+    let s: GameState = { ...newGame(NOW), essence: 5000, seenScenes: ['smith-meet'], stars: ['stl-grip', 'stl-shieldwork', 'stl-scars'] };
     s = forgeArmor(s, 'guards-cuirass', 'quick')!;
     const before = buildHero(s, []).stats;
     s = temperArmor(s, 'guards-cuirass')!;

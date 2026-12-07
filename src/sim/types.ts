@@ -269,7 +269,13 @@ export interface GameState {
   /** Answers Aren gave in conversations, by topic id. */
   choices: Record<string, string>;
   /** Armors forged by the smith (armor id -> chosen engraving) and the one worn. */
-  armory: { forged: Record<string, string>; equipped: string | null; tempers: Record<string, number> };
+  armory: {
+    forged: Record<string, string>;
+    equipped: string | null;
+    tempers: Record<string, number>;
+    /** Armors Brennos has made legendary. */
+    legendary?: string[];
+  };
   /** Chosen at the point of no return. */
   path: 'hero' | 'fallen' | null;
   /** Defense levels by id (walls, towers, stakes, bell, archers). */
@@ -307,6 +313,12 @@ export interface Armor {
   /** Corruption change each time an expedition ends while wearing it. */
   corruptionPerExpedition: number;
   variants: [ArmorVariant, ArmorVariant];
+  /** The tree it belongs to: its abilities cost less while it is worn. */
+  tree: StarBranch;
+  /** Every armor has one visible cost. */
+  drawback: string;
+  /** With the tree's keystone, Brennos can make it legendary. */
+  legendary: { name: string; description: string; effects: StatEffect[] };
 }
 
 export type District = 'forge' | 'temple' | 'market';

@@ -1,5 +1,6 @@
 import { STARS } from './content';
 import { isBranchOpen } from './constellation';
+import { equippedArmor } from './armory';
 import type { AbilityId, GameState, StarBranch } from './types';
 
 export interface Ability {
@@ -207,6 +208,8 @@ export const ABILITIES: Ability[] = [
 export const TIER_STARS: Record<1 | 2 | 3, number> = { 1: 2, 2: 3, 3: 4 };
 /** Abilities carried into a fight, besides Strike and Brace. */
 export const LOADOUT_SLOTS = 4;
+/** The tree's own armor counts as this many more stars of mastery. */
+export const ARMOR_MASTERY_STARS = 2;
 /** Mastery: each star lit in a branch makes its abilities this much stronger. */
 export const MASTERY_PER_STAR = 0.06;
 /** Stars needed for a branch's first ability. */
@@ -247,9 +250,12 @@ export function abilityKit(state: GameState): KitAbility[] {
     ...open.filter((a) => a.tier === 2 || a.tier === 3).sort((a, b) => depth(b) - depth(a) || a.tier - b.tier),
   ].map((a) => a.id);
   const ids = chosen.length ? chosen : [...new Set(fallback)];
+  const armorTree = equippedArmor(state)?.armor.tree;
   return ids.slice(0, LOADOUT_SLOTS).map((id) => {
     const a = getAbility(id);
-    const stars = a.branch === 'core' ? 0 : branchStars(state, a.branch).length;
-    return { ...a, mastery: 1 + MASTERY_PER_STAR * stars };
+    // wearing the tree's own armor: its abilities cost 1 less, and mastery counts two more stars
+    const own = a.branch !== 'core' && a.branch === armorTree;
+    const stars = (a.branch === 'core' ? 0 : branchStars(state, a.branch).length) + (own ? ARMOR_MASTERY_STARS : 0);
+    return { ...a, cost: own ? Math.max(1, a.cost - 1) : a.cost, mastery: 1 + MASTERY_PER_STAR * stars };
   });
 }

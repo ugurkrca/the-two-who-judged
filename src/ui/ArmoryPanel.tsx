@@ -9,6 +9,11 @@ import {
   isArmorOffered,
   temperArmor,
   temperCost,
+  ARMOR_TREE_STARS,
+  LEGENDARY_COST,
+  armorTreeReady,
+  isLegendary,
+  makeLegendary,
 } from '../sim/armory';
 import type { Armor, GameState } from '../sim/types';
 
@@ -25,6 +30,8 @@ interface Props {
   onForge: (next: GameState, firstTime: boolean) => void;
   onEquip: (next: GameState) => void;
   onTemper: (next: GameState) => void;
+  /** Brennos makes an armor legendary. */
+  onLegendary?: (next: GameState) => void;
   onTalk: () => void;
   onClose: () => void;
 }
@@ -59,7 +66,9 @@ function TemperRow({ level, next, onTemper }: { level: number; next: GameState |
 }
 
 /** The smith's forge: armors unlock with the story; each is forged with one of two engravings. */
-export function ArmoryPanel({ state, smithName, onForge, onEquip, onTemper, onTalk, onClose }: Props) {
+const TREE_NAME: Record<string, string> = { radiance: 'Radiance', burden: 'Burden', prayer: 'Prayer', steel: 'Steel' };
+
+export function ArmoryPanel({ state, smithName, onForge, onEquip, onTemper, onLegendary, onTalk, onClose }: Props) {
   return (
     <div className="codex-backdrop" onClick={onClose}>
       <div className="codex armory" onClick={(e) => e.stopPropagation()}>
@@ -90,10 +99,15 @@ export function ArmoryPanel({ state, smithName, onForge, onEquip, onTemper, onTa
               </div>
             );
           }
+          const ready = armorTreeReady(state, a.id);
+          const legend = isLegendary(state, a.id);
+          const toLegend = forged && !legend ? makeLegendary(state, a.id) : null;
           return (
-            <div key={a.id} className={`armor ${worn ? 'worn' : ''}`}>
+            <div key={a.id} className={`armor tree-${a.tree} ${worn ? 'worn' : ''} ${legend ? 'legendary' : ''}`}>
               <div className="armor-head">
-                <strong>{a.name}</strong>
+                <strong>
+                  {legend ? a.legendary.name : a.name} <span className="armor-tree">· {TREE_NAME[a.tree]}</span>
+                </strong>
                 {forged ? (
                   <button onClick={() => onEquip(equipArmor(state, worn ? null : a.id))}>{worn ? 'Take off' : 'Wear'}</button>
                 ) : (
@@ -101,8 +115,33 @@ export function ArmoryPanel({ state, smithName, onForge, onEquip, onTemper, onTa
                 )}
               </div>
               <div className="armor-desc">
-                {a.description} {a.effects.map((e) => `${e.value > 0 ? '+' : ''}${e.value} ${e.stat === 'maxHp' ? 'Max HP' : 'Armor'}`).join(', ')}.
+                {a.description}{' '}
+                {a.effects
+                  .filter((e) => !e.drawback && e.op === 'add' && (e.stat === 'maxHp' || e.stat === 'armor'))
+                  .map((e) => `+${e.value} ${e.stat === 'maxHp' ? 'Max HP' : 'Armor'}`)
+                  .join(', ')}
+                .
               </div>
+              <div className="armor-tree-note">
+                Worn: {TREE_NAME[a.tree]} abilities cost 1 less Resolve, and its mastery counts two more stars.
+              </div>
+              <div className="perk-drawback">Cost: {a.drawback}</div>
+              {legend && <div className="armor-legend-note">{a.legendary.description}</div>}
+              {!forged && !ready && (
+                <div className="muted">
+                  Brennos needs to see {ARMOR_TREE_STARS} stars lit in {TREE_NAME[a.tree]} before he forges it.
+                </div>
+              )}
+              {forged && !legend && (
+                <div className="armor-legend-row">
+                  <span className="muted">
+                    {a.legendary.name}: {a.legendary.description} (needs {TREE_NAME[a.tree]}'s keystone)
+                  </span>
+                  <button disabled={!toLegend} onClick={() => toLegend && onLegendary?.(toLegend)}>
+                    Make legendary · {LEGENDARY_COST}
+                  </button>
+                </div>
+              )}
               <div className="flavor">"{a.flavor}"</div>
               {corruptionNote(a)}
               {forged && (

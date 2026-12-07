@@ -412,6 +412,8 @@ interface Props {
   hasDog?: boolean;
   /** The armor Aren wears tints his silhouette. */
   armorId?: string | null;
+  /** The worn armor has been made legendary. */
+  armorLegendary?: boolean;
   /** The companion fighting beside Aren. */
   mercId?: string | null;
   /** The next fight's enemies, shown waiting far off on the ridge. */
@@ -438,7 +440,7 @@ const ARMOR_TONE: Record<string, number> = {
 };
 
 export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStage(
-  { zoneId, starLevel, mode, hasDog = false, armorId = null, mercId = null, waiting = [], onTarget },
+  { zoneId, starLevel, mode, hasDog = false, armorId = null, armorLegendary = false, mercId = null, waiting = [], onTarget },
   ref,
 ) {
   const onTargetRef = useRef(onTarget);
@@ -452,6 +454,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
   useEffect(() => setWaitingRef.current?.(waitingRef.current), [waitingKey]);
   const armorRef = useRef(armorId);
   armorRef.current = armorId;
+  const legendRef = useRef(armorLegendary);
+  legendRef.current = armorLegendary;
   const dogRef = useRef(hasDog);
   dogRef.current = hasDog;
   const host = useRef<HTMLDivElement>(null);
@@ -670,6 +674,60 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       const tone = armorRef.current ? ARMOR_TONE[armorRef.current] : undefined;
       const hero = drawHero(tone ? { ...HERO_COLORS, body: tone } : HERO_COLORS);
       hero.root.position.set(HERO_X, GROUND_Y);
+      // the armor shows on him: a halo, chains, a bronze or a steel sheen (stronger when legendary)
+      {
+        const legend = legendRef.current;
+        const accent = new Container();
+        const glow = (color: number, x: number, y: number, rx: number, ry: number, alpha: number) => {
+          const g = softGlow(color, rx, ry, alpha);
+          g.position.set(x, y);
+          g.blendMode = 'add';
+          accent.addChild(g);
+        };
+        switch (armorRef.current) {
+          case 'gilded-mail': {
+            if (legend) {
+              // faint wings at his back
+              for (const side of [-1, 1]) {
+                const w = new Graphics();
+                for (let i = 0; i < 6; i++) {
+                  const a = -Math.PI / 2 - side * (0.35 + i * 0.22);
+                  w.moveTo(-4, -50).lineTo(-4 + Math.cos(a) * (30 - i * 2), -50 + Math.sin(a) * (30 - i * 2));
+                }
+                w.stroke({ width: 2.2, color: 0xffe0a0, alpha: 0.35 });
+                w.blendMode = 'add';
+                accent.addChild(w);
+              }
+              glow(0xffd070, -4, -48, 26, 30, 0.22);
+            }
+            const halo = new Graphics().ellipse(2, -72, 7, 2.4).stroke({ width: 1.6, color: 0xffe08a, alpha: legend ? 0.95 : 0.75 });
+            halo.blendMode = 'add';
+            accent.addChild(halo);
+            glow(0xffd070, 2, -72, 10, 5, legend ? 0.5 : 0.3);
+            break;
+          }
+          case 'penitents-links': {
+            const links = new Graphics();
+            for (const [x0, y0] of [
+              [-8, -54],
+              [10, -54],
+            ]) {
+              for (let i = 0; i < (legend ? 5 : 3); i++) links.ellipse(x0 + (x0 < 0 ? -1 : 1) * i * 1.5, y0 + i * 4, 1.6, 2.4).stroke({ width: 1.1, color: legend ? 0xd08a50 : 0x8a7a6a });
+            }
+            accent.addChild(links);
+            if (legend) glow(0xd0683c, 0, -40, 18, 26, 0.18);
+            break;
+          }
+          case 'temple-bronze':
+            glow(0xd09048, 0, -40, 16, 26, legend ? 0.3 : 0.16);
+            if (legend) glow(0xffe0a0, 2, -70, 8, 6, 0.3);
+            break;
+          case 'guards-cuirass':
+            glow(0xcfe0f0, 2, -44, 10, 14, legend ? 0.26 : 0.12);
+            break;
+        }
+        hero.root.addChild(accent);
+      }
       // a thin backlit rim makes the silhouettes read against the sky
       const rimFilter = (strength = 1.4) => {
         const f = new GlowFilter({ distance: 6, outerStrength: strength, innerStrength: 0, color: theme.rim, alpha: 0.55, quality: 0.2 });

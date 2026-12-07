@@ -11,6 +11,12 @@
         "stat": "armor",
         "op": "add",
         "value": 2
+      },
+      {
+        "stat": "judgmentMultiplier",
+        "op": "mult",
+        "value": 0.9,
+        "drawback": true
       }
     ],
     "corruptionPerExpedition": 0,
@@ -39,7 +45,25 @@
           }
         ]
       }
-    ]
+    ],
+    "tree": "steel",
+    "drawback": "Plain steel: Judgment deals 10% less.",
+    "legendary": {
+      "name": "Brennos's Masterwork",
+      "description": "The parry window is 20% wider and blocks come 5% more often.",
+      "effects": [
+        {
+          "stat": "parryWindow",
+          "op": "mult",
+          "value": 1.2
+        },
+        {
+          "stat": "blockChance",
+          "op": "add",
+          "value": 0.05
+        }
+      ]
+    }
   },
   {
     "id": "gilded-mail",
@@ -53,6 +77,12 @@
         "stat": "maxHp",
         "op": "add",
         "value": 15
+      },
+      {
+        "stat": "prayerHeal",
+        "op": "mult",
+        "value": 0.8,
+        "drawback": true
       }
     ],
     "corruptionPerExpedition": 1,
@@ -81,7 +111,25 @@
           }
         ]
       }
-    ]
+    ],
+    "tree": "radiance",
+    "drawback": "The old gods dislike the Envoy's gold: prayers heal 20% less.",
+    "legendary": {
+      "name": "Vael's Wings",
+      "description": "Judgment deals 20% more, and the first blow of every stage glances off.",
+      "effects": [
+        {
+          "stat": "judgmentMultiplier",
+          "op": "mult",
+          "value": 1.2
+        },
+        {
+          "stat": "firstHitImmune",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    }
   },
   {
     "id": "temple-bronze",
@@ -100,6 +148,12 @@
         "stat": "maxHp",
         "op": "add",
         "value": 10
+      },
+      {
+        "stat": "critChance",
+        "op": "add",
+        "value": -0.05,
+        "drawback": true
       }
     ],
     "corruptionPerExpedition": 0,
@@ -128,7 +182,25 @@
           }
         ]
       }
-    ]
+    ],
+    "tree": "prayer",
+    "drawback": "Heavy bronze: -5% crit chance.",
+    "legendary": {
+      "name": "The Bell of Ur",
+      "description": "Prayers come a turn sooner and grant 6 Ward.",
+      "effects": [
+        {
+          "stat": "prayerInterval",
+          "op": "add",
+          "value": -1
+        },
+        {
+          "stat": "prayerWard",
+          "op": "add",
+          "value": 6
+        }
+      ]
+    }
   },
   {
     "id": "penitents-links",
@@ -146,7 +218,8 @@
       {
         "stat": "maxHp",
         "op": "add",
-        "value": -10
+        "value": -10,
+        "drawback": true
       }
     ],
     "corruptionPerExpedition": -1,
@@ -175,6 +248,24 @@
           }
         ]
       }
-    ]
+    ],
+    "tree": "burden",
+    "drawback": "Heavy links: -10 Max HP.",
+    "legendary": {
+      "name": "The Well's Shackles",
+      "description": "Start each stage with 3 Burden; Unchain deals 20% more.",
+      "effects": [
+        {
+          "stat": "startBurden",
+          "op": "add",
+          "value": 3
+        },
+        {
+          "stat": "unchainMultiplier",
+          "op": "mult",
+          "value": 1.2
+        }
+      ]
+    }
   }
 ]

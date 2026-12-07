@@ -23,7 +23,7 @@ import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { ABILITIES, LOADOUT_SLOTS, MASTERY_PER_STAR, abilityKit, getAbility, isAbilityUnlocked, lockReason } from '../sim/abilities';
-import { equippedArmor, newArmorWaiting } from '../sim/armory';
+import { isLegendary, equippedArmor, newArmorWaiting } from '../sim/armory';
 import { activeMerc } from '../sim/mercs';
 import { DISTRICT_NAME, DISTRICT_PENALTY, burnTheCity, isSiegeDue, siegeZoneId } from '../sim/siege';
 import { cancelPending, preloadVoices, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
@@ -1324,6 +1324,11 @@ export function App() {
             setState(next);
             sfx('ui-click', 0.5);
           }}
+          onLegendary={(next) => {
+            setState(next);
+            sfx('upgrade-buy', 0.7);
+            sfx('clash-3', 0.5, 250);
+          }}
           onTemper={(next) => {
             setState(next);
             sfx('upgrade-buy', 0.6);
@@ -1556,6 +1561,7 @@ function ExpeditionView({
         mode={mode}
         hasDog={state.seenScenes.includes('ash-join')}
         armorId={equippedArmor(state)?.armor.id ?? null}
+        armorLegendary={!!state.armory.equipped && isLegendary(state, state.armory.equipped)}
         mercId={activeMerc(state)?.id ?? null}
         waiting={over ? [] : zone.endless ? [] : (zone.stages[exp.stageIndex + (duel ? 1 : 0)] ?? [])}
         onTarget={(slot) => yourTurn && setTarget(slot)}
