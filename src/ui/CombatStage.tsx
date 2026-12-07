@@ -57,6 +57,12 @@ export interface CombatStageApi {
   /** burden = Aren's Burden after the hit (0 when the path is off). */
   enemyStrike(damage: number, absorbed: number, burden: number, blocked?: boolean): void;
   enemyDeath(): void;
+  /** The enemy (its place in the wave) the next visual beats happen to; null = the front one. */
+  focus(slot: number | null): void;
+  /** Marks the player's chosen target; null hides the marker. */
+  select(slot: number | null): void;
+  /** Aren raises his guard. */
+  brace(): void;
   /** Resolves once every death on screen has finished playing (at most a few seconds). */
   settled(): Promise<void>;
   heroDeath(): void;
@@ -397,6 +403,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     heroStrike: (c, d, m) => api.current?.heroStrike(c, d, m),
     enemyStrike: (d, a, b, bl) => api.current?.enemyStrike(d, a, b, bl),
     enemyDeath: () => api.current?.enemyDeath(),
+    focus: (sl) => api.current?.focus(sl),
+    select: (sl) => api.current?.select(sl),
+    brace: () => api.current?.brace(),
     settled: () => api.current?.settled() ?? Promise.resolve(),
     heroDeath: () => api.current?.heroDeath(),
     judgment: (d) => api.current?.judgment(d),
@@ -975,9 +984,50 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
 
       let lastDeath = 0;
 
-      const target = () => enemies.find((e) => e.alive);
+      let focusSlot: number | null = null;
+      const target = () => {
+        const f = focusSlot !== null ? enemies[focusSlot] : undefined;
+        return f && f.alive ? f : enemies.find((e) => e.alive);
+      };
+      // a small golden chevron over the chosen target, bobbing
+      const marker = new Graphics().poly([-7, -9, 7, -9, 0, 0]).fill({ color: 0xffd98a, alpha: 0.95 }).stroke({ width: 1.5, color: 0x2a1a08 });
+      let markerOn: number | null = null;
+      /** Over the enemy's head: its eye point frame by frame, or the top of a drawn figure. */
+      const placeMarker = (t: (typeof enemies)[number]) => {
+        const sy = Math.max(0.01, t.c.scale.y);
+        const at = t.anim?.eyeAt();
+        if (at) marker.position.set(at[0], at[1] - 20 / sy);
+        else {
+          const b = t.c.getLocalBounds();
+          marker.position.set(b.x + b.width / 2, b.y - 8 / sy);
+        }
+        marker.scale.set(1 / Math.max(0.01, t.c.scale.x), 1 / sy);
+      };
 
       api.current = {
+        focus(slot) {
+          focusSlot = slot;
+        },
+        select(slot) {
+          markerOn = slot;
+          const t = slot !== null ? enemies[slot] : undefined;
+          if (!t || !t.alive) {
+            marker.removeFromParent();
+            return;
+          }
+          // measure the enemy without the marker itself, then hang it just over its head
+          t.c.addChild(marker);
+          placeMarker(t);
+        },
+        brace() {
+          if (!heroDown && anim) anim.play('block', { ms: 600 });
+          burst(HERO_X + 14, GROUND_Y - 44, 12, 0xd8e4ff, 0.12, 0, 2);
+          const ring = softGlow(0xbfd4ff, 30, 46, 0.5);
+          ring.position.set(HERO_X + 6, GROUND_Y - 40);
+          ring.blendMode = 'add';
+          fx.addChild(ring);
+          tween(700, (k) => (ring.alpha = 0.5 * (1 - k)), () => ring.destroy());
+        },
         ember(enemyId, damage, embers) {
           const t = enemies.find((e) => e.alive && e.id === enemyId) ?? target();
           if (!t) return;
@@ -1784,6 +1834,15 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         const dt = freeze > 0 ? realDt * 0.06 : realDt;
         freeze = Math.max(0, freeze - realDt);
         time += dt;
+        // the target chevron bobs, and follows its enemy until it falls
+        if (markerOn !== null) {
+          const t = enemies[markerOn];
+          if (!t || !t.alive) marker.removeFromParent();
+          else {
+            placeMarker(t);
+            marker.pivot.y = 3 * Math.sin(time / 180);
+          }
+        }
         const m = modeRef.current;
         // walking, fighting and resting each have their own resting animation
         if (m !== lastMode) {

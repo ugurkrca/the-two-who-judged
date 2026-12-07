@@ -1998,22 +1998,28 @@
     "tts": "Forget a word? The Codex remembers for you. Now go. The outskirts first."
   },
   {
-    "id": "tut.fight.01",
+    "id": "tut.fight.04",
     "speaker": "NINE",
-    "text": "Press Fight. You don't swing the sword yourself; your hands already know how. Watch.",
-    "tts": "Press Fight. You don't swing the sword yourself; your hands already know how. Watch."
+    "text": "Press Fight, and they'll come to you. Then it's your move, then theirs, then yours again. Nobody rushes you.",
+    "tts": "Press Fight, and they'll come to you. Then it's your move, then theirs, then yours again. Nobody rushes you."
   },
   {
-    "id": "tut.fight.02",
+    "id": "tut.turn.01",
     "speaker": "NINE",
-    "text": "This one is yours. When it fills and glows, press it, and you strike with everything you have.",
-    "tts": "This one is yours. When it fills and glows, press it, and you strike with everything you have."
+    "text": "Look at them before you swing. Each one shows you what it means to do next. Click the one that matters most.",
+    "tts": "Look at them before you swing. Each one shows you what it means to do next. Click the one that matters most."
   },
   {
-    "id": "tut.fight.03",
+    "id": "tut.turn.02",
     "speaker": "NINE",
-    "text": "Tired of pressing? Tick Auto, and you'll keep going on your own.",
-    "tts": "Tired of pressing? Tick Auto, and you'll keep going on your own."
+    "text": "Strike, and your resolve grows. Brace when something heavy is coming. The rest you pay for.",
+    "tts": "Strike, and your resolve grows. Brace when something heavy is coming. The rest you pay for."
+  },
+  {
+    "id": "tut.turn.03",
+    "speaker": "NINE",
+    "text": "That's your resolve, there in the chains. Fill it up, then spend it on the right head.",
+    "tts": "That's your resolve, there in the chains. Fill it up, then spend it on the right head."
   },
   {
     "id": "tut.gift.01",

@@ -1862,3 +1862,135 @@ button.ability.ready {
   background: rgba(0, 0, 0, 0.6);
   border-radius: 3px;
 }
+
+/* ---- turn-based fights: the action bar and the enemies' intents ---- */
+.action-bar {
+  display: flex;
+  gap: 6px;
+  transition: opacity 0.2s;
+}
+.action-bar.waiting,
+.foe-cards.waiting {
+  opacity: 0.45;
+}
+.action {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 86px;
+  height: 64px;
+  padding: 6px 8px 5px;
+  background: linear-gradient(180deg, #33271a, #17110b);
+  border: 1px solid #6e5532;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 225, 170, 0.08);
+  color: #eadcc2;
+}
+.action:not(:disabled):hover {
+  border-color: #d8b45a;
+  transform: translateY(-2px);
+}
+.action:disabled {
+  filter: grayscale(0.7) brightness(0.65);
+  cursor: default;
+}
+.action strong {
+  font-size: 13px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.action small {
+  font-size: 10.5px;
+  color: #b9a585;
+  white-space: nowrap;
+}
+.action svg {
+  width: 20px;
+  height: 20px;
+}
+.action kbd {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font: 9px ui-monospace, Menlo, monospace;
+  color: #8f7b5c;
+}
+.action-strike {
+  border-color: #9a7a44;
+}
+.action-brace {
+  border-color: #5b6f8a;
+}
+
+.foe-cards {
+  position: absolute;
+  z-index: 4;
+  top: 96px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  transition: opacity 0.2s;
+}
+.foe-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 132px;
+  padding: 6px 8px 7px;
+  text-align: left;
+  background: rgba(14, 10, 7, 0.78);
+  border: 1px solid #4a3a26;
+  border-radius: 6px;
+  color: #eadcc2;
+}
+.foe-card.selected {
+  border-color: #ffd98a;
+  box-shadow: 0 0 0 1px #ffd98a, 0 0 14px rgba(255, 210, 120, 0.35);
+}
+.foe-card:not(:disabled):hover {
+  border-color: #b89656;
+}
+.foe-name {
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.foe-hp {
+  height: 5px;
+  background: #2a1a14;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.foe-hp span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #8a1e14, #d2452c);
+  transition: width 0.3s;
+}
+.intent {
+  font-size: 11px;
+  color: #c9b896;
+}
+.intent-strike {
+  color: #f0b08a;
+}
+.intent-heavy {
+  color: #ff7a5a;
+  font-weight: bold;
+}
+.intent-heal {
+  color: #9be09a;
+}
+.intent-stunned {
+  color: #a8c4ff;
+}
+.intent-wait,
+.intent-chant,
+.intent-gather {
+  color: #a8987c;
+}

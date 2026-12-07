@@ -2774,5 +2774,37 @@
     "text": "You were sent to judge them. You have become just like them. [pause]",
     "cost": 30,
     "generatedAt": "2026-12-07T13:39:22.743Z"
+  },
+  "tut.turn.01.mp3": {
+    "id": "tut.turn.01",
+    "speaker": "NINE",
+    "hash": "f3ffe35a798b7768",
+    "text": "Look at them before you swing. Each one shows you what it means to do next. Click the one that matters most.",
+    "cost": 48,
+    "generatedAt": "2026-12-07T20:55:27.438Z"
+  },
+  "tut.turn.02.mp3": {
+    "id": "tut.turn.02",
+    "speaker": "NINE",
+    "hash": "7cefb3bb4164587c",
+    "text": "Strike, and your resolve grows. Brace when something heavy is coming. The rest you pay for.",
+    "cost": 40,
+    "generatedAt": "2026-12-07T20:55:27.450Z"
+  },
+  "tut.fight.04.mp3": {
+    "id": "tut.fight.04",
+    "speaker": "NINE",
+    "hash": "5418a1544776ec80",
+    "text": "Press Fight, and they'll come to you. Then it's your move, then theirs, then yours again. Nobody rushes you.",
+    "cost": 48,
+    "generatedAt": "2026-12-07T20:55:27.452Z"
+  },
+  "tut.turn.03.mp3": {
+    "id": "tut.turn.03",
+    "speaker": "NINE",
+    "hash": "a08441a40968685e",
+    "text": "That's your resolve, there in the chains. Fill it up, then spend it on the right head.",
+    "cost": 38,
+    "generatedAt": "2026-12-07T20:55:31.302Z"
   }
 }

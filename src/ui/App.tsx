@@ -10,11 +10,14 @@ import {
   isZoneVisible,
   startExpedition,
   withdrawExpedition,
+  beginStage,
+  actInStage,
 } from '../sim/expedition';
+import { RESOLVE_MAX, BRACE_RESOLVE, STRIKE_RESOLVE, canUse, cooldownOf, type DuelAction, type Intent } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
-import { ABILITIES, equippedAbility, isAbilityUnlocked } from '../sim/abilities';
+import { ABILITIES, abilityKit, isAbilityUnlocked } from '../sim/abilities';
 import { equippedArmor, newArmorWaiting } from '../sim/armory';
 import { activeMerc } from '../sim/mercs';
 import { DISTRICT_NAME, DISTRICT_PENALTY, burnTheCity, isSiegeDue, siegeZoneId } from '../sim/siege';
@@ -210,7 +213,7 @@ function playStage(
   stage: CombatStageApi | null,
   onRound: (round: number) => void,
   fromRound = 0,
-  onVitals: (hp: number, ward: number) => void = () => {},
+  onVitals: (hp: number, ward: number, resolve?: number) => void = () => {},
   /** The boss has already arrived and spoken: start fighting at once. */
   introDone = false,
 ): { duration: number; finale: () => void } {
@@ -218,7 +221,16 @@ function playStage(
   // sieges and the Long Night draw their waves at random: show who was actually fought
   const { wave } = stageWave(before, after);
   /** Visual cue at the same moment as its sound. */
-  const show = (at: number, fn: (s: CombatStageApi) => void) => later(() => stage && fn(stage), Math.max(0, at));
+  /** The enemy the current beat happens to (its place in the wave). */
+  let beatSlot: number | null = null;
+  const show = (at: number, fn: (s: CombatStageApi) => void) => {
+    const slot = beatSlot;
+    later(() => {
+      if (!stage) return;
+      stage.focus(slot);
+      fn(stage);
+    }, Math.max(0, at));
+  };
   // A replay after a mid-fight ability picks up where the fight was: no new entrance.
   const resumed = fromRound > 0 || introDone;
   if (!resumed) show(0, (s) => s.spawn(wave));
@@ -235,9 +247,16 @@ function playStage(
       const round = e.round;
       later(() => onRound(round), Math.max(0, t));
     }
-    // HP and Ward follow the fight beat by beat
-    const { hp: liveHp, ward: liveWard } = e;
-    later(() => onVitals(liveHp, liveWard), Math.max(0, t + 90));
+    beatSlot = e.slot ?? null;
+    // HP, Ward and Resolve follow the fight beat by beat
+    const { hp: liveHp, ward: liveWard, resolve: liveResolve } = e;
+    later(() => onVitals(liveHp, liveWard, liveResolve), Math.max(0, t + 90));
+    if (e.type === 'brace') {
+      show(t, (s) => s.brace());
+      sfx(pick('clash-1', 'clash-3'), 0.3, t);
+      t += BEAT_MS;
+      continue;
+    }
     if (e.type === 'block') continue; // shown with the strike it turned aside
     if (e.type === 'secondWind') {
       show(t, (s) => s.secondWind(e.heal));
@@ -561,11 +580,10 @@ export function App() {
   };
 
 
-  /** The stage being played back, so a mid-fight ability can re-run it from that round. */
-  const stageRun = useRef<{ before: Expedition; casts: number[]; auto: boolean } | null>(null);
-  /** Aren's HP and Ward while a fight is playing. */
-  const [vitals, setVitals] = useState<{ hp: number; ward: number } | null>(null);
-  const [replayRound, setReplayRound] = useState(0);
+  /** Aren's HP, Ward and Resolve while a round is playing. */
+  const [vitals, setVitals] = useState<{ hp: number; ward: number; resolve?: number } | null>(null);
+  /** Every event of the stage so far, and Aren's HP as it began (for the stage's feats). */
+  const stageLog = useRef<{ events: CombatEvent[]; startHp: number }>({ events: [], startHp: 0 });
 
   /** Plays a resolved stage (from a given round) and reveals its log in step with it. */
   const playback = (before: Expedition, next: Expedition, fromRound: number, shownFrom: number, introDone = false) => {
@@ -585,8 +603,8 @@ export function App() {
       return;
     }
     const maxHp = buildHero(stateRef.current, before.perkIds, getZone(before.zoneId)).stats.maxHp;
-    const { duration, finale } = playStage(before, next, say, vaelCold(), stageRef.current, setReplayRound, fromRound, (hp, ward) => {
-      setVitals({ hp, ward });
+    const { duration, finale } = playStage(before, next, say, vaelCold(), stageRef.current, () => {}, fromRound, (hp, ward, resolve) => {
+      setVitals((v) => ({ hp, ward, resolve: resolve ?? v?.resolve }));
       // the edges of the strip pulse red when Aren is close to falling
       stageRef.current?.danger(hp / maxHp);
     }, introDone);
@@ -598,7 +616,6 @@ export function App() {
     later(() => {
       void Promise.all([whenQuiet(), stageRef.current?.settled() ?? Promise.resolve()]).then(() => {
         if (gen !== generation.current) return;
-        stageRun.current = null;
         setReveal(null);
         setVitals(null);
         finale();
@@ -614,45 +631,38 @@ export function App() {
       return e;
     }
     cancelVoices();
-    const next = fightNextStage(stateRef.current, e, { autoAbility: auto });
-    stageRun.current = { before: e, casts: [], auto };
-    setReplayRound(0);
+    // the Long Night plays itself; everywhere else the enemies arrive and wait for Aren's move
+    const next = zone.endless ? fightNextStage(stateRef.current, e) : beginStage(stateRef.current, e);
+    const ward = buildHero(stateRef.current, e.perkIds, zone).stats.ward;
+    stageLog.current = { events: [...next.lastEvents], startHp: e.heroHp };
     setReveal({ shown: e.log.length, hp: e.heroHp });
-    setVitals({ hp: e.heroHp, ward: buildHero(stateRef.current, e.perkIds).stats.ward });
+    setVitals({ hp: e.heroHp, ward, resolve: next.duel?.resolve });
     playback(e, next, 0, e.log.length);
-    // stage feats are announced once the fight has played out
-    const feats = earnedFromStage(next.lastEvents, e.heroHp, next.heroHp, next.status !== 'lost');
-    if (feats.length) later(() => grant(feats), 2500 + next.lastEvents.length * BEAT_MS);
+    if (zone.endless) {
+      const feats = earnedFromStage(next.lastEvents, e.heroHp, next.heroHp, next.status !== 'lost');
+      if (feats.length) later(() => grant(feats), 2500 + next.lastEvents.length * BEAT_MS);
+    }
     return next;
   };
 
-  /** The player pressed the ability button during a fight: re-run the stage with that cast. */
-  const castAbility = () => {
-    const run = stageRun.current;
-    if (!run || !expedition) return;
-    const round = Math.max(1, replayRound + 1);
-    cancelVoices();
-    run.casts = [...run.casts, round];
-    const next = fightNextStage(stateRef.current, run.before, { autoAbility: run.auto, casts: run.casts });
+  /** The player's move in a turn-based fight. */
+  const act = (action: DuelAction) => {
+    const e = expedition;
+    if (!e || e.status !== 'fighting' || reveal) return;
+    const next = actInStage(stateRef.current, e, action);
     setExpedition(next);
-    playback(run.before, next, round, reveal?.shown ?? run.before.log.length);
-  };
-
-  /** Rounds left before the ability can be used, at the moment being shown. */
-  const abilityWait = (): number => {
-    if (!expedition) return 0;
-    const ability = equippedAbility(state);
-    const run = stageRun.current;
-    if (!run) return expedition.abilityCooldown;
-    const casts = expedition.lastEvents.filter((ev) => ev.type === 'ability' && ev.round <= replayRound).map((ev) => ev.round);
-    const last = casts.at(-1);
-    if (last === undefined) return Math.max(0, run.before.abilityCooldown - replayRound);
-    return Math.max(0, ability.cooldown - (replayRound - last) - 1);
+    stageLog.current.events.push(...next.lastEvents);
+    setReveal({ shown: e.log.length, hp: e.heroHp });
+    playback(e, next, 0, e.log.length, true);
+    if (next.status !== 'fighting') {
+      const feats = earnedFromStage(stageLog.current.events, stageLog.current.startHp, next.heroHp, next.status !== 'lost');
+      if (feats.length) later(() => grant(feats), 1500 + next.lastEvents.length * BEAT_MS);
+    }
   };
 
   // Auto advances stages; perk choices and scenes always wait for the player.
   useEffect(() => {
-    if (!auto || !expedition || expedition.status !== 'ready' || reveal || activeScene) return;
+    if (!auto || !expedition || !getZone(expedition.zoneId).endless || expedition.status !== 'ready' || reveal || activeScene) return;
     const id = setTimeout(() => setExpedition(fight(expedition)), AUTO_FIGHT_MS);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -865,9 +875,11 @@ export function App() {
       ? tutorialDone('hub') ? null : 'hub'
       : reveal !== null
         ? null
-        : expedition.status === 'ready' && !tutorialDone('fight')
+        : expedition.status === 'ready' && !tutorialDone('fight') && !getZone(expedition.zoneId).endless
           ? 'fight'
-          : expedition.status === 'choosing' && !tutorialDone('gift')
+          : expedition.status === 'fighting' && !tutorialDone('turn')
+            ? 'turn'
+            : expedition.status === 'choosing' && !tutorialDone('gift')
             ? 'gift'
             : null;
 
@@ -899,11 +911,7 @@ export function App() {
           auto={auto}
           onAuto={setAuto}
           onFight={() => setExpedition(fight(expedition))}
-          abilityName={equippedAbility(state).name}
-          abilityWait={abilityWait()}
-          abilityCooldown={equippedAbility(state).cooldown}
-          canCast={reveal !== null && stageRun.current !== null}
-          onCast={castAbility}
+          onAct={act}
           vitals={vitals}
           onChoose={choose}
           onReturn={() => returnHome()}
@@ -1001,7 +1009,7 @@ export function App() {
               );
             })}
             </div>
-            <AbilityPicker state={state} onChange={setState} />
+            <AbilityPicker state={state} />
           </section>
 
           <section className="panel" data-tut="constellation">
@@ -1241,12 +1249,8 @@ function EveningStar({ corruption, debug }: { corruption: number; debug: boolean
 }
 
 interface ExpeditionViewProps {
-  vitals: { hp: number; ward: number } | null;
-  abilityName: string;
-  abilityWait: number;
-  abilityCooldown: number;
-  canCast: boolean;
-  onCast: () => void;
+  vitals: { hp: number; ward: number; resolve?: number } | null;
+  onAct: (action: DuelAction) => void;
   stageRef: React.Ref<CombatStageApi>;
   state: GameState;
   exp: Expedition;
@@ -1262,10 +1266,7 @@ interface ExpeditionViewProps {
 
 function ExpeditionView({
   vitals,
-  abilityWait,
-  abilityCooldown,
-  canCast,
-  onCast,
+  onAct,
   stageRef,
   state,
   exp,
@@ -1297,7 +1298,8 @@ function ExpeditionView({
     setPicked(id);
     setTimeout(() => onChoose(id), 480);
   };
-  const mode: StageMode = busy
+  const duel = exp.status === 'fighting' ? exp.duel ?? null : null;
+  const mode: StageMode = busy || duel
     ? 'fight'
     : exp.status === 'lost'
       ? 'dead'
@@ -1309,8 +1311,9 @@ function ExpeditionView({
   const [chronicleOpen, setChronicleOpen] = useState(false);
   // a title over the stage as each fight begins: the stage or wave, or a boss's name
   const [banner, setBanner] = useState<{ title: string; sub?: string; boss: boolean } | null>(null);
+  const stageStarting = zone.endless ? busy : exp.status === 'fighting';
   useEffect(() => {
-    if (!busy) return;
+    if (!stageStarting) return;
     const played = exp.status === 'lost' ? exp.stageIndex + 1 : exp.stageIndex;
     const bossId = exp.lastWave.length === 1 && getEnemy(exp.lastWave[0]).tags.includes('boss') ? exp.lastWave[0] : null;
     setBanner(
@@ -1321,13 +1324,58 @@ function ExpeditionView({
     const t = setTimeout(() => setBanner(null), 1700);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busy]);
+  }, [stageStarting]);
   const [statsOpen, setStatsOpen] = useState(false);
-  const hp = vitals ? vitals.hp : exp.heroHp;
-  const ward = vitals ? vitals.ward : stats.ward;
-  const ability = equippedAbility(state);
-  const charge = abilityCooldown > 0 ? 1 - Math.min(abilityWait, abilityCooldown) / abilityCooldown : 1;
-  const abilityReady = canCast && abilityWait === 0;
+  const hp = vitals ? vitals.hp : duel ? duel.hp : exp.heroHp;
+  const ward = vitals ? vitals.ward : duel ? duel.ward : stats.ward;
+  const resolve = vitals?.resolve ?? duel?.resolve ?? 0;
+  const kit = abilityKit(state);
+  // the player's turn: the chosen target (defaults to the enemy in front)
+  const yourTurn = !!duel && !busy && !zone.endless;
+  const [target, setTarget] = useState(0);
+  const liveTarget = duel ? (duel.foes[target] && !duel.foes[target].dead ? target : duel.foes.findIndex((f) => !f.dead)) : -1;
+  useEffect(() => {
+    stageRef && 'current' in stageRef && stageRef.current?.select(yourTurn ? liveTarget : null);
+  }, [yourTurn, liveTarget, stageRef]);
+  const actions: { key: string; label: string; sub: string; icon?: string; ok: boolean; title: string; run: () => void }[] = duel
+    ? [
+        { key: 'strike', label: 'Strike', sub: `+${STRIKE_RESOLVE} Resolve`, ok: true, title: 'A blow of the blade. Gathers Resolve.', run: () => onAct({ kind: 'strike', target: liveTarget }) },
+        { key: 'brace', label: 'Brace', sub: `+${BRACE_RESOLVE} · half damage`, ok: true, title: 'Raise the guard: this round\'s blows land at half strength, and Resolve gathers faster.', run: () => onAct({ kind: 'brace' }) },
+        ...kit.map((a) => {
+          const cd = cooldownOf(duel, a.id);
+          return {
+            key: a.id,
+            label: a.name,
+            icon: a.id,
+            sub: cd > 0 ? `ready in ${cd}` : `${a.cost} Resolve`,
+            ok: canUse(duel, a),
+            title: `${a.name} (${a.cost} Resolve${a.cooldown ? `, then ${a.cooldown} rounds` : ''}): ${a.description}`,
+            run: () => onAct({ kind: 'ability', id: a.id, target: liveTarget }),
+          };
+        }),
+      ]
+    : [];
+  // keys: 1-9 for the actions, Tab (or arrows) to change the target
+  useEffect(() => {
+    if (!yourTurn || !duel) return;
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.target instanceof HTMLInputElement) return;
+      const n = Number(ev.key);
+      if (n >= 1 && n <= actions.length) {
+        const a = actions[n - 1];
+        if (a.ok) a.run();
+        ev.preventDefault();
+      } else if (ev.key === 'Tab' || ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+        const alive = duel.foes.map((f, i) => (f.dead ? -1 : i)).filter((i) => i >= 0);
+        const at = alive.indexOf(liveTarget);
+        const step = ev.key === 'ArrowLeft' || ev.shiftKey ? -1 : 1;
+        setTarget(alive[(at + step + alive.length) % alive.length]);
+        ev.preventDefault();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   const choosing = exp.status === 'choosing' && !busy;
   return (
     <div className="fight-screen">
@@ -1339,7 +1387,7 @@ function ExpeditionView({
         hasDog={state.seenScenes.includes('ash-join')}
         armorId={equippedArmor(state)?.armor.id ?? null}
         mercId={activeMerc(state)?.id ?? null}
-        waiting={over ? [] : zone.endless ? [] : (zone.stages[exp.stageIndex] ?? [])}
+        waiting={over ? [] : zone.endless ? [] : (zone.stages[exp.stageIndex + (duel ? 1 : 0)] ?? [])}
       />
 
       {debug && <FrameMeter />}
@@ -1388,14 +1436,29 @@ function ExpeditionView({
       {/* bottom right: the ability, bound in the Chained One's links */}
       <Orb
         kind="power"
-        fill={charge}
-        ready={abilityReady}
-        icon={ability.id}
-        label={ability.name}
-        sub={canCast ? (abilityWait > 0 ? `${abilityWait} rounds` : 'Ready') : 'In battle'}
-        onClick={abilityReady ? onCast : undefined}
-        title={`${ability.name}: ${ability.description}`}
+        fill={resolve / RESOLVE_MAX}
+        ready={resolve >= RESOLVE_MAX}
+        label={`${resolve}/${RESOLVE_MAX}`}
+        sub="Resolve"
+        title="Resolve: gathered by striking and bracing (and each path in its own way), spent on abilities."
       />
+
+      {/* the enemies: who they are, how hurt, and what they mean to do; click to target */}
+      {duel && (
+        <div className={`foe-cards ${yourTurn ? '' : 'waiting'}`} data-tut="foes">
+          {duel.foes.map((f, i) =>
+            f.dead ? null : (
+              <button key={i} className={`foe-card ${i === liveTarget ? 'selected' : ''}`} onClick={() => setTarget(i)} disabled={!yourTurn}>
+                <span className="foe-name">{f.def.name}</span>
+                <span className="foe-hp">
+                  <span style={{ width: `${Math.max(0, (100 * f.hp) / f.def.maxHp)}%` }} />
+                </span>
+                <span className={`intent intent-${f.intent.kind}`}>{intentText(f.intent)}</span>
+              </button>
+            ),
+          )}
+        </div>
+      )}
 
       {/* bottom centre: the few controls */}
       <div className="hud hud-bottom">
@@ -1403,6 +1466,17 @@ function ExpeditionView({
           <button className="hud-main" onClick={onReturn}>
             Return to Myrrhane
           </button>
+        ) : duel ? (
+          <div className={`action-bar ${yourTurn ? '' : 'waiting'}`} data-tut="ability">
+            {actions.map((a, i) => (
+              <button key={a.key} className={`action action-${a.key}`} disabled={!yourTurn || !a.ok} onClick={a.run} title={a.title}>
+                <kbd>{i + 1}</kbd>
+                {a.icon && <GameIcon id={a.icon} />}
+                <strong>{a.label}</strong>
+                <small>{a.sub}</small>
+              </button>
+            ))}
+          </div>
         ) : (
           <button className="hud-main" data-tut="fight" onClick={onFight} disabled={busy || exp.status !== 'ready'}>
             {busy ? 'Fighting...' : zone.siege ? 'Fight next wave' : 'Fight next stage'}
@@ -1413,11 +1487,13 @@ function ExpeditionView({
             Withdraw · +{finishExpedition(state, { ...exp, status: 'won' }, Date.now()).essence}
           </button>
         )}
-        <label data-tut="auto" className="hud-auto">
-          <input type="checkbox" checked={auto} onChange={(e) => onAuto(e.target.checked)} /> Auto
-        </label>
+        {zone.endless && (
+          <label data-tut="auto" className="hud-auto">
+            <input type="checkbox" checked={auto} onChange={(e) => onAuto(e.target.checked)} /> Auto
+          </label>
+        )}
       </div>
-      <span className="hud-ability-anchor" data-tut="ability" />
+      <span className="hud-ability-anchor" data-tut="resolve" />
 
       {/* the gift: the fight darkens and the offer appears in its place */}
       {choosing && (
@@ -1460,6 +1536,26 @@ function ExpeditionView({
       )}
     </div>
   );
+}
+
+/** What an enemy shows it will do this round. */
+function intentText(i: Intent): string {
+  switch (i.kind) {
+    case 'strike':
+      return `Attacks · ${i.damage}`;
+    case 'heavy':
+      return `Heavy blow · ${i.damage}`;
+    case 'gather':
+      return 'Gathering strength';
+    case 'heal':
+      return `Will heal · ${i.amount}`;
+    case 'chant':
+      return 'Chanting';
+    case 'stunned':
+      return 'Stunned';
+    default:
+      return 'Waiting';
+  }
 }
 
 /** Debug: frames per second and the longest frame of the last five seconds. */
@@ -1633,15 +1729,18 @@ function GiftCard({ perk, index, state, onPick }: { perk: Perk; index: number; s
 }
 
 
-function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {
-  const current = equippedAbility(state);
+/** Every ability Aren can use in a fight (one per trained branch); pick one to read it. */
+function AbilityPicker({ state }: { state: GameState }) {
+  const kit = abilityKit(state);
+  const [shown, setShown] = useState<string>(kit[0]?.id ?? 'steady-strike');
+  const current = kit.find((a) => a.id === shown) ?? kit[0];
   const locked = ABILITIES.filter((a) => !isAbilityUnlocked(state, a.id));
   return (
     <div className="ability-picker">
       <div className="ability-picker-row">
-        <span className="muted">Ability</span>
-        {ABILITIES.filter((a) => isAbilityUnlocked(state, a.id)).map((a) => (
-          <button key={a.id} className={a.id === current.id ? 'chosen' : ''} onClick={() => onChange({ ...state, ability: a.id })}>
+        <span className="muted">In battle</span>
+        {kit.map((a) => (
+          <button key={a.id} className={a.id === current.id ? 'chosen' : ''} onClick={() => setShown(a.id)}>
             <GameIcon id={a.id} className="ability-icon" />
             {a.name}
           </button>
@@ -1650,12 +1749,14 @@ function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: Ga
       <div className="ability-card">
         <div className="ability-card-head">
           <strong>{current.name}</strong>
-          <span className="muted">cooldown {current.cooldown} rounds</span>
+          <span className="muted">
+            {current.cost} Resolve{current.cooldown ? ` · then ${current.cooldown} rounds` : ''}
+          </span>
         </div>
         <div>{current.description}</div>
         <div className="flavor">{current.flavor}</div>
         {locked.length > 0 && (
-          <div className="ability-hint muted">Light two stars in a branch to unlock its ability.</div>
+          <div className="ability-hint muted">Light two stars in a branch to add its ability to the fight.</div>
         )}
       </div>
     </div>

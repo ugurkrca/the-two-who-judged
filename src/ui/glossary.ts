@@ -1,6 +1,10 @@
 /** Short explanations of game terms, shown in tooltips and the Codex. */
 export const GLOSSARY: { term: string; text: string }[] = [
   { term: 'Power', text: 'Damage of a normal hit. Most abilities and path effects scale with it.' },
+  { term: 'Turns', text: 'Fights are turn by turn. Aren acts (strike, brace or an ability, on the target you pick), then the field answers, then the enemies do what their cards showed. Only the enemy in front attacks; the ones behind wait, or chant and heal it. A foe that steps up to the front only takes its place that turn.' },
+  { term: 'Resolve', text: 'The power orb, bound in chains. Strikes gather 2, bracing 3; each path adds its own way (a Radiance crit, an answered prayer, a blow taken under the chains, a clean block). Abilities spend it. Up to 10; each stage starts at 3.' },
+  { term: 'Intent', text: 'What an enemy means to do next, shown on its card: an attack and how hard, a heavy blow (brutes gather first, bosses every third turn), a heal, or nothing. Stunning a foe takes its next action away.' },
+  { term: 'Brace', text: 'Aren raises his guard: blows that turn land at half strength, and he gathers 3 Resolve.' },
   { term: 'Max HP', text: 'Aren\'s health. Between stages he recovers 20% of it by the fire.' },
   { term: 'Armor', text: 'Flat damage removed from every hit Aren takes. Enemies can have armor too.' },
   { term: 'Ward', text: 'A temporary shield that soaks damage before HP. It refills at the start of every stage; prayers can add more mid-fight.' },

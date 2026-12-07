@@ -13,6 +13,7 @@ import {
   temperCost,
 } from './armory';
 import { fightStage, type ActivePaths } from './combat';
+import { BRACE_RESOLVE, RESOLVE_MAX, RESOLVE_START, STRIKE_RESOLVE, canUse, startDuel, stepDuel, takeTurn } from './duel';
 import {
   canUnlight,
   constellationEffects,
@@ -248,34 +249,88 @@ describe('expedition', () => {
 });
 
 describe('abilities', () => {
-  const use = (id: Parameters<typeof getAbility>[0], extra: { auto?: boolean; casts?: number[]; cooldown?: number } = {}) => ({
-    ability: getAbility(id),
-    cooldown: extra.cooldown ?? 0,
-    auto: extra.auto ?? false,
-    casts: extra.casts ?? [],
+  const duelOf = (enemies: Enemy[], st = stats({ maxHp: 10000 }), hp = 10000) => startDuel(st, hp, enemies, 1, NONE).duel;
+
+  it('abilities spend Resolve and then wait out their cooldown', () => {
+    const st = stats({ maxHp: 10000 });
+    const d = duelOf([dummy({ maxHp: 5000, damage: 1 })], st);
+    d.resolve = 10;
+    const bash = getAbility('shield-bash');
+    stepDuel(d, st, NONE, { kind: 'ability', id: 'shield-bash', target: 0 });
+    expect(d.resolve).toBe(10 - bash.cost);
+    expect(canUse(d, bash)).toBe(false);
+    expect(() => stepDuel(d, st, NONE, { kind: 'ability', id: 'shield-bash', target: 0 })).toThrow();
+    for (let i = 1; i < bash.cooldown; i++) stepDuel(d, st, NONE, { kind: 'brace' });
+    expect(canUse(d, bash)).toBe(true);
   });
 
-  it('auto mode casts whenever ready and respects the cooldown', () => {
-    const r = fightStage(stats({ maxHp: 10000 }), 10000, [dummy({ maxHp: 2000, damage: 1 })], new Rng(1), NONE, use('steady-strike', { auto: true }));
-    const rounds = r.events.filter((e) => e.type === 'ability').map((e) => e.round);
-    expect(rounds[0]).toBe(1);
-    for (let i = 1; i < rounds.length; i++) expect(rounds[i] - rounds[i - 1]).toBe(getAbility('steady-strike').cooldown);
-  });
-
-  it('a manual cast changes nothing before its round', () => {
-    const base = fightStage(stats(), 100, [getEnemy('temple-husk')], new Rng(9), NONE, use('steady-strike'));
-    const cast = fightStage(stats(), 100, [getEnemy('temple-husk')], new Rng(9), NONE, use('steady-strike', { casts: [4] }));
-    const before = (r: typeof base) => r.events.filter((e) => e.round < 4);
-    expect(before(cast)).toEqual(before(base));
-    expect(cast.events.some((e) => e.type === 'ability' && e.round === 4)).toBe(true);
+  it('strikes and bracing gather Resolve; nothing is spent without enough of it', () => {
+    const st = stats({ maxHp: 10000 });
+    const d = duelOf([dummy({ maxHp: 5000, damage: 1 })], st);
+    expect(d.resolve).toBe(RESOLVE_START);
+    stepDuel(d, st, NONE, { kind: 'strike', target: 0 });
+    expect(d.resolve).toBe(RESOLVE_START + STRIKE_RESOLVE);
+    stepDuel(d, st, NONE, { kind: 'brace' });
+    expect(d.resolve).toBe(Math.min(RESOLVE_MAX, RESOLVE_START + STRIKE_RESOLVE + BRACE_RESOLVE));
+    const e = duelOf([dummy()], st);
+    e.resolve = 0;
+    expect(() => stepDuel(e, st, NONE, { kind: 'ability', id: 'dawn-spear', target: 0 })).toThrow();
   });
 
   it('each path ability triggers its mechanic even without the path', () => {
-    const one = (id: Parameters<typeof getAbility>[0]) =>
-      fightStage(stats({ maxHp: 10000 }), 5000, [dummy({ maxHp: 5000 })], new Rng(1), NONE, use(id, { casts: [1] })).events;
+    const one = (id: Parameters<typeof getAbility>[0]) => {
+      const st = stats({ maxHp: 10000 });
+      const d = duelOf([dummy({ maxHp: 5000 })], st, 5000);
+      d.resolve = 10;
+      return stepDuel(d, st, NONE, { kind: 'ability', id, target: 0 });
+    };
     expect(one('dawn-spear').some((e) => e.type === 'judgment')).toBe(true);
     expect(one('shoulder-chains').some((e) => e.type === 'unchain')).toBe(true);
     expect(one('desperate-plea').some((e) => e.type === 'prayer' && e.heal > 0)).toBe(true);
+  });
+
+  it('enemies show their intent and do what they showed', () => {
+    const st = stats({ maxHp: 10000 });
+    const d = duelOf([dummy({ maxHp: 5000, damage: 10, tags: ['brute'] }), dummy({ id: 'back', maxHp: 5000, damage: 10 })], st);
+    expect(d.foes[0].intent.kind).toBe('gather');
+    expect(d.foes[1].intent.kind).toBe('wait');
+    const quiet = stepDuel(d, st, NONE, { kind: 'strike', target: 0 });
+    expect(quiet.some((e) => e.type === 'enemyStrike')).toBe(false);
+    expect(d.foes[0].intent).toEqual({ kind: 'heavy', damage: 20 });
+    // bracing halves the heavy blow
+    const braced = stepDuel(d, st, NONE, { kind: 'brace' });
+    const blow = braced.find((e) => e.type === 'enemyStrike') as { damage: number; absorbed: number };
+    expect(blow.damage + blow.absorbed).toBe(10);
+  });
+
+  it('a stunned foe loses its action, and one that steps up waits a round', () => {
+    const st = stats({ maxHp: 10000, power: 1000 });
+    const d = duelOf([dummy({ maxHp: 10 }), dummy({ id: 'next', maxHp: 5000 })], st);
+    // the front dies; the one behind steps up and does not strike this round
+    const first = stepDuel(d, st, NONE, { kind: 'strike', target: 0 });
+    expect(first.some((e) => e.type === 'enemyStrike')).toBe(false);
+    expect(d.foes[1].intent.kind).toBe('strike');
+    const e = duelOf([dummy({ maxHp: 50000 })], stats({ maxHp: 10000 }));
+    e.resolve = 10;
+    const bashed = stepDuel(e, stats({ maxHp: 10000 }), NONE, { kind: 'ability', id: 'shield-bash', target: 0 });
+    expect(bashed.some((x) => x.type === 'enemyStrike')).toBe(false);
+  });
+
+  it('the player may strike a foe behind the front', () => {
+    const st = stats({ maxHp: 10000 });
+    const d = duelOf([dummy({ maxHp: 5000 }), dummy({ id: 'z', maxHp: 5000, tags: ['zealot'] })], st);
+    const ev = stepDuel(d, st, NONE, { kind: 'strike', target: 1 });
+    expect(ev.find((e) => e.type === 'heroStrike')?.slot).toBe(1);
+    expect(d.foes[1].hp).toBeLessThan(5000);
+  });
+
+  it('a duel is plain data: a copied turn leaves the original untouched', () => {
+    const st = stats({ maxHp: 10000 });
+    const d = duelOf([dummy({ maxHp: 5000 })], st);
+    const before = JSON.stringify(d);
+    const { duel } = takeTurn(d, st, NONE, { kind: 'strike', target: 0 });
+    expect(JSON.stringify(d)).toBe(before);
+    expect(duel.round).toBe(2);
   });
 
   it('path abilities unlock with two stars in their branch', () => {
@@ -512,7 +567,7 @@ describe('the Steel branch', () => {
   it('Shield Bash stuns and builds momentum', () => {
     const r = fightStage(stats({ maxHp: 500, momentumPerHit: 0.1 }), 500, [dummy({ maxHp: 400, damage: 5 })], new Rng(1), {
       radiance: false, burden: false, prayer: false,
-    }, { ability: getAbility('shield-bash'), auto: true, casts: [], cooldown: 0 } as never);
+    }, [getAbility('shield-bash')]);
     expect(r.events.some((e) => e.type === 'ability' && e.ability === 'shield-bash')).toBe(true);
   });
 });

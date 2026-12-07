@@ -1,4 +1,5 @@
-import { equippedAbility } from './abilities';
+import { abilityKit } from './abilities';
+import { startDuel, takeTurn, type DuelAction } from './duel';
 import { armorEffects, equippedArmor } from './armory';
 import { DISTRICTS, defenseEffects } from './siege';
 import { activeMerc, mercEffects } from './mercs';
@@ -220,15 +221,19 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
   return exp;
 }
 
-export interface FightOptions {
-  /** Cast the ability whenever it is ready. */
-  autoAbility?: boolean;
-  /** Rounds in which the player cast the ability by hand. */
-  casts?: number[];
+interface StageSetup {
+  zone: Zone;
+  endless: boolean;
+  total: number;
+  isBoss: boolean;
+  hero: Hero;
+  enemies: import('./types').Enemy[];
+  wave: string[];
+  rng: Rng;
 }
 
-export function fightNextStage(state: GameState, exp: Expedition, options: FightOptions = {}): Expedition {
-  if (exp.status !== 'ready') throw new Error(`Cannot fight while ${exp.status}`);
+/** Draws the stage's enemies (consuming the expedition's random state). */
+function setupStage(state: GameState, exp: Expedition): StageSetup {
   const zone = getZone(exp.zoneId);
   const endless = !!zone.endless;
   const total = endless ? Infinity : zone.stages.length;
@@ -236,8 +241,7 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
   const rng = new Rng(exp.rngState);
   // the zone is passed so that Myrrhane's defenses join a siege
   const hero = buildHero(state, exp.perkIds, zone);
-  // each New Game+ cycle makes enemies 25% stronger; sieges grow with Aren's progress
-  // the Long Night grows with every wave; sieges with the story
+  // each New Game+ cycle makes enemies 25% stronger; the Long Night grows with every wave; sieges with the story
   const siegeScale = endless ? 1 + 0.16 * exp.stageIndex + 0.003 * exp.stageIndex ** 2 : zone.siege ? 0.8 + 0.1 * state.clearedZones.length : 1;
   const d = (zone.difficulty ?? 1) * (1 + 0.25 * (state.newGamePlus ?? 0)) * siegeScale;
   // a siege wave is drawn from its pool: 2 to 4 attackers, each a little stronger or weaker
@@ -256,16 +260,22 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
     const m = d * mult;
     return m === 1 ? e : { ...e, maxHp: Math.round(e.maxHp * m), damage: Math.round(e.damage * m) };
   });
+  return { zone, endless, total, isBoss, hero, enemies, wave: wave.map((w) => w.id), rng };
+}
 
-  const result = fightStage(hero.stats, exp.heroHp, enemies, rng, hero.paths, {
-    ability: equippedAbility(state),
-    cooldown: exp.abilityCooldown,
-    auto: options.autoAbility ?? false,
-    casts: options.casts ?? [],
-  });
+/** After the last blow of a stage: defeat, victory, or rest and a gift. */
+function concludeStage(
+  state: GameState,
+  exp: Expedition,
+  info: { zone: Zone; endless: boolean; total: number; isBoss: boolean; hero: Hero },
+  result: { won: boolean; heroHp: number; log: string[] },
+  rng: Rng,
+  lastEvents: import('./types').CombatEvent[],
+): Expedition {
+  const { zone, endless, total, isBoss, hero } = info;
   const header = endless ? `-- Wave ${exp.stageIndex + 1}${isBoss ? ' (boss)' : ''} --` : `-- Stage ${exp.stageIndex + 1}/${total}${isBoss ? ' (boss)' : ''} --`;
   const log = [...exp.log, header, ...result.log];
-  const base = { ...exp, rngState: rng.state, lastEvents: result.events, abilityCooldown: result.cooldown, lastWave: wave.map((w) => w.id) };
+  const base: Expedition = { ...exp, duel: null, rngState: rng.state, lastEvents, abilityCooldown: 0 };
 
   if (!result.won) {
     return { ...base, heroHp: 0, status: 'lost', log: [...log, 'Aren falls. The Silence closes in.'] };
@@ -273,7 +283,6 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
   if (isBoss && !endless) {
     return { ...base, heroHp: result.heroHp, stageIndex: total, status: 'won', log: [...log, `${zone.name} is quiet again. For now.`] };
   }
-
   const rested = Math.min(hero.stats.maxHp, result.heroHp + Math.round(hero.stats.maxHp * REST_HEAL));
   // a burned temple means fewer gifts
   const size = state.siege.burned.includes('temple') ? 2 : OFFER_SIZE;
@@ -281,7 +290,7 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
   const giftWave = !endless || exp.stageIndex % 3 === 2;
   const offer = giftWave ? rollPerkOffer(zone, exp.perkIds, rng, size, undefined, state.corruption) : [];
   if (offer.length === 0) {
-    return { ...base, heroHp: rested, stageIndex: exp.stageIndex + 1, log, rngState: rng.state };
+    return { ...base, status: 'ready', heroHp: rested, stageIndex: exp.stageIndex + 1, log, rngState: rng.state };
   }
   return {
     ...base,
@@ -292,6 +301,43 @@ export function fightNextStage(state: GameState, exp: Expedition, options: Fight
     log: [...log, 'Aren rests by the fire. Something offers a gift.'],
     rngState: rng.state,
   };
+}
+
+/** Fights the next stage to the end with the automatic player (the Long Night, tests, balance tools). */
+export function fightNextStage(state: GameState, exp: Expedition): Expedition {
+  if (exp.status !== 'ready') throw new Error(`Cannot fight while ${exp.status}`);
+  const setup = setupStage(state, exp);
+  const result = fightStage(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng, setup.hero.paths, abilityKit(state));
+  return concludeStage(state, { ...exp, lastWave: setup.wave }, setup, result, setup.rng, result.events);
+}
+
+/** Brings the next stage's enemies onto the field; the player then acts turn by turn. */
+export function beginStage(state: GameState, exp: Expedition): Expedition {
+  if (exp.status !== 'ready') throw new Error(`Cannot fight while ${exp.status}`);
+  const setup = setupStage(state, exp);
+  const { duel, events } = startDuel(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng.state, setup.hero.paths);
+  return { ...exp, status: 'fighting', duel, lastEvents: events, lastWave: setup.wave };
+}
+
+/** Plays one of the player's turns; concludes the stage when the fight is decided. */
+export function actInStage(state: GameState, exp: Expedition, action: DuelAction): Expedition {
+  if (exp.status !== 'fighting' || !exp.duel) throw new Error(`Cannot act while ${exp.status}`);
+  const zone = getZone(exp.zoneId);
+  const hero = buildHero(state, exp.perkIds, zone);
+  const { duel, events } = takeTurn(exp.duel, hero.stats, hero.paths, action);
+  if (!duel.over) return { ...exp, duel, lastEvents: events };
+  const endless = !!zone.endless;
+  const total = endless ? Infinity : zone.stages.length;
+  const isBoss = endless ? (exp.stageIndex + 1) % 5 === 0 : exp.stageIndex === total - 1;
+  const rng = new Rng(duel.rngState);
+  return concludeStage(
+    state,
+    exp,
+    { zone, endless, total, isBoss, hero },
+    { won: duel.over === 'won', heroHp: duel.over === 'won' ? duel.hp : 0, log: duel.log },
+    rng,
+    events,
+  );
 }
 
 /**

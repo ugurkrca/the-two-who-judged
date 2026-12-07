@@ -288,11 +288,12 @@ export interface Merc {
   corruptionPerExpedition?: number;
 }
 
-export type ExpeditionStatus = 'ready' | 'choosing' | 'won' | 'lost';
+export type ExpeditionStatus = 'ready' | 'fighting' | 'choosing' | 'won' | 'lost';
 
 /** One beat of a fight, in order. The UI turns these into sounds and animation. */
 /** Every beat carries Aren's HP and Ward right after it, so the UI can show them live. */
-export type CombatEvent = { round: number; hp: number; ward: number } & (
+/** `slot` is the enemy's place in the wave (names can repeat); `resolve` is Aren's after the event. */
+export type CombatEvent = { round: number; hp: number; ward: number; slot?: number; resolve?: number } & (
   | { type: 'heroStrike'; enemyId: string; crit: boolean; damage: number; marks: number }
   | { type: 'judgment'; enemyId: string; damage: number }
   | { type: 'unchain'; enemyId: string; damage: number; healed: number }
@@ -309,6 +310,7 @@ export type CombatEvent = { round: number; hp: number; ward: number } & (
   | { type: 'secondWind'; enemyId: string; heal: number }
   | { type: 'enemyDeath'; enemyId: string }
   | { type: 'heroDeath'; enemyId: string }
+  | { type: 'brace' }
 );
 
 /** Active abilities, one per Constellation branch. */
@@ -332,4 +334,6 @@ export interface Expedition {
   abilityCooldown: number;
   /** Enemy ids actually fought in the last stage (waves can be drawn at random). */
   lastWave: string[];
+  /** The fight in progress, while status is 'fighting'. */
+  duel?: import('./duel').Duel | null;
 }

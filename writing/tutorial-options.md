@@ -1,4 +1,4 @@
-# Tutorial Options v0.1: Nan shows Aren how things work
+# Tutorial Options v0.2: Nan shows Aren how things work
 
 Same rules as the other options files: ticked lines are voiced. These came pre-ticked so the tutorial works at once; edit or swap freely and they are re-voiced.
 
@@ -16,9 +16,27 @@ Same rules as the other options files: ticked lines are voiced. These came pre-t
 
 ## 2. The first expedition
 
-- [X] `tut.fight.01` NAN: Press Fight. You don't swing the sword yourself; your hands already know how. Watch.
-- [X] `tut.fight.02` NAN: This one is yours. When it fills and glows, press it, and you strike with everything you have.
-- [X] `tut.fight.03` NAN: Tired of pressing? Tick Auto, and you'll keep going on your own.
+**v0.2, turn-based fights:** the old lines described fights that played themselves; they are replaced (unticked below) by these, pre-ticked so the tutorial works at once. Swap freely.
+
+- [ ] `tut.fight.01` (old) NAN: Press Fight. You don't swing the sword yourself; your hands already know how. Watch.
+- [ ] `tut.fight.02` (old) NAN: This one is yours. When it fills and glows, press it, and you strike with everything you have.
+- [ ] `tut.fight.03` (old) NAN: Tired of pressing? Tick Auto, and you'll keep going on your own.
+
+Before the first fight (points at Fight):
+- [X] `tut.fight.04` NAN: Press Fight, and they'll come to you. Then it's your move, then theirs, then yours again. Nobody rushes you.
+- [ ] `tut.fight.04b` NAN: Press Fight. They come, you answer. One blow at a time, like a conversation. A rude one.
+
+When the enemies are on the field (points at the enemy cards):
+- [X] `tut.turn.01` NAN: Look at them before you swing. Each one shows you what it means to do next. Click the one that matters most.
+- [ ] `tut.turn.01b` NAN: They're not clever, these things. They tell you what they'll do. Listen, and choose who falls first.
+
+The action bar:
+- [X] `tut.turn.02` NAN: Strike, and your resolve grows. Brace when something heavy is coming. The rest you pay for.
+- [ ] `tut.turn.02b` NAN: A plain blow builds you up. Bracing saves your skin. The bigger tricks cost you.
+
+The power orb (Resolve):
+- [X] `tut.turn.03` NAN: That's your resolve, there in the chains. Fill it up, then spend it on the right head.
+- [ ] `tut.turn.03b` NAN: Watch the chains fill. When they're full, you've earned something terrible. Use it.
 
 ## 3. The first gift
 
