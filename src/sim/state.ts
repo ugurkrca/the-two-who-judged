@@ -1,5 +1,8 @@
 import { earnedFromState } from './achievements';
 import type { GameState } from './types';
+import { MERCS } from './mercs';
+import { ZONES } from './content';
+import scenesJson from '../data/scenes.json';
 
 export const SAVE_VERSION = 13;
 
@@ -125,5 +128,25 @@ export function startNewGamePlus(state: GameState, now: number): GameState {
     siege: { sinceLast: 0, burned: [] },
     newGamePlus: state.newGamePlus + 1,
     lastSeen: now,
+  };
+}
+
+/** Endless Essence, for the sandbox. */
+export const SANDBOX_ESSENCE = 10_000_000;
+
+/**
+ * The sandbox: every story scene seen, every zone cleared, every companion met,
+ * and Essence without end, so anything can be tried at once. Kept in its own save.
+ */
+export function sandboxGame(now: number, path: 'hero' | 'fallen' = 'hero'): GameState {
+  const scenes = (scenesJson as { id: string }[]).map((sc) => sc.id);
+  return {
+    ...newGame(now),
+    essence: SANDBOX_ESSENCE,
+    seenScenes: scenes,
+    clearedZones: ZONES.filter((z) => !z.siege).map((z) => z.id),
+    path,
+    tutorial: ['skipped'],
+    mercs: { owned: MERCS.map((m) => m.id), active: null, levels: {} },
   };
 }

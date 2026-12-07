@@ -19,7 +19,7 @@ import { equippedArmor, newArmorWaiting } from '../sim/armory';
 import { activeMerc } from '../sim/mercs';
 import { DISTRICT_NAME, DISTRICT_PENALTY, burnTheCity, isSiegeDue, siegeZoneId } from '../sim/siege';
 import { cancelPending, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
-import { displayName, getLine, getScene, linesWithPrefix } from './lines';
+import { SCENES, displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, type CombatStageApi, type StageMode } from './CombatStage';
 import { ArmoryPanel } from './ArmoryPanel';
 import { ICONS, ICON_AUTHORS } from './icons';
@@ -33,7 +33,8 @@ import { GLOSSARY, glossaryText } from './glossary';
 import { hasNewTopic, openTopics, type Topic, type TopicChoice } from './topics';
 import { HubScene } from './HubScene';
 import { SceneView } from './SceneView';
-import { clearSave, loadGame, saveGame } from './storage';
+import { clearSave, isSandbox, loadGame, saveGame, setSandbox } from './storage';
+import { SANDBOX_ESSENCE, sandboxGame } from '../sim/state';
 
 // ---------- audio and voice tables ----------
 
@@ -439,6 +440,8 @@ export function App() {
   /** Records achievements not yet earned and announces each one. */
   const announced = useRef(new Set<string>());
   const grant = (ids: string[]) => {
+    // the sandbox has everything open: achievements there would mean nothing
+    if (isSandbox()) return;
     const fresh = [...new Set(ids)].filter((id) => !stateRef.current.achievements.includes(id) && !announced.current.has(id));
     if (!fresh.length) return;
     fresh.forEach((id) => announced.current.add(id));
@@ -543,6 +546,16 @@ export function App() {
 
 
   useEffect(() => saveGame(state), [state]);
+  // the sandbox: Essence never runs out
+  const sandbox = isSandbox();
+  const [scenesOpen, setScenesOpen] = useState(false);
+  useEffect(() => {
+    if (sandbox && state.essence < SANDBOX_ESSENCE / 10) setState((s) => ({ ...s, essence: SANDBOX_ESSENCE }));
+  }, [sandbox, state.essence]);
+  const switchMode = (on: boolean) => {
+    setSandbox(on);
+    location.reload();
+  };
 
 
   /** The stage being played back, so a mid-fight ability can re-run it from that round. */
@@ -827,7 +840,7 @@ export function App() {
       <header className="header">
         <div>
           <h1>The Two Who Judged</h1>
-          <p className="subtitle">Prototype v0.3</p>
+          <p className="subtitle">Prototype v0.3{sandbox && <span className="sandbox-tag">SANDBOX</span>}</p>
         </div>
         <div className="resources">
           <span className="essence">{Math.floor(state.essence)} Essence</span>
@@ -994,6 +1007,33 @@ export function App() {
         <button className="link" onClick={resetGame}>
           Reset save
         </button>
+        {sandbox ? (
+          <span className="sandbox-tools">
+            <button className="link" onClick={() => setScenesOpen(true)}>
+              Scenes
+            </button>
+            <button
+              className="link"
+              onClick={() => setState((s) => ({ ...s, path: s.path === 'fallen' ? 'hero' : 'fallen' }))}
+              title="Switch which Act 5 road is open"
+            >
+              Path: {state.path ?? 'none'}
+            </button>
+            <button className="link" onClick={() => setState((s) => ({ ...s, siege: { ...s.siege, sinceLast: 3 } }))}>
+              Siege now
+            </button>
+            <button className="link" onClick={() => setState(sandboxGame(Date.now(), state.path === 'fallen' ? 'fallen' : 'hero'))}>
+              Reset sandbox
+            </button>
+            <button className="link" onClick={() => switchMode(false)}>
+              Exit sandbox
+            </button>
+          </span>
+        ) : (
+          <button className="link" onClick={() => switchMode(true)} title="Every scene and zone open, endless Essence; a separate save">
+            Sandbox
+          </button>
+        )}
       </footer>
 
       {subtitle && !activeScene && !tutorialGroup && (
@@ -1008,6 +1048,32 @@ export function App() {
       )}
 
       {codexOpen && <Codex onClose={() => setCodexOpen(false)} />}
+      {scenesOpen && (
+        <div className="codex-backdrop" onClick={() => setScenesOpen(false)}>
+          <div className="codex" onClick={(e) => e.stopPropagation()}>
+            <div className="codex-head">
+              <h2>Scenes</h2>
+              <button className="link" onClick={() => setScenesOpen(false)}>
+                Close
+              </button>
+            </div>
+            <div className="scene-list">
+              {SCENES.map((sc) => (
+                <button
+                  key={sc.id}
+                  onClick={() => {
+                    setScenesOpen(false);
+                    setSceneQueue([sc.id]);
+                  }}
+                >
+                  <strong>{sc.title}</strong>
+                  <span className="muted">{sc.id}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       {achievementsOpen && <AchievementsPanel state={state} onClose={() => setAchievementsOpen(false)} />}
       <AchievementToasts toasts={toasts} onDone={dismissToast} />
       {tutorialGroup && (

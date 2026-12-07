@@ -1028,7 +1028,7 @@ button.ability.ready {
   padding: 0 0 4px;
 }
 .zone-list {
-  max-height: 34vh;
+  max-height: min(34vh, 168px);
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -1306,4 +1306,34 @@ button.ability.ready {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+/* the sandbox */
+.sandbox-tag {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid #7a5a30;
+  border-radius: 3px;
+  color: #e0b060;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.sandbox-tools {
+  display: inline-flex;
+  gap: 12px;
+}
+.scene-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px;
+}
+.scene-list button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 2px;
+}
+.scene-list .muted {
+  font-size: 11px;
 }
