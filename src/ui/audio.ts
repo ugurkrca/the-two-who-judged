@@ -103,7 +103,7 @@ function decode(id: string, keep: boolean): Promise<AudioBuffer> {
 /** Starts a decoded sound on the master output (not ducked with the music). */
 function start(buffer: AudioBuffer, volume: number): Voice {
   const { ctx: c } = audio();
-  if (c.state === 'suspended') void c.resume();
+  if (c.state !== 'running') void c.resume();
   const src = c.createBufferSource();
   src.buffer = buffer;
   const gain = c.createGain();
@@ -344,12 +344,12 @@ if (typeof document !== 'undefined') {
   // timer, starts suspended), and play one silent sample, which Safari needs
   const resume = () => {
     const { ctx: c } = audio();
-    if (c.state === 'suspended') void c.resume();
+    if (c.state !== 'running') void c.resume();
     const src = c.createBufferSource();
     src.buffer = c.createBuffer(1, 1, 22050);
     src.connect(c.destination);
     src.start();
   };
-  document.addEventListener('pointerdown', resume);
-  document.addEventListener('keydown', resume);
+  for (const ev of ['pointerdown', 'mousedown', 'click', 'touchend', 'keydown'])
+    document.addEventListener(ev, resume, { capture: true });
 }
