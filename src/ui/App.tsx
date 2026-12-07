@@ -1224,7 +1224,6 @@ interface ExpeditionViewProps {
 
 function ExpeditionView({
   vitals,
-  abilityName,
   abilityWait,
   abilityCooldown,
   canCast,
@@ -1268,137 +1267,248 @@ function ExpeditionView({
         : exp.status === 'won'
           ? 'idle'
           : 'walk';
+  const [chronicleOpen, setChronicleOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
+  const hp = vitals ? vitals.hp : exp.heroHp;
+  const ward = vitals ? vitals.ward : stats.ward;
+  const ability = equippedAbility(state);
+  const charge = abilityCooldown > 0 ? 1 - Math.min(abilityWait, abilityCooldown) / abilityCooldown : 1;
+  const abilityReady = canCast && abilityWait === 0;
+  const choosing = exp.status === 'choosing' && !busy;
   return (
-    <>
-    <CombatStage
-      ref={stageRef}
-      zoneId={exp.zoneId}
-      starLevel={starLevel(state.corruption)}
-      mode={mode}
-      hasDog={state.seenScenes.includes('ash-join')}
-      armorId={equippedArmor(state)?.armor.id ?? null}
-      mercId={activeMerc(state)?.id ?? null}
-    />
-    <div className="columns">
-      <section className="panel">
-        <h2>
-          {zone.name}{' '}
-          <span className="muted">
-            {zone.endless ? `wave ${stage}` : `${zone.siege ? 'wave' : 'stage'} ${stage}/${zone.stages.length}`}
-          </span>
-        </h2>
-        <HpBar hp={vitals ? vitals.hp : exp.heroHp} max={stats.maxHp} ward={vitals ? vitals.ward : stats.ward} />
-        <div className="log" ref={logRef}>
+    <div className="fight-screen">
+      <CombatStage
+        ref={stageRef}
+        zoneId={exp.zoneId}
+        starLevel={starLevel(state.corruption)}
+        mode={mode}
+        hasDog={state.seenScenes.includes('ash-join')}
+        armorId={equippedArmor(state)?.armor.id ?? null}
+        mercId={activeMerc(state)?.id ?? null}
+      />
+
+      {/* top left: where we are */}
+      <div className="hud hud-tl">
+        <strong>{zone.name}</strong>
+        <span className="muted">
+          {zone.endless ? `Wave ${stage}` : `${zone.siege ? 'Wave' : 'Stage'} ${stage}/${zone.stages.length}`}
+        </span>
+        <span className="hud-links">
+          <button className="link" onClick={() => setChronicleOpen((o) => !o)}>
+            Chronicle
+          </button>
+          <button className="link" onClick={() => setStatsOpen((o) => !o)}>
+            Stats
+          </button>
+        </span>
+      </div>
+
+      {/* top right: the gifts carried */}
+      <div className="hud hud-tr">
+        {exp.perkIds.map((id) => {
+          const p = getPerk(id);
+          return (
+            <span key={id} className={`gift-pip perk-${p.source}`} tabIndex={0}>
+              <GameIcon id={id} />
+              <span className="gift-tip">
+                <strong>{p.name}</strong>
+                <span>{p.description}</span>
+                {p.drawback && <span className="perk-drawback">Cost: {p.drawback}</span>}
+              </span>
+            </span>
+          );
+        })}
+      </div>
+
+      {/* bottom left: life, held up by the Envoy's wings */}
+      <Orb kind="life" fill={hp / stats.maxHp} ring={Math.min(1, ward / stats.maxHp)} label={`${Math.max(0, Math.round(hp))}/${stats.maxHp}`} sub={ward > 0 ? `${Math.round(ward)} Ward` : undefined} />
+      {/* bottom right: the ability, bound in the Chained One's links */}
+      <Orb
+        kind="power"
+        fill={charge}
+        ready={abilityReady}
+        icon={ability.id}
+        label={ability.name}
+        sub={canCast ? (abilityWait > 0 ? `${abilityWait} rounds` : 'Ready') : 'In battle'}
+        onClick={abilityReady ? onCast : undefined}
+        title={`${ability.name}: ${ability.description}`}
+      />
+
+      {/* bottom centre: the few controls */}
+      <div className="hud hud-bottom">
+        {over && !busy ? (
+          <button className="hud-main" onClick={onReturn}>
+            Return to Myrrhane
+          </button>
+        ) : (
+          <button className="hud-main" data-tut="fight" onClick={onFight} disabled={busy || exp.status !== 'ready'}>
+            {busy ? 'Fighting...' : zone.siege ? 'Fight next wave' : 'Fight next stage'}
+          </button>
+        )}
+        {zone.endless && !over && !busy && exp.status === 'ready' && exp.stageIndex > 0 && (
+          <button className="withdraw" onClick={onWithdraw} title="Return to Myrrhane with the Essence earned so far.">
+            Withdraw · +{finishExpedition(state, { ...exp, status: 'won' }, Date.now()).essence}
+          </button>
+        )}
+        <label data-tut="auto" className="hud-auto">
+          <input type="checkbox" checked={auto} onChange={(e) => onAuto(e.target.checked)} /> Auto
+        </label>
+      </div>
+      <span className="hud-ability-anchor" data-tut="ability" />
+
+      {/* the gift: the fight darkens and the offer appears in its place */}
+      {choosing && (
+        <div className="gift-overlay" data-tut="gifts">
+          <h2>Choose a gift</h2>
+          <div className="gift-row">
+            {exp.offer.map((id, i) => (
+              <GiftCard key={id} perk={getPerk(id)} index={i} state={picked ? (picked === id ? 'picked' : 'dimmed') : undefined} onPick={() => pick(id)} />
+            ))}
+          </div>
+          {auto && <span className="muted">Auto waits for your choice.</span>}
+        </div>
+      )}
+
+      {chronicleOpen && (
+        <div className="hud-panel chronicle" ref={logRef}>
+          <div className="hud-panel-head">
+            <strong>Chronicle</strong>
+            <button className="link" onClick={() => setChronicleOpen(false)}>
+              Close
+            </button>
+          </div>
           {log.map((line, i) => (
             <div key={i} className={line.startsWith('  "') ? 'log-quote' : line.startsWith('--') ? 'log-stage' : ''}>
               {line}
             </div>
           ))}
-          {busy && <div className="log-stage">...</div>}
         </div>
-
-        {/* Always visible during an expedition, so Auto can be switched off at any time. */}
-        <div className="actions">
-          {over && !busy ? (
-            <button onClick={onReturn}>Return to Myrrhane</button>
-          ) : (
-            <button data-tut="fight" onClick={onFight} disabled={busy || exp.status !== 'ready'}>
-              {busy ? 'Fighting...' : zone.siege ? 'Fight next wave' : 'Fight next stage'}
+      )}
+      {statsOpen && (
+        <div className="hud-panel stats-panel">
+          <div className="hud-panel-head">
+            <strong>Aren</strong>
+            <button className="link" onClick={() => setStatsOpen(false)}>
+              Close
             </button>
-          )}
-          {zone.endless && !over && !busy && exp.status === 'ready' && exp.stageIndex > 0 && (
-            <button className="withdraw" onClick={onWithdraw} title="Return to Myrrhane with the Essence earned so far.">
-              Withdraw · +{finishExpedition(state, { ...exp, status: 'won' }, Date.now()).essence}
-            </button>
-          )}
-          <AbilityButton
-            name={abilityName}
-            wait={abilityWait}
-            cooldown={abilityCooldown}
-            active={canCast}
-            onCast={onCast}
-            description={equippedAbility(state).description}
-            flavor={equippedAbility(state).flavor}
-            abilityId={equippedAbility(state).id}
-          />
-          <label data-tut="auto">
-            <input type="checkbox" checked={auto} onChange={(e) => onAuto(e.target.checked)} /> Auto
-          </label>
-          {auto && exp.status === 'choosing' && !busy && <span className="muted">Auto waits for your choice.</span>}
-        </div>
-        <StatsBlock state={state} perkIds={exp.perkIds} />
-      </section>
-
-      <section className="panel">
-        {exp.status === 'choosing' && !busy ? (
-          <div data-tut="gifts">
-            <h2>Choose a gift</h2>
-            {exp.offer.map((id, i) => (
-              <PerkCard
-                key={id}
-                perk={getPerk(id)}
-                index={i}
-                onPick={() => pick(id)}
-                state={picked ? (picked === id ? 'picked' : 'dimmed') : undefined}
-              />
-            ))}
           </div>
-        ) : (
-          <>
-            <h2>Gifts accepted</h2>
-            {exp.perkIds.length === 0 && <p className="muted">None yet.</p>}
-            {exp.perkIds.map((id) => (
-              <PerkCard key={id} perk={getPerk(id)} />
-            ))}
-          </>
-        )}
-      </section>
+          <StatsBlock state={state} perkIds={exp.perkIds} />
+        </div>
+      )}
     </div>
-    </>
   );
 }
 
-/** The active ability: usable only while a fight is playing, with its cooldown shown as a filling bar. */
-function AbilityButton({
-  name,
-  wait,
-  cooldown,
-  active,
-  onCast,
-  description,
-  flavor,
-  abilityId,
+/**
+ * A Diablo-style orb. Life: red, with Ward as a silver ring, held in Vael's wings.
+ * Power: the ability's charge, violet, wrapped in Haros's chains; click it when full.
+ */
+function Orb({
+  kind,
+  fill,
+  ring = 0,
+  label,
+  sub,
+  icon,
+  ready,
+  onClick,
+  title,
 }: {
-  abilityId?: string;
-  name: string;
-  wait: number;
-  cooldown: number;
-  active: boolean;
-  onCast: () => void;
-  description: string;
-  flavor: string;
+  kind: 'life' | 'power';
+  fill: number;
+  ring?: number;
+  label: string;
+  sub?: string;
+  icon?: string;
+  ready?: boolean;
+  onClick?: () => void;
+  title?: string;
 }) {
-  const ready = active && wait === 0;
-  const fill = cooldown > 0 ? 1 - Math.min(wait, cooldown) / cooldown : 1;
+  const f = Math.max(0, Math.min(1, fill));
+  const R = 46;
+  const level = 100 - f * 100; // y of the liquid's surface in a 100x100 box
+  const circ = 2 * Math.PI * (R + 4);
   return (
-    <span className="ability-wrap" data-tut="ability">
-      <span className="ability-tip">
-        <strong>{name}</strong>
-        <span>{description}</span>
-        <em>{flavor}</em>
-        <span className="muted">{active ? `Cooldown ${cooldown} rounds.` : 'Usable while a fight is playing.'}</span>
-      </span>
-    <button className={`ability ${ready ? 'ready' : ''}`} disabled={!ready} onClick={onCast}>
-      <span className="ability-fill" style={{ width: `${fill * 100}%` }} />
-      <span className="ability-label">
-        {abilityId && <GameIcon id={abilityId} className="ability-icon" />}
-        {name}
-        {active && wait > 0 ? ` · ${wait}` : ''}
-      </span>
-    </button>
-    </span>
+    <div className={`orb orb-${kind} ${ready ? 'ready' : ''} ${onClick ? 'clickable' : ''}`} onClick={onClick} title={title}>
+      <svg viewBox="-20 -20 140 140" className="orb-svg">
+        <defs>
+          <clipPath id={`orb-clip-${kind}`}>
+            <circle cx="50" cy="50" r={R} />
+          </clipPath>
+          <radialGradient id={`orb-liquid-${kind}`} cx="40%" cy="35%" r="75%">
+            <stop offset="0%" stopColor={kind === 'life' ? '#ff6a50' : '#b48aff'} />
+            <stop offset="60%" stopColor={kind === 'life' ? '#a0140e' : '#4a2a9a'} />
+            <stop offset="100%" stopColor={kind === 'life' ? '#3a0404' : '#160a36'} />
+          </radialGradient>
+          <radialGradient id={`orb-glass-${kind}`} cx="35%" cy="25%" r="70%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.45" />
+            <stop offset="40%" stopColor="#ffffff" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.4" />
+          </radialGradient>
+        </defs>
+        {/* the bearer: wings for the Envoy, chains for the Chained One */}
+        {kind === 'life' ? (
+          <g className="orb-wings">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <path key={`l${i}`} d={`M50 60 Q ${10 - i * 4} ${58 - i * 12} ${-12 - i * 2} ${30 - i * 14} Q ${16 - i * 2} ${50 - i * 8} 50 60`} />
+            ))}
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <path key={`r${i}`} d={`M50 60 Q ${90 + i * 4} ${58 - i * 12} ${112 + i * 2} ${30 - i * 14} Q ${84 + i * 2} ${50 - i * 8} 50 60`} />
+            ))}
+          </g>
+        ) : (
+          <g className="orb-chains">
+            {Array.from({ length: 22 }, (_, i) => {
+              const a = (i / 22) * Math.PI * 2;
+              return <ellipse key={i} cx={50 + Math.cos(a) * (R + 9)} cy={50 + Math.sin(a) * (R + 9)} rx="5" ry="3" transform={`rotate(${(a * 180) / Math.PI + 90} ${50 + Math.cos(a) * (R + 9)} ${50 + Math.sin(a) * (R + 9)})`} />;
+            })}
+          </g>
+        )}
+        <circle cx="50" cy="50" r={R + 2} className="orb-rim" />
+        <circle cx="50" cy="50" r={R} fill="#0a0606" />
+        <g clipPath={`url(#orb-clip-${kind})`}>
+          <g className="orb-liquid" style={{ transform: `translateY(${level}px)` }}>
+            <path className="orb-wave" d="M-100 0 Q -75 -5 -50 0 T 0 0 T 50 0 T 100 0 T 150 0 T 200 0 V 120 H -100 Z" fill={`url(#orb-liquid-${kind})`} />
+          </g>
+          <circle cx="50" cy="50" r={R} fill={`url(#orb-glass-${kind})`} />
+        </g>
+        {kind === 'life' && ring > 0 && (
+          <circle
+            cx="50"
+            cy="50"
+            r={R + 4}
+            className="orb-ward"
+            strokeDasharray={`${ring * circ} ${circ}`}
+            transform="rotate(-90 50 50)"
+          />
+        )}
+      </svg>
+      {icon && (
+        <span className="orb-icon">
+          <GameIcon id={icon} />
+        </span>
+      )}
+      <span className="orb-label">{label}</span>
+      {sub && <span className="orb-sub">{sub}</span>}
+    </div>
   );
 }
+
+/** A Hades-style gift card for the offer overlay. */
+function GiftCard({ perk, index, state, onPick }: { perk: Perk; index: number; state?: 'picked' | 'dimmed'; onPick: () => void }) {
+  return (
+    <button className={`gift-card perk-${perk.source} ${state ?? ''}`} style={{ animationDelay: `${index * 110}ms` }} onClick={onPick}>
+      <span className="gift-card-icon">{ICONS[perk.id] ? <GameIcon id={perk.id} /> : <Sigil source={perk.source} />}</span>
+      <strong>{perk.name}</strong>
+      <span className="perk-source">{SOURCE_LABEL[perk.source]}</span>
+      <span className="gift-card-desc">{perk.description}</span>
+      {perk.drawback && <span className="perk-drawback">Cost: {perk.drawback}</span>}
+      <em className="gift-card-flavor">"{perk.flavor}"</em>
+      {perk.warning && <span className="warning">{perk.warning}</span>}
+    </button>
+  );
+}
+
 
 function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {
   const current = equippedAbility(state);
@@ -1493,52 +1603,7 @@ function Sigil({ source }: { source: Perk['source'] }) {
   );
 }
 
-function PerkCard({
-  perk,
-  onPick,
-  index = 0,
-  state,
-}: {
-  perk: Perk;
-  onPick?: () => void;
-  index?: number;
-  state?: 'picked' | 'dimmed';
-}) {
-  return (
-    <div
-      className={`perk perk-${perk.source} ${onPick ? 'pickable' : 'owned'} ${state ?? ''}`}
-      style={onPick ? { animationDelay: `${index * 90}ms` } : undefined}
-      onClick={onPick}
-    >
-      {ICONS[perk.id] ? <GameIcon id={perk.id} className="perk-icon" /> : <Sigil source={perk.source} />}
-      <div className="perk-body">
-        <div className="perk-head">
-          <strong>{perk.name}</strong>
-          <span className="perk-source">{SOURCE_LABEL[perk.source]}</span>
-        </div>
-        <div className="perk-desc">{perk.description}</div>
-        {perk.drawback && <div className="perk-drawback">Cost: {perk.drawback}</div>}
-        {onPick && <div className="flavor">"{perk.flavor}"</div>}
-        {onPick && perk.warning && <div className="warning">{perk.warning}</div>}
-      </div>
-    </div>
-  );
-}
 
-/** Health with Ward drawn as a blue shield layer over the end of the bar. */
-function HpBar({ hp, max, ward }: { hp: number; max: number; ward: number }) {
-  const pct = Math.max(0, Math.min(100, (hp / max) * 100));
-  const wardPct = Math.max(0, Math.min(100 - pct, (ward / max) * 100));
-  return (
-    <div className="hp" title="Ward soaks damage before HP and refills at the start of each stage.">
-      <div className="hp-fill" style={{ width: `${pct}%` }} />
-      {ward > 0 && <div className="hp-ward" style={{ left: `${pct}%`, width: `${Math.max(wardPct, 1.5)}%` }} />}
-      <span className="hp-text">
-        {hp} / {max} HP{ward > 0 ? ` · ${ward} Ward` : ''}
-      </span>
-    </div>
-  );
-}
 
 const PATH_NAME: Record<'vael' | 'haros' | 'gods', string> = { vael: 'Radiance', haros: 'Burden', gods: 'Prayer' };
 

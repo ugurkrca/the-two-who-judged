@@ -12,10 +12,20 @@ import { ENEMY_TONE, HERO_COLORS, drawDog, drawEnemy, drawHero, drawHesper, draw
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 import { COMPANION_ANIMS, FOE_ANIMS, FigureAnimator, HeroAnimator, loadAren, loadSheets, type CompanionAnim, type FoeAnim } from './heroSprite';
 
+/** The world is composed as a 1100x240 strip... */
 export const STAGE_W = 1100;
 export const STAGE_H = 240;
+/** ...and seen through a camera on a larger canvas, zoomed in on the fight. */
+export const CANVAS_W = 1280;
+export const CANVAS_H = 640;
+/** The stretch of the strip the fight happens in: from the companion to the last enemy. */
+const FOCUS_X = 560;
+const CAMERA_SCALE = 2;
+/** How much world-space sky the canvas shows above the strip. */
+const SKY_ABOVE = CANVAS_H / CAMERA_SCALE - STAGE_H;
 const GROUND_Y = STAGE_H - 34;
-const HERO_X = STAGE_W * 0.26;
+/** Aren and his foes stand close, so the camera can come in near. */
+const HERO_X = STAGE_W * 0.36;
 
 export type StageMode = 'walk' | 'fight' | 'rest' | 'idle' | 'dead';
 
@@ -376,7 +386,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     const theme = THEMES[zoneId] ?? THEMES['myrrhane-outskirts'];
     let alive = true;
     let lease: Lease | null = null;
-    void acquireApp(STAGE_W, STAGE_H, theme.skyTop).then((l) => {
+    void acquireApp(CANVAS_W, CANVAS_H, theme.skyTop).then((l) => {
         if (!alive) {
           releaseApp(l);
           return;
@@ -389,8 +399,20 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
 
     function build(app: Application, theme: Theme) {
       const world = new Container();
-      app.stage.addChild(world);
+      // the camera frames the fight: zoomed in, the strip's ground along the canvas bottom
+      const camera = new Container();
+      camera.scale.set(CAMERA_SCALE);
+      camera.position.set(CANVAS_W / 2 - FOCUS_X * CAMERA_SCALE, CANVAS_H - STAGE_H * CAMERA_SCALE);
+      camera.addChild(world);
+      app.stage.addChild(camera);
 
+      // the sky above the strip: the theme's zenith colour, with stars
+      const upper = new Graphics().rect(-50, -SKY_ABOVE - 20, STAGE_W + 100, SKY_ABOVE + 22).fill(theme.skyTop);
+      const rndUp = seeded(97);
+      for (let i = 0; i < 70; i++) {
+        upper.circle(rndUp() * STAGE_W, -SKY_ABOVE + rndUp() * SKY_ABOVE, 0.4 + rndUp() * 0.8).fill({ color: 0xffffff, alpha: 0.2 + rndUp() * 0.5 });
+      }
+      world.addChild(upper);
       // sky, star, scenery
       world.addChild(drawSky(theme));
       // sun or moon, low and hazy
@@ -638,18 +660,18 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         weatherBits.push({ g, vx, vy });
       }
 
-      const flash = new Graphics().rect(0, 0, STAGE_W, STAGE_H).fill(0xffffff);
+      const flash = new Graphics().rect(0, 0, CANVAS_W, CANVAS_H).fill(0xffffff);
       flash.alpha = 0;
       app.stage.addChild(flash);
       // soft vignette: a thick blurred dark frame around the edges
       const vignette = new Graphics()
-        .rect(-40, -40, STAGE_W + 80, STAGE_H + 80)
+        .rect(-40, -40, CANVAS_W + 80, CANVAS_H + 80)
         .stroke({ width: 110, color: 0x000000, alpha: 0.55 });
       vignette.filters = [new BlurFilter({ strength: 40, quality: 4 })];
       app.stage.addChild(vignette);
       // near death: a red pulse at the edges
       const dangerVignette = new Graphics()
-        .rect(-40, -40, STAGE_W + 80, STAGE_H + 80)
+        .rect(-40, -40, CANVAS_W + 80, CANVAS_H + 80)
         .stroke({ width: 120, color: 0x8a0a06, alpha: 0.75 });
       dangerVignette.filters = [new BlurFilter({ strength: 36, quality: 4 })];
       dangerVignette.alpha = 0;
@@ -803,7 +825,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             const c = id === 'vael-unbound' ? drawVael() : id === 'hesper' ? drawHesper() : drawEnemy(kind, theme.accent, ENEMY_TONE[kind]);
             // big bosses get a softer rim or they wash out
             c.filters = [rimFilter(def.tags.includes('boss') ? 0.55 : 1.4)];
-            const homeX = STAGE_W * 0.64 + i * 64 + (boss ? 30 : 0);
+            const homeX = STAGE_W * 0.58 + i * 46 + (boss ? 30 : 0);
             c.scale.set(boss ? 1.9 : 1);
             c.position.set(STAGE_W + 60 + i * 40, GROUND_Y);
             c.alpha = 0;
