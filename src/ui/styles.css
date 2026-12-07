@@ -1681,3 +1681,25 @@ button.ability.ready {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 12px;
 }
+
+/* during a fight the stage gets the screen: no width cap, a slim header */
+.app.fighting {
+  max-width: none;
+  padding-top: 6px;
+}
+.app.fighting .header h1 {
+  font-size: 20px;
+  margin: 0;
+}
+.app.fighting .header .subtitle,
+.app.fighting .star-line {
+  display: none;
+}
+.app.fighting .fight-screen {
+  width: min(100%, calc((100vh - 84px) * 2));
+}
+/* in a fight, spoken lines sit in the sky at the top of the stage, clear of the controls */
+.app.fighting .subtitle-bar {
+  top: 46px;
+  bottom: auto;
+}

@@ -836,7 +836,7 @@ export function App() {
             : null;
 
   return (
-    <div className="app">
+    <div className={`app ${expedition ? 'fighting' : ''}`}>
       <header className="header">
         <div>
           <h1>The Two Who Judged</h1>
