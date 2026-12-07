@@ -1,7 +1,7 @@
 import { getAbility, type Ability, type KitAbility } from './abilities';
 import type { ActivePaths } from './combat';
 import { Rng } from './rng';
-import type { AbilityId, CombatEvent, Enemy, Stats } from './types';
+import type { AbilityId, CombatEvent, Enemy, StatKey, Stats } from './types';
 
 /**
  * A turn-based fight. Each round the player picks one action (a strike, a brace or
@@ -36,6 +36,8 @@ export interface DuelFoe {
   stunned: boolean;
   /** Rounds this foe has been on the field (drives brute and boss rhythms). */
   turn: number;
+  /** Open Seam: it takes this much more from everything. */
+  exposed: number;
   intent: Intent;
 }
 
@@ -55,12 +57,18 @@ export interface Duel {
   /** Rounds until each ability can be used again. */
   cooldowns: Partial<Record<AbilityId, number>>;
   bracing: boolean;
-  /** The abilities carried (id and mastery). */
-  kit: { id: AbilityId; mastery: number }[];
-  /** Turns left of High Noon, of the Hymn of Mending; Counter Stance until the round ends. */
+  /** The abilities carried, with their mastery and their cost and cooldown after gifts. */
+  kit: { id: AbilityId; mastery: number; cost: number; cooldown: number }[];
+  /** Turns left of High Noon, the Hymn of Mending and Counter Stance. */
   noon: number;
   hymn: number;
-  counter: boolean;
+  counter: number;
+  /** Blows still to glance off (Hold the Line, Sanctuary). */
+  glance: number;
+  /** Resolve's ceiling (Deep Well raises it). */
+  resolveMax: number;
+  /** The parry window, as a multiple of the usual one. */
+  parryWindow: number;
   /** 'player': waiting for Aren's move. 'enemy': his move is done; the enemies have yet to act. */
   phase: 'player' | 'enemy';
   /** The enemy that may strike this round (the front one when the round began); null if none. */
@@ -106,6 +114,8 @@ const COUNTER_BLOCK = 0.5;
 const SUNDER = 1.5;
 const BRENNOS_STRIKES = 3;
 const BRENNOS_EACH = 0.8;
+/** Judgment adds this share of the target's Max HP. */
+const JUDGMENT_HP_SHARE = 0.05;
 const HOLLOW_JUDGMENT_BONUS = 1.25;
 const ZEALOT_HEAL = 0.08;
 /** Zealots chant for two rounds, then heal on the third. */
@@ -159,9 +169,25 @@ export function cooldownOf(d: Duel, id: AbilityId): number {
   return d.cooldowns[id] ?? 0;
 }
 
-export function canUse(d: Duel, a: Ability): boolean {
-  return !d.over && d.phase === 'player' && d.kit.some((k) => k.id === a.id) && d.resolve >= a.cost && cooldownOf(d, a.id) <= 0;
+/** An ability's cost in this fight (gifts can change it). */
+export function costOf(d: Duel, id: AbilityId): number {
+  return d.kit.find((k) => k.id === id)?.cost ?? getAbility(id).cost;
 }
+
+export function canUse(d: Duel, a: Ability): boolean {
+  const k = d.kit.find((x) => x.id === a.id);
+  return !d.over && d.phase === 'player' && !!k && d.resolve >= k.cost && cooldownOf(d, a.id) <= 0;
+}
+
+/** Gifts that change what an ability costs or how long it rests. */
+const COST_MOD: Partial<Record<AbilityId, StatKey>> = { 'dawn-spear': 'dawnSpearCost', 'shoulder-chains': 'chainsCost', sunder: 'sunderCost' };
+const COOLDOWN_MOD: Partial<Record<AbilityId, StatKey>> = {
+  'blinding-flash': 'flashCooldown',
+  'drag-forward': 'dragCooldown',
+  'take-penance': 'penanceCooldown',
+  'desperate-plea': 'pleaCooldown',
+  'counter-guard': 'counterCooldown',
+};
 
 /** Parry: Aren's answer to a blow, timed by the player. */
 export const PARRY_RIPOSTE = 0.5;
@@ -184,7 +210,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
   };
   const slotOf = (f: DuelFoe) => d.foes.indexOf(f);
   const gain = (n: number) => {
-    d.resolve = Math.min(RESOLVE_MAX, d.resolve + n);
+    d.resolve = Math.min(d.resolveMax, d.resolve + n);
   };
   const front = () => d.foes.find((f) => !f.dead);
   /** The penitent refuses every mercy but the chains' own. */
@@ -196,7 +222,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
   };
   const hit = (f: DuelFoe, raw: number, pierce = false) => {
     const armor = Math.max(0, (f.def.armor ?? 0) - stats.armorShred - f.sundered);
-    const dmg = Math.max(1, Math.round(raw - (pierce ? 0 : armor)));
+    const dmg = Math.max(1, Math.round((raw - (pierce ? 0 : armor)) * (1 + f.exposed)));
     f.hp -= dmg;
     return dmg;
   };
@@ -231,6 +257,16 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     if (stats.prayerEmbers) for (const x of d.foes) if (!x.dead) x.embers += stats.prayerEmbers;
     if (stats.prayerMomentum) d.momentum = Math.min(stats.momentumMax, d.momentum + stats.prayerMomentum);
     if (stats.prayerMarks && paths.radiance) for (const x of d.foes) if (!x.dead) x.marks += stats.prayerMarks;
+    // Answered in Kind: the gods strike someone too
+    if (stats.prayerRandomSmite) {
+      const alive = d.foes.filter((x) => !x.dead && x !== f);
+      const r = alive.length ? alive[Math.floor(rng.next() * alive.length)] : f;
+      if (r) {
+        const dmg = hit(r, stats.power * stats.prayerRandomSmite, true);
+        emit({ type: 'judgment', enemyId: r.def.id, damage: dmg }, slotOf(r));
+        settle(r);
+      }
+    }
     // the Prayer path's way to Resolve: every answered prayer
     if (paths.prayer) gain(1);
     emit({ type: 'prayer', heal: healed, warded, smite }, f ? slotOf(f) : undefined);
@@ -239,7 +275,9 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
 
   const judgment = (f: DuelFoe, boost = 1) => {
     if (stats.emberOnJudgment) f.embers += stats.emberOnJudgment;
-    const raw = stats.power * stats.judgmentMultiplier * boost * (f.def.tags.includes('hollow') ? HOLLOW_JUDGMENT_BONUS : 1);
+    // Judgment keeps up with big enemies: a share of the target's Max HP on top
+    const raw =
+      stats.power * stats.judgmentMultiplier * boost * (f.def.tags.includes('hollow') ? HOLLOW_JUDGMENT_BONUS : 1) + JUDGMENT_HP_SHARE * f.def.maxHp * Math.min(1, boost);
     // Judgment is light: it ignores armor, and the blinded enemy loses its next action
     const dmg = hit(f, raw, true);
     f.marks = 0;
@@ -247,6 +285,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     emit({ type: 'judgment', enemyId: f.def.id, damage: dmg }, slotOf(f));
     d.log.push(`Judgment falls on ${f.def.name} (${dmg}).`);
     d.ward += stats.judgmentWard;
+    if (stats.judgmentResolve) gain(stats.judgmentResolve);
     if (stats.judgmentChain) {
       const other = d.foes.find((o) => !o.dead && o !== f);
       if (other) {
@@ -259,7 +298,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     if (stats.sanctifiedJudgment && paths.prayer) pray();
   };
 
-  const unchain = (f: DuelFoe, boost = 1) => {
+  const unchain = (f: DuelFoe, boost = 1, lashShare = UNCHAIN_LASH) => {
     const searing = paths.radiance ? 1 + stats.unchainMarkBonus * f.marks : 1;
     if (stats.unchainMarkBonus && paths.radiance) f.marks = 0;
     const dmg = hit(f, d.burden * stats.power * stats.unchainMultiplier * boost * searing);
@@ -267,7 +306,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     emit({ type: 'unchain', enemyId: f.def.id, damage: dmg, healed }, slotOf(f));
     for (const other of d.foes) {
       if (other === f || other.dead) continue;
-      const lash = hit(other, d.burden * stats.power * stats.unchainMultiplier * boost * UNCHAIN_LASH);
+      const lash = hit(other, d.burden * stats.power * stats.unchainMultiplier * boost * lashShare);
       emit({ type: 'judgment', enemyId: other.def.id, damage: lash }, slotOf(other));
       settle(other);
     }
@@ -316,9 +355,10 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
   };
 
   const cast = (a: Ability, f: DuelFoe) => {
-    d.resolve -= a.cost;
-    d.cooldowns[a.id] = a.cooldown;
-    const m = d.kit.find((k) => k.id === a.id)?.mastery ?? 1;
+    const k = d.kit.find((x) => x.id === a.id);
+    d.resolve -= k?.cost ?? a.cost;
+    d.cooldowns[a.id] = k?.cooldown ?? a.cooldown;
+    const m = k?.mastery ?? 1;
     const slot = slotOf(f);
     const mark = (e: Beat, at = slot) => emit(e, at);
     switch (a.id) {
@@ -329,13 +369,18 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       case 'dawn-spear':
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         judgment(f, ABILITY_JUDGMENT * m);
+        // Spear of the Morning: the light spills onto everyone else
+        if (stats.dawnSpearSpread) for (const x of d.foes) if (!x.dead && x !== f) x.marks += Math.round(stats.dawnSpearSpread);
         break;
       case 'sunlance': {
         // the target and the one behind it
-        const behind = d.foes.slice(slot + 1).find((x) => !x.dead);
-        for (const x of [f, behind]) {
+        const rest = d.foes.slice(slot + 1).filter((x) => !x.dead);
+        // Lance Through Ranks: through every one of them
+        const behind = rest[0];
+        const line = stats.sunlanceAll ? [f, ...rest] : [f, behind];
+        for (const x of line) {
           if (!x) continue;
-          const dmg = hit(x, stats.power * SUNLANCE * m, true);
+          const dmg = hit(x, stats.power * (SUNLANCE + stats.sunlanceDelta) * m, true);
           x.marks += SUNLANCE_MARKS;
           mark({ type: 'ability', ability: a.id, enemyId: x.def.id, damage: dmg }, slotOf(x));
           if (paths.radiance && x.hp > 0 && x.marks >= stats.radianceThreshold) judgment(x);
@@ -346,18 +391,22 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       }
       case 'blinding-flash':
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
-        for (const x of d.foes) stun(x);
+        for (const x of d.foes) {
+          stun(x);
+          if (stats.flashMarks && !x.dead) x.marks += Math.round(stats.flashMarks);
+        }
         d.log.push('The field goes white. Nothing moves.');
         break;
       case 'high-noon':
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
-        d.noon = HIGH_NOON_TURNS;
+        d.noon = HIGH_NOON_TURNS + Math.round(stats.noonTurns);
         d.log.push('High Noon: the light stands behind Aren.');
         break;
       case 'shoulder-chains':
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         d.burden = stats.burdenCap;
-        unchain(f, ABILITY_UNCHAIN * m);
+        // Heavier Than It Looks: the others take it at full strength
+        unchain(f, ABILITY_UNCHAIN * m, stats.chainsLash ? 1 : UNCHAIN_LASH);
         break;
       case 'drag-forward': {
         const front = frontIndex(d);
@@ -370,14 +419,16 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
           f.intent = { kind: 'wait' };
           d.log.push(`A chain drags ${f.def.name} to the front.`);
         }
+        // Hooked Chain: it arrives dazed
+        if (stats.dragStun) stun(f);
         // neither the dragged nor the displaced strikes this turn
         d.attacker = null;
         break;
       }
       case 'take-penance': {
-        const cost = Math.min(d.hp - 1, Math.round(stats.maxHp * PENANCE_HP));
+        const cost = Math.min(d.hp - 1, Math.round(stats.maxHp * Math.max(0.02, PENANCE_HP + stats.penanceDelta)));
         d.hp -= cost;
-        d.resolve = RESOLVE_MAX;
+        d.resolve = d.resolveMax;
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         d.log.push(`Aren pulls the chains tight (-${cost} HP).`);
         break;
@@ -385,35 +436,42 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       case 'chain-storm': {
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         const per = Math.max(1, d.burden * CHAIN_STORM) * stats.power * stats.unchainMultiplier * m;
-        for (const x of d.foes) {
-          if (x.dead) continue;
-          const dmg = hit(x, per);
-          emit({ type: 'unchain', enemyId: x.def.id, damage: dmg, healed: 0 }, slotOf(x));
-          settle(x);
+        // Every Link Counts: twice, and the chains come back lighter
+        for (let n = 0; n < 1 + Math.round(stats.stormHits); n++) {
+          for (const x of d.foes) {
+            if (x.dead) continue;
+            const dmg = hit(x, per);
+            emit({ type: 'unchain', enemyId: x.def.id, damage: dmg, healed: 0 }, slotOf(x));
+            settle(x);
+          }
         }
+        if (stats.stormBurdenLoss) d.burden = Math.floor(d.burden * (1 - Math.min(1, stats.stormBurdenLoss)));
         d.log.push('The chains lash out at everything.');
         break;
       }
       case 'desperate-plea':
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         pray(ABILITY_PRAYER * m);
+        // Loud Prayer: whatever they were winding up comes to nothing
+        if (stats.pleaCancels) for (const x of d.foes) if (!x.dead && (x.intent.kind === 'heavy' || x.intent.kind === 'heal')) x.intent = { kind: 'wait' };
         break;
       case 'sanctuary': {
-        const warded = Math.round(stats.maxHp * SANCTUARY_WARD * m);
+        const warded = Math.round(stats.maxHp * SANCTUARY_WARD * m * Math.max(0, 1 + stats.sanctuaryWardDelta));
         d.ward += warded;
-        d.firstHitBlocked = false;
+        // Holy Ground: two blows instead of one
+        d.glance = Math.max(d.glance, 1 + Math.round(stats.sanctuaryBlows));
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         d.log.push(`Sanctuary: ${warded} Ward, and the next blow will glance off.`);
         break;
       }
       case 'hymn-of-mending':
-        d.hymn = HYMN_TURNS;
+        d.hymn = HYMN_TURNS + Math.round(stats.hymnTurns);
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         d.log.push('Aren hums the old hymn.');
         break;
       case 'last-rites': {
-        const execute = f.hp < f.def.maxHp * LAST_RITES_BELOW;
-        const dmg = execute ? f.hp : hit(f, stats.power * LAST_RITES_SMITE * m, true);
+        const execute = f.hp < f.def.maxHp * (LAST_RITES_BELOW + stats.ritesDelta);
+        const dmg = execute ? f.hp : hit(f, stats.power * (LAST_RITES_SMITE + stats.ritesSmiteDelta) * m, true);
         if (execute) f.hp = 0;
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: dmg });
         d.log.push(execute ? `Last Rites: ${f.def.name} is done.` : `Last Rites smite ${f.def.name} (${dmg}).`);
@@ -423,25 +481,29 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       case 'shield-bash':
         d.log.push(`Shield Bash staggers ${f.def.name}.`);
         d.momentum = Math.min(stats.momentumMax, d.momentum + SHIELD_BASH_MOMENTUM);
-        strike(f, SHIELD_BASH * m, a.id);
+        strike(f, (SHIELD_BASH + stats.bashDelta) * m, a.id);
         stun(f);
+        // Shield Wall
+        if (stats.bashWard) d.ward += Math.round(stats.bashWard);
         break;
       case 'counter-guard':
-        d.counter = true;
+        d.counter = 1 + Math.round(stats.counterTurns);
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         d.log.push('Aren settles into a counter stance.');
         break;
       case 'sunder':
         strike(f, SUNDER * m, a.id);
         f.sundered = f.def.armor ?? 0;
+        // Open Seam: it takes more from everything now
+        if (stats.sunderExpose) f.exposed = Math.max(f.exposed, stats.sunderExpose);
         d.log.push(`Sunder: ${f.def.name}'s armor gives way.`);
         break;
       case 'brennos-lesson':
         d.log.push("Brennos's Lesson: arm, guard, man.");
-        for (let i = 0; i < BRENNOS_STRIKES; i++) {
+        for (let i = 0; i < BRENNOS_STRIKES + Math.round(stats.lessonStrikes); i++) {
           const t = f.dead ? front() : f;
           if (!t) break;
-          strike(t, BRENNOS_EACH * m, a.id);
+          strike(t, (BRENNOS_EACH + stats.lessonDelta) * m, a.id);
         }
         break;
     }
@@ -450,19 +512,31 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
   /** The front enemy's blow, with everything that answers it. */
   const attack = (g: DuelFoe, raw: number, parried = false) => {
     // a timed parry first; failing that, the shield may still catch it
-    const chance = Math.max(stats.blockChance, d.counter ? COUNTER_BLOCK : 0);
+    const chance = Math.max(stats.blockChance, d.counter > 0 ? COUNTER_BLOCK : 0);
     const blocked = parried || (chance > 0 && rng.next() < chance);
     let incoming = blocked ? 0 : Math.max(1, Math.round(raw - stats.armor));
     if (paths.burden) incoming = Math.max(1, Math.round(incoming * (1 - d.burden * stats.burdenReduction)));
-    if (d.bracing && !blocked) incoming = Math.max(1, Math.round(incoming * BRACE_GUARD));
+    if (d.bracing && !blocked) incoming = Math.max(1, Math.round(incoming * Math.min(1, BRACE_GUARD + stats.braceGuard)));
     if (!d.firstHitBlocked) {
       d.firstHitBlocked = true;
       d.ward += incoming;
+    } else if (d.glance > 0 && !blocked) {
+      // Sanctuary: this blow glances off
+      d.glance--;
+      d.ward += incoming;
     }
+    // Bearing It: a blow taken with the chains already full
+    const fullBefore = paths.burden && d.burden >= stats.burdenCap;
     const absorbed = Math.min(d.ward, incoming);
     d.ward -= absorbed;
     d.hp -= incoming - absorbed;
     const slot = slotOf(g);
+    if (parried) {
+      // Perfect Timing, Riposte of Light, Chain Parry
+      if (stats.parryResolve) gain(Math.round(stats.parryResolve));
+      if (stats.parryMarks) g.marks += Math.round(stats.parryMarks);
+      if (stats.parryBurden && paths.burden) d.burden = Math.min(stats.burdenCap, d.burden + Math.round(stats.parryBurden));
+    }
     if (blocked) {
       emit({ type: 'block', enemyId: g.def.id }, slot);
       if (stats.blockMomentum) d.momentum = Math.min(stats.momentumMax, d.momentum + stats.blockMomentum);
@@ -489,7 +563,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     if (paths.burden) {
       d.burden = Math.min(stats.burdenCap, d.burden + stats.burdenPerHit);
       // the chains' way to Resolve: every blow taken
-      if (!blocked) gain(1);
+      if (!blocked) gain(1 + (fullBefore && stats.fullBurdenResolve ? Math.round(stats.fullBurdenResolve) : 0));
     }
     emit(
       { type: 'enemyStrike', blocked, parried, enemyId: g.def.id, heroHpRatio: d.hp / stats.maxHp, damage: incoming - absorbed, absorbed, burden: d.burden },
@@ -501,7 +575,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       emit({ type: 'secondWind', enemyId: g.def.id, heal: healed }, slot);
     }
     // a parry always answers; so does a block in Counter Stance or with Counter Stance gifts
-    if (!g.dead && (parried || (blocked && (stats.blockRiposte || d.counter)) || (stats.riposteChance > 0 && rng.next() < stats.riposteChance))) {
+    if (!g.dead && (parried || (blocked && (stats.blockRiposte || d.counter > 0)) || (stats.riposteChance > 0 && rng.next() < stats.riposteChance))) {
       const back = hit(g, stats.power * Math.max(stats.riposteDamage, parried ? PARRY_RIPOSTE : 0));
       if (stats.riposteMarks && paths.radiance) g.marks += stats.riposteMarks;
       if (stats.riposteHeal) heal(stats.maxHp * stats.riposteHeal);
@@ -535,16 +609,24 @@ export function startDuel(
     momentum: 0,
     secondWindUsed: false,
     firstHitBlocked: stats.firstHitImmune <= 0,
-    resolve: RESOLVE_START,
+    resolve: Math.max(0, RESOLVE_START + Math.round(stats.resolveStart)),
     cooldowns: {},
     bracing: false,
-    kit: kit.map((k) => ({ id: k.id, mastery: k.mastery })),
+    kit: kit.map((k) => ({
+      id: k.id,
+      mastery: k.mastery,
+      cost: Math.max(0, k.cost + Math.round(COST_MOD[k.id] ? stats[COST_MOD[k.id]!] : 0)),
+      cooldown: Math.max(0, k.cooldown + Math.round(COOLDOWN_MOD[k.id] ? stats[COOLDOWN_MOD[k.id]!] : 0)),
+    })),
     noon: 0,
     hymn: 0,
-    counter: false,
+    counter: 0,
+    glance: 0,
+    resolveMax: RESOLVE_MAX + Math.round(stats.resolveMax),
+    parryWindow: stats.parryWindow,
     phase: 'player',
     attacker: null,
-    foes: enemies.map((def) => ({ def, hp: def.maxHp, marks: 0, dead: false, embers: 0, sundered: 0, stunned: false, turn: 0, intent: { kind: 'wait' } })),
+    foes: enemies.map((def) => ({ def, hp: def.maxHp, marks: 0, dead: false, embers: 0, sundered: 0, stunned: false, turn: 0, exposed: 0, intent: { kind: 'wait' } })),
     rngState,
     over: null,
     log: [],
@@ -579,7 +661,7 @@ export function playerPhase(d: Duel, stats: Stats, paths: ActivePaths, action: D
   if (action.kind === 'strike') e.strike(targetOf(action.target));
   else if (action.kind === 'brace') {
     d.bracing = true;
-    d.resolve = Math.min(RESOLVE_MAX, d.resolve + BRACE_RESOLVE);
+    d.resolve = Math.min(d.resolveMax, d.resolve + BRACE_RESOLVE + Math.round(stats.braceResolve));
     e.emit({ type: 'brace' });
     d.log.push('Aren raises his guard.');
   } else {
@@ -660,11 +742,11 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parried = 
   // 4. the round closes: the hymn, and what lasts only a turn
   if (!d.over && d.hymn > 0) {
     d.hymn--;
-    const healed = e.heal(stats.maxHp * HYMN_HEAL * (d.kit.find((k) => k.id === 'hymn-of-mending')?.mastery ?? 1));
+    const healed = e.heal(stats.maxHp * Math.max(0.01, HYMN_HEAL + stats.hymnDelta) * (d.kit.find((k) => k.id === 'hymn-of-mending')?.mastery ?? 1));
     e.emit({ type: 'mend', heal: healed });
   }
   if (d.noon > 0) d.noon--;
-  d.counter = false;
+  if (d.counter > 0) d.counter--;
   d.bracing = false;
   d.phase = 'player';
   d.attacker = null;

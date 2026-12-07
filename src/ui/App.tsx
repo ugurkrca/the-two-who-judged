@@ -1932,7 +1932,7 @@ const TREE_LOOK: Record<string, { name: string; who: string }> = {
   prayer: { name: 'Prayer', who: 'the forgotten gods' },
   steel: { name: 'Steel', who: 'Brennos' },
 };
-const TIER_LABEL = ['', '2 stars', '4 stars', '6 stars', 'Keystone'];
+const TIER_LABEL = ['', '2 stars', '3 stars', '4 stars', 'Keystone'];
 
 /**
  * The loadout: four sockets above, the trees below, each a little path of four

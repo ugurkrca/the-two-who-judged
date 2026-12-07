@@ -113,7 +113,8 @@ describe('combat', () => {
     const strikesBefore = r.events.slice(0, firstJudgment).filter((e) => e.type === 'heroStrike').length;
     expect(strikesBefore).toBe(BASE_STATS.radianceThreshold);
     const j = r.events[firstJudgment];
-    expect(j.type === 'judgment' && j.damage).toBe(BASE_STATS.power * BASE_STATS.judgmentMultiplier);
+    // power x multiplier, plus 5% of the target's Max HP
+    expect(j.type === 'judgment' && j.damage).toBe(Math.round(BASE_STATS.power * BASE_STATS.judgmentMultiplier + 0.05 * dummy().maxHp));
   });
 
   it('hollow enemies take more from Judgment', () => {
@@ -336,7 +337,7 @@ describe('abilities', () => {
 
   it('deeper abilities need more stars; the capstone needs the keystone; the kit holds four', () => {
     const rad = STARS.filter((x) => x.branch === 'radiance');
-    const base: GameState = { ...newGame(NOW), stars: rad.slice(0, 4).map((x) => x.id) };
+    const base: GameState = { ...newGame(NOW), stars: rad.slice(0, 3).map((x) => x.id) };
     expect(isAbilityUnlocked(base, 'sunlance')).toBe(true);
     expect(isAbilityUnlocked(base, 'blinding-flash')).toBe(false);
     expect(isAbilityUnlocked(base, 'high-noon')).toBe(false);

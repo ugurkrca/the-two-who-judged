@@ -6,7 +6,7 @@ export interface Ability {
   id: AbilityId;
   name: string;
   branch: StarBranch;
-  /** 1-3 open with 2, 4 and 6 stars in the branch; 4 (the capstone) with its keystone. */
+  /** 1-3 open with 2, 3 and 4 stars in the branch; 4 (the capstone) with its keystone, the 5th. */
   tier: 1 | 2 | 3 | 4;
   /** Resolve spent on use. */
   cost: number;
@@ -200,8 +200,11 @@ export const ABILITIES: Ability[] = [
   },
 ];
 
-/** Stars a branch needs for each tier of its abilities (the capstone needs the keystone). */
-export const TIER_STARS: Record<1 | 2 | 3, number> = { 1: 2, 2: 4, 3: 6 };
+/**
+ * Stars a branch needs for each tier of its abilities (the capstone needs the keystone).
+ * A branch has seven stars but two pairs are either-or, so five is the most one can hold.
+ */
+export const TIER_STARS: Record<1 | 2 | 3, number> = { 1: 2, 2: 3, 3: 4 };
 /** Abilities carried into a fight, besides Strike and Brace. */
 export const LOADOUT_SLOTS = 4;
 /** Mastery: each star lit in a branch makes its abilities this much stronger. */
