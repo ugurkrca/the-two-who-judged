@@ -2030,8 +2030,8 @@
   {
     "id": "co.haros.01",
     "speaker": "YOUNG_HAROS",
-    "text": "They kill for bread. For a field. For a word said wrong.",
-    "tts": "They kill for bread. For a field. For a word said wrong."
+    "text": "They kill for bread. For a field. For a word said wrong....",
+    "tts": "They kill for bread. For a field. For a word said wrong...."
   },
   {
     "id": "co.vael.02",
@@ -2043,8 +2043,8 @@
   {
     "id": "co.haros.02",
     "speaker": "YOUNG_HAROS",
-    "text": "Give them to us. We would judge them fairly. Every one.",
-    "tts": "Give them to us. We would judge them fairly. Every one."
+    "text": "Give them to us. We would judge them fairly. Every single one.",
+    "tts": "Give them to us. We would judge them fairly. Every single one."
   },
   {
     "id": "co.gods.01",

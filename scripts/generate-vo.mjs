@@ -37,6 +37,8 @@ const lines = JSON.parse(readFileSync(join(ROOT, 'src/data/voice-lines.json'), '
 const lock = JSON.parse(readFileSync(join(ROOT, 'audio/voices.lock.json'), 'utf8'));
 mkdirSync(OUT_DIR, { recursive: true });
 const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : {};
+const ENDINGS_FILE = join(ROOT, 'audio/vo-endings.json');
+const ENDINGS = new Set(existsSync(ENDINGS_FILE) ? JSON.parse(readFileSync(ENDINGS_FILE, 'utf8')) : []);
 
 const jobs = [];
 const skipped = [];
@@ -53,6 +55,8 @@ for (const line of lines) {
     skipped.push(`${line.id} (no voice for ${line.speaker})`);
     continue;
   }
+  // lines whose last syllable the model cut off get a short pause after them (audio/vo-endings.json)
+  if (ENDINGS.has(line.id) && !line.tts.endsWith('[pause]')) line.tts = `${line.tts} [pause]`;
   const hash = createHash('sha256').update(`${MODEL}|${voiceId}|${line.tts}`).digest('hex').slice(0, 16);
   const file = `${line.id}.mp3`;
   if (!force && existsSync(join(OUT_DIR, file)) && manifest[file]?.hash === hash) continue;

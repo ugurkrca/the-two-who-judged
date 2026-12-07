@@ -17,8 +17,8 @@ New speakers: **YOUNG VAEL**, **YOUNG HAROS**, **THE GODS**.
 - [ ] B: Young man's voice, soft and silken, unhurried, speaks as if every word is a favour he is granting.
 
 **YOUNG HAROS**
-- [X] A: Young man's voice, clear and resonant, proud and certain of his own righteousness, noble and a little scornful; a judge who has never once doubted himself.
-- [ ] B: Young man's voice, firm and earnest, fiercely principled, colder than his brother, speaks in verdicts.
+- [ ] A: Young man's voice, clear and resonant, proud and certain of his own righteousness, noble and a little scornful; a judge who has never once doubted himself.
+- [X] B: Young man's voice, firm and earnest, fiercely principled, colder than his brother, speaks in verdicts.
 
 **THE GODS**
 - [X] A: A vast chorus of many voices, men and women, speaking in perfect unison, ancient and immense, reverberating as if inside a cathedral; calm, without anger, utterly final.
@@ -33,11 +33,11 @@ Narration (on screen, not voiced): *Before the tale. Before the chains. High abo
 - [X] `co.vael.01` YOUNG VAEL: Look at them. They lie to each other over breakfast and pray over supper.
 - [ ] `co.vael.01b` YOUNG VAEL: Look at them, brother. Ants with prayers.
 
-- [X] `co.haros.01` YOUNG HAROS: They kill for bread. For a field. For a word said wrong.
+- [X] `co.haros.01` YOUNG HAROS: They kill for bread. For a field. For a word said wrong....
 - [ ] `co.haros.01b` YOUNG HAROS: Every one of them knows the law, and every one of them breaks it.
 
 - [X] `co.vael.02` YOUNG VAEL: And they were made in His image. (laughs softly) I have never been so insulted.
-- [X] `co.haros.02` YOUNG HAROS: Give them to us. We would judge them fairly. Every one.
+- [X] `co.haros.02` YOUNG HAROS: Give them to us. We would judge them fairly. Every single one.
 
 ## 3. The gods answer
 
