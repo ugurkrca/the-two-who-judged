@@ -487,61 +487,6 @@
     "difficulty": 1.38
   },
   {
-    "id": "siege",
-    "name": "The Siege of Myrrhane",
-    "act": 0,
-    "description": "The Silence comes for the walls.",
-    "scenery": "siege",
-    "siege": true,
-    "stages": [
-      [
-        "hollowed-pilgrim",
-        "silence-hound",
-        "silence-hound"
-      ],
-      [
-        "whisper-cultist",
-        "dune-stalker",
-        "hollowed-pilgrim"
-      ],
-      [
-        "temple-husk"
-      ]
-    ],
-    "essenceReward": 60,
-    "perkSources": [],
-    "difficulty": 0.82
-  },
-  {
-    "id": "siege-ruins",
-    "name": "The Siege of the Ruins",
-    "act": 0,
-    "description": "What is left of Myrrhane holds the line.",
-    "scenery": "siege",
-    "siege": true,
-    "stages": [
-      [
-        "grief-wraith",
-        "ember-hound",
-        "ember-hound"
-      ],
-      [
-        "ash-looter",
-        "cave-stalker",
-        "grief-wraith"
-      ],
-      [
-        "grief-wraith",
-        "ash-looter",
-        "silence-shade",
-        "ember-hound"
-      ]
-    ],
-    "essenceReward": 200,
-    "perkSources": [],
-    "difficulty": 1.2
-  },
-  {
     "id": "long-night",
     "name": "The Long Night",
     "act": 0,

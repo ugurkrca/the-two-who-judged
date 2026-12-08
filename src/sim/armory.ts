@@ -12,7 +12,6 @@ export const TEMPER_ARMOR = 0.5;
 export const temperCost = (level: number) => Math.round(50 * 1.55 ** level);
 
 export function temperArmor(state: GameState, armorId: string): GameState | null {
-  if (state.siege.burned.includes('forge')) return null;
   const level = state.armory.tempers[armorId] ?? 0;
   if (!state.armory.forged[armorId] || level >= TEMPER_MAX) return null;
   const cost = temperCost(level);
@@ -48,7 +47,7 @@ export function armorTreeReady(state: GameState, id: string): boolean {
 /** With the tree's keystone, a forged armor can become legendary. Null if not possible. */
 export function makeLegendary(state: GameState, id: string): GameState | null {
   const a = getArmor(id);
-  if (state.siege.burned.includes('forge') || !state.armory.forged[id] || (state.armory.legendary ?? []).includes(id)) return null;
+  if (!state.armory.forged[id] || (state.armory.legendary ?? []).includes(id)) return null;
   if (!treeStars(state, a.tree).some((s) => s.group === 'keystone') || state.essence < LEGENDARY_COST) return null;
   return { ...state, essence: state.essence - LEGENDARY_COST, armory: { ...state.armory, legendary: [...(state.armory.legendary ?? []), id] } };
 }
@@ -56,7 +55,6 @@ export const isLegendary = (state: GameState, id: string) => (state.armory.legen
 
 /** Forges an armor with one of its engravings, or re-engraves a forged one. Null if not possible. */
 export function forgeArmor(state: GameState, armorId: string, variantId: string): GameState | null {
-  if (state.siege.burned.includes('forge')) return null;
   const armor = getArmor(armorId);
   const current = state.armory.forged[armorId];
   if (!isArmorOffered(state, armorId) || !armor.variants.some((v) => v.id === variantId)) return null;

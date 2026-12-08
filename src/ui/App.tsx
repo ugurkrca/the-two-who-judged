@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { STARS, ZONES, getEnemy, getPerk, getZone } from '../sim/content';
-import { chose, iliasStays, storyWhen } from '../sim/story';
+import { iliasStays, storyWhen } from '../sim/story';
 import { TRADER_PRICE, buyFromTrader, nextTraderVisit, traderOpen, traderStock } from '../sim/trader';
 import { isBranchOpen } from '../sim/constellation';
 import {
@@ -27,13 +27,11 @@ import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim
 import { ABILITIES, LOADOUT_SLOTS, MASTERY_PER_STAR, abilityKit, getAbility, isAbilityUnlocked, lockReason } from '../sim/abilities';
 import { isLegendary, equippedArmor, newArmorWaiting } from '../sim/armory';
 import { activeMerc } from '../sim/mercs';
-import { DISTRICT_NAME, DISTRICT_PENALTY, burnTheCity, isSiegeDue, siegeZoneId } from '../sim/siege';
 import { cancelPending, preloadVoices, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { SCENES, displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, parryWindowMs, type CombatStageApi, type StageMode } from './CombatStage';
 import { ArmoryPanel } from './ArmoryPanel';
 import { ICONS, ICON_AUTHORS } from './icons';
-import { DefensesPanel } from './DefensesPanel';
 import { AchievementToasts, AchievementsPanel, type Toast } from './Achievements';
 import { Tutorial, type TutorialGroup } from './Tutorial';
 import { ACHIEVEMENTS, earnedFromExpedition, earnedFromStage, earnedFromState } from '../sim/achievements';
@@ -61,8 +59,6 @@ const ZONE_AMBIENCE: Record<string, string> = {
   descent: 'amb-well',
   'last-keepers': 'amb-under-seal',
   'the-gate': 'amb-under-seal',
-  siege: 'amb-myrrhane',
-  'siege-ruins': 'amb-ashes',
   'long-night': 'amb-ashes',
 };
 const ZONE_MUSIC: Record<string, string> = {
@@ -78,8 +74,6 @@ const ZONE_MUSIC: Record<string, string> = {
   descent: 'music/vael-unbound',
   'last-keepers': 'music/under-seal',
   'the-gate': 'music/hesper',
-  siege: 'music/combat',
-  'siege-ruins': 'music/ashes',
   'long-night': 'music/combat',
 };
 const ZONE_ENTRY_LINE: Record<string, string> = {
@@ -492,7 +486,6 @@ export function App() {
   const dismissToast = useCallback((key: number) => setToasts((t) => t.filter((x) => x.key !== key)), []);
   const [armoryOpen, setArmoryOpen] = useState(false);
   const [traderOpen_, setTraderOpen] = useState(false);
-  const [defensesOpen, setDefensesOpen] = useState(false);
   const [mercsOpen, setMercsOpen] = useState(false);
   const [lastReward, setLastReward] = useState<string | null>(null);
   const [muted, setMutedState] = useState(isMuted());
@@ -539,7 +532,6 @@ export function App() {
   const finishScene = () => {
     const id = sceneQueue[0];
     if (ENDING_SCENES.includes(id)) setEnding(id);
-    if (id === 'a2-catastrophe') setState((st) => burnTheCity(st));
     // whoever had not met Ilias meets him in the ashes; from then on he is at the fire
     if (id === 'a3-ashes')
       setState((st) => (st.seenScenes.includes('ilias-meet') ? st : { ...st, seenScenes: [...st.seenScenes, 'ilias-meet'] }));
@@ -854,8 +846,6 @@ export function App() {
     if (getZone(zoneId).siege) {
       sfx('war-horn', 0.6, 300);
       say(mercLine(merc, 'walls'), 1600);
-      // Ilias, refused, keeps watch on the wall
-      if (chose(state, 'iliasRefused') && iliasStays(state)) say('siege.ilias.01', 3400, true);
       return;
     }
     const intro = ZONE_INTRO_SCENE[zoneId];
@@ -907,15 +897,6 @@ export function App() {
         exp.status === 'won'
           ? `Aren withdrew behind the walls. ${waves} waves held.${best} +${outcome.essence} Essence`
           : `The night ended at wave ${waves + 1}. ${waves} held.${best} +${outcome.essence} Essence`,
-      );
-    } else if (zoneOf.siege) {
-      const newly = outcome.state.siege.burned.find((d) => !state.siege.burned.includes(d));
-      setLastReward(
-        exp.status === 'won'
-          ? `The walls held. +${outcome.essence} Essence`
-          : newly
-            ? `The walls broke. ${DISTRICT_NAME[newly]} burned: ${DISTRICT_PENALTY[newly]} Rebuild it under Defenses.`
-            : `The walls broke. +${outcome.essence} Essence`,
       );
     } else {
       setLastReward(`${exp.status === 'won' ? 'Victory' : 'Defeat'}: +${outcome.essence} Essence`);
@@ -1138,8 +1119,7 @@ export function App() {
                 {state.clearedZones.includes('myrrhane-outskirts') && (
                   <button
                     className="link long-night-link"
-                    disabled={isSiegeDue(state)}
-                    title="No story, no dawn: endless waves at the walls. Defenses and your companion fight; a gift every third wave."
+                    title="No story, no dawn: endless waves at the walls. Your companion fights beside you; a gift every third wave."
                     onClick={() => setOut('long-night')}
                   >
                     Long Night{state.longNight.best ? ` · best ${state.longNight.best}` : ''}
@@ -1153,17 +1133,8 @@ export function App() {
                 <button className="link" onClick={() => setMercsOpen(true)}>
                   {activeMerc(state) ? `Companion · ${activeMerc(state)!.name.split(',')[0].split(' ')[0]}` : 'Companions'}
                 </button>
-                <button className="link" onClick={() => setDefensesOpen(true)}>
-                  {state.siege.burned.length ? `Defenses · ${state.siege.burned.length} burned` : 'Defenses'}
-                </button>
               </span>
             </div>
-            {isSiegeDue(state) && (
-              <div className="siege-alert">
-                <span>The Silence is at the walls of Myrrhane.</span>
-                <button onClick={() => setOut(siegeZoneId(state))}>Defend the walls</button>
-              </div>
-            )}
             <div className="zone-list">
             {ZONES.filter((zone) => isZoneVisible(state, zone)).map((zone) => {
               const unlocked = isZoneUnlocked(state, zone);
@@ -1179,7 +1150,7 @@ export function App() {
                     </div>
                     <p className="muted">{unlocked ? zone.description : 'Locked.'}</p>
                   </div>
-                  <ZoneDoor zoneId={zone.id} locked={!unlocked} disabled={isSiegeDue(state)} onEnter={() => setOut(zone.id)} />
+                  <ZoneDoor zoneId={zone.id} locked={!unlocked} disabled={false} onEnter={() => setOut(zone.id)} />
                 </div>
               );
             })}
@@ -1253,9 +1224,6 @@ export function App() {
               title="Switch which Act 5 road is open"
             >
               Path: {state.path ?? 'none'}
-            </button>
-            <button className="link" onClick={() => setState((s) => ({ ...s, siege: { ...s.siege, sinceLast: 3 } }))}>
-              Siege now
             </button>
             <button className="link" onClick={() => setState(sandboxGame(Date.now(), state.path === 'fallen' ? 'fallen' : 'hero'))}>
               Reset sandbox
@@ -1338,17 +1306,6 @@ export function App() {
             if (kind === 'pick' && brought && MERC_VOICE[brought]) say(`merc.${MERC_VOICE[brought]}.pick.01`, 250, true);
           }}
           onClose={() => setMercsOpen(false)}
-        />
-      )}
-      {defensesOpen && (
-        <DefensesPanel
-          state={state}
-          onChange={(next, kind) => {
-            setState(next);
-            sfx(kind === 'build' ? 'upgrade-buy' : 'zone-unlock', 0.5);
-            if (kind === 'repair') grant(['rebuilt']);
-          }}
-          onClose={() => setDefensesOpen(false)}
         />
       )}
       {traderOpen_ && (
@@ -2213,7 +2170,7 @@ function ZoneDoor({ zoneId, locked, disabled, onEnter }: { zoneId: string; locke
       style={{ ['--door-light' as string]: DOOR_LIGHT[zoneId] ?? '#ffe2a8' }}
       disabled={off || opening}
       aria-label="Set out"
-      title={locked ? 'Locked' : disabled ? 'The walls need you first' : 'Set out'}
+      title={locked ? 'Locked' : 'Set out'}
       onClick={() => {
         setOpening(true);
         sfx('zone-unlock', 0.35);

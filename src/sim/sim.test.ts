@@ -42,7 +42,6 @@ import { Rng } from './rng';
 import { storyWhen, iliasStays } from './story';
 import { TRADER_PRICE, buyFromTrader, traderStock } from './trader';
 import { SAVE_VERSION, deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
-import { SIEGE_EVERY, buildDefense, isSiegeDue, repairDistrict } from './siege';
 import { hireMerc, trainMerc } from './mercs';
 import { starLevel } from './star';
 import { BASE_STATS, applyEffects } from './stats';
@@ -531,33 +530,15 @@ describe('no idle', () => {
   });
 });
 
-describe('siege', () => {
-  const base = (): GameState => ({ ...newGame(NOW), essence: 2000, clearedZones: ['myrrhane-outskirts'] });
-
-  it('comes after a few expeditions and defenses fight only during it', () => {
-    let s = base();
-    for (let i = 0; i < SIEGE_EVERY; i++) {
-      const e: Expedition = { ...startExpedition(s, 'myrrhane-outskirts', i), status: 'lost' };
-      s = finishExpedition(s, e, NOW).state;
-    }
-    expect(isSiegeDue(s)).toBe(true);
-    s = buildDefense(buildDefense(s, 'towers')!, 'walls')!;
-    expect(buildHero(s, [], getZone('siege')).stats.towerDamage).toBe(2);
-    expect(buildHero(s, [], getZone('myrrhane-outskirts')).stats.towerDamage).toBe(0);
-    expect(buildHero(s, [], getZone('siege')).stats.ward).toBe(8);
-  });
-
-  it('a lost siege burns a district with a penalty; repairing restores it', () => {
-    const s = base();
-    const lost = finishExpedition(s, { ...startExpedition(s, 'siege', 3), status: 'lost' }, NOW).state;
-    expect(lost.siege.burned).toHaveLength(1);
-    expect(lost.siege.sinceLast).toBe(0);
-    const burnedMarket: GameState = { ...s, siege: { sinceLast: 0, burned: ['market', 'forge'] } };
-    const run = finishExpedition(burnedMarket, { ...startExpedition(burnedMarket, 'myrrhane-outskirts', 1), status: 'won', stageIndex: 5 }, NOW);
-    expect(run.essence).toBe(Math.round(45 * 0.75));
-    expect(forgeArmor({ ...burnedMarket, seenScenes: ['smith-meet'] }, 'guards-cuirass', 'hold')).toBeNull();
-    const fixed = repairDistrict(burnedMarket, 'market')!;
-    expect(fixed.siege.burned).toEqual(['forge']);
+describe('the sieges are gone', () => {
+  it('a v14 save loses its defenses and sieges and gets back what the defenses cost', () => {
+    const v14 = { ...newGame(NOW), version: 14, essence: 10, defenses: { walls: 2, towers: 1 }, siege: { sinceLast: 2, burned: ['forge'] }, achievements: ['walls-held', 'first-night'] };
+    const up = deserialize(JSON.stringify(v14))!;
+    expect(up.version).toBe(SAVE_VERSION);
+    expect('defenses' in up).toBe(false);
+    expect('siege' in up).toBe(false);
+    expect(up.essence).toBe(10 + 40 + Math.round(40 * 1.6) + 50);
+    expect(up.achievements).toEqual(['first-night']);
   });
 
   it('towers and stakes damage enemies in combat', () => {
@@ -716,7 +697,6 @@ describe('the Long Night', () => {
     expect(offers).toBeGreaterThan(0);
     const done = finishExpedition(s, e, NOW);
     expect(done.state.longNight.best).toBe(e.stageIndex);
-    expect(done.state.siege.sinceLast).toBe(0);
     expect(done.essence).toBe(12 * e.stageIndex + e.stageIndex * e.stageIndex);
   });
 
@@ -837,7 +817,6 @@ describe('save', () => {
     expect(up.tutorial).toEqual(['skipped']);
     expect(up.longNight).toEqual({ best: 0 });
     expect(up.mercs).toEqual({ owned: [], active: null, levels: {} });
-    expect(up.siege).toEqual({ sinceLast: 0, burned: [] });
     expect(up.path).toBeNull();
     expect(up.armory).toEqual({ forged: {}, equipped: null, tempers: {} });
     expect(up.heardTopics).toEqual([]);
@@ -919,9 +898,9 @@ describe('choices that change the road', () => {
     expect(traderStock(at({}))).toEqual([]);
   });
 
-  it('Ilias keeps watch in sieges if Aren refused him', () => {
+  it('Ilias, refused, keeps the fire: every stage starts with Ward', () => {
     const refused = at({ 'a3-ilias': 'a3.ilias.ask.refuse' });
-    const fx = (st: GameState) => buildHero(st, [], getZone('siege')).stats.archerDamage;
-    expect(fx(refused)).toBeGreaterThan(fx(at({})));
+    const ward = (st: GameState) => buildHero(st, [], getZone('myrrhane-outskirts')).stats.ward;
+    expect(ward(refused)).toBeGreaterThan(ward(at({})));
   });
 });

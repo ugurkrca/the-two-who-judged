@@ -35,8 +35,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'tempered', name: 'Tempered', description: 'Temper an armor five times.', icon: 'ach-tempered' },
   { id: 'not-alone', name: 'Not Alone', description: 'Hire a companion.', icon: 'ach-companion' },
   { id: 'full-company', name: 'Full Company', description: 'Hire all five companions.', icon: 'ach-company' },
-  { id: 'walls-held', name: 'The Walls Held', description: 'Win a siege of Myrrhane.', icon: 'ach-walls' },
-  { id: 'rebuilt', name: 'Rebuilt', description: 'Rebuild a burned district.', icon: 'ach-rebuilt' },
+  { id: 'turned-aside', name: 'Turned Aside', description: 'Parry three blows in a single stage.', icon: 'ach-walls' },
+  { id: 'legend', name: 'Legend of the Forge', description: 'Have Brennos make an armor legendary.', icon: 'ach-rebuilt' },
   { id: 'long-night', name: 'The Long Night', description: 'Hold ten waves in the Long Night.', icon: 'ach-moon' },
   { id: 'no-dawn', name: 'Dawn Never Came', description: 'Hold twenty-five waves in the Long Night.', icon: 'ach-no-dawn' },
   // in the fight
@@ -56,7 +56,8 @@ export function earnedFromState(s: GameState): string[] {
   const out: string[] = [];
   const add = (id: string, ok: boolean) => ok && out.push(id);
   const seen = (id: string) => s.seenScenes.includes(id);
-  add('first-night', s.clearedZones.some((z) => !z.startsWith('siege')));
+  add('first-night', s.clearedZones.length > 0);
+  add('legend', (s.armory.legendary ?? []).length > 0);
   add('salt-and-bones', s.clearedZones.includes('road-east'));
   add('where-it-began', s.clearedZones.includes('ur-sakkar'));
   add('ashes', seen('a3-ashes'));
@@ -83,6 +84,7 @@ export function earnedFromStage(events: CombatEvent[], hpBefore: number, hpAfter
   if (events.some((e) => e.type === 'judgment' && e.damage >= 100)) out.push('judged');
   if (events.some((e) => e.type === 'unchain' && e.damage >= 150)) out.push('unchained');
   if (won && hpAfter >= hpBefore && !events.some((e) => e.type === 'enemyStrike' && e.damage > 0)) out.push('untouched');
+  if (events.filter((e) => e.type === 'enemyStrike' && e.parried).length >= 3) out.push('turned-aside');
   return out;
 }
 
@@ -95,7 +97,6 @@ export function earnedFromExpedition(exp: Expedition, maxHp: number, siege: bool
   if (count('gods') >= 3) out.push('old-gods-answer');
   if (count('wall') >= 3) out.push('own-two-hands');
   if (count('duo') >= 1) out.push('entwined');
-  if (exp.status === 'won' && siege && !exp.zoneId.startsWith('long')) out.push('walls-held');
   if (exp.status === 'won' && !siege && exp.heroHp > 0 && exp.heroHp < maxHp * 0.1) out.push('close-call');
   return out;
 }

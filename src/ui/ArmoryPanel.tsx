@@ -84,9 +84,6 @@ export function ArmoryPanel({ state, smithName, onForge, onEquip, onTemper, onLe
           </span>
         </div>
         <div className="muted armory-essence">{Math.floor(state.essence)} Essence</div>
-        {state.siege.burned.includes('forge') && (
-          <div className="star-moral dark forge-cold">The forge is cold. Rebuild it under Defenses before Brennos can work again.</div>
-        )}
         {ARMORS.map((a) => {
           const offered = isArmorOffered(state, a.id);
           const forged = state.armory.forged[a.id];

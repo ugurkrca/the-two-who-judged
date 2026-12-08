@@ -229,7 +229,7 @@ export interface Zone {
   path?: 'hero' | 'fallen';
   /** Story act, used for grouping on the hub. */
   scenery?: string;
-  /** A siege of Myrrhane: hidden from the hub, defenses fight, no gifts. */
+  /** Waves drawn at random from the stage pools (the Long Night); hidden from the road list. */
   siege?: boolean;
   /** The Long Night: endless waves; stages are pools by tier, bosses every fifth wave. */
   endless?: boolean;
@@ -289,10 +289,6 @@ export interface GameState {
   };
   /** Chosen at the point of no return. */
   path: 'hero' | 'fallen' | null;
-  /** Defense levels by id (walls, towers, stakes, bell, archers). */
-  defenses: Record<string, number>;
-  /** Expeditions since the last siege, and districts that burned. */
-  siege: { sinceLast: number; burned: District[] };
   /** Achievements earned, in order. */
   achievements: string[];
   /** Tutorial steps already shown. */
@@ -332,20 +328,6 @@ export interface Armor {
   legendary: { name: string; description: string; effects: StatEffect[] };
 }
 
-export type District = 'forge' | 'temple' | 'market';
-
-export interface Defense {
-  id: string;
-  name: string;
-  description: string;
-  flavor: string;
-  baseCost: number;
-  maxLevel: number;
-  /** Effect per level. */
-  effects: StatEffect[];
-  /** Story scene that makes it available. */
-  unlockScene?: string;
-}
 
 export interface Merc {
   id: string;

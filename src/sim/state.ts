@@ -4,7 +4,7 @@ import { MERCS } from './mercs';
 import { ZONES } from './content';
 import scenesJson from '../data/scenes.json';
 
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 export function newGame(now: number): GameState {
   return {
@@ -23,8 +23,6 @@ export function newGame(now: number): GameState {
     armory: { forged: {}, equipped: null, tempers: {} },
     path: null,
     newGamePlus: 0,
-    defenses: {},
-    siege: { sinceLast: 0, burned: [] },
     mercs: { owned: [], active: null, levels: {} },
     longNight: { best: 0 },
     achievements: [],
@@ -84,6 +82,19 @@ function migrate(data: Record<string, unknown>): Record<string, unknown> {
   if (data.version === 12) data = { ...data, version: 13, achievements: earnedFromState(data as unknown as GameState), tutorial: ['skipped'] };
   // v14: turn-based fights carry a loadout of abilities
   if (data.version === 13) data = { ...data, version: 14, loadout: [] };
+  // v15: the sieges and Myrrhane's defenses are gone; what was spent on defenses comes back
+  if (data.version === 14) {
+    const { defenses, siege: _siege, ...rest } = data as { defenses?: Record<string, number>; siege?: unknown; essence?: number; achievements?: string[] };
+    const base: Record<string, number> = { walls: 40, towers: 50, stakes: 45, bell: 60, archers: 80 };
+    let refund = 0;
+    for (const [id, level] of Object.entries(defenses ?? {})) for (let l = 0; l < level; l++) refund += Math.round((base[id] ?? 0) * 1.6 ** l);
+    data = {
+      ...rest,
+      version: 15,
+      essence: (rest.essence ?? 0) + refund,
+      achievements: (rest.achievements ?? []).filter((a) => a !== 'walls-held' && a !== 'rebuilt'),
+    };
+  }
   return data;
 }
 
@@ -104,7 +115,6 @@ export function deserialize(raw: string | null): GameState | null {
     if (typeof data.armory !== 'object' || data.armory === null || typeof data.armory.forged !== 'object') return null;
     if (typeof data.armory.tempers !== 'object') return null;
     if (typeof data.newGamePlus !== 'number') return null;
-    if (typeof data.defenses !== 'object' || typeof data.siege !== 'object' || data.siege === null) return null;
     if (typeof data.mercs !== 'object' || data.mercs === null || !Array.isArray(data.mercs.owned)) return null;
     if (typeof data.longNight !== 'object' || data.longNight === null) return null;
     if (!Array.isArray(data.achievements) || !Array.isArray(data.tutorial)) return null;
@@ -128,7 +138,6 @@ export function startNewGamePlus(state: GameState, now: number): GameState {
     heardTopics: [],
     choices: {},
     path: null,
-    siege: { sinceLast: 0, burned: [] },
     newGamePlus: state.newGamePlus + 1,
     lastSeen: now,
   };

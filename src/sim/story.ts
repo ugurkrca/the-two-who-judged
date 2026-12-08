@@ -1,4 +1,4 @@
-import type { GameState } from './types';
+import type { GameState, StatEffect } from './types';
 
 /**
  * What Aren chose, as the game reads it back. A choice is stored by scene: the
@@ -46,4 +46,12 @@ export function storyWhen(s: Story, when: string | undefined): boolean {
   } else if (w === 'iliasStays') r = iliasStays(s);
   else if (w === 'iliasGone') r = iliasGone(s);
   return neg ? !r : r;
+}
+
+/** Ilias, refused the power he asked for, stays and keeps the fire: Aren starts every stage with Ward. */
+export const ILIAS_WARD = 8;
+
+/** What the story's choices give in a fight. */
+export function storyEffects(s: Story): StatEffect[] {
+  return chose(s, 'iliasRefused') && iliasStays(s) ? [{ stat: 'ward', op: 'add', value: ILIAS_WARD }] : [];
 }
