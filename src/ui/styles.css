@@ -2399,3 +2399,161 @@ button.ability.ready {
   margin-top: 12px;
   justify-content: center;
 }
+
+/* ---- setting out: a door in a stone arch ---- */
+.zone-door {
+  flex: none;
+  width: 46px;
+  height: 56px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  perspective: 120px;
+}
+.zone-door:disabled {
+  cursor: default;
+}
+.door-arch {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 23px 23px 2px 2px;
+  background: #0a0705;
+  border: 3px solid #4a4038;
+  box-shadow: inset 0 0 0 1px #2a231c, 0 2px 6px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+/* the road's light, waiting behind the door */
+.door-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 70%, var(--door-light) 0%, color-mix(in srgb, var(--door-light) 40%, transparent) 45%, transparent 80%);
+  opacity: 0.08;
+  transition: opacity 0.35s;
+}
+.door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 6px),
+    linear-gradient(180deg, #5a3e26, #3a2716);
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.8);
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+  backface-visibility: hidden;
+}
+.door-leaf.left {
+  left: 0;
+  transform-origin: left center;
+  border-right: 1px solid #1a1008;
+}
+.door-leaf.right {
+  right: 0;
+  transform-origin: right center;
+}
+/* iron studs */
+.door-leaf::after {
+  content: '';
+  position: absolute;
+  top: 55%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #a89070;
+}
+.door-leaf.left::after {
+  right: 3px;
+}
+.door-leaf.right::after {
+  left: 3px;
+}
+/* the robed figure before the door, dark against the light */
+.door-figure {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 18px;
+  height: 27px;
+  transform: translateX(-50%);
+  fill: #050302;
+  opacity: 0;
+  filter: drop-shadow(0 0 2px var(--door-light));
+  transition: opacity 0.35s 0.08s;
+}
+.zone-door:not(:disabled):hover .door-leaf.left,
+.zone-door:not(:disabled):focus-visible .door-leaf.left {
+  transform: rotateY(-38deg);
+}
+.zone-door:not(:disabled):hover .door-leaf.right,
+.zone-door:not(:disabled):focus-visible .door-leaf.right {
+  transform: rotateY(38deg);
+}
+.zone-door:not(:disabled):hover .door-light,
+.zone-door:not(:disabled):focus-visible .door-light {
+  opacity: 1;
+}
+.zone-door:not(:disabled):hover .door-figure,
+.zone-door:not(:disabled):focus-visible .door-figure {
+  opacity: 1;
+}
+.zone-door:not(:disabled):hover .door-arch {
+  border-color: #6a5a4a;
+  box-shadow: inset 0 0 0 1px #2a231c, 0 0 14px color-mix(in srgb, var(--door-light) 45%, transparent);
+}
+/* clicked: the door swings wide and the light floods out */
+.zone-door.opening .door-leaf.left {
+  transform: rotateY(-82deg);
+}
+.zone-door.opening .door-leaf.right {
+  transform: rotateY(82deg);
+}
+.zone-door.opening .door-light,
+.zone-door.opening .door-figure {
+  opacity: 1;
+}
+.zone-door.opening .door-arch {
+  box-shadow: inset 0 0 0 1px #2a231c, 0 0 24px var(--door-light);
+}
+/* locked: chained shut */
+.zone-door.locked .door-arch,
+.zone-door.disabled .door-arch {
+  filter: grayscale(0.6) brightness(0.6);
+}
+.door-chains {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #8a7a6a;
+  stroke-width: 2.4;
+  stroke-dasharray: 3 1.6;
+}
+/* a little smaller, so the road list keeps its rows; and a wider, brighter opening */
+.zone-door {
+  width: 38px;
+  height: 46px;
+}
+.door-arch {
+  border-radius: 19px 19px 2px 2px;
+  border-width: 2px;
+}
+.door-figure {
+  width: 15px;
+  height: 22px;
+}
+.zone-door:not(:disabled):hover .door-leaf.left,
+.zone-door:not(:disabled):focus-visible .door-leaf.left {
+  transform: rotateY(-58deg);
+}
+.zone-door:not(:disabled):hover .door-leaf.right,
+.zone-door:not(:disabled):focus-visible .door-leaf.right {
+  transform: rotateY(58deg);
+}
+.door-light {
+  background: radial-gradient(ellipse at 50% 72%, #fff 0%, var(--door-light) 22%, color-mix(in srgb, var(--door-light) 45%, transparent) 55%, transparent 85%);
+}

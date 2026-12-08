@@ -1179,9 +1179,7 @@ export function App() {
                     </div>
                     <p className="muted">{unlocked ? zone.description : 'Locked.'}</p>
                   </div>
-                  <button disabled={!unlocked || isSiegeDue(state)} onClick={() => setOut(zone.id)}>
-                    Set out
-                  </button>
+                  <ZoneDoor zoneId={zone.id} locked={!unlocked} disabled={isSiegeDue(state)} onEnter={() => setOut(zone.id)} />
                 </div>
               );
             })}
@@ -2183,6 +2181,62 @@ function LoadoutGrid({ state, onChange }: { state: GameState; onChange: (s: Game
         {reason && <div className="ability-hint muted">Locked: {reason}</div>}
       </div>
     </div>
+  );
+}
+
+/** The light behind each road's door. */
+const DOOR_LIGHT: Record<string, string> = {
+  'myrrhane-outskirts': '#ffe2a8',
+  'road-east': '#ffd08a',
+  'ur-sakkar': '#e8b070',
+  ashes: '#ff7a4a',
+  'keepers-hollow': '#9fb8ff',
+  'shining-road': '#ffe680',
+  'sweepers-sermon': '#c9a0ff',
+  'gilded-village': '#ffd34a',
+  'under-seal': '#b88cff',
+  descent: '#8ad0ff',
+  'last-keepers': '#ff9a6a',
+  'the-gate': '#fff4e0',
+};
+
+/**
+ * Setting out: a door in an old stone arch. Hovered, it eases open and the road's
+ * light spills out around a robed figure standing before it; clicked, it swings wide.
+ */
+function ZoneDoor({ zoneId, locked, disabled, onEnter }: { zoneId: string; locked: boolean; disabled: boolean; onEnter: () => void }) {
+  const [opening, setOpening] = useState(false);
+  const off = locked || disabled;
+  return (
+    <button
+      className={`zone-door ${locked ? 'locked' : ''} ${disabled ? 'disabled' : ''} ${opening ? 'opening' : ''}`}
+      style={{ ['--door-light' as string]: DOOR_LIGHT[zoneId] ?? '#ffe2a8' }}
+      disabled={off || opening}
+      aria-label="Set out"
+      title={locked ? 'Locked' : disabled ? 'The walls need you first' : 'Set out'}
+      onClick={() => {
+        setOpening(true);
+        sfx('zone-unlock', 0.35);
+        setTimeout(() => {
+          setOpening(false);
+          onEnter();
+        }, 520);
+      }}
+    >
+      <span className="door-arch">
+        <span className="door-light" />
+        <span className="door-leaf left" />
+        <span className="door-leaf right" />
+        <svg className="door-figure" viewBox="0 0 20 30" aria-hidden="true">
+          <path d="M10 2c2 0 3.2 1.6 3.2 3.6 0 1.2-.5 2.2-1.3 2.9 2.6.9 4.2 3.4 4.6 7l1.5 14.5H2l1.5-14.5c.4-3.6 2-6.1 4.6-7-.8-.7-1.3-1.7-1.3-2.9C6.8 3.6 8 2 10 2z" />
+        </svg>
+        {locked && (
+          <svg className="door-chains" viewBox="0 0 40 52" aria-hidden="true">
+            <path d="M6 14 L34 46 M34 14 L6 46" />
+          </svg>
+        )}
+      </span>
+    </button>
   );
 }
 
