@@ -472,13 +472,6 @@ export function App() {
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const [auto, setAuto] = useState(false);
   const [debug, setDebug] = useState(false);
-  const [easyParry, setEasyParry] = useState(() => {
-    try {
-      return localStorage.getItem('ttwj:easy-parry') === '1';
-    } catch {
-      return false;
-    }
-  });
   const [codexOpen, setCodexOpen] = useState(false);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -1182,21 +1175,6 @@ export function App() {
             }}
           />{' '}
           Sound
-        </label>
-        <label title="A much wider parry window.">
-          <input
-            type="checkbox"
-            checked={easyParry}
-            onChange={(e) => {
-              try {
-                localStorage.setItem('ttwj:easy-parry', e.target.checked ? '1' : '0');
-              } catch {
-                // ignore
-              }
-              setEasyParry(e.target.checked);
-            }}
-          />{' '}
-          Easy parry
         </label>
         <button className="link" data-tut="codex" onClick={() => setCodexOpen(true)}>
           Codex

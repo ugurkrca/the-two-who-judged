@@ -361,13 +361,7 @@ function drawSceneryTile(theme: Theme, layer: 'far' | 'near', seed: number): Gra
 
 /** How long before the blow lands a parry counts (the window opens with the glint). */
 export function parryWindowMs(heavy: boolean): number {
-  let easy = false;
-  try {
-    easy = localStorage.getItem('ttwj:easy-parry') === '1';
-  } catch {
-    // ignore
-  }
-  return (heavy ? 320 : 450) * (easy ? 2 : 1);
+  return heavy ? 320 : 450;
 }
 
 /** Newer abilities borrow the look of the closest older one. */
