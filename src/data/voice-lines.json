@@ -2003,10 +2003,10 @@
     "tts": "Sit a moment, little one. Before you run off, let an old woman show you how the world works."
   },
   {
-    "id": "tut.hub.02",
+    "id": "tut.hub.06",
     "speaker": "NINE",
-    "text": "These are the roads out of Myrrhane. Pick one and press Set out. Each road is a handful of fights, one after another.",
-    "tts": "These are the roads out of Myrrhane. Pick one and press Set out. Each road is a handful of fights, one after another."
+    "text": "These are the roads out of Myrrhane. Every one has its door. Choose one and step through. Each road is a handful of fights, one after another.",
+    "tts": "These are the roads out of Myrrhane. Every one has its door. Choose one and step through. Each road is a handful of fights, one after another."
   },
   {
     "id": "tut.hub.03",

@@ -3078,5 +3078,13 @@
     "text": "Strike, and your resolve grows. When one of them swings, watch the ring close, and turn the blow aside. The rest you pay for.",
     "cost": 55,
     "generatedAt": "2026-12-07T22:42:00.793Z"
+  },
+  "tut.hub.06.mp3": {
+    "id": "tut.hub.06",
+    "speaker": "NINE",
+    "hash": "45e2a21a709126a7",
+    "text": "These are the roads out of Myrrhane. Every one has its door. Choose one and step through. Each road is a handful of fights, one after another.",
+    "cost": 62,
+    "generatedAt": "2026-12-08T09:04:34.859Z"
   }
 }

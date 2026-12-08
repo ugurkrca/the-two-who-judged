@@ -1,4 +1,4 @@
-# Tutorial Options v0.4: Nan shows Aren how things work
+# Tutorial Options v0.5: Nan shows Aren how things work
 
 Same rules as the other options files: ticked lines are voiced. These came pre-ticked so the tutorial works at once; edit or swap freely and they are re-voiced.
 
@@ -9,7 +9,8 @@ Same rules as the other options files: ticked lines are voiced. These came pre-t
 ## 1. At the fire (first time in the hub)
 
 - [X] `tut.hub.01` NAN: Sit a moment, little one. Before you run off, let an old woman show you how the world works.
-- [X] `tut.hub.02` NAN: These are the roads out of Myrrhane. Pick one and press Set out. Each road is a handful of fights, one after another.
+- [ ] `tut.hub.02` (old, before the doors) NAN: These are the roads out of Myrrhane. Pick one and press Set out. Each road is a handful of fights, one after another.
+- [X] `tut.hub.06` NAN: These are the roads out of Myrrhane. Every one has its door. Choose one and step through. Each road is a handful of fights, one after another.
 - [X] `tut.hub.03` NAN: Whatever you bring home, the Essence, you spend here, on the stars. Every one you light makes you a little harder to kill.
 - [X] `tut.hub.04` NAN: And when you want to talk, click on any of us by the fire. (laughs softly) We do love to talk.
 - [X] `tut.hub.05` NAN: Forget a word? The Codex remembers for you. Now go. The outskirts first.

@@ -17,7 +17,7 @@ interface Step {
 export const TUTORIAL: Record<TutorialGroup, Step[]> = {
   hub: [
     { line: 'tut.hub.01' },
-    { line: 'tut.hub.02', target: 'zones' },
+    { line: 'tut.hub.06', target: 'zones' },
     { line: 'tut.hub.03', target: 'constellation' },
     { line: 'tut.hub.04', target: 'hub' },
     { line: 'tut.hub.05', target: 'codex' },
