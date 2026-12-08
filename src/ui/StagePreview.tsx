@@ -112,3 +112,37 @@ export function StagePreview() {
     </div>
   );
 }
+
+/**
+ * One ability, worn armor and all: /?abilityPreview&ab=<id>&armor=<id>&legend=1&zone=<id>
+ * (dev only; for checking effects one by one)
+ */
+export function AbilityPreview() {
+  const q = new URLSearchParams(location.search);
+  const ab = q.get('ab') ?? 'steady-strike';
+  const zone = q.get('zone') ?? 'ur-sakkar';
+  const ref = useRef<CombatStageApi>(null);
+  useEffect(() => {
+    const t1 = setTimeout(() => ref.current?.spawn(['mudbrick-revenant', 'keeper-of-the-steps', 'whisper-warden']), 400);
+    const t2 = setTimeout(() => {
+      const s = ref.current;
+      if (!s) return;
+      s.focus(0);
+      s.ability(ab, 42);
+      if (ab === 'drag-forward') setTimeout(() => s.drag(2, 0), 300);
+      if (ab === 'chain-storm') [0, 1, 2].forEach((i) => setTimeout(() => (s.focus(i), s.unchain(30)), 300 + i * 120));
+      if (ab === 'sunlance') setTimeout(() => (s.focus(1), s.judgment(18)), 260);
+      if (ab === 'hymn-of-mending') setTimeout(() => s.prayer(12, 0, 0), 500);
+      if (ab === 'windup') s.windup(0, true, 700, 476);
+    }, 2200);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [ab]);
+  return (
+    <div style={{ width: 1280 }}>
+      <CombatStage ref={ref} zoneId={zone} starLevel={1} mode="fight" armorId={q.get('armor')} armorLegendary={q.get('legend') === '1'} />
+    </div>
+  );
+}

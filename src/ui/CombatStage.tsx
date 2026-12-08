@@ -690,18 +690,23 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         switch (armorRef.current) {
           case 'gilded-mail': {
             if (legend) {
-              // faint wings at his back
-              for (const side of [-1, 1]) {
-                const w = new Graphics();
-                for (let i = 0; i < 6; i++) {
-                  const a = -Math.PI / 2 - side * (0.35 + i * 0.22);
-                  w.moveTo(-4, -50).lineTo(-4 + Math.cos(a) * (30 - i * 2), -50 + Math.sin(a) * (30 - i * 2));
+              // faint wings at his back (he faces right: they open up and back, to the left)
+              const wings = new Graphics();
+              const fan = (ox: number, oy: number, from: number, to: number, len: number, alpha: number) => {
+                for (let i = 0; i < 7; i++) {
+                  const k = i / 6;
+                  const a = ((from + (to - from) * k) * Math.PI) / 180;
+                  const l = len * (0.75 + 0.25 * Math.sin(k * Math.PI));
+                  wings.moveTo(ox, oy).lineTo(ox + Math.cos(a) * l, oy - Math.sin(a) * l);
                 }
-                w.stroke({ width: 2.2, color: 0xffe0a0, alpha: 0.35 });
-                w.blendMode = 'add';
-                accent.addChild(w);
-              }
-              glow(0xffd070, -4, -48, 26, 30, 0.22);
+                wings.stroke({ width: 2, color: 0xffe6b0, alpha, cap: 'round' });
+              };
+              // the far wing, higher and fainter; the near wing, lower
+              fan(-6, -54, 95, 165, 46, 0.22);
+              fan(-4, -50, 120, 200, 40, 0.32);
+              wings.blendMode = 'add';
+              accent.addChild(wings);
+              glow(0xffd070, -26, -64, 24, 18, 0.12);
             }
             const halo = new Graphics().ellipse(2, -72, 7, 2.4).stroke({ width: 1.6, color: 0xffe08a, alpha: legend ? 0.95 : 0.75 });
             halo.blendMode = 'add';
@@ -729,6 +734,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             glow(0xcfe0f0, 2, -44, 10, 14, legend ? 0.26 : 0.12);
             break;
         }
+        accent.label = 'armor-accent';
         hero.root.addChild(accent);
       }
       // a thin backlit rim makes the silhouettes read against the sky
@@ -787,7 +793,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       void loadAren().then((sheets) => {
         if (!alive || hero.root.destroyed) return;
         anim = new HeroAnimator(sheets, tone ?? HERO_COLORS.body, restingAnim);
-        for (const c of hero.root.children) if (c !== eyes && c !== eyesGlow) c.visible = false;
+        // (the armor's look stays: it belongs to the new figure too)
+        for (const c of hero.root.children) if (c !== eyes && c !== eyesGlow && c.label !== 'armor-accent') c.visible = false;
         // the rendered head sits a little lower than the drawn one
         eyes.y = eyesGlow.y = 8;
         hero.root.addChildAt(anim.sprite, 0);
@@ -1808,9 +1815,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           }
           const color = ABILITY_COLOR[rawId as AbilityId] ?? 0xffffff;
           if (rawId === 'blinding-flash') {
-            // the whole field goes white
+            // the whole field goes white, and stays white a moment
             flash.tint = 0xffffff;
             flash.alpha = 0.85;
+            tween(380, () => (flash.alpha = Math.max(flash.alpha, 0.8)));
             for (const e of enemies) if (e.alive) squash(e.c, 1.08, 0.92, 260);
           }
           if (rawId === 'take-penance') {
@@ -1832,6 +1840,117 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           flash.alpha = Math.max(flash.alpha, 0.18);
           setTimeout(() => (flash.tint = 0xffffff), 250);
           const t = target();
+
+          // the newer abilities' own touches, on top of their borrowed look
+          const fadeOut = (g: Container, ms: number, peak = 1) => tween(ms, (k) => (g.alpha = peak * (1 - k) ** 1.5), () => g.destroy({ children: true }));
+          switch (rawId) {
+            case 'sunlance': {
+              // a gold beam through the line of them
+              const beam = new Graphics().rect(hx + 16, GROUND_Y - 46, STAGE_W - hx, 5).fill({ color: 0xffe6a0, alpha: 0.9 });
+              beam.rect(hx + 16, GROUND_Y - 44.5, STAGE_W - hx, 2).fill({ color: 0xffffff, alpha: 1 });
+              beam.blendMode = 'add';
+              fx.addChild(beam);
+              fadeOut(beam, 420);
+              for (const e of enemies) if (e.alive) shards(e.c.x, GROUND_Y - 44, 8, 0xffe6a0, 0.3, false);
+              break;
+            }
+            case 'high-noon': {
+              // the sun stands overhead, and its light comes down on him
+              const sun = softGlow(0xfff0c0, 40, 40, 0.9);
+              sun.position.set(hx + 20, GROUND_Y - 190);
+              sun.blendMode = 'add';
+              const shaft = new Graphics().poly([hx + 4, GROUND_Y - 190, hx + 36, GROUND_Y - 190, hx + 60, GROUND_Y, hx - 20, GROUND_Y]).fill({ color: 0xffe0a0, alpha: 0.16 });
+              shaft.blendMode = 'add';
+              fx.addChild(shaft, sun);
+              fadeOut(sun, 2200);
+              fadeOut(shaft, 1600);
+              groundLight(hx + 20, 0xffe0a0, 1);
+              break;
+            }
+            case 'chain-storm': {
+              // a ring of links swings out from him
+              const ring = new Graphics();
+              fx.addChild(ring);
+              tween(
+                520,
+                (k) => {
+                  if (ring.destroyed) return;
+                  ring.clear();
+                  const r = 20 + 220 * easeOut(k);
+                  for (let i = 0; i < 18; i++) {
+                    const a = (i / 18) * Math.PI - Math.PI;
+                    link(ring, hx + Math.cos(a) * r, GROUND_Y - 30 + Math.sin(a) * r * 0.25, a + Math.PI / 2, i % 2 === 1, 0xd0683c, 1 - k);
+                  }
+                },
+                () => ring.destroy(),
+              );
+              break;
+            }
+            case 'take-penance': {
+              // the chains pulled tight across him
+              const wrap = new Graphics();
+              for (let i = 0; i < 9; i++) {
+                const y = GROUND_Y - 20 - i * 5;
+                link(wrap, hx + 2 + (i % 2 ? -6 : 6), y, Math.PI / 2 + (i % 2 ? 0.4 : -0.4), i % 2 === 1, 0xc03a28, 1);
+              }
+              fx.addChild(wrap);
+              fadeOut(wrap, 1500);
+              break;
+            }
+            case 'sanctuary': {
+              // a pale dome over him
+              const dome = new Graphics().ellipse(hx + 6, GROUND_Y, 44, 58).stroke({ width: 2, color: 0xd8e4ff, alpha: 0.8 });
+              dome.ellipse(hx + 6, GROUND_Y, 44, 10).stroke({ width: 1.5, color: 0xd8e4ff, alpha: 0.6 });
+              dome.blendMode = 'add';
+              const inner = softGlow(0xbfd4ff, 40, 50, 0.25);
+              inner.position.set(hx + 6, GROUND_Y - 24);
+              inner.blendMode = 'add';
+              fx.addChild(inner, dome);
+              fadeOut(dome, 1400);
+              fadeOut(inner, 1400);
+              break;
+            }
+            case 'hymn-of-mending': {
+              // pale green motes rise around him
+              for (let i = 0; i < 26; i++) {
+                const g = softGlow(0xa8f0a0, 2.5, 2.5, 0.9);
+                g.blendMode = 'add';
+                g.position.set(hx + (Math.random() - 0.5) * 50, GROUND_Y - Math.random() * 30);
+                fx.addChild(g);
+                const life = 1200 + Math.random() * 900;
+                particles.push({ g: g as unknown as Graphics, vx: (Math.random() - 0.5) * 0.01, vy: -0.03 - Math.random() * 0.03, gravity: 0, life, maxLife: life });
+              }
+              break;
+            }
+            case 'last-rites': {
+              // a white column falls from the sky onto the one being judged
+              if (!t) break;
+              const x = t.c.x;
+              // drawn around its own centre, so it narrows in place
+              const col = new Graphics().rect(-9, -SKY_ABOVE, 18, GROUND_Y + SKY_ABOVE).fill({ color: 0xffffff, alpha: 0.75 });
+              col.rect(-3, -SKY_ABOVE, 6, GROUND_Y + SKY_ABOVE).fill({ color: 0xffffff, alpha: 1 });
+              col.position.x = x;
+              col.blendMode = 'add';
+              fx.addChild(col);
+              tween(700, (k) => !col.destroyed && (col.scale.x = 1 - 0.8 * k));
+              fadeOut(col, 800);
+              groundLight(x, 0xffffff, 1);
+              shockwave(x, 0xffffff, 60);
+              break;
+            }
+            case 'counter-guard': {
+              // a bright arc of a shield before him
+              const arc = new Graphics().arc(hx + 18, GROUND_Y - 38, 30, -1.1, 1.1).stroke({ width: 3, color: 0xdfe8f2, alpha: 0.9 });
+              arc.blendMode = 'add';
+              fx.addChild(arc);
+              fadeOut(arc, 1100);
+              break;
+            }
+            case 'sunder':
+              // the plates give: grey shards fly off it
+              if (t) setTimeout(() => shards(t.c.x, GROUND_Y - 40, 18, 0x9aa4ad, 0.45, true), 150);
+              break;
+          }
 
           if (id === 'steady-strike' && t) {
             // a lunge with afterimages, a great white crescent, cracks and dust
