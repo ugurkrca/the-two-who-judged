@@ -320,7 +320,7 @@ describe('abilities', () => {
     expect(d.foes[1].intent.kind).toBe('wait');
     const quiet = stepDuel(d, st, NONE, { kind: 'strike', target: 0 });
     expect(quiet.some((e) => e.type === 'enemyStrike')).toBe(false);
-    expect(d.foes[0].intent).toEqual({ kind: 'heavy', damage: 20 });
+    expect(d.foes[0].intent).toMatchObject({ kind: 'heavy', damage: 20 });
     // the heavy blow lands as shown
     const heavy = stepDuel(d, st, NONE, { kind: 'strike', target: 0 });
     const blow = heavy.find((e) => e.type === 'enemyStrike') as { damage: number; absorbed: number };
@@ -375,14 +375,39 @@ describe('abilities', () => {
     const st = stats({ maxHp: 10000 });
     const d = duelOf([dummy({ maxHp: 5000, damage: 40 })], st);
     playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
-    expect(pendingAttack(d)).toEqual({ slot: 0, heavy: false });
+    expect(pendingAttack(d)).toMatchObject({ slot: 0, heavy: false, unblockable: false });
     const before = d.resolve;
-    const ev = enemyPhase(d, st, NONE, true);
+    const ev = enemyPhase(d, st, NONE, 'perfect');
     const blow = ev.find((e) => e.type === 'enemyStrike') as { damage: number; parried: boolean };
     expect(blow.damage).toBe(0);
     expect(blow.parried).toBe(true);
     expect(ev.some((e) => e.type === 'riposte')).toBe(true);
     expect(d.resolve).toBe(before + PARRY_RESOLVE);
+  });
+
+  it('a guard halves the blow; a parry against a violet blow is a misread and lands harder', () => {
+    const st = stats({ maxHp: 10000 });
+    const blowWith = (parry: 'none' | 'good' | 'misread' | 'perfect', tags: string[] = []) => {
+      const d = duelOf([dummy({ maxHp: 50000, damage: 40, tags })], st);
+      d.firstHitBlocked = true;
+      playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+      return (enemyPhase(d, st, NONE, parry).find((e) => e.type === 'enemyStrike') as { damage: number }).damage;
+    };
+    expect(blowWith('good')).toBe(20);
+    expect(blowWith('misread')).toBe(60);
+    // a boss's every other heavy blow cannot be parried: a perfect press is a misread
+    const boss = duelOf([dummy({ maxHp: 90000, damage: 40, tags: ['boss'] })], st);
+    boss.firstHitBlocked = true;
+    const heavies: { unblockable: boolean; damage: number }[] = [];
+    for (let i = 0; i < 12 && heavies.length < 2; i++) {
+      playerPhase(boss, st, NONE, { kind: 'strike', target: 0 });
+      const intent = { ...boss.foes[0].intent };
+      const hit = enemyPhase(boss, st, NONE, intent.kind === 'heavy' ? 'perfect' : 'none').find((e) => e.type === 'enemyStrike') as { damage: number } | undefined;
+      if (intent.kind === 'heavy') heavies.push({ unblockable: !!intent.unblockable, damage: hit?.damage ?? 0 });
+    }
+    expect(heavies.map((h) => h.unblockable)).toEqual([false, true]);
+    expect(heavies[0].damage).toBe(0);
+    expect(heavies[1].damage).toBeGreaterThan(40);
   });
 
   it('Drag Forward pulls a foe from the back; nobody strikes that turn', () => {

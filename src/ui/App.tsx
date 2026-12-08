@@ -20,7 +20,7 @@ import {
   MAX_GIFT_LEVEL,
   CURSE_ID,
 } from '../sim/expedition';
-import { RESOLVE_MAX, STRIKE_RESOLVE, canUse, cooldownOf, costOf, pendingAttack, type DuelAction, type Intent } from '../sim/duel';
+import { RESOLVE_MAX, STRIKE_RESOLVE, canUse, cooldownOf, costOf, pendingAttack, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel, starText } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
@@ -392,6 +392,11 @@ function playStage(
         if (e.parried) {
           show(t - 140, (s) => s.parried());
           sfx('clash-3', 0.7, t - 140);
+        } else if (e.guard === 'good') {
+          show(t - 140, (s) => s.parryFeedback('Guarded'));
+          sfx('clash-1', 0.5, t - 140);
+        } else if (e.guard === 'misread') {
+          show(t - 140, (s) => s.parryFeedback('Off balance!'));
         }
         show(t - 100, (s) => s.enemyStrike(e.damage, e.absorbed, e.burden, e.blocked));
         if (e.blocked) sfx(pick('clash-1', 'clash-3'), 0.5, t);
@@ -705,9 +710,9 @@ export function App() {
     const enemies = (from: Expedition) => {
       if (gen !== generation.current || mine !== actAt.current) return;
       const attack = from.duel ? pendingAttack(from.duel) : null;
-      const finish = (parried: boolean) => {
+      const finish = (parry: ParryResult) => {
         if (gen !== generation.current) return;
-        const next = enemyTurn(stateRef.current, from, parried);
+        const next = enemyTurn(stateRef.current, from, parry);
         setExpedition(next);
         stageLog.current.events.push(...next.lastEvents);
         playback(from, next, 0, e.log.length, true);
@@ -716,10 +721,10 @@ export function App() {
           if (feats.length) later(() => grant(feats), 1500 + next.lastEvents.length * BEAT_MS);
         }
       };
-      if (!attack) return finish(false);
-      void parryWindow(attack.slot, attack.heavy, from.duel?.parryWindow ?? 1).then((ok) => {
-        if (ok) countParry();
-        finish(ok);
+      if (!attack) return finish('none');
+      void parryWindow(attack, from.duel?.parryWindow ?? 1).then((r) => {
+        if (r === 'perfect') countParry();
+        finish(r);
       });
     };
     if (half.status !== 'fighting') {
@@ -734,40 +739,57 @@ export function App() {
   const actAt = useRef(0);
 
   /**
-   * The enemy draws back, a glint opens the window, and the player has a moment to
-   * press Space (or tap). Too early spends the parry for that blow.
+   * The enemy draws back while a ring closes on it; when the ring closes, the blow
+   * lands. Each kind has its rhythm (hounds quick, brutes and bosses slow) and some
+   * (the cult) hesitate half-way. Press in the wide window to guard (half damage),
+   * right at the moment to parry perfectly. A violet ring cannot be parried: pressing
+   * throws Aren off balance. Too early spends the attempt.
    */
-  const parryWindow = (slot: number, heavy: boolean, scale = 1) =>
-    new Promise<boolean>((resolve) => {
-      const windup = heavy ? 700 : 550;
-      // the window is centred a little before the blow lands (when the ring closes);
-      // gifts widen or narrow it; it never opens before the wind-up starts
+  const parryWindow = (attack: { slot: number; heavy: boolean; unblockable: boolean; foe: { tags: string[] } }, scale = 1) =>
+    new Promise<ParryResult>((resolve) => {
+      const { slot, heavy, unblockable, foe } = attack;
+      const quick = foe.tags.includes('swarm') || foe.tags.includes('hound');
+      const windup = heavy || foe.tags.includes('brute') ? 700 : quick ? 450 : 550;
+      // the cult lies: often the ring stops half-way, waits, then closes
+      const feint = foe.tags.includes('cult') && Math.random() < 0.6;
+      const pauseAt = feint ? windup * 0.5 : 0;
+      const pause = feint ? 280 + Math.random() * 160 : 0;
+      const impact = windup + pause;
       const win = parryWindowMs(heavy) * scale;
-      const open = Math.max(120, windup - win * 0.7);
-      const close = windup + win * 0.3;
-      later(() => sfx('star-pulse', 0.45), open);
+      const open = Math.max(120, impact - win * 0.7);
+      const close = impact + win * 0.3;
+      const perfect = (heavy ? 120 : 160) * scale;
+      const pOpen = impact - perfect * 0.7;
+      const pClose = impact + perfect * 0.3;
+      if (unblockable) sfx('well-echo', 0.5);
+      else later(() => sfx('star-pulse', 0.45), open);
       const t0 = performance.now();
       let settled = false;
       let spent = false;
-      setParryCue({ heavy });
+      setParryCue({ heavy, unblockable });
       // the wind-up is only a picture: if it fails, the blow must still come
       try {
-        stageRef.current?.windup(slot, heavy, windup, open);
+        stageRef.current?.windup(slot, heavy, windup, open, { pauseAt, pause, unblockable });
       } catch {
         // ignore
       }
-      const done = (ok: boolean) => {
+      const done = (r: ParryResult) => {
         if (settled) return;
         settled = true;
         window.removeEventListener('keydown', onKey, true);
         window.removeEventListener('pointerdown', onTap, true);
         setParryCue(null);
-        resolve(ok);
+        resolve(r);
       };
       const press = () => {
         if (settled || spent) return;
         const dt = performance.now() - t0;
-        if (dt >= open && dt <= close) done(true);
+        if (unblockable) {
+          if (dt <= close) done('misread');
+          return;
+        }
+        if (dt >= pOpen && dt <= pClose) done('perfect');
+        else if (dt >= open && dt <= close) done('good');
         else if (dt < open) {
           spent = true;
           stageRef.current?.parryFeedback('Too early');
@@ -787,18 +809,18 @@ export function App() {
       window.addEventListener('pointerdown', onTap, true);
       setTimeout(() => {
         if (settled) return;
-        done(false);
+        done('none');
         // a press just after the window closed: say so
         const late = (ev: KeyboardEvent) => {
           if (ev.code === 'Space' || ev.code === 'Enter' || ev.code === 'KeyJ' || ev.code === 'KeyF') stageRef.current?.parryFeedback('Too late');
         };
-        if (!spent) {
+        if (!spent && !unblockable) {
           window.addEventListener('keydown', late, true);
           setTimeout(() => window.removeEventListener('keydown', late, true), 350);
         }
       }, close + 10);
     });
-  const [parryCue, setParryCue] = useState<{ heavy: boolean } | null>(null);
+  const [parryCue, setParryCue] = useState<{ heavy: boolean; unblockable?: boolean } | null>(null);
 
   // Auto advances stages; perk choices and scenes always wait for the player.
   useEffect(() => {
@@ -1426,7 +1448,7 @@ interface ExpeditionViewProps {
   vitals: { hp: number; ward: number; resolve?: number } | null;
   onAct: (action: DuelAction) => void;
   /** A blow is winding up: the parry window is about to open. */
-  parryCue?: { heavy: boolean } | null;
+  parryCue?: { heavy: boolean; unblockable?: boolean } | null;
   stageRef: React.Ref<CombatStageApi>;
   state: GameState;
   exp: Expedition;
@@ -1525,7 +1547,7 @@ function ExpeditionView({
         hp: busy ? NaN : Math.max(0, f.hp),
         maxHp: f.def.maxHp,
         // no words or numbers: only the big moves show, as a tell on the enemy
-        tell: yourTurn ? TELL[f.intent.kind] : null,
+        tell: yourTurn ? (f.intent.unblockable ? 'unblockable' : TELL[f.intent.kind]) : null,
         selected: yourTurn && i === liveTarget,
       })),
     );
@@ -1643,9 +1665,15 @@ function ExpeditionView({
       {duel && <span className="foe-anchor" data-tut="foes" />}
 
       {/* the parry prompt, while a blow winds up (until the player has the hang of it) */}
-      {parryCue && parryHints() && (
-        <div className={`parry-cue ${parryCue.heavy ? 'heavy' : ''}`}>
-          <kbd>Space</kbd> as the ring closes to parry
+      {parryCue && (parryHints() || parryCue.unblockable) && (
+        <div className={`parry-cue ${parryCue.heavy ? 'heavy' : ''} ${parryCue.unblockable ? 'violet' : ''}`}>
+          {parryCue.unblockable ? (
+            <>Violet: do not parry this one</>
+          ) : (
+            <>
+              <kbd>Space</kbd> as the ring closes to parry
+            </>
+          )}
         </div>
       )}
 

@@ -30,7 +30,7 @@
       "gods",
       "wall"
     ],
-    "difficulty": 1.3
+    "difficulty": 1.22
   },
   {
     "id": "road-east",
@@ -68,7 +68,7 @@
       "wall"
     ],
     "requires": "myrrhane-outskirts",
-    "difficulty": 1.34
+    "difficulty": 1.22
   },
   {
     "id": "ur-sakkar",
@@ -112,7 +112,7 @@
       "wall"
     ],
     "requires": "road-east",
-    "difficulty": 1.38
+    "difficulty": 1.3
   },
   {
     "id": "ashes",
@@ -154,7 +154,7 @@
       "wall"
     ],
     "requiresScene": "a2-catastrophe",
-    "difficulty": 2.25
+    "difficulty": 1.97
   },
   {
     "id": "keepers-hollow",
@@ -196,7 +196,7 @@
     ],
     "requires": "ashes",
     "requiresScene": "a3-vael",
-    "difficulty": 1.63
+    "difficulty": 1.42
   },
   {
     "id": "shining-road",
@@ -243,7 +243,7 @@
     ],
     "requires": "keepers-hollow",
     "requiresScene": "a3-ilias",
-    "difficulty": 2.24
+    "difficulty": 1.98
   },
   {
     "id": "sweepers-sermon",
@@ -283,7 +283,7 @@
     "requires": "keepers-hollow",
     "requiresScene": "a4-road",
     "requiresStory": "choice:a3-ilias=(Look away.)",
-    "difficulty": 2.35,
+    "difficulty": 1.97,
     "side": true
   },
   {
@@ -326,7 +326,7 @@
     "requires": "shining-road",
     "requiresScene": "a4-village",
     "requiresStory": "choice:a4-village=(Nod. Let it be done.)",
-    "difficulty": 2.0,
+    "difficulty": 1.72,
     "corruptionPerRun": 2,
     "side": true
   },
@@ -375,7 +375,7 @@
     ],
     "requires": "shining-road",
     "requiresScene": "a4-village",
-    "difficulty": 1.21
+    "difficulty": 1.12
   },
   {
     "id": "descent",
@@ -413,7 +413,7 @@
       "wall"
     ],
     "requiresScene": "a4-end",
-    "difficulty": 1.41
+    "difficulty": 1.28
   },
   {
     "id": "last-keepers",
@@ -450,7 +450,7 @@
       "wall"
     ],
     "requiresScene": "a4-end",
-    "difficulty": 1.72
+    "difficulty": 1.52
   },
   {
     "id": "the-gate",
@@ -484,7 +484,7 @@
     ],
     "requires": "last-keepers",
     "requiresScene": "f5-haros",
-    "difficulty": 1.38
+    "difficulty": 1.2
   },
   {
     "id": "long-night",

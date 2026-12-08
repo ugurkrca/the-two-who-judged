@@ -37,9 +37,14 @@ export function fightStage(stats: Stats, startHp: number, enemies: Enemy[], rng:
   const hands = new Rng(rng.state ^ 0x5bd1e995);
   while (!duel.over) {
     events.push(...playerPhase(duel, stats, paths, autoAction(duel, stats, kit)));
+    // a player's hands: some blows perfectly parried, some guarded; never a violet one
     const blow = autoParry > 0 ? pendingAttack(duel) : null;
-    const parried = !!blow && hands.next() < autoParry * (blow.heavy ? 0.7 : 1) * stats.parryWindow ** 0.5;
-    events.push(...enemyPhase(duel, stats, paths, parried));
+    let parry: 'none' | 'good' | 'perfect' = 'none';
+    if (blow && !blow.unblockable) {
+      const r = hands.next() / (autoParry * (blow.heavy ? 0.7 : 1) * stats.parryWindow ** 0.5);
+      parry = r < 0.55 ? 'perfect' : r < 1 ? 'good' : 'none';
+    }
+    events.push(...enemyPhase(duel, stats, paths, parry));
   }
   rng.state = duel.rngState;
   return { won: duel.over === 'won', heroHp: duel.over === 'won' ? duel.hp : 0, log: duel.log, events };

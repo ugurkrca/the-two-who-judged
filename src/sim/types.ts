@@ -358,7 +358,7 @@ export type CombatEvent = { round: number; hp: number; ward: number; slot?: numb
   | { type: 'judgment'; enemyId: string; damage: number }
   | { type: 'unchain'; enemyId: string; damage: number; healed: number }
   | { type: 'prayer'; heal: number; warded: number; smite: number }
-  | { type: 'enemyStrike'; enemyId: string; blocked: boolean; parried?: boolean; heroHpRatio: number; damage: number; absorbed: number; burden: number }
+  | { type: 'enemyStrike'; enemyId: string; blocked: boolean; parried?: boolean; guard?: 'good' | 'misread'; heroHpRatio: number; damage: number; absorbed: number; burden: number }
   | { type: 'zealotHeal'; enemyId: string; amount: number }
   | { type: 'ability'; ability: AbilityId; enemyId: string; damage: number }
   | { type: 'defense'; kind: 'tower' | 'archer' | 'stakes' | 'bell'; enemyId: string; damage: number; heal: number }

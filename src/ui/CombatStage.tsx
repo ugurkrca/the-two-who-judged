@@ -65,7 +65,7 @@ export interface CombatStageApi {
   /** Drag Forward: the enemy at `from` moves to place `to` in the line. */
   drag(from: number, to: number): void;
   /** An enemy winds up a blow over `ms`; a glint opens the parry window. */
-  windup(slot: number, heavy: boolean, ms: number, glintAt?: number): void;
+  windup(slot: number, heavy: boolean, ms: number, glintAt?: number, opts?: { pauseAt?: number; pause?: number; unblockable?: boolean }): void;
   /** A parry landed. */
   parried(): void;
   /** A missed parry: "Too early" / "Too late". */
@@ -397,7 +397,7 @@ export interface PlateInfo {
   hp: number;
   maxHp: number;
   /** A tell on the enemy itself for its big moves (no words, no numbers); null for the rest. */
-  tell: 'heavy' | 'heal' | 'stunned' | null;
+  tell: 'heavy' | 'heal' | 'stunned' | 'unblockable' | null;
   selected: boolean;
 }
 
@@ -470,7 +470,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     focus: (sl) => api.current?.focus(sl),
     select: (sl) => api.current?.select(sl),
     drag: (f, t) => api.current?.drag(f, t),
-    windup: (sl, h, ms, g) => api.current?.windup(sl, h, ms, g),
+    windup: (sl, h, ms, g, o) => api.current?.windup(sl, h, ms, g, o),
     parried: () => api.current?.parried(),
     parryFeedback: (t) => api.current?.parryFeedback(t),
     plates: (i) => api.current?.plates(i),
@@ -1255,23 +1255,29 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             tween(e === moved ? 420 : 520, (k) => (e.c.x = x0 + (homeX - x0) * easeInOut(k)));
           });
         },
-        windup(slot, heavy, ms, glintMs) {
+        windup(slot, heavy, ms, glintMs, opts = {}) {
+          // a hesitation: the ring stops part-way, waits, then closes
+          const pauseAt = opts.pauseAt ?? 0;
+          const pause = opts.pause ?? 0;
+          const total = ms + pause;
+          const progress = (t: number) => (t < pauseAt || !pause ? t / ms : t < pauseAt + pause ? pauseAt / ms : (t - pause) / ms);
           // the enemy draws back; a glint on it opens the parry window
           const t = enemies[slot];
           if (!t || !t.alive) return;
           const x0 = t.c.x;
-          tween(ms, (k) => (t.c.x = x0 + 10 * easeOut(Math.min(1, k * 1.3))), () => (t.c.x = x0));
+          tween(total, (k) => (t.c.x = x0 + 10 * easeOut(Math.min(1, progress(k * total) * 1.3))), () => (t.c.x = x0));
           // a ring closes in on the enemy: when it closes, the blow lands. That is the moment.
           const at0 = t.anim?.eyeAt();
           const c0 = fx.toLocal(at0 ? t.c.toGlobal({ x: at0[0], y: at0[1] }) : t.c.toGlobal({ x: 0, y: -40 }));
           const ring = new Graphics();
           ring.blendMode = 'add';
           fx.addChild(ring);
-          const ringColor = heavy ? 0xff7a50 : 0xfff0c8;
+          const ringColor = opts.unblockable ? 0xa060ff : heavy ? 0xff7a50 : 0xfff0c8;
           tween(
-            ms,
-            (k) => {
+            total,
+            (kt) => {
               if (ring.destroyed) return;
+              const k = Math.min(1, progress(kt * total));
               const r = 48 - 40 * k;
               ring.clear();
               ring.circle(c0.x - 6, c0.y + 10, r).stroke({ width: 2 + 2 * k, color: ringColor, alpha: 0.25 + 0.65 * k });
@@ -1281,7 +1287,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           );
           const glintAt = glintMs ?? Math.max(0, ms - parryWindowMs(heavy));
           setTimeout(() => {
-            if (!t.alive || t.c.destroyed) return;
+            // no glint on a blow that cannot be parried: nothing invites the press
+            if (!t.alive || t.c.destroyed || opts.unblockable) return;
             const at = t.anim?.eyeAt();
             const p = at ? t.c.toGlobal({ x: at[0], y: at[1] }) : t.c.toGlobal({ x: 0, y: -40 });
             const local = fx.toLocal(p);
@@ -2284,7 +2291,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
                   aura.addChild(star);
                 }
               } else {
-                const glow = softGlow(pl.tell === 'heavy' ? 0xff3a1e : 0xa8f0a0, 34 * sx, 46 * sy, 1);
+                const glow = softGlow(pl.tell === 'heavy' ? 0xff3a1e : pl.tell === 'unblockable' ? 0x9a5cff : 0xa8f0a0, 34 * sx, 46 * sy, 1);
                 glow.blendMode = 'add';
                 aura.addChild(glow);
               }
@@ -2303,7 +2310,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             } else {
               // a slow pulse around the body: red before a heavy blow, pale green before a heal
               pl.aura.position.set(at[0] * 0.6, at[1] * 0.55);
-              pl.aura.alpha = (pl.tell === 'heavy' ? 0.42 : 0.32) + 0.18 * Math.sin(time / 220);
+              pl.aura.alpha = (pl.tell === 'heavy' || pl.tell === 'unblockable' ? 0.45 : 0.32) + 0.18 * Math.sin(time / (pl.tell === 'unblockable' ? 140 : 220));
             }
           }
           const local = at ? { x: at[0], y: at[1] } : { x: 0, y: t.c.getLocalBounds().y };

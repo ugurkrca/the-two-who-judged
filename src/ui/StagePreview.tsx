@@ -134,6 +134,8 @@ export function AbilityPreview() {
       if (ab === 'sunlance') setTimeout(() => (s.focus(1), s.judgment(18)), 260);
       if (ab === 'hymn-of-mending') setTimeout(() => s.prayer(12, 0, 0), 500);
       if (ab === 'windup') s.windup(0, true, 700, 476);
+      if (ab === 'windup-violet') s.windup(0, true, 700, 476, { unblockable: true });
+      if (ab === 'windup-feint') s.windup(0, false, 550, 300, { pauseAt: 275, pause: 400 });
     }, 2200);
     return () => {
       clearTimeout(t1);

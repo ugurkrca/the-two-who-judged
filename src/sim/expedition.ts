@@ -1,5 +1,5 @@
 import { abilityKit, getAbility } from './abilities';
-import { startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction } from './duel';
+import { startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction, type ParryResult } from './duel';
 import { chose, storyEffects, storyWhen } from './story';
 import { armorEffects, equippedArmor } from './armory';
 import { activeMerc, mercEffects } from './mercs';
@@ -426,11 +426,11 @@ export function actInStage(state: GameState, exp: Expedition, action: DuelAction
   return afterHalf(state, exp, duel, events);
 }
 
-/** The enemies' half of the round; `parried` = the player timed a parry on the blow. */
-export function enemyTurn(state: GameState, exp: Expedition, parried: boolean): Expedition {
+/** The enemies' half of the round; `parry`: how the player met the blow. */
+export function enemyTurn(state: GameState, exp: Expedition, parry: ParryResult): Expedition {
   if (exp.status !== 'fighting' || !exp.duel) throw new Error(`Cannot act while ${exp.status}`);
   const hero = buildHero(state, exp.perkIds, getZone(exp.zoneId));
-  const { duel, events } = takeEnemyPhase(exp.duel, hero.stats, hero.paths, parried);
+  const { duel, events } = takeEnemyPhase(exp.duel, hero.stats, hero.paths, parry);
   return afterHalf(state, exp, duel, events);
 }
 

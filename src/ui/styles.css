@@ -2557,3 +2557,8 @@ button.ability.ready {
 .door-light {
   background: radial-gradient(ellipse at 50% 72%, #fff 0%, var(--door-light) 22%, color-mix(in srgb, var(--door-light) 45%, transparent) 55%, transparent 85%);
 }
+
+.parry-cue.violet {
+  border-color: #a060ff;
+  color: #e6d6ff;
+}

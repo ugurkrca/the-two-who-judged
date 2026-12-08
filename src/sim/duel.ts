@@ -24,7 +24,20 @@ export interface Intent {
   damage?: number;
   /** HP restored, for heals. */
   amount?: number;
+  /** A blow that cannot be parried (a violet tell): pressing to parry throws Aren off balance. */
+  unblockable?: boolean;
 }
+
+/**
+ * How the player met a blow: not at all; a guard (the wide window: half damage);
+ * a perfect parry (the narrow window at the moment of impact); or a misread (a parry
+ * attempted against a blow that cannot be parried: it lands harder).
+ */
+export type ParryResult = 'none' | 'good' | 'perfect' | 'misread';
+/** A guard (a parry in the wide window) halves the blow. */
+export const GUARD_SHARE = 0.5;
+/** A misread blow lands this much harder. */
+export const MISREAD = 1.5;
 
 export interface DuelFoe {
   def: Enemy;
@@ -150,9 +163,19 @@ function planIntent(d: Duel, i: number): Intent {
     return { kind: 'chant' };
   }
   const raw = f.def.damage;
-  if (tags.includes('brute')) return f.turn % 2 === 0 ? { kind: 'gather' } : { kind: 'heavy', damage: Math.round(raw * BRUTE_HEAVY) };
+  if (tags.includes('boss') && tags.includes('brute')) {
+    // a brute boss: gathers, then heavy; every other heavy cannot be parried
+    if (f.turn % 2 === 0) return { kind: 'gather' };
+    return { kind: 'heavy', damage: Math.round(raw * BRUTE_HEAVY), unblockable: Math.floor(f.turn / 2) % 2 === 1 };
+  }
+  if (tags.includes('brute')) {
+    if (f.turn % 2 === 0) return { kind: 'gather' };
+    return { kind: 'heavy', damage: Math.round(raw * BRUTE_HEAVY), unblockable: Math.floor(f.turn / 2) % 3 === 2 };
+  }
   if (tags.includes('boss')) {
-    return f.turn % 3 === 2 ? { kind: 'heavy', damage: Math.round(raw * BOSS_HEAVY) } : { kind: 'strike', damage: Math.round(raw * BOSS_LIGHT) };
+    return f.turn % 3 === 2
+      ? { kind: 'heavy', damage: Math.round(raw * BOSS_HEAVY), unblockable: Math.floor(f.turn / 3) % 2 === 1 }
+      : { kind: 'strike', damage: Math.round(raw * BOSS_LIGHT) };
   }
   if (tags.includes('relentless')) return { kind: 'strike', damage: Math.round(raw * (1 + RELENTLESS_STEP * Math.floor(d.round / RELENTLESS_EVERY))) };
   return { kind: 'strike', damage: raw };
@@ -195,12 +218,12 @@ export const PARRY_RIPOSTE = 1;
 export const PARRY_RESOLVE = 2;
 
 /** The blow about to land this round, if any (for the parry window). */
-export function pendingAttack(d: Duel): { slot: number; heavy: boolean } | null {
+export function pendingAttack(d: Duel): { slot: number; heavy: boolean; unblockable: boolean; foe: Enemy } | null {
   if (d.over || d.phase !== 'enemy' || d.attacker === null) return null;
   const f = d.foes[d.attacker];
   if (!f || f.dead || frontIndex(d) !== d.attacker) return null;
   if (f.intent.kind !== 'strike' && f.intent.kind !== 'heavy') return null;
-  return { slot: d.attacker, heavy: f.intent.kind === 'heavy' };
+  return { slot: d.attacker, heavy: f.intent.kind === 'heavy', unblockable: !!f.intent.unblockable, foe: f.def };
 }
 
 /** Everything a round needs, bound to one duel (mutated in place). */
@@ -524,12 +547,18 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
   };
 
   /** The front enemy's blow, with everything that answers it. */
-  const attack = (g: DuelFoe, raw: number, parried = false) => {
+  const attack = (g: DuelFoe, raw: number, parry: ParryResult = 'none') => {
+    // a blow that cannot be parried turns any attempt into a misread
+    if (g.intent.unblockable && (parry === 'good' || parry === 'perfect')) parry = 'misread';
+    const parried = parry === 'perfect';
     // a timed parry first; failing that, the shield may still catch it
     const chance = Math.max(stats.blockChance, d.counter > 0 ? COUNTER_BLOCK : 0);
     const blocked = parried || (chance > 0 && rng.next() < chance);
     let incoming = blocked ? 0 : Math.max(1, Math.round(raw - stats.armor));
     if (paths.burden) incoming = Math.max(1, Math.round(incoming * (1 - d.burden * stats.burdenReduction)));
+    // a guard halves the blow; a misread one lands harder
+    if (parry === 'good' && !blocked) incoming = Math.max(1, Math.round(incoming * GUARD_SHARE));
+    if (parry === 'misread' && !blocked) incoming = Math.round(incoming * MISREAD);
     if (!d.firstHitBlocked) {
       d.firstHitBlocked = true;
       d.ward += incoming;
@@ -584,7 +613,17 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       if (!blocked) gain(1 + (fullBefore && stats.fullBurdenResolve ? Math.round(stats.fullBurdenResolve) : 0));
     }
     emit(
-      { type: 'enemyStrike', blocked, parried, enemyId: g.def.id, heroHpRatio: d.hp / stats.maxHp, damage: incoming - absorbed, absorbed, burden: d.burden },
+      {
+        type: 'enemyStrike',
+        blocked,
+        parried,
+        guard: parry === 'good' || parry === 'misread' ? parry : undefined,
+        enemyId: g.def.id,
+        heroHpRatio: d.hp / stats.maxHp,
+        damage: incoming - absorbed,
+        absorbed,
+        burden: d.burden,
+      },
       slot,
     );
     if (stats.secondWind && !d.secondWindUsed && d.hp > 0 && d.hp < stats.maxHp * 0.3) {
@@ -725,7 +764,7 @@ export function playerPhase(d: Duel, stats: Stats, paths: ActivePaths, action: D
 }
 
 /** The enemies' half of a round, in place; `parried` = the player timed a parry on the blow. */
-export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parried = false): CombatEvent[] {
+export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: ParryResult = 'none'): CombatEvent[] {
   if (d.over || d.phase !== 'enemy') return [];
   const events: CombatEvent[] = [];
   const e = engine(d, stats, paths, events);
@@ -747,7 +786,7 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parried = 
         e.emit({ type: 'zealotHeal', enemyId: g.def.id, amount }, e.slotOf(g));
         return;
       }
-      if ((intent.kind === 'strike' || intent.kind === 'heavy') && i === attacker && frontIndex(d) === i) e.attack(f, intent.damage ?? f.def.damage, parried);
+      if ((intent.kind === 'strike' || intent.kind === 'heavy') && i === attacker && frontIndex(d) === i) e.attack(f, intent.damage ?? f.def.damage, parry);
     });
   }
 
@@ -784,7 +823,7 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parried = 
 /** A whole round in place, with no parry (the automatic player, tests). */
 export function stepDuel(d: Duel, stats: Stats, paths: ActivePaths, action: DuelAction): CombatEvent[] {
   const events = playerPhase(d, stats, paths, action);
-  return [...events, ...enemyPhase(d, stats, paths, false)];
+  return [...events, ...enemyPhase(d, stats, paths, 'none')];
 }
 
 /** A copy-on-write round, for tests and tools. */
@@ -799,9 +838,9 @@ export function takePlayerPhase(d: Duel, stats: Stats, paths: ActivePaths, actio
   const copy = structuredClone(d);
   return { duel: copy, events: playerPhase(copy, stats, paths, action) };
 }
-export function takeEnemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parried: boolean): { duel: Duel; events: CombatEvent[] } {
+export function takeEnemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: ParryResult): { duel: Duel; events: CombatEvent[] } {
   const copy = structuredClone(d);
-  return { duel: copy, events: enemyPhase(copy, stats, paths, parried) };
+  return { duel: copy, events: enemyPhase(copy, stats, paths, parry) };
 }
 
 /**
