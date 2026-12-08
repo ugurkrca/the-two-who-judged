@@ -10,6 +10,9 @@ import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expediti
 import { Rng } from '../src/sim/rng';
 import { newGame } from '../src/sim/state';
 import type { Expedition, GameState, PathSource } from '../src/sim/types';
+import { setAutoParry } from '../src/sim/combat';
+// a real player parries about half the blows; PARRY=0 measures the game's Auto
+setAutoParry(Number(process.env.PARRY ?? 0.5));
 
 type Policy = 'radiance' | 'prayer' | 'burden' | 'steel' | 'mixed' | 'random';
 

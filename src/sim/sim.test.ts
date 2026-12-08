@@ -666,7 +666,7 @@ describe('the Steel branch', () => {
     s = lightStar(lightStar(s, 'stl-grip')!, 'stl-rhythm')!;
     expect(s.corruption).toBe(base.corruption);
     expect(isAbilityUnlocked(s, 'shield-bash')).toBe(true);
-    expect(buildHero(s, []).stats.blockChance).toBeCloseTo(0.05);
+    expect(buildHero(s, []).stats.blockChance).toBeCloseTo(0.07);
   });
   it('Shield Bash stuns and builds momentum', () => {
     const r = fightStage(stats({ maxHp: 500, momentumPerHit: 0.1 }), 500, [dummy({ maxHp: 400, damage: 5 })], new Rng(1), {

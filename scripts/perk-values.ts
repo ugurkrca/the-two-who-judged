@@ -7,6 +7,8 @@ import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expediti
 import { Rng } from '../src/sim/rng';
 import { newGame } from '../src/sim/state';
 import type { GameState } from '../src/sim/types';
+import { setAutoParry } from '../src/sim/combat';
+setAutoParry(Number(process.env.PARRY ?? 0.4));
 
 const RUNS = Number(process.argv[2] ?? 250);
 const CORE = ['core-first-light', 'core-hardened', 'core-old-scars', 'core-keen-eye'];

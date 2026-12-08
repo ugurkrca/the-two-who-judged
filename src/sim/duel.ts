@@ -93,6 +93,8 @@ export const MAX_ROUNDS = 300;
 const ABILITY_JUDGMENT = 2;
 const ABILITY_UNCHAIN = 2;
 const ABILITY_PRAYER = 2;
+/** Desperate Plea's answer from the sky, through armor. */
+const PLEA_SMITE = 1;
 const STEADY_STRIKE = 2.2;
 const SHIELD_BASH = 1.5;
 const SHIELD_BASH_MOMENTUM = 3;
@@ -117,6 +119,8 @@ const ZEALOT_HEAL = 0.08;
 /** Zealots chant for two rounds, then heal on the third. */
 const ZEALOT_EVERY = 3;
 const UNCHAIN_LASH = 0.2;
+/** The chains slip between plates: Unchain counts only half of an enemy's armor. */
+const UNCHAIN_ARMOR = 0.5;
 const HEAVY_BLOW = 0.2;
 const RELENTLESS_STEP = 0.1;
 const RELENTLESS_EVERY = 10;
@@ -218,8 +222,9 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     d.hp = Math.min(stats.maxHp, d.hp + Math.round(amount));
     return d.hp - before;
   };
-  const hit = (f: DuelFoe, raw: number, pierce = false) => {
-    const armor = Math.max(0, (f.def.armor ?? 0) - stats.armorShred - f.sundered);
+  /** `armorShare`: how much of the armor counts (the chains slip half of it). */
+  const hit = (f: DuelFoe, raw: number, pierce = false, armorShare = 1) => {
+    const armor = Math.max(0, (f.def.armor ?? 0) - stats.armorShred - f.sundered) * armorShare;
     const dmg = Math.max(1, Math.round((raw - (pierce ? 0 : armor)) * (1 + f.exposed)));
     f.hp -= dmg;
     return dmg;
@@ -300,12 +305,12 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
   const unchain = (f: DuelFoe, boost = 1, lashShare = UNCHAIN_LASH) => {
     const searing = paths.radiance ? 1 + stats.unchainMarkBonus * f.marks : 1;
     if (stats.unchainMarkBonus && paths.radiance) f.marks = 0;
-    const dmg = hit(f, d.burden * stats.power * stats.unchainMultiplier * boost * searing);
+    const dmg = hit(f, d.burden * stats.power * stats.unchainMultiplier * boost * searing, false, UNCHAIN_ARMOR);
     const healed = heal(stats.maxHp * stats.unchainHealPerBurden * d.burden, true);
     emit({ type: 'unchain', enemyId: f.def.id, damage: dmg, healed }, slotOf(f));
     for (const other of d.foes) {
       if (other === f || other.dead) continue;
-      const lash = hit(other, d.burden * stats.power * stats.unchainMultiplier * boost * lashShare);
+      const lash = hit(other, d.burden * stats.power * stats.unchainMultiplier * boost * lashShare, false, UNCHAIN_ARMOR);
       emit({ type: 'judgment', enemyId: other.def.id, damage: lash }, slotOf(other));
       settle(other);
     }
@@ -407,6 +412,8 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         d.burden = stats.burdenCap;
         // Heavier Than It Looks: the others take it at full strength
         unchain(f, ABILITY_UNCHAIN * m, stats.chainsLash ? 1 : UNCHAIN_LASH);
+        // the chains wrap what they struck: it loses its next action
+        stun(f);
         break;
       case 'drag-forward': {
         const front = frontIndex(d);
@@ -440,7 +447,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         for (let n = 0; n < 1 + Math.round(stats.stormHits); n++) {
           for (const x of d.foes) {
             if (x.dead) continue;
-            const dmg = hit(x, per);
+            const dmg = hit(x, per, false, UNCHAIN_ARMOR);
             emit({ type: 'unchain', enemyId: x.def.id, damage: dmg, healed: 0 }, slotOf(x));
             settle(x);
           }
@@ -452,6 +459,13 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       case 'desperate-plea':
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         pray(ABILITY_PRAYER * m);
+        // the shout is heard: the next blow glances off, and the sky strikes through any armor
+        d.glance = Math.max(d.glance, 1);
+        if (!f.dead) {
+          const dmg = hit(f, stats.power * PLEA_SMITE * m, true);
+          emit({ type: 'judgment', enemyId: f.def.id, damage: dmg }, slot);
+          settle(f);
+        }
         // Loud Prayer: whatever they were winding up comes to nothing
         if (stats.pleaCancels) for (const x of d.foes) if (!x.dead && (x.intent.kind === 'heavy' || x.intent.kind === 'heal')) x.intent = { kind: 'wait' };
         break;
@@ -563,7 +577,9 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     }
     if (paths.radiance) g.marks += stats.marksWhenHit + (stats.burningChains && paths.burden ? 1 : 0);
     if (paths.burden) {
-      d.burden = Math.min(stats.burdenCap, d.burden + stats.burdenPerHit);
+      // a heavier blow, a heavier chain
+      const heavyBlow = raw > g.def.damage * 1.5;
+      d.burden = Math.min(stats.burdenCap, d.burden + stats.burdenPerHit * (heavyBlow ? 2 : 1));
       // the chains' way to Resolve: every blow taken
       if (!blocked) gain(1 + (fullBefore && stats.fullBurdenResolve ? Math.round(stats.fullBurdenResolve) : 0));
     }
@@ -804,7 +820,7 @@ export function autoAction(d: Duel, stats: Stats, kit: Ability[]): DuelAction {
   const heavy = front.f.intent.kind === 'heavy' && (front.f.intent.damage ?? 0) > stats.maxHp * 0.12;
   if (heavy) {
     // a stun that also hurts first; the whole-field flash only when there is a field
-    const answers: AbilityId[] = ['shield-bash', 'dawn-spear', ...(alive.length >= 2 ? (['blinding-flash'] as AbilityId[]) : []), 'sanctuary', 'counter-guard'];
+    const answers: AbilityId[] = ['shield-bash', 'dawn-spear', ...(alive.length >= 2 ? (['blinding-flash'] as AbilityId[]) : []), 'shoulder-chains', 'sanctuary', 'desperate-plea', 'counter-guard'];
     for (const id of answers) if (ready(id)) return use(id);
   }
   // a healer behind the line: drag it forward

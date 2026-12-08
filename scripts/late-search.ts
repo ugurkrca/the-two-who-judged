@@ -6,6 +6,9 @@ import { getPerk, getZone } from '../src/sim/content';
 import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expedition';
 import { newGame } from '../src/sim/state';
 import type { GameState, PathSource } from '../src/sim/types';
+import { setAutoParry } from '../src/sim/combat';
+// a real player parries about half the blows; PARRY=0 measures the game's Auto
+setAutoParry(Number(process.env.PARRY ?? 0.5));
 
 const TARGET = Number(process.env.TARGET ?? 65);
 const RUNS = 120;
@@ -16,7 +19,8 @@ const BRANCH: Record<PathSource, string[]> = {
   haros: ['bur-shackle', 'bur-endure', 'bur-scarred', 'bur-release', 'bur-penitent'],
   wall: ['stl-grip', 'stl-rhythm', 'stl-scars', 'stl-stance', 'stl-unbroken'],
 };
-const SECOND: Record<PathSource, PathSource> = { vael: 'gods', gods: 'vael', haros: 'gods', wall: 'gods' };
+// a Burden player beside the Penitent keystone would not train Prayer (its heals are refused): Steel
+const SECOND: Record<PathSource, PathSource> = { vael: 'gods', gods: 'vael', haros: 'wall', wall: 'gods' };
 const KEYSTONE: Record<PathSource, string> = { vael: 'rad-blinding', gods: 'pra-vigil', haros: 'bur-penitent', wall: 'stl-unbroken' };
 const ARMOR: Record<PathSource, [string, string]> = {
   vael: ['gilded-mail', 'sunlit'],
@@ -29,6 +33,9 @@ const PROGRESS: Record<string, [number, number, number, number, number]> = {
   ashes: [5, 0, 2, 2, 20],
   'keepers-hollow': [5, 0, 3, 3, 20],
   'shining-road': [5, 2, 5, 5, 25],
+  // the side roads, opened by choices
+  'sweepers-sermon': [5, 2, 5, 5, 25],
+  'gilded-village': [5, 2, 5, 5, 40],
   'under-seal': [5, 3, 6, 6, 25],
   descent: [5, 4, 8, 8, 15],
   'last-keepers': [5, 4, 8, 8, 55],
@@ -57,9 +64,11 @@ function stateFor(zoneId: string, fav: PathSource): GameState {
     activeKeystone: own >= 5 ? KEYSTONE[fav] : null,
     // every zone before this one is cleared
     clearedZones: ['myrrhane-outskirts', 'road-east', 'ur-sakkar', ...Object.keys(PROGRESS).slice(0, Object.keys(PROGRESS).indexOf(zoneId))],
-    seenScenes: [...SCENES, ...(['ashes', 'keepers-hollow'].includes(zoneId) ? [] : LATE_SCENES)],
+    seenScenes: [...SCENES, ...(['ashes', 'keepers-hollow'].includes(zoneId) ? [] : [...LATE_SCENES, 'a4-village'])],
     armory: { forged: { [ARMOR[fav][0]]: ARMOR[fav][1] }, equipped: ARMOR[fav][0], tempers: { [ARMOR[fav][0]]: temper } },
     mercs: { owned: [m], active: m, levels: { [m]: merc } },
+    // the choices that open the side roads
+    choices: { 'a3-ilias': '(Look away.)', 'a4-village': '(Nod. Let it be done.)' },
   };
 }
 

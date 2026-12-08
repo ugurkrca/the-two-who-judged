@@ -1,6 +1,6 @@
 import type { KitAbility } from './abilities';
-import { autoAction, startDuel, stepDuel } from './duel';
-import type { Rng } from './rng';
+import { autoAction, enemyPhase, pendingAttack, playerPhase, startDuel } from './duel';
+import { Rng } from './rng';
 import type { CombatEvent, Enemy, Stats } from './types';
 
 export interface ActivePaths {
@@ -21,9 +21,26 @@ export interface CombatResult {
  * tools). The fight itself is the turn-based duel in duel.ts; `kit` is the abilities
  * the automatic player may spend Resolve on.
  */
+/**
+ * How often the automatic player parries (normal blows; heavy ones a little less).
+ * The game's Auto (the Long Night) never parries; the balance tools set this to
+ * stand in for a real player's hands.
+ */
+let autoParry = 0;
+export function setAutoParry(rate: number): void {
+  autoParry = Math.max(0, Math.min(1, rate));
+}
+
 export function fightStage(stats: Stats, startHp: number, enemies: Enemy[], rng: Rng, paths: ActivePaths, kit: KitAbility[] = []): CombatResult {
   const { duel, events } = startDuel(stats, startHp, enemies, rng.state, paths, kit);
-  while (!duel.over) events.push(...stepDuel(duel, stats, paths, autoAction(duel, stats, kit)));
+  // the parry roll uses its own stream so that a rate of 0 changes nothing else
+  const hands = new Rng(rng.state ^ 0x5bd1e995);
+  while (!duel.over) {
+    events.push(...playerPhase(duel, stats, paths, autoAction(duel, stats, kit)));
+    const blow = autoParry > 0 ? pendingAttack(duel) : null;
+    const parried = !!blow && hands.next() < autoParry * (blow.heavy ? 0.7 : 1) * stats.parryWindow ** 0.5;
+    events.push(...enemyPhase(duel, stats, paths, parried));
+  }
   rng.state = duel.rngState;
   return { won: duel.over === 'won', heroHp: duel.over === 'won' ? duel.hp : 0, log: duel.log, events };
 }

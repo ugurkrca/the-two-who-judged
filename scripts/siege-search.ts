@@ -3,6 +3,9 @@ import { getZone } from '../src/sim/content';
 import { fightNextStage, startExpedition } from '../src/sim/expedition';
 import { newGame } from '../src/sim/state';
 import type { GameState } from '../src/sim/types';
+import { setAutoParry } from '../src/sim/combat';
+// a real player parries about half the blows; PARRY=0 measures the game's Auto
+setAutoParry(Number(process.env.PARRY ?? 0.5));
 
 const RUNS = 200;
 function rate(state: GameState, zone: string) {

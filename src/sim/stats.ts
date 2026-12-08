@@ -25,8 +25,8 @@ export const BASE_STATS: Stats = {
   startBurden: 0,
   unchainStun: 0,
 
-  prayerInterval: 7,
-  prayerHeal: 0.021,
+  prayerInterval: 6,
+  prayerHeal: 0.018,
   prayerWard: 0,
   prayerSmite: 0,
   prayerPotency: 1,

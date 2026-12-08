@@ -84,7 +84,7 @@ export const ABILITIES: Ability[] = [
     tier: 1,
     cost: 7,
     cooldown: 3,
-    description: 'Aren takes up every chain at once, filling his Burden, then breaks them over the enemy: an Unchain 2x stronger.',
+    description: 'Aren takes up every chain at once, filling his Burden, then breaks them over the enemy: an Unchain 2x stronger, and the chains hold it: it loses its next action.',
     flavor: 'Some weights are lighter when you choose to lift them.',
   },
   {
@@ -125,7 +125,7 @@ export const ABILITIES: Ability[] = [
     tier: 1,
     cost: 6,
     cooldown: 3,
-    description: 'A prayer without ceremony, shouted at a silent sky: an immediate prayer at double strength, with all its heals, wards and smites.',
+    description: 'A prayer without ceremony, shouted at a silent sky: an immediate prayer at double strength, with all its heals, wards and smites; the next blow glances off, and the sky strikes the target for 1x Power, ignoring armor.',
     flavor: 'Nan says the gods hear the loud ones first. Nan says a lot of things.',
   },
   {
@@ -164,7 +164,7 @@ export const ABILITIES: Ability[] = [
     name: 'Shield Bash',
     branch: 'steel',
     tier: 1,
-    cost: 4,
+    cost: 3,
     cooldown: 2,
     description: 'Aren drives the shield into the enemy: 1.5x Power, the enemy loses its next action, and Aren gains 3 momentum.',
     flavor: 'Brennos built the shield heavy on purpose. "It\'s a door," he said. "Slam it."',

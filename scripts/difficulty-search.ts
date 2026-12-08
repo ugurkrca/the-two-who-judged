@@ -5,6 +5,9 @@ import { ZONES, getPerk } from '../src/sim/content';
 import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expedition';
 import { newGame } from '../src/sim/state';
 import type { GameState, PathSource } from '../src/sim/types';
+import { setAutoParry } from '../src/sim/combat';
+// a real player parries about half the blows; PARRY=0 measures the game's Auto
+setAutoParry(Number(process.env.PARRY ?? 0.5));
 
 const TARGET = Number(process.env.TARGET ?? 65);
 const RUNS = 150;
