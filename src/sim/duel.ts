@@ -51,6 +51,8 @@ export interface DuelFoe {
   turn: number;
   /** Open Seam: it takes this much more from everything. */
   exposed: number;
+  /** A boss shrugs off stuns for this many of its turns after one lands. */
+  stunGuard?: number;
   intent: Intent;
 }
 
@@ -112,7 +114,7 @@ const STEADY_STRIKE = 2.2;
 const SHIELD_BASH = 1.5;
 const SHIELD_BASH_MOMENTUM = 3;
 const SUNLANCE = 1;
-const SUNLANCE_MARKS = 2;
+const SUNLANCE_MARKS = 1;
 const HIGH_NOON_TURNS = 3;
 const PENANCE_HP = 0.1;
 const CHAIN_STORM = 0.5;
@@ -145,6 +147,8 @@ const BRUTE_HEAVY = 2;
 /** Bosses strike lighter twice, then a heavy blow on the third round. */
 const BOSS_LIGHT = 0.75;
 const BOSS_HEAVY = 1.8;
+/** After a stun lands on a boss, its next two turns shrug stuns off (the stunned turn counts too). */
+const BOSS_STUN_GUARD = 3;
 
 const frontIndex = (d: Duel) => d.foes.findIndex((f) => !f.dead);
 
@@ -164,8 +168,8 @@ function planIntent(d: Duel, i: number): Intent {
   }
   const raw = f.def.damage;
   if (tags.includes('boss') && tags.includes('brute')) {
-    // a brute boss: gathers, then heavy; every other heavy cannot be parried
-    if (f.turn % 2 === 0) return { kind: 'gather' };
+    // a brute boss: a lighter blow while it gathers, then heavy; every other heavy cannot be parried
+    if (f.turn % 2 === 0) return { kind: 'strike', damage: Math.round(raw * BOSS_LIGHT) };
     return { kind: 'heavy', damage: Math.round(raw * BRUTE_HEAVY), unblockable: Math.floor(f.turn / 2) % 2 === 1 };
   }
   if (tags.includes('brute')) {
@@ -262,7 +266,15 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     if (next && stats.spreadingLight && f.marks > 0) next.marks += f.marks;
   };
   const stun = (f: DuelFoe) => {
-    if (f.dead) return;
+    if (f.dead || f.stunned) return;
+    // a boss cannot be held down: after a stun it shrugs off the next ones for a while
+    if (f.def.tags.includes('boss')) {
+      if ((f.stunGuard ?? 0) > 0) {
+        emit({ type: 'resist', enemyId: f.def.id }, slotOf(f));
+        return;
+      }
+      f.stunGuard = BOSS_STUN_GUARD;
+    }
     f.stunned = true;
     f.intent = { kind: 'stunned' };
   };
@@ -807,7 +819,11 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: Par
     if (d.prayers > 0) d.log.push(`The old gods answered ${d.prayers} time${d.prayers > 1 ? 's' : ''}.`);
   }
   if (!d.over) {
-    for (const f of d.foes) if (!f.dead) f.turn++;
+    for (const f of d.foes) {
+      if (f.dead) continue;
+      f.turn++;
+      if (f.stunGuard) f.stunGuard--;
+    }
     d.round++;
     planAll(d);
     if (d.round > MAX_ROUNDS) {

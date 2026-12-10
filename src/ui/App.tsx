@@ -286,6 +286,11 @@ function playStage(
       t += 520;
       continue;
     }
+    if (e.type === 'resist') {
+      show(t, (s) => s.resist());
+      t += BEAT_MS;
+      continue;
+    }
     if (e.type === 'mend') {
       show(t, (s) => s.prayer(e.heal, 0, 0));
       sfx('perk-gods', 0.25, t);
@@ -474,6 +479,8 @@ export function App() {
   const [initial] = useState(() => loadGame(Date.now()));
   const [state, setState] = useState<GameState>(initial.state);
   const [expedition, setExpedition] = useState<Expedition | null>(null);
+  const expeditionRef = useRef<Expedition | null>(null);
+  expeditionRef.current = expedition;
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const [auto, setAuto] = useState(false);
   const [debug, setDebug] = useState(false);
@@ -749,7 +756,8 @@ export function App() {
     new Promise<ParryResult>((resolve) => {
       const { slot, heavy, unblockable, foe } = attack;
       const quick = foe.tags.includes('swarm') || foe.tags.includes('hound');
-      const windup = heavy || foe.tags.includes('brute') ? 700 : quick ? 450 : 550;
+      // a violet blow winds up a little longer, so its warning can be read
+      const windup = (heavy || foe.tags.includes('brute') ? 700 : quick ? 450 : 550) + (unblockable ? 300 : 0);
       // the cult lies: often the ring stops half-way, waits, then closes
       const feint = foe.tags.includes('cult') && Math.random() < 0.6;
       const pauseAt = feint ? windup * 0.5 : 0;
@@ -765,7 +773,8 @@ export function App() {
       else later(() => sfx('star-pulse', 0.45), open);
       const t0 = performance.now();
       let settled = false;
-      let spent = false;
+      // a key already held as the wind-up starts counts as too early: holding does not parry
+      let spent = parryKeyHeld.current;
       setParryCue({ heavy, unblockable });
       // the wind-up is only a picture: if it fails, the blow must still come
       try {
@@ -821,6 +830,28 @@ export function App() {
       }, close + 10);
     });
   const [parryCue, setParryCue] = useState<{ heavy: boolean; unblockable?: boolean } | null>(null);
+  // whether a parry key is held down right now (holding it must not parry)
+  const parryKeyHeld = useRef(false);
+  useEffect(() => {
+    const isParryKey = (ev: KeyboardEvent) => ev.code === 'Space' || ev.code === 'Enter' || ev.code === 'KeyJ' || ev.code === 'KeyF';
+    const down = (ev: KeyboardEvent) => {
+      if (!isParryKey(ev)) return;
+      parryKeyHeld.current = true;
+      // in a fight, Space and Enter only ever parry: never "click" a focused button
+      if (expeditionRef.current?.status === 'fighting' && (ev.code === 'Space' || ev.code === 'Enter')) ev.preventDefault();
+    };
+    const up = (ev: KeyboardEvent) => {
+      if (!isParryKey(ev)) return;
+      parryKeyHeld.current = false;
+      if (expeditionRef.current?.status === 'fighting' && (ev.code === 'Space' || ev.code === 'Enter')) ev.preventDefault();
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+    };
+  }, []);
 
   // Auto advances stages; perk choices and scenes always wait for the player.
   useEffect(() => {
@@ -1039,7 +1070,11 @@ export function App() {
   const tutorialGroup: TutorialGroup | null = activeScene || ending || !state.seenScenes.includes('prologue')
     ? null
     : !expedition
-      ? tutorialDone('hub') ? null : 'hub'
+      ? !tutorialDone('hub')
+        ? 'hub'
+        : state.seenScenes.includes('smith-meet') && !tutorialDone('camp')
+          ? 'camp'
+          : null
       : reveal !== null
         ? null
         : expedition.status === 'ready' && !tutorialDone('fight') && !getZone(expedition.zoneId).endless
@@ -1145,7 +1180,7 @@ export function App() {
                     The Thief's Stall
                   </button>
                 )}
-                <button className="link" onClick={() => setMercsOpen(true)}>
+                <button className="link" data-tut="companions" onClick={() => setMercsOpen(true)}>
                   {activeMerc(state) ? `Companion · ${activeMerc(state)!.name.split(',')[0].split(' ')[0]}` : 'Companions'}
                 </button>
               </span>
@@ -1668,7 +1703,9 @@ function ExpeditionView({
       {parryCue && (parryHints() || parryCue.unblockable) && (
         <div className={`parry-cue ${parryCue.heavy ? 'heavy' : ''} ${parryCue.unblockable ? 'violet' : ''}`}>
           {parryCue.unblockable ? (
-            <>Violet: do not parry this one</>
+            <>
+              <strong>DO NOT PARRY</strong> the violet blow
+            </>
           ) : (
             <>
               <kbd>Space</kbd> as the ring closes to parry
@@ -1686,7 +1723,16 @@ function ExpeditionView({
         ) : duel ? (
           <div className={`action-bar ${yourTurn ? '' : 'waiting'}`} data-tut="ability">
             {actions.map((a, i) => (
-              <button key={a.key} className={`action action-${a.key}`} disabled={!yourTurn || !a.ok} onClick={a.run} title={a.title}>
+              <button
+                key={a.key}
+                className={`action action-${a.key}`}
+                disabled={!yourTurn || !a.ok}
+                onClick={(ev) => {
+                  ev.currentTarget.blur();
+                  a.run();
+                }}
+                title={a.title}
+              >
                 <kbd>{i + 1}</kbd>
                 {a.icon && <GameIcon id={a.icon} />}
                 <strong>{a.label}</strong>

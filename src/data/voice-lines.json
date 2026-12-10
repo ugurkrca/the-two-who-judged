@@ -2058,6 +2058,18 @@
     "tts": "A gift. Someone up there is offering you a piece of their power. Pick one, and read the cost. There is always a cost."
   },
   {
+    "id": "tut.camp.01",
+    "speaker": "NINE",
+    "text": "That big man by the anvil is Brennos. Click on him and he'll forge you armor, and harden it, for Essence. Each armor belongs to one of your paths.",
+    "tts": "That big man by the anvil is Brennos. Click on him and he'll forge you armor, and harden it, for Essence. Each armor belongs to one of your paths."
+  },
+  {
+    "id": "tut.camp.02",
+    "speaker": "NINE",
+    "text": "And you needn't walk the roads alone. Hire a companion up there, and they'll fight at your side wherever you go.",
+    "tts": "And you needn't walk the roads alone. Hire a companion up there, and they'll fight at your side wherever you go."
+  },
+  {
     "id": "co.vael.01",
     "speaker": "YOUNG_VAEL",
     "text": "Look at them. They lie to each other over breakfast and pray over supper.",

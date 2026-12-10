@@ -70,6 +70,8 @@ export interface CombatStageApi {
   parried(): void;
   /** A missed parry: "Too early" / "Too late". */
   parryFeedback(text: string): void;
+  /** A boss shrugs off a stun. */
+  resist(): void;
   /** The plates over the enemies' heads (name, HP, intent), by place in the wave; null hides them. */
   plates(info: PlateInfo[] | null): void;
   /** An enemy's HP as a beat lands, so its bar drops with the blow. */
@@ -473,6 +475,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     windup: (sl, h, ms, g, o) => api.current?.windup(sl, h, ms, g, o),
     parried: () => api.current?.parried(),
     parryFeedback: (t) => api.current?.parryFeedback(t),
+    resist: () => api.current?.resist(),
     plates: (i) => api.current?.plates(i),
     foeHp: (sl, hp) => api.current?.foeHp(sl, hp),
     settled: () => api.current?.settled() ?? Promise.resolve(),
@@ -1310,6 +1313,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               star.destroy();
             });
           }, glintAt);
+        },
+        resist() {
+          const t = target();
+          if (t) floatText(t.c.x, GROUND_Y - 110, 'Resists', 0xd8c8a8, 18);
         },
         parryFeedback(text) {
           floatText(HERO_X + 10, GROUND_Y - 96, text, 0xc8c0b0, 18);

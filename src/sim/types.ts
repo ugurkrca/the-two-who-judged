@@ -374,6 +374,8 @@ export type CombatEvent = { round: number; hp: number; ward: number; slot?: numb
   | { type: 'drag'; from: number }
   /** The Hymn of Mending heals at the end of a turn. */
   | { type: 'mend'; heal: number }
+  /** A boss shrugs off a stun. */
+  | { type: 'resist'; enemyId: string }
 );
 
 /** Active abilities, one per Constellation branch. */

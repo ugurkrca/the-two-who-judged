@@ -52,8 +52,8 @@ export const ABILITIES: Ability[] = [
     branch: 'radiance',
     tier: 2,
     cost: 4,
-    cooldown: 0,
-    description: 'A lance of light through the target and the enemy behind it: 1x Power each, ignoring armor, and 2 marks on both.',
+    cooldown: 1,
+    description: 'A lance of light through the target and the enemy behind it: 1x Power each, ignoring armor, and a mark on both.',
     flavor: 'Light does not stop at the first thing it touches.',
   },
   {

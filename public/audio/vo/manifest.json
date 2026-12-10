@@ -3086,5 +3086,21 @@
     "text": "These are the roads out of Myrrhane. Every one has its door. Choose one and step through. Each road is a handful of fights, one after another.",
     "cost": 62,
     "generatedAt": "2026-12-08T09:04:34.859Z"
+  },
+  "tut.camp.02.mp3": {
+    "id": "tut.camp.02",
+    "speaker": "NINE",
+    "hash": "7124c4eb5f0a6cc3",
+    "text": "And you needn't walk the roads alone. Hire a companion up there, and they'll fight at your side wherever you go.",
+    "cost": 49,
+    "generatedAt": "2026-12-10T08:17:23.338Z"
+  },
+  "tut.camp.01.mp3": {
+    "id": "tut.camp.01",
+    "speaker": "NINE",
+    "hash": "0105154dedb4470f",
+    "text": "That big man by the anvil is Brennos. Click on him and he'll forge you armor, and harden it, for Essence. Each armor belongs to one of your paths.",
+    "cost": 64,
+    "generatedAt": "2026-12-10T08:17:25.229Z"
   }
 }

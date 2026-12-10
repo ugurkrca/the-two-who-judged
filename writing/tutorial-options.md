@@ -1,4 +1,4 @@
-# Tutorial Options v0.5: Nan shows Aren how things work
+# Tutorial Options v0.6: Nan shows Aren how things work
 
 Same rules as the other options files: ticked lines are voiced. These came pre-ticked so the tutorial works at once; edit or swap freely and they are re-voiced.
 
@@ -45,3 +45,16 @@ The power orb (Resolve):
 ## 3. The first gift
 
 - [X] `tut.gift.01` NAN: A gift. Someone up there is offering you a piece of their power. Pick one, and read the cost. There is always a cost.
+
+## 4. After meeting Brennos (first time back at the fire)
+
+**v0.6:** a tester only found the forge and the companions late; Nan now points at both. Pre-ticked; swap freely.
+
+Brennos (points at the hub, where he stands):
+- [X] `tut.camp.01` NAN: That big man by the anvil is Brennos. Click on him and he'll forge you armor, and harden it, for Essence. Each armor belongs to one of your paths.
+- [ ] `tut.camp.01b` NAN: Brennos will make you armor, if you click on him and pay him. Pick the one that suits your road.
+
+Companions (points at the Companions link):
+- [X] `tut.camp.02` NAN: And you needn't walk the roads alone. Hire a companion up there, and they'll fight at your side wherever you go.
+- [ ] `tut.camp.02b` NAN: Lonely roads kill. Hire someone to walk them with you.
+

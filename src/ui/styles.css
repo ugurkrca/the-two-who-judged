@@ -2562,3 +2562,20 @@ button.ability.ready {
   border-color: #a060ff;
   color: #e6d6ff;
 }
+
+/* a violet blow: the warning sits in the middle of the stage, large */
+.parry-cue.violet {
+  left: 50%;
+  top: 34%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  font-size: 17px;
+  letter-spacing: 0.5px;
+  background: rgba(30, 10, 50, 0.85);
+  border: 2px solid #a060ff;
+  box-shadow: 0 0 24px rgba(160, 96, 255, 0.45);
+  animation: parry-pulse 0.3s ease-in-out infinite alternate;
+}
+.parry-cue.violet strong {
+  color: #d8b8ff;
+}
