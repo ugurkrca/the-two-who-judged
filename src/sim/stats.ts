@@ -9,7 +9,7 @@ export const BASE_STATS: Stats = {
   ward: 0,
 
   radianceThreshold: 6,
-  judgmentMultiplier: 3,
+  judgmentMultiplier: 3.5,
   marksPerHit: 1,
   critMarks: 2,
   marksWhenHit: 0,
@@ -20,7 +20,7 @@ export const BASE_STATS: Stats = {
   burdenReduction: 0.02,
   burdenPerHit: 1,
   burdenKeep: 4,
-  unchainMultiplier: 0.6,
+  unchainMultiplier: 0.7,
   unchainHealPerBurden: 0,
   startBurden: 0,
   unchainStun: 0,

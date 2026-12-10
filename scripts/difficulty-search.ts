@@ -57,7 +57,7 @@ function win(zoneId: string, fav: PathSource): number {
 for (const zone of ZONES.filter((z) => z.id in PROGRESS)) {
   const paths: PathSource[] = zone.id === 'ur-sakkar' ? ['vael', 'gods', 'haros', 'wall'] : ['vael', 'gods', 'wall'];
   let best = { d: 1, avg: 0, rates: [] as number[] };
-  for (let d = 0.9; d <= 1.5001; d += 0.04) {
+  for (let d = 0.9; d <= 2.2001; d += 0.04) {
     zone.difficulty = d;
     const rates = paths.map((p) => win(zone.id, p));
     const avg = rates.reduce((a, b) => a + b, 0) / rates.length;

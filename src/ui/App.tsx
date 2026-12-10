@@ -23,7 +23,7 @@ import {
 } from '../sim/expedition';
 import { RESOLVE_MAX, STRIKE_RESOLVE, canUse, cooldownOf, costOf, pendingAttack, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
-import { starLevel, storyLean } from '../sim/star';
+import { starLevel } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { ABILITIES, LOADOUT_SLOTS, MASTERY_PER_STAR, abilityKit, getAbility, isAbilityUnlocked, lockReason } from '../sim/abilities';
 import { isLegendary, equippedArmor, newArmorWaiting } from '../sim/armory';
@@ -1078,6 +1078,7 @@ export function App() {
     if (newlyCleared) sfx('zone-unlock', 0.5, 300);
 
     setState(nextTraderVisit(outcome.state));
+    cleanseSpoke.current = false;
     // the Silence deepens: whoever keeps the fire says so (the first time each step comes)
     const stepAfter = silenceOf(outcome.state);
     if (stepAfter > silenceOf(state)) {
@@ -1179,6 +1180,8 @@ export function App() {
   // ---------- conversations ----------
   const [talk, setTalk] = useState<Talk | null>(null);
   const [cleanseOpen, setCleanseOpen] = useState(false);
+  // the healer speaks once per visit to the fire, however many steps are burned away
+  const cleanseSpoke = useRef(false);
   const talkGen = useRef(0);
 
   const openTalk = (speaker: Topic['speaker']) => {
@@ -1272,7 +1275,6 @@ export function App() {
       </header>
 
       {/* During an expedition the star lives in the combat strip instead. */}
-      {!expedition && <SilenceMark state={state} debug={debug} onOpen={() => setCleanseOpen(true)} />}
 
       {lastReward && <div className="banner">{lastReward}</div>}
 
@@ -1300,6 +1302,7 @@ export function App() {
       ) : (
         <>
         <div className="hub-wrap" data-tut="hub">
+        <SilenceOrb state={state} onOpen={() => setCleanseOpen(true)} />
         <HubScene
           starLevel={starLevel(state)}
           speaker={subtitle?.speaker ?? null}
@@ -1437,6 +1440,18 @@ export function App() {
             >
               Path: {state.path ?? 'none'}
             </button>
+            <span className="sandbox-silence" title="Set the Silence to any step (sandbox only)">
+              Silence
+              {Array.from({ length: SILENCE_MAX + 1 }, (_, n) => (
+                <button
+                  key={n}
+                  className={`link ${silenceOf(state) === n ? 'chosen' : ''}`}
+                  onClick={() => setState((s) => ({ ...s, silence: n, silenceEver: s.silenceEver || n > 0 }))}
+                >
+                  {n === SILENCE_MAX ? 'H' : n}
+                </button>
+              ))}
+            </span>
             <button className="link" onClick={() => setState(sandboxGame(Date.now(), state.path === 'fallen' ? 'fallen' : 'hero'))}>
               Reset sandbox
             </button>
@@ -1533,7 +1548,9 @@ export function App() {
             const fromHollow = isHollow(state) && silenceOf(next) === 0;
             setState(next);
             sfx('star-brighten', 0.5);
-            say(fromHollow ? anyLine([`cle.${who}.full`, 'cle.aren.full']) : anyLine([1, 2, 3, 4].map((i) => `cle.${who}.0${i}`)), 200, true);
+            if (fromHollow) say(anyLine([`cle.${who}.full`, 'cle.aren.full']), 200, true);
+            else if (!cleanseSpoke.current) say(anyLine([1, 2, 3, 4].map((i) => `cle.${who}.0${i}`)), 200, true);
+            cleanseSpoke.current = true;
             if (silenceOf(next) === 0) setCleanseOpen(false);
           }}
           onClose={() => setCleanseOpen(false)}
@@ -2095,33 +2112,30 @@ function countParry(): void {
   }
 }
 
-/** The Silence in the hub: its steps as notches, and a way to the healer. */
-function SilenceMark({ state, onOpen, debug = false }: { state: GameState; onOpen: () => void; debug?: boolean }) {
+/**
+ * The Silence as an orb: a glass of grey mist that swirls and rises one step at a
+ * time; Hollow, it goes nearly black and two eyes open in it. Click to be cleansed.
+ */
+function SilenceOrb({ state, onOpen }: { state: GameState; onOpen: () => void }) {
   const n = silenceOf(state);
-  if (n === 0)
-    return (
-      <div className="silence-mark clear" data-tut="silence">
-        <span className="silence-notches">
-          {Array.from({ length: SILENCE_MAX }, (_, i) => (
-            <span key={i} />
-          ))}
-        </span>
-        <span>The Silence has not touched you.</span>
-        {debug && <span className="debug">star {starLevel(state)} · lean {storyLean(state.choices)}</span>}
-      </div>
-    );
   return (
-    <div className={`silence-mark ${n >= SILENCE_MAX ? 'hollow' : ''}`} data-tut="silence" title="Every death leaves a step of the Silence. It does not fade on its own.">
-      <span className="silence-notches">
-        {Array.from({ length: SILENCE_MAX }, (_, i) => (
-          <span key={i} className={i < n ? 'on' : ''} />
-        ))}
+    <button
+      className={`silence-orb step-${n}`}
+      data-tut="silence"
+      onClick={onOpen}
+      title={n ? `The Silence · ${STEP_NAMES[n]}. Click to be cleansed.` : 'The Silence has not touched you.'}
+    >
+      <span className="so-glass">
+        <span className="so-fill" style={{ height: `${(n / SILENCE_MAX) * 100}%` }}>
+          <span className="so-wave a" />
+          <span className="so-wave b" />
+          <span className="so-swirl" />
+        </span>
+        {n >= SILENCE_MAX && <span className="so-eyes" />}
+        <span className="so-shine" />
       </span>
-      <span>The Silence · {STEP_NAMES[n]}</span>
-      <button className="link" onClick={onOpen}>
-        Cleanse
-      </button>
-    </div>
+      <span className="so-label">{n ? STEP_NAMES[n] : 'Silence'}</span>
+    </button>
   );
 }
 

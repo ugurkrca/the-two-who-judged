@@ -405,7 +405,7 @@
     "branch": "prayer",
     "kind": "minor",
     "name": "Candle",
-    "description": "+15 Max HP. Prayers come one round sooner.",
+    "description": "+20 Max HP. Prayers come one round sooner.",
     "cost": 30,
     "tier": 1,
     "lane": 0,
@@ -413,7 +413,7 @@
       {
         "stat": "maxHp",
         "op": "add",
-        "value": 15
+        "value": 20
       },
       {
         "stat": "prayerInterval",
@@ -613,7 +613,7 @@
     "branch": "steel",
     "kind": "minor",
     "name": "Rhythm",
-    "description": "Momentum: each strike deals 5% more than the last.",
+    "description": "Momentum: each strike deals 6% more than the last.",
     "cost": 55,
     "tier": 2,
     "lane": 1,
@@ -621,7 +621,7 @@
       {
         "stat": "momentumPerHit",
         "op": "add",
-        "value": 0.05
+        "value": 0.06
       }
     ],
     "requires": [

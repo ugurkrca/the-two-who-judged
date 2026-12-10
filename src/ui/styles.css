@@ -2685,3 +2685,171 @@ button.ability.ready {
   display: flex;
   gap: 10px;
 }
+
+.sandbox-silence {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sandbox-silence .link.chosen {
+  color: #d8c8ff;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* ---- the Silence orb: grey mist in a dark glass, rising a step at a time ---- */
+.resources {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.silence-orb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #b8b4c4;
+}
+.so-glass {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 60%, #17151d 0%, #08070b 75%);
+  border: 3px solid #3a3644;
+  box-shadow: 0 0 0 1px #14121a, inset 0 0 10px rgba(0, 0, 0, 0.9), 0 3px 10px rgba(0, 0, 0, 0.7);
+}
+.silence-orb:hover .so-glass {
+  border-color: #6a6280;
+}
+.so-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #8c84a4, #4a4560 60%, #2a2636);
+  transition: height 1.2s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+/* a slow surface: two big rounded squares turning make the waves */
+.so-wave {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 140px;
+  height: 140px;
+  margin-left: -70px;
+  margin-top: -132px;
+  border-radius: 42%;
+  background: #08070b;
+  animation: so-turn 9s linear infinite;
+}
+.so-wave.b {
+  margin-top: -128px;
+  border-radius: 38%;
+  opacity: 0.5;
+  animation-duration: 13s;
+  animation-direction: reverse;
+}
+/* mist turning inside the liquid */
+.so-swirl {
+  position: absolute;
+  inset: -30%;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(220, 214, 240, 0.35), transparent 30%),
+    radial-gradient(circle at 70% 65%, rgba(180, 170, 210, 0.3), transparent 28%),
+    radial-gradient(circle at 45% 80%, rgba(240, 236, 255, 0.2), transparent 25%);
+  animation: so-turn 7s linear infinite reverse;
+  mix-blend-mode: screen;
+}
+.so-shine {
+  position: absolute;
+  left: 22%;
+  top: 14%;
+  width: 26%;
+  height: 18%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  filter: blur(1px);
+}
+@keyframes so-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.silence-orb.step-4 .so-fill {
+  background: linear-gradient(180deg, #6e6688, #2e2a3e 60%, #16141e);
+}
+/* Hollow: nearly black, and two eyes open in it */
+.silence-orb.step-5 .so-fill {
+  background: linear-gradient(180deg, #2a2636, #0c0b10 70%);
+}
+.silence-orb.step-5 .so-glass {
+  border-color: #5a4a7a;
+  box-shadow: 0 0 0 1px #14121a, inset 0 0 10px rgba(0, 0, 0, 0.9), 0 0 16px rgba(150, 120, 220, 0.5);
+}
+.so-eyes {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 20px;
+  height: 4px;
+  margin-left: -10px;
+  background:
+    radial-gradient(circle at 3px 2px, #ffe08a 0 2px, transparent 3px),
+    radial-gradient(circle at 17px 2px, #ffe08a 0 2px, transparent 3px);
+  filter: drop-shadow(0 0 4px #ffd060);
+  animation: parry-pulse 1.6s ease-in-out infinite alternate;
+}
+.so-label {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+.silence-orb.step-0 .so-label {
+  color: #6a6478;
+}
+/* the waves only skim the surface, so even one step of mist shows */
+.so-wave {
+  margin-top: -144px;
+  border-radius: 45%;
+}
+.so-wave.b {
+  margin-top: -141px;
+  border-radius: 43%;
+}
+.so-fill {
+  background: linear-gradient(180deg, #b4acd0, #6a6288 55%, #3a3550);
+  box-shadow: inset 0 0 8px rgba(200, 190, 240, 0.35);
+}
+
+/* the orb sits in the hub's lower-left corner, half over the frame */
+.hub-wrap .silence-orb {
+  position: absolute;
+  left: -14px;
+  bottom: -18px;
+  z-index: 5;
+  flex-direction: column;
+  gap: 2px;
+}
+.hub-wrap .so-glass {
+  width: 72px;
+  height: 72px;
+  border-width: 4px;
+  border-color: #4a4456;
+  box-shadow: 0 0 0 2px #0c0b10, inset 0 0 14px rgba(0, 0, 0, 0.9), 0 4px 14px rgba(0, 0, 0, 0.8);
+}
+.hub-wrap .so-wave { width: 200px; height: 200px; margin-left: -100px; margin-top: -206px; }
+.hub-wrap .so-wave.b { margin-top: -202px; }
+.hub-wrap .so-label {
+  font-size: 11px;
+  text-shadow: 0 1px 3px #000;
+}
+@media (max-width: 640px) {
+  .hub-wrap .silence-orb { left: 2px; bottom: 2px; }
+  .hub-wrap .so-glass { width: 52px; height: 52px; }
+}

@@ -146,8 +146,16 @@ function decode(id: string, keep: boolean): Promise<AudioBuffer> {
   return p;
 }
 
+/**
+ * Lines whose take ends with a stray click or breath after the words: where the words
+ * end (seconds). Cut by hand; an automatic rule would also cut real last words.
+ */
+const WORDS_END: Record<string, number> = {
+  'cle.theia.02': 3.55,
+};
+
 /** Starts a decoded sound on the master output (not ducked with the music). */
-function start(buffer: AudioBuffer, volume: number): Voice {
+function start(buffer: AudioBuffer, volume: number, endAt?: number): Voice {
   const { ctx: c } = audio();
   if (c.state !== 'running') void c.resume();
   const src = c.createBufferSource();
@@ -156,7 +164,13 @@ function start(buffer: AudioBuffer, volume: number): Voice {
   gain.gain.value = volume;
   src.connect(gain);
   gain.connect(out!);
-  src.start();
+  if (endAt !== undefined && endAt < buffer.duration - 0.01) {
+    // stop where the words end, with a quick fade so the cut makes no click of its own
+    const t = c.currentTime;
+    src.start(t, 0, endAt + 0.03);
+    gain.gain.setValueAtTime(volume, t + Math.max(0, endAt - 0.02));
+    gain.gain.linearRampToValueAtTime(0, t + endAt + 0.03);
+  } else src.start();
   return { src, gain };
 }
 
@@ -252,7 +266,7 @@ export function speak(lineId: string, volume = 1): Promise<void> {
     decode(`vo/${lineId}`, false)
       .then((buffer) => {
         if (mine !== voiceToken || muted) return finish();
-        const v = start(buffer, volume);
+        const v = start(buffer, volume, WORDS_END[lineId]);
         currentVoice = v;
         v.src.onended = finish;
       })
