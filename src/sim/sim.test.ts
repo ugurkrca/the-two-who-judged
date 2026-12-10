@@ -41,6 +41,7 @@ import {
 } from './expedition';
 import { Rng } from './rng';
 import { storyWhen, iliasStays } from './story';
+import { cleanse, cleanseCost } from './silence';
 import { TRADER_PRICE, buyFromTrader, traderStock } from './trader';
 import { SAVE_VERSION, deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
 import { hireMerc, trainMerc } from './mercs';
@@ -916,5 +917,41 @@ describe('choices that change the road', () => {
     const refused = at({ 'a3-ilias': 'a3.ilias.ask.refuse' });
     const ward = (st: GameState) => buildHero(st, [], getZone('myrrhane-outskirts')).stats.ward;
     expect(ward(refused)).toBeGreaterThan(ward(at({})));
+  });
+});
+
+describe('the Silence', () => {
+  const at = (silence: number, cleansed = 0): GameState => ({ ...newGame(NOW), essence: 5000, silence, cleansed, clearedZones: ['myrrhane-outskirts'] });
+
+  it('a death leaves a step; a win does not', () => {
+    const s = at(0);
+    const lost: Expedition = { ...startExpedition(s, 'myrrhane-outskirts', 1), status: 'lost' };
+    const after = finishExpedition(s, lost, NOW).state;
+    expect(after.silence).toBe(1);
+    expect(after.silenceEver).toBe(true);
+    const won: Expedition = { ...startExpedition(s, 'myrrhane-outskirts', 1), status: 'won', stageIndex: 5 };
+    expect(finishExpedition(after, won, NOW).state.silence).toBe(1);
+  });
+
+  it('weakens Aren step by step, thins the gifts, and pays more Essence', () => {
+    const hp = (n: number) => buildHero(at(n), []).stats.maxHp;
+    expect(hp(1)).toBe(hp(0));
+    expect(hp(2)).toBeLessThan(hp(1));
+    expect(hp(4)).toBeLessThan(hp(2));
+    expect(buildHero(at(5), []).stats.power).toBeGreaterThan(buildHero(at(4), []).stats.power);
+    const won = (n: number) => finishExpedition(at(n), { ...startExpedition(at(n), 'myrrhane-outskirts', 1), status: 'won', stageIndex: 5 }, NOW).essence;
+    expect(won(3)).toBe(Math.round(won(0) * 1.3));
+  });
+
+  it('cleansing several steps at once costs what cleansing them one by one would', () => {
+    const s = at(4);
+    const once = cleanse(s, 4)!;
+    let step = s;
+    for (let i = 0; i < 4; i++) step = cleanse(step, 1)!;
+    expect(once.silence).toBe(0);
+    expect(once.essence).toBe(step.essence);
+    // and each cleansing makes the next one dearer
+    expect(cleanseCost(at(2, 4), 1)).toBeGreaterThan(cleanseCost(at(2, 0), 1));
+    expect(cleanse({ ...s, essence: 0 }, 1)).toBeNull();
   });
 });

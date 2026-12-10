@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { STARS, ZONES, getEnemy, getPerk, getZone } from '../sim/content';
 import { iliasStays, storyWhen } from '../sim/story';
+import { SILENCE_MAX, STEP_NAMES, cleanse, cleanseCost, companionsSilent, fireSilent, isHollow, silenceOf } from '../sim/silence';
 import { TRADER_PRICE, buyFromTrader, nextTraderVisit, traderOpen, traderStock } from '../sim/trader';
 import { isBranchOpen } from '../sim/constellation';
 import {
@@ -180,6 +181,20 @@ const MERC_VOICE: Record<string, string> = { apprentice: 'pelos', whisperer: 'ny
 /** A random ticked companion line for a moment (hire, out, kill, hurt, walls, fall). */
 const mercLine = (mercId: string | null, moment: string) =>
   mercId && MERC_VOICE[mercId] ? any(linesWithPrefix(`merc.${MERC_VOICE[mercId]}.${moment}.`)) : undefined;
+
+/** A random one of the voiced lines among ids. */
+const anyLine = (ids: string[]) => any(ids.filter((id) => !!getLine(id)));
+
+/** Who the Silence has quieted: companions at Hushed, the fire at Silent, Aren himself when Hollow. */
+const FIRE_SPEAKERS = new Set(['NINE', 'THEIA', 'SMITH', 'ILIAS']);
+const COMPANION_SPEAKERS = new Set(['PELOS', 'NYSA', 'AKHET', 'LYSA', 'AURIA']);
+function silencedSpeaker(state: GameState, speaker: string, id: string): boolean {
+  if (id.startsWith('sil.') || id.startsWith('cle.') || id.startsWith('hol.') || id.startsWith('tut.')) return false;
+  if (COMPANION_SPEAKERS.has(speaker)) return companionsSilent(state);
+  if (FIRE_SPEAKERS.has(speaker)) return fireSilent(state);
+  if (speaker === 'AREN') return isHollow(state);
+  return false;
+}
 
 const AUTO_FIGHT_MS = 700;
 const BEAT_MS = 330;
@@ -591,6 +606,8 @@ export function App() {
   const say: Say = (lineId, delayMs = 0, important = false) => {
     const line = lineId ? getLine(lineId) : undefined;
     if (!line || line.silent) return;
+    // the Silence quiets them, one by one (its own words, and Nan's lessons, still come)
+    if (silencedSpeaker(stateRef.current, line.speaker, line.id)) return;
     const gen = generation.current;
     const run = () => {
       if (gen !== generation.current || sceneRef.current.length) return;
@@ -1061,6 +1078,13 @@ export function App() {
     if (newlyCleared) sfx('zone-unlock', 0.5, 300);
 
     setState(nextTraderVisit(outcome.state));
+    // the Silence deepens: whoever keeps the fire says so (the first time each step comes)
+    const stepAfter = silenceOf(outcome.state);
+    if (stepAfter > silenceOf(state)) {
+      const who = outcome.state.seenScenes.includes('a2-catastrophe') ? 'theia' : 'nan';
+      if (stepAfter >= SILENCE_MAX) say(anyLine(['sil.aren.5a', 'sil.aren.5b', 'sil.aren.5c']), 700, true);
+      else say(anyLine([`sil.${who}.${stepAfter}a`, `sil.${who}.${stepAfter}b`]), 700, true);
+    }
     const zoneOf = getZone(exp.zoneId);
     if (zoneOf.endless) {
       const waves = exp.stageIndex;
@@ -1071,7 +1095,15 @@ export function App() {
           : `The night ended at wave ${waves + 1}. ${waves} held.${best} +${outcome.essence} Essence`,
       );
     } else {
-      setLastReward(`${exp.status === 'won' ? 'Victory' : 'Defeat'}: +${outcome.essence} Essence${outcome.starlight ? `, +${outcome.starlight} Starlight` : ''}`);
+      const deeper = silenceOf(outcome.state) > silenceOf(state);
+      setLastReward(
+        `${exp.status === 'won' ? 'Victory' : 'Defeat'}: +${outcome.essence} Essence${outcome.starlight ? `, +${outcome.starlight} Starlight` : ''}` +
+          (deeper
+            ? isHollow(outcome.state)
+              ? '. The fire is still burning. Aren can no longer feel it.'
+              : `. The Silence deepens: ${STEP_NAMES[silenceOf(outcome.state)]}.`
+            : ''),
+      );
     }
     setExpedition(null);
 
@@ -1139,10 +1171,16 @@ export function App() {
 
   // ---------- conversations ----------
   const [talk, setTalk] = useState<Talk | null>(null);
+  const [cleanseOpen, setCleanseOpen] = useState(false);
   const talkGen = useRef(0);
 
   const openTalk = (speaker: Topic['speaker']) => {
     if (talk?.phase === 'speaking') return;
+    // while the Silence is on him, no one at the fire talks: the healer only cleanses
+    if (fireSilent(stateRef.current)) {
+      if (speaker === 'NINE') setCleanseOpen(true);
+      return;
+    }
     cancelVoices();
     setTalk({ speaker, phase: 'menu' });
   };
@@ -1199,7 +1237,9 @@ export function App() {
         ? 'hub'
         : state.seenScenes.includes('smith-meet') && !tutorialDone('camp')
           ? 'camp'
-          : null
+          : silenceOf(state) > 0 && !tutorialDone('silence') && !!getLine('tut.sil.01')
+            ? 'silence'
+            : null
       : reveal !== null
         ? null
         : expedition.status === 'ready' && !tutorialDone('fight') && !getZone(expedition.zoneId).endless
@@ -1226,6 +1266,7 @@ export function App() {
 
       {/* During an expedition the star lives in the combat strip instead. */}
       {!expedition && <EveningStar state={state} debug={debug} />}
+      {!expedition && silenceOf(state) > 0 && <SilenceMark state={state} onOpen={() => setCleanseOpen(true)} />}
 
       {lastReward && <div className="banner">{lastReward}</div>}
 
@@ -1266,6 +1307,7 @@ export function App() {
           nanHasNews={hasNewTopic(state, 'NINE')}
           hasSmith={state.seenScenes.includes('smith-meet')}
           companions={state.mercs.owned.map((id) => ({ id, active: state.mercs.active === id }))}
+          silence={silenceOf(state)}
           companionNews={newCompanion}
           onCompanionClick={() => openCompanions()}
           smithHasNews={newArmorWaiting(state) || hasNewTopic(state, 'SMITH')}
@@ -1472,6 +1514,25 @@ export function App() {
             if (kind === 'pick' && brought && MERC_VOICE[brought]) say(`merc.${MERC_VOICE[brought]}.pick.01`, 250, true);
           }}
           onClose={() => setMercsOpen(false)}
+        />
+      )}
+      {cleanseOpen && (
+        <CleansePanel
+          state={state}
+          onCleanse={(steps) => {
+            const who = state.seenScenes.includes('a2-catastrophe') ? 'theia' : 'nan';
+            const next = cleanse(state, steps);
+            if (!next) {
+              say(anyLine([`cle.${who}.poor`]), 0, true);
+              return;
+            }
+            const fromHollow = isHollow(state) && silenceOf(next) === 0;
+            setState(next);
+            sfx('star-brighten', 0.5);
+            say(fromHollow ? anyLine([`cle.${who}.full`, 'cle.aren.full']) : anyLine([1, 2, 3, 4].map((i) => `cle.${who}.0${i}`)), 200, true);
+            if (silenceOf(next) === 0) setCleanseOpen(false);
+          }}
+          onClose={() => setCleanseOpen(false)}
         />
       )}
       {traderOpen_ && (
@@ -1765,6 +1826,7 @@ function ExpeditionView({
         hasDog={state.seenScenes.includes('ash-join')}
         armorId={equippedArmor(state)?.armor.id ?? null}
         armorLegendary={!!state.armory.equipped && isLegendary(state, state.armory.equipped)}
+        hollow={isHollow(state)}
         mercId={activeMerc(state)?.id ?? null}
         waiting={over ? [] : zone.endless ? [] : (zone.stages[exp.stageIndex + (duel ? 1 : 0)] ?? [])}
         onTarget={(slot) => yourTurn && setTarget(slot)}
@@ -2037,6 +2099,68 @@ function countParry(): void {
   } catch {
     // ignore
   }
+}
+
+/** The Silence in the hub: its steps as notches, and a way to the healer. */
+function SilenceMark({ state, onOpen }: { state: GameState; onOpen: () => void }) {
+  const n = silenceOf(state);
+  return (
+    <div className={`silence-mark ${n >= SILENCE_MAX ? 'hollow' : ''}`} data-tut="silence" title="Every death leaves a step of the Silence. It does not fade on its own.">
+      <span className="silence-notches">
+        {Array.from({ length: SILENCE_MAX }, (_, i) => (
+          <span key={i} className={i < n ? 'on' : ''} />
+        ))}
+      </span>
+      <span>The Silence · {STEP_NAMES[n]}</span>
+      <button className="link" onClick={onOpen}>
+        Cleanse
+      </button>
+    </div>
+  );
+}
+
+/** The healer at the fire (Nan, then Theia): one step at a time, or all at once for the same price. */
+function CleansePanel({ state, onCleanse, onClose }: { state: GameState; onCleanse: (steps: number) => void; onClose: () => void }) {
+  const n = silenceOf(state);
+  const who = state.seenScenes.includes('a2-catastrophe') ? 'Theia' : 'Nan';
+  const EFFECT = ['', 'Nothing yet but a look and a warning.', '-10% Max HP.', '-10% Max HP; gifts come two at a time; companions fall silent.', '-20% Max HP; Resolve starts each stage at 0; no one at the fire speaks.', 'Hollow: -30% Max HP, +50% Power; only Steel and Haros give gifts; Aren is silent.'];
+  return (
+    <div className="codex-backdrop" onClick={onClose}>
+      <div className="codex armory cleanse" onClick={(e) => e.stopPropagation()}>
+        <div className="codex-head">
+          <h2>{who} burns the herbs</h2>
+          <button className="link" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        <div className="muted">
+          {Math.floor(state.essence)} Essence · each step carried also pays +10% Essence. Every cleansing makes the next one dearer.
+        </div>
+        <div className="silence-steps">
+          {Array.from({ length: SILENCE_MAX }, (_, i) => (
+            <div key={i} className={`silence-step ${i < n ? 'on' : ''}`}>
+              <strong>{STEP_NAMES[i + 1]}</strong>
+              <span>{EFFECT[i + 1]}</span>
+            </div>
+          ))}
+        </div>
+        {n > 0 ? (
+          <div className="cleanse-actions">
+            <button disabled={state.essence < cleanseCost(state, 1)} onClick={() => onCleanse(1)}>
+              Cleanse one step · {cleanseCost(state, 1)}
+            </button>
+            {n > 1 && (
+              <button disabled={state.essence < cleanseCost(state, n)} onClick={() => onCleanse(n)}>
+                Cleanse all {n} · {cleanseCost(state, n)}
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="star-moral light">Nothing to cleanse. Aren is himself.</div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 /** Debug: frames per second and the longest frame of the last five seconds. */

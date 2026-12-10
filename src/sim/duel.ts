@@ -575,7 +575,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     let incoming = blocked ? 0 : Math.max(1, Math.round(raw - stats.armor));
     if (paths.burden) incoming = Math.max(1, Math.round(incoming * (1 - d.burden * stats.burdenReduction)));
     // a guard halves the blow; a misread one lands harder
-    if (parry === 'good' && !blocked) incoming = Math.max(1, Math.round(incoming * GUARD_SHARE));
+    if (parry === 'good' && !blocked) incoming = Math.max(1, Math.round(incoming * Math.max(0.1, GUARD_SHARE - stats.guardBonus)));
     if (parry === 'misread' && !blocked) incoming = Math.round(incoming * MISREAD);
     if (!d.firstHitBlocked) {
       d.firstHitBlocked = true;
@@ -651,7 +651,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     }
     // a parry always answers; so does a block in Counter Stance or with Counter Stance gifts
     if (!g.dead && (parried || (blocked && (stats.blockRiposte || d.counter > 0)) || (stats.riposteChance > 0 && rng.next() < stats.riposteChance))) {
-      const back = hit(g, stats.power * Math.max(stats.riposteDamage, parried ? PARRY_RIPOSTE : 0));
+      const back = hit(g, stats.power * Math.max(stats.riposteDamage, parried ? PARRY_RIPOSTE + stats.parryRiposte : 0));
       if (stats.riposteMarks && paths.radiance) g.marks += stats.riposteMarks;
       if (stats.riposteHeal) heal(stats.maxHp * stats.riposteHeal);
       if (!parried) gain(1);

@@ -1,6 +1,11 @@
 import { abilityKit, getAbility } from './abilities';
 import { startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction, type ParryResult } from './duel';
 import { chose, storyEffects, storyWhen } from './story';
+import { HOLLOW_SOURCES, SILENCE_ESSENCE, deepen, isHollow, silenceEffects, silenceOf, silenceOfferSize } from './silence';
+const deepenFields = (state: GameState) => {
+  const d = deepen(state);
+  return { silence: d.silence, silenceEver: d.silenceEver };
+};
 import { armorEffects } from './armory';
 import { mercEffects } from './mercs';
 import { fightStage, type ActivePaths } from './combat';
@@ -96,6 +101,7 @@ export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Her
   const counts = pathCounts(perkIds);
   const stats = applyEffects(BASE_STATS, [
     ...storyEffects(state),
+    ...silenceEffects(state),
     ...mercEffects(state),
     ...constellationEffects(state),
     ...armorEffects(state),
@@ -317,7 +323,8 @@ function concludeStage(
     return { ...base, heroHp: result.heroHp, stageIndex: total, status: 'won', log: [...log, `${zone.name} is quiet again. For now.`] };
   }
   const rested = Math.min(hero.stats.maxHp, result.heroHp + Math.round(hero.stats.maxHp * REST_HEAL));
-  const size = OFFER_SIZE;
+  // the Silence thins the gifts; a Hollow is offered only Steel and Haros
+  const size = silenceOfferSize(state, OFFER_SIZE);
   // in the Long Night a gift comes every third wave
   const giftWave = !endless || exp.stageIndex % 3 === 2;
   // Brennos at the fire: sometimes, instead of a gift, he tempers one of Aren's abilities
@@ -334,7 +341,8 @@ function concludeStage(
       rngState: rng.state,
     };
   }
-  const offer = giftWave ? rollPerkOffer(zone, exp.perkIds, rng, size, undefined, 0, kitIds, state) : [];
+  const hollowSources = isHollow(state) ? HOLLOW_SOURCES.filter((s) => zone.perkSources.includes(s)) : undefined;
+  const offer = giftWave ? rollPerkOffer(zone, exp.perkIds, rng, size, hollowSources, 0, kitIds, state) : [];
   if (offer.length === 0) {
     return { ...base, status: 'ready', heroHp: rested, stageIndex: exp.stageIndex + 1, log, rngState: rng.state };
   }
@@ -486,7 +494,8 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
     : won
       ? zone.essenceReward
       : (zone.essenceReward * DEFEAT_REWARD_SHARE * exp.stageIndex) / zone.stages.length;
-  const essence = Math.round(base * cycle);
+  // carrying the Silence pays: each step, a little more Essence
+  const essence = Math.round(base * cycle * (1 + SILENCE_ESSENCE * silenceOf(state)));
   const clearedZones =
     won && !zone.siege && !state.clearedZones.includes(zone.id) ? [...state.clearedZones, zone.id] : state.clearedZones;
   // Starlight: one for every stage of the story cleared for the first time (this cycle)
@@ -505,6 +514,8 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
       clearedZones,
       lastSeen: now,
       longNight: zone.endless ? { best: Math.max(state.longNight.best, waves) } : state.longNight,
+      // a death leaves a step of the Silence
+      ...(won ? {} : deepenFields(state)),
     },
   };
 }

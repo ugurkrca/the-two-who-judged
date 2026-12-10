@@ -1794,16 +1794,16 @@
         "value": 1
       },
       {
-        "stat": "parryWindow",
-        "op": "mult",
-        "value": 0.8,
+        "stat": "armor",
+        "op": "add",
+        "value": -1,
         "drawback": true
       }
     ],
     "corruption": 0,
     "description": "A parry gives +2 Resolve instead of +1.",
     "flavor": "Half a heartbeat. That is all a guard ever gets.",
-    "drawback": "The parry window is 20% narrower."
+    "drawback": "-1 Armor."
   },
   {
     "id": "steady-hands",
@@ -1811,9 +1811,9 @@
     "source": "wall",
     "effects": [
       {
-        "stat": "parryWindow",
-        "op": "mult",
-        "value": 1.3
+        "stat": "guardBonus",
+        "op": "add",
+        "value": 0.25
       },
       {
         "stat": "critChance",
@@ -1823,7 +1823,7 @@
       }
     ],
     "corruption": 0,
-    "description": "The parry window is 30% wider.",
+    "description": "A guard holds back 75% of the blow instead of half.",
     "flavor": "Calm hands catch more than quick ones.",
     "drawback": "-5% crit chance."
   },

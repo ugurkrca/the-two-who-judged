@@ -4,7 +4,7 @@ import { MERCS } from './mercs';
 import { STARS, ZONES } from './content';
 import scenesJson from '../data/scenes.json';
 
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 
 export function newGame(now: number): GameState {
   return {
@@ -19,6 +19,9 @@ export function newGame(now: number): GameState {
     loadout: [],
     starlight: 0,
     stagesCleared: {},
+    silence: 0,
+    cleansed: 0,
+    silenceEver: false,
     heardTopics: [],
     choices: {},
     armory: { forged: {}, equipped: null, tempers: {} },
@@ -118,6 +121,8 @@ function migrate(data: Record<string, unknown>): Record<string, unknown> {
     // the hidden corruption meter is gone: the Evening Star is read from the choices
     delete (data as { corruption?: number }).corruption;
   }
+  // v17: the Silence
+  if (data.version === 16) data = { ...data, version: 17, silence: 0, cleansed: 0, silenceEver: false };
   return data;
 }
 
@@ -134,6 +139,7 @@ export function deserialize(raw: string | null): GameState | null {
     if (!Array.isArray(data.stars) || !Array.isArray(data.seenScenes)) return null;
     if (data.activeKeystone !== null && typeof data.activeKeystone !== 'string') return null;
     if (typeof data.ability !== 'string' || !Array.isArray(data.loadout)) return null;
+    if (typeof data.silence !== 'number' || typeof data.cleansed !== 'number') return null;
     if (typeof data.starlight !== 'number' || typeof data.stagesCleared !== 'object' || data.stagesCleared === null) return null;
     if (!Array.isArray(data.heardTopics) || typeof data.choices !== 'object' || data.choices === null) return null;
     if (typeof data.armory !== 'object' || data.armory === null || typeof data.armory.forged !== 'object') return null;

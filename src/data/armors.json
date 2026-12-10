@@ -50,12 +50,12 @@
     "drawback": "Plain steel: Judgment deals 10% less.",
     "legendary": {
       "name": "Brennos's Masterwork",
-      "description": "The parry window is 20% wider and blocks come 5% more often.",
+      "description": "A perfect parry's riposte strikes half again as hard, and blocks come 5% more often.",
       "effects": [
         {
-          "stat": "parryWindow",
-          "op": "mult",
-          "value": 1.2
+          "stat": "parryRiposte",
+          "op": "add",
+          "value": 0.5
         },
         {
           "stat": "blockChance",

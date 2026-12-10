@@ -2634,3 +2634,54 @@ button.ability.ready {
   box-shadow: 0 0 6px #ffd98a;
   animation: parry-pulse 0.6s ease-in-out infinite alternate;
 }
+
+/* ---- the Silence ---- */
+.silence-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px 18px;
+  font-size: 13px;
+  color: #b8b4c4;
+}
+.silence-mark.hollow {
+  color: #d0c8e8;
+  text-shadow: 0 0 8px rgba(160, 150, 200, 0.6);
+}
+.silence-notches {
+  display: inline-flex;
+  gap: 3px;
+}
+.silence-notches span {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #6a6478;
+  transform: rotate(45deg);
+}
+.silence-notches span.on {
+  background: #8a84a0;
+  box-shadow: 0 0 6px rgba(160, 150, 200, 0.6);
+}
+.silence-steps {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+}
+.silence-step {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 8px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+  border-left: 3px solid #3a3644;
+  color: #8a8496;
+}
+.silence-step.on {
+  border-left-color: #a49cc0;
+  color: #e0dcea;
+  background: rgba(120, 110, 150, 0.12);
+}
+.cleanse-actions {
+  display: flex;
+  gap: 10px;
+}

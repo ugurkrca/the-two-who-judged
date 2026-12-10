@@ -140,6 +140,10 @@ export const STAT_KEYS = [
   'parryMomentum',
   // Vael's Answer: each Judgment heals this share of Max HP
   'judgmentHeal',
+  // Steady Hands: a guard holds back this much more of the blow
+  'guardBonus',
+  // Brennos's Masterwork: a perfect parry's riposte strikes this much harder
+  'parryRiposte',
 ] as const;
 
 export type StatKey = (typeof STAT_KEYS)[number];
@@ -271,6 +275,12 @@ export interface GameState {
   ability: AbilityId;
   /** The thief's stall (after the golden altar): its lot, and a gift waiting for the next road. */
   trader?: { visit: number; bought: boolean; pending: string | null };
+  /** Steps of the Silence carried (0-5; 5 is Hollow). */
+  silence: number;
+  /** Steps of it ever cleansed (each makes the next dearer). */
+  cleansed: number;
+  /** Whether the Silence has ever touched Aren (for the achievements). */
+  silenceEver: boolean;
   /** Starlight: lights the Constellation; earned by clearing stages for the first time. */
   starlight: number;
   /** Stages cleared at least once, by zone (how far each has been got): the source of Starlight. */

@@ -127,6 +127,8 @@ export const BASE_STATS: Stats = {
   marksOnMarked: 0,
   parryMomentum: 0,
   judgmentHeal: 0,
+  guardBonus: 0,
+  parryRiposte: 0,
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

@@ -47,6 +47,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   // the star
   { id: 'star-burns', name: 'The Star Burns', description: 'Let the Evening Star blaze at its brightest.', icon: 'ach-star' },
   { id: 'star-dim', name: 'A Dim Star', description: 'Reach an ending with the Evening Star still dim.', icon: 'ach-dim-star', secret: true },
+  { id: 'never-silent', name: 'Never Silent', description: 'Reach an ending without the Silence ever touching Aren.', icon: 'ach-untouched' },
+  { id: 'hollow-to-end', name: 'Hollow to the End', description: 'Reach an ending carrying the Silence, never once cleansed.', icon: 'ach-no-dawn', secret: true },
 ];
 
 const ENDINGS = ['h5-chains', 'f5-end'];
@@ -75,6 +77,8 @@ export function earnedFromState(s: GameState): string[] {
   add('no-dawn', s.longNight.best >= 25);
   add('star-burns', starLevel(s) >= 4);
   add('star-dim', ENDINGS.some(seen) && starLevel(s) <= 1);
+  add('never-silent', ENDINGS.some(seen) && !s.silenceEver);
+  add('hollow-to-end', ENDINGS.some(seen) && !!s.silenceEver && (s.cleansed ?? 0) === 0 && (s.silence ?? 0) > 0);
   return out;
 }
 

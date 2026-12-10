@@ -417,6 +417,8 @@ interface Props {
   armorId?: string | null;
   /** The worn armor has been made legendary. */
   armorLegendary?: boolean;
+  /** Aren is Hollow: grey, with the Silence's eyes. */
+  hollow?: boolean;
   /** The companion fighting beside Aren. */
   mercId?: string | null;
   /** The next fight's enemies, shown waiting far off on the ridge. */
@@ -443,7 +445,7 @@ const ARMOR_TONE: Record<string, number> = {
 };
 
 export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStage(
-  { zoneId, starLevel, mode, hasDog = false, armorId = null, armorLegendary = false, mercId = null, waiting = [], onTarget },
+  { zoneId, starLevel, mode, hasDog = false, armorId = null, armorLegendary = false, hollow = false, mercId = null, waiting = [], onTarget },
   ref,
 ) {
   const onTargetRef = useRef(onTarget);
@@ -457,6 +459,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
   useEffect(() => setWaitingRef.current?.(waitingRef.current), [waitingKey]);
   const armorRef = useRef(armorId);
   armorRef.current = armorId;
+  const hollowRef = useRef(hollow);
+  hollowRef.current = hollow;
   const legendRef = useRef(armorLegendary);
   legendRef.current = armorLegendary;
   const dogRef = useRef(hasDog);
@@ -677,7 +681,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
       world.addChild(shadows);
       const actors = new Container();
       world.addChild(actors);
-      const tone = armorRef.current ? ARMOR_TONE[armorRef.current] : undefined;
+      // a Hollow Aren is the grey of the things he fights
+      const tone = hollowRef.current ? 0x4a4856 : armorRef.current ? ARMOR_TONE[armorRef.current] : undefined;
       const hero = drawHero(tone ? { ...HERO_COLORS, body: tone } : HERO_COLORS);
       hero.root.position.set(HERO_X, GROUND_Y);
       // the armor shows on him: a halo, chains, a bronze or a steel sheen (stronger when legendary)

@@ -42,6 +42,8 @@ interface Props {
   onSmithClick?: () => void;
   /** Hired companions at the fire (the one walking with Aren in front). */
   companions?: { id: string; active: boolean }[];
+  /** Steps of the Silence (0-5): a grey mist creeps in from the edges. */
+  silence?: number;
   /** A new companion can be hired: a balloon where they gather. */
   companionNews?: boolean;
   onCompanionClick?: () => void;
@@ -64,6 +66,7 @@ export function HubScene({
   smithHasNews = false,
   onSmithClick,
   companions = [],
+  silence = 0,
   companionNews = false,
   onCompanionClick,
 }: Props) {
@@ -85,6 +88,7 @@ export function HubScene({
     smithHasNews,
     onSmithClick,
     companions,
+    silence,
     companionNews,
     onCompanionClick,
   };
@@ -235,6 +239,18 @@ export function HubScene({
       ilias.hitArea = { contains: (x: number, y: number) => x > -16 && x < 22 && y > -64 && y < 4 };
       ilias.on('pointertap', () => live.current.onIliasClick?.());
       world.addChild(iliasGlow, ilias);
+
+      // the Silence: grey mist creeping in from both edges
+      const mist = new Container();
+      for (const side of [0, 1]) {
+        const band = new Graphics().rect(0, 0, W * 0.34, H).fill({ color: 0x9a96a8, alpha: 1 });
+        band.filters = [new BlurFilter({ strength: 40 })];
+        band.x = side ? W * 0.72 : -W * 0.06;
+        mist.addChild(band);
+      }
+      const veil = new Graphics().rect(0, 0, W, H).fill({ color: 0x8a8698, alpha: 1 });
+      mist.addChild(veil);
+      mist.alpha = 0;
 
       // the companions Aren has hired gather between Ilias and the fire: the one who
       // walks with him stands at his side, the others a little back
@@ -459,6 +475,14 @@ export function HubScene({
         dog.standing.x = alarmed ? Math.sin(time / 30) * 0.6 : 0;
         dog.head.y = -26 + (alarmed ? 3 : 0);
         dog.lying.y = Math.sin(time / 900) * 0.4;
+
+        // the mist thickens with each step of the Silence, and breathes
+        const step = live.current.silence ?? 0;
+        if (!mist.parent) world.addChild(mist);
+        const target = step ? 0.06 + 0.07 * step : 0;
+        mist.alpha = lerp(mist.alpha, target + (step ? 0.03 * Math.sin(time / 1800) : 0), Math.min(1, dt / 600));
+        veil.alpha = step >= 5 ? 0.18 : step * 0.025;
+        aren.root.alpha = step >= 5 ? 0.6 : 1;
 
         // the companions: rebuilt when who is hired (or who walks with Aren) changes
         const key = (live.current.companions ?? []).map((m) => `${m.id}${m.active ? '*' : ''}`).join(',');
