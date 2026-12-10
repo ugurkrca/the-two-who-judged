@@ -1,13 +1,12 @@
 import { abilityKit, getAbility } from './abilities';
 import { startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction, type ParryResult } from './duel';
 import { chose, storyEffects, storyWhen } from './story';
-import { armorEffects, equippedArmor } from './armory';
-import { activeMerc, mercEffects } from './mercs';
+import { armorEffects } from './armory';
+import { mercEffects } from './mercs';
 import { fightStage, type ActivePaths } from './combat';
 import { constellationEffects, startingGiftSources } from './constellation';
 import { PERKS, STARS, getEnemy, getPerk, getZone } from './content';
 import { Rng } from './rng';
-import { starLevel } from './star';
 import { BASE_STATS, applyEffects } from './stats';
 import type { AbilityId, Expedition, GameState, Perk, PathSource, PerkSource, StatEffect, Stats, Zone } from './types';
 
@@ -87,19 +86,6 @@ export const PATH_BONUS_TEXT: Record<PathSource, [string, string]> = {
   wall: ['+10% block chance and +1 Armor', '+2 Power; momentum builds faster and being hurt only halves it; a stronger second wind'],
 };
 
-/**
- * Corruption shapes Aren's power: the brighter the Evening Star, the harder
- * Judgment falls (the Envoy's favour); while it is dim, Unchain hits harder
- * (Haros's pity).
- */
-export function corruptionEffects(state: GameState): StatEffect[] {
-  const level = starLevel(state.corruption);
-  const fx: StatEffect[] = [];
-  if (level > 0) fx.push({ stat: 'judgmentMultiplier', op: 'add', value: 0.2 * level });
-  if (level < 2) fx.push({ stat: 'unchainMultiplier', op: 'add', value: 0.2 * (2 - level) * 0.5 });
-  return fx;
-}
-
 export interface Hero {
   stats: Stats;
   paths: ActivePaths;
@@ -115,7 +101,6 @@ export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Her
     ...armorEffects(state),
     ...giftEffects(perkIds),
     ...pathBonusEffects(counts),
-    ...corruptionEffects(state),
     ...(zone?.unchainResist ? [{ stat: 'unchainMultiplier' as const, op: 'mult' as const, value: 1 - zone.unchainResist }] : []),
   ]);
   // where a path gives no gifts (Haros on the fallen road), Aren's own training keeps it alive
@@ -207,7 +192,7 @@ export function rollPerkOffer(
   rng: Rng,
   count = OFFER_SIZE,
   sources?: PathSource[],
-  corruption = 0,
+  _unused = 0,
   kit?: string[],
   /** What Aren chose: unlocks story gifts and leans the weights. */
   story?: Pick<GameState, 'choices' | 'seenScenes'>,
@@ -222,10 +207,7 @@ export function rollPerkOffer(
           ? (chose(story, 'vaelLeft') ? 1.25 : 1) * (chose(story, 'cultSpared') ? 1.15 : 1)
           : 1;
   const picked: string[] = [];
-  // the brighter the Evening Star, the more often the Envoy comes bearing gifts
-  const level = starLevel(corruption);
-  const weight = (s: PerkSource) =>
-    SOURCE_WEIGHT[s] * lean(s) * (s === 'vael' ? 1 + 0.25 * level : s === 'haros' ? 1 + 0.2 * Math.max(0, 2 - level) : 1);
+  const weight = (s: PerkSource) => SOURCE_WEIGHT[s] * lean(s);
   while (picked.length < count && pool.length > 0) {
     const total = pool.reduce((sum, p) => sum + weight(p.source), 0);
     let roll = rng.next() * total;
@@ -258,7 +240,6 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
     status: 'ready',
     log: [`Aren sets out for ${zone.name}.`, ...(state.trader?.pending ? [`The thief's gift rides along: ${getPerk(state.trader.pending).name}.`] : [])],
     rngState: rng.state,
-    corruptionGained: 0,
     lastEvents: [],
     abilityCooldown: 0,
     lastWave: [],
@@ -266,7 +247,7 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
   // A well-lit branch of the Constellation grants a starting gift from its path.
   const sources = startingGiftSources(state).filter((s) => zone.perkSources.includes(s));
   if (sources.length) {
-    const offer = rollPerkOffer(zone, [], rng, OFFER_SIZE, sources, state.corruption, abilityKit(state).map((a) => a.id), state);
+    const offer = rollPerkOffer(zone, [], rng, OFFER_SIZE, sources, 0, abilityKit(state).map((a) => a.id), state);
     if (offer.length) {
       return { ...exp, offer, offerAdvances: false, status: 'choosing', rngState: rng.state, log: [...exp.log, 'The stars offer a gift before the road.'] };
     }
@@ -353,7 +334,7 @@ function concludeStage(
       rngState: rng.state,
     };
   }
-  const offer = giftWave ? rollPerkOffer(zone, exp.perkIds, rng, size, undefined, state.corruption, kitIds, state) : [];
+  const offer = giftWave ? rollPerkOffer(zone, exp.perkIds, rng, size, undefined, 0, kitIds, state) : [];
   if (offer.length === 0) {
     return { ...base, status: 'ready', heroHp: rested, stageIndex: exp.stageIndex + 1, log, rngState: rng.state };
   }
@@ -479,7 +460,6 @@ export function choosePerk(state: GameState, exp: Expedition, perkId: string): E
     status: 'ready',
     stageIndex: exp.stageIndex + (exp.offerAdvances ? 1 : 0),
     offerAdvances: true,
-    corruptionGained: exp.corruptionGained + perk.corruption + (exp.cursed === perkId ? getPerk(CURSE_ID).corruption : 0),
     log: [...exp.log, `Aren accepts ${perk.name}.`],
   };
 }
@@ -487,9 +467,11 @@ export function choosePerk(state: GameState, exp: Expedition, perkId: string): E
 export interface ExpeditionOutcome {
   state: GameState;
   essence: number;
+  /** Starlight from stages cleared for the first time. */
+  starlight: number;
 }
 
-/** Applies rewards and corruption. Corruption from accepted gifts stays even after a defeat. */
+/** Applies the rewards: Essence, Starlight, cleared zones. */
 export function finishExpedition(state: GameState, exp: Expedition, now: number): ExpeditionOutcome {
   if (exp.status !== 'won' && exp.status !== 'lost') {
     throw new Error(`Expedition is not over: ${exp.status}`);
@@ -507,23 +489,19 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
   const essence = Math.round(base * cycle);
   const clearedZones =
     won && !zone.siege && !state.clearedZones.includes(zone.id) ? [...state.clearedZones, zone.id] : state.clearedZones;
+  // Starlight: one for every stage of the story cleared for the first time (this cycle)
+  const reached = zone.endless ? 0 : won ? zone.stages.length : exp.stageIndex;
+  const before = state.stagesCleared?.[zone.id] ?? 0;
+  const starlight = Math.max(0, reached - before);
 
   return {
     essence,
+    starlight,
     state: {
       ...state,
       essence: state.essence + essence,
-      corruption: Math.min(
-        100,
-        Math.max(
-          0,
-          state.corruption +
-            exp.corruptionGained +
-            (zone.corruptionPerRun ?? 0) +
-            (equippedArmor(state)?.armor.corruptionPerExpedition ?? 0) +
-            (activeMerc(state)?.corruptionPerExpedition ?? 0),
-        ),
-      ),
+      starlight: (state.starlight ?? 0) + starlight,
+      stagesCleared: starlight ? { ...(state.stagesCleared ?? {}), [zone.id]: reached } : (state.stagesCleared ?? {}),
       clearedZones,
       lastSeen: now,
       longNight: zone.endless ? { best: Math.max(state.longNight.best, waves) } : state.longNight,

@@ -73,8 +73,8 @@ export function earnedFromState(s: GameState): string[] {
   add('full-company', s.mercs.owned.length >= 5);
   add('long-night', s.longNight.best >= 10);
   add('no-dawn', s.longNight.best >= 25);
-  add('star-burns', starLevel(s.corruption) >= 4);
-  add('star-dim', ENDINGS.some(seen) && starLevel(s.corruption) <= 1);
+  add('star-burns', starLevel(s) >= 4);
+  add('star-dim', ENDINGS.some(seen) && starLevel(s) <= 1);
   return out;
 }
 

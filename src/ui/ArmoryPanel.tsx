@@ -15,7 +15,7 @@ import {
   isLegendary,
   makeLegendary,
 } from '../sim/armory';
-import type { Armor, GameState } from '../sim/types';
+import type { GameState } from '../sim/types';
 
 /** Hints for armors the smith cannot make yet. */
 const LOCKED_HINT: Record<string, string> = {
@@ -34,12 +34,6 @@ interface Props {
   onLegendary?: (next: GameState) => void;
   onTalk: () => void;
   onClose: () => void;
-}
-
-function corruptionNote(a: Armor) {
-  if (a.corruptionPerExpedition > 0) return <span className="star-moral dark">The Evening Star brightens while it is worn.</span>;
-  if (a.corruptionPerExpedition < 0) return <span className="star-moral light">The Evening Star dims while it is worn.</span>;
-  return null;
 }
 
 /** Brennos hardens a forged armor, level by level, for ever more Essence. */
@@ -140,7 +134,6 @@ export function ArmoryPanel({ state, smithName, onForge, onEquip, onTemper, onLe
                 </div>
               )}
               <div className="flavor">"{a.flavor}"</div>
-              {corruptionNote(a)}
               {forged && (
                 <TemperRow
                   level={state.armory.tempers[a.id] ?? 0}

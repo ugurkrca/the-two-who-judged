@@ -24,6 +24,7 @@ import {
   starStatus,
   startingGiftSources,
   unlightStar,
+  starCost,
 } from './constellation';
 import { ENEMIES, PERKS, STARS, ZONES, getEnemy, getPerk, getStar, getZone } from './content';
 import {
@@ -43,7 +44,7 @@ import { storyWhen, iliasStays } from './story';
 import { TRADER_PRICE, buyFromTrader, traderStock } from './trader';
 import { SAVE_VERSION, deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
 import { hireMerc, trainMerc } from './mercs';
-import { starLevel } from './star';
+import { starLevel, storyLean } from './star';
 import { BASE_STATS, applyEffects } from './stats';
 import { STAT_KEYS, type Enemy, type Expedition, type GameState, type Stats } from './types';
 
@@ -224,13 +225,17 @@ describe('paths and offers', () => {
 });
 
 describe('expedition', () => {
-  it('tracks corruption from accepted gifts, win or lose', () => {
+  it('gives one Starlight per stage cleared for the first time, never twice', () => {
     const state = strongState();
-    const end = playToEnd(state, startExpedition(state, 'myrrhane-outskirts', 7));
-    const expected = end.perkIds.reduce((sum, id) => sum + getPerk(id).corruption, 0);
-    expect(end.corruptionGained).toBe(expected);
-    const { state: after } = finishExpedition(state, end, NOW + 1);
-    expect(after.corruption).toBe(Math.max(0, Math.min(100, expected)));
+    const lost: Expedition = { ...startExpedition(state, 'myrrhane-outskirts', 7), status: 'lost', stageIndex: 2 };
+    const first = finishExpedition(state, lost, NOW);
+    expect(first.starlight).toBe(2);
+    const again = finishExpedition(first.state, lost, NOW);
+    expect(again.starlight).toBe(0);
+    const won: Expedition = { ...startExpedition(state, 'myrrhane-outskirts', 7), status: 'won', stageIndex: 5 };
+    const done = finishExpedition(first.state, won, NOW);
+    expect(done.starlight).toBe(3);
+    expect(done.state.starlight).toBe(state.starlight + 5);
   });
 
   it('a very strong hero clears the boss stage and the zone', () => {
@@ -456,28 +461,6 @@ describe('abilities', () => {
   });
 });
 
-describe('corruption', () => {
-  it('a bright star strengthens Judgment and draws the Envoy more often', () => {
-    const dim = newGame(NOW);
-    const bright = { ...newGame(NOW), corruption: 85 };
-    expect(buildHero(bright, []).stats.judgmentMultiplier).toBeGreaterThan(buildHero(dim, []).stats.judgmentMultiplier);
-    expect(buildHero(dim, []).stats.unchainMultiplier).toBeGreaterThan(buildHero(bright, []).stats.unchainMultiplier);
-    const zone = getZone('ur-sakkar');
-    const vaelShare = (c: number) => {
-      let v = 0;
-      let n = 0;
-      for (let seed = 0; seed < 300; seed++) {
-        for (const id of rollPerkOffer(zone, [], new Rng(seed), 3, undefined, c)) {
-          n++;
-          if (getPerk(id).source === 'vael') v++;
-        }
-      }
-      return v / n;
-    };
-    expect(vaelShare(90)).toBeGreaterThan(vaelShare(0));
-  });
-});
-
 describe('armory', () => {
   // a tree needs 3 stars before Brennos forges its armor
   const met: GameState = { ...newGame(NOW), essence: 500, seenScenes: ['smith-meet'], stars: ['stl-grip', 'stl-shieldwork', 'stl-scars'] };
@@ -508,11 +491,6 @@ describe('armory', () => {
     expect(strikes[1].damage).toBe(30);
   });
 
-  it('worn armor shifts corruption after each expedition', () => {
-    const s = { ...forgeArmor({ ...met, seenScenes: ['smith-meet', 'a1-end'], stars: ['rad-lumen', 'rad-lingering', 'rad-glare'] }, 'gilded-mail', 'sunlit')!, corruption: 10 };
-    const exp: Expedition = { ...startExpedition(s, 'myrrhane-outskirts', 1), status: 'lost' };
-    expect(finishExpedition(s, exp, NOW).state.corruption).toBe(11);
-  });
 });
 
 describe('essence sinks', () => {
@@ -595,11 +573,6 @@ describe('mercenaries', () => {
     expect(first.damage).toBeGreaterThanOrEqual(10);
   });
 
-  it('some companions shift corruption after each expedition', () => {
-    const s = { ...hireMerc(s0(), 'whisperer')!, corruption: 5 };
-    const exp: Expedition = { ...startExpedition(s, 'myrrhane-outskirts', 1), status: 'lost' };
-    expect(finishExpedition(s, exp, NOW).state.corruption).toBe(6);
-  });
 });
 
 describe('entwined gifts', () => {
@@ -666,11 +639,10 @@ describe('the Wall', () => {
 
 describe('the Steel branch', () => {
   it('opens after Brennos, moves no corruption, and unlocks Shield Bash', () => {
-    const base: GameState = { ...newGame(NOW), essence: 5000, stars: ['core-first-light'] };
+    const base: GameState = { ...newGame(NOW), starlight: 50, stars: ['core-first-light'] };
     expect(starStatus(base, 'stl-grip')).toBe('hidden');
     let s: GameState = { ...base, seenScenes: ['smith-meet'] };
     s = lightStar(lightStar(s, 'stl-grip')!, 'stl-rhythm')!;
-    expect(s.corruption).toBe(base.corruption);
     expect(isAbilityUnlocked(s, 'shield-bash')).toBe(true);
     expect(buildHero(s, []).stats.blockChance).toBeCloseTo(0.07);
   });
@@ -751,26 +723,29 @@ describe('story', () => {
   });
 
   it('New Game+ restarts the story but keeps progress, and enemies grow', () => {
-    const s: GameState = { ...newGame(NOW), essence: 999, stars: ['core-first-light'], corruption: 70, path: 'fallen', clearedZones: ['ashes'], seenScenes: ['prologue', 'a4-end'] };
+    const s: GameState = { ...newGame(NOW), essence: 999, stars: ['core-first-light'], path: 'fallen', clearedZones: ['ashes'], stagesCleared: { ashes: 6 }, seenScenes: ['prologue', 'a4-end'] };
     const ng = startNewGamePlus(s, NOW);
     expect(ng.newGamePlus).toBe(1);
     expect(ng.stars).toEqual(['core-first-light']);
     expect(ng.essence).toBe(999);
     expect(ng.path).toBeNull();
     expect(ng.clearedZones).toEqual([]);
-    expect(ng.corruption).toBe(0);
+    // the stages give their Starlight again, and the brothers no longer exclude each other
+    expect(ng.stagesCleared).toEqual({});
+    const deep = { ...ng, starlight: 99, seenScenes: [...ng.seenScenes, 'a2-haros'], stars: ['core-first-light', 'rad-lumen', 'rad-lingering', 'rad-glare', 'bur-shackle', 'bur-iron'] };
+    expect(starStatus(deep, 'bur-scarred')).toBe('available');
   });
 });
 
 describe('constellation', () => {
-  it('lights stars in order, spends essence and moves corruption by branch', () => {
-    let s: GameState = { ...newGame(NOW), essence: 1000, corruption: 10 };
+  it('lights stars in order and spends Starlight by tier', () => {
+    let s: GameState = { ...newGame(NOW), starlight: 10 };
     expect(starStatus(s, 'rad-lumen')).toBe('locked');
     s = lightStar(s, 'core-first-light')!;
     s = lightStar(s, 'rad-lumen')!;
-    expect(s.corruption).toBe(11);
-    expect(s.essence).toBe(1000 - getStar('core-first-light').cost - getStar('rad-lumen').cost);
+    expect(s.starlight).toBe(10 - starCost(getStar('core-first-light')) - starCost(getStar('rad-lumen')));
     expect(lightStar(s, 'rad-lumen')).toBeNull();
+    expect(lightStar({ ...s, starlight: 0 }, 'core-hardened')).toBeNull();
   });
 
   it('hides the chain branch until the Well', () => {
@@ -780,7 +755,7 @@ describe('constellation', () => {
   });
 
   const lightAll = (s: GameState, ids: string[]) => ids.reduce((acc, id) => lightStar(acc, id) ?? acc, s);
-  const rich = (): GameState => ({ ...newGame(NOW), essence: 10000, seenScenes: ['a2-haros'] });
+  const rich = (): GameState => ({ ...newGame(NOW), starlight: 999, seenScenes: ['a2-haros'] });
 
   it('forks: choosing one star excludes its twin', () => {
     const s = lightAll(rich(), ['core-first-light', 'rad-lumen', 'rad-lingering']);
@@ -801,19 +776,16 @@ describe('constellation', () => {
     expect(starStatus(s, 'bur-scarred')).toBe('excluded');
   });
 
-  it('unlighting refunds fully, undoes corruption and respects dependencies', () => {
-    const start = { ...rich(), corruption: 10 };
+  it('putting a star out refunds its Starlight and respects dependencies', () => {
+    const start = rich();
     const s = lightAll(start, ['core-first-light', 'rad-lumen', 'rad-lingering']);
-    expect(s.corruption).toBe(12);
     expect(canUnlight(s, 'rad-lumen')).toBe(false);
     const back = unlightStar(unlightStar(s, 'rad-lingering')!, 'rad-lumen')!;
-    expect(back.corruption).toBe(10);
-    expect(back.essence).toBe(start.essence - getStar('core-first-light').cost);
+    expect(back.starlight).toBe(start.starlight - starCost(getStar('core-first-light')));
     expect(starStatus(back, 'rad-searing')).toBe('locked');
     const reset = resetConstellation(s);
     expect(reset.stars).toEqual([]);
-    expect(reset.essence).toBe(start.essence);
-    expect(reset.corruption).toBe(10);
+    expect(reset.starlight).toBe(start.starlight);
   });
 
   it('only the active keystone applies', () => {
@@ -855,8 +827,25 @@ describe('save', () => {
 });
 
 describe('evening star', () => {
-  it('maps corruption to five levels', () => {
-    expect([0, 19, 20, 59, 80, 100].map(starLevel)).toEqual([0, 0, 1, 2, 4, 4]);
+  it('is read from the choices: dark answers brighten it, merciful ones dim it', () => {
+    expect(starLevel({ choices: {} })).toBe(1);
+    const dark = { 'a1-cult': 'a1.cult.finish', 'a3-ashes': 'a3.ilias.answer.lie', 'a4-village': '(Nod. Let it be done.)', 'f5-haros': 'f5.theia.judge' };
+    expect(storyLean(dark)).toBeGreaterThan(6);
+    expect(starLevel({ choices: dark })).toBe(4);
+    const light = { 'a1-cult': '(Let him crawl away.)', 'a3-ilias': 'a3.ilias.ask.refuse', 'a4-village': 'a4.village.mercy' };
+    expect(starLevel({ choices: light })).toBe(0);
+  });
+
+  it('a v15 save loses its meter and its lit stars, and is paid back in Essence and Starlight', () => {
+    const v15 = { ...newGame(NOW), version: 15, essence: 10, corruption: 40, stars: ['core-first-light', 'rad-lumen'], clearedZones: ['myrrhane-outskirts', 'road-east'] } as Record<string, unknown>;
+    delete v15.starlight;
+    delete v15.stagesCleared;
+    const up = deserialize(JSON.stringify(v15))!;
+    expect(up.version).toBe(SAVE_VERSION);
+    expect('corruption' in up).toBe(false);
+    expect(up.stars).toEqual([]);
+    expect(up.essence).toBe(10 + getStar('core-first-light').cost + getStar('rad-lumen').cost);
+    expect(up.starlight).toBe(5 + 6);
   });
 });
 

@@ -1,16 +1,15 @@
 import { earnedFromState } from './achievements';
 import type { GameState } from './types';
 import { MERCS } from './mercs';
-import { ZONES } from './content';
+import { STARS, ZONES } from './content';
 import scenesJson from '../data/scenes.json';
 
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 
 export function newGame(now: number): GameState {
   return {
     version: SAVE_VERSION,
     essence: 0,
-    corruption: 0,
     stars: [],
     activeKeystone: null,
     clearedZones: [],
@@ -18,6 +17,8 @@ export function newGame(now: number): GameState {
     seenScenes: [],
     ability: 'steady-strike',
     loadout: [],
+    starlight: 0,
+    stagesCleared: {},
     heardTopics: [],
     choices: {},
     armory: { forged: {}, equipped: null, tempers: {} },
@@ -95,6 +96,28 @@ function migrate(data: Record<string, unknown>): Record<string, unknown> {
       achievements: (rest.achievements ?? []).filter((a) => a !== 'walls-held' && a !== 'rebuilt'),
     };
   }
+  // v16: Starlight lights the stars. What was spent on them comes back as Essence;
+  // every stage already cleared gives its Starlight; the stars are put out to relight.
+  if (data.version === 15) {
+    const d = data as { stars?: string[]; essence?: number; clearedZones?: string[] };
+    const lit = (d.stars ?? []).map((id) => STARS.find((x) => x.id === id)).filter((x): x is (typeof STARS)[number] => !!x);
+    const stagesCleared: Record<string, number> = {};
+    for (const id of d.clearedZones ?? []) {
+      const z = ZONES.find((x) => x.id === id);
+      if (z && !z.endless) stagesCleared[id] = z.stages.length;
+    }
+    data = {
+      ...data,
+      version: 16,
+      essence: (d.essence ?? 0) + lit.reduce((sum, x) => sum + x.cost, 0),
+      stars: [],
+      activeKeystone: null,
+      stagesCleared,
+      starlight: Object.values(stagesCleared).reduce((a, b) => a + b, 0),
+    };
+    // the hidden corruption meter is gone: the Evening Star is read from the choices
+    delete (data as { corruption?: number }).corruption;
+  }
   return data;
 }
 
@@ -106,11 +129,12 @@ export function deserialize(raw: string | null): GameState | null {
     if (typeof parsed !== 'object' || parsed === null) return null;
     const data = migrate(parsed as Record<string, unknown>) as Partial<GameState>;
     if (data.version !== SAVE_VERSION) return null;
-    if (typeof data.essence !== 'number' || typeof data.corruption !== 'number') return null;
+    if (typeof data.essence !== 'number') return null;
     if (typeof data.lastSeen !== 'number' || !Array.isArray(data.clearedZones)) return null;
     if (!Array.isArray(data.stars) || !Array.isArray(data.seenScenes)) return null;
     if (data.activeKeystone !== null && typeof data.activeKeystone !== 'string') return null;
     if (typeof data.ability !== 'string' || !Array.isArray(data.loadout)) return null;
+    if (typeof data.starlight !== 'number' || typeof data.stagesCleared !== 'object' || data.stagesCleared === null) return null;
     if (!Array.isArray(data.heardTopics) || typeof data.choices !== 'object' || data.choices === null) return null;
     if (typeof data.armory !== 'object' || data.armory === null || typeof data.armory.forged !== 'object') return null;
     if (typeof data.armory.tempers !== 'object') return null;
@@ -132,12 +156,13 @@ export function deserialize(raw: string | null): GameState | null {
 export function startNewGamePlus(state: GameState, now: number): GameState {
   return {
     ...state,
-    corruption: 0,
     clearedZones: [],
     seenScenes: ['prologue'],
     heardTopics: [],
     choices: {},
     path: null,
+    // the stages give their Starlight again
+    stagesCleared: {},
     newGamePlus: state.newGamePlus + 1,
     lastSeen: now,
   };
@@ -155,6 +180,7 @@ export function sandboxGame(now: number, path: 'hero' | 'fallen' = 'hero'): Game
   return {
     ...newGame(now),
     essence: SANDBOX_ESSENCE,
+    starlight: 999,
     seenScenes: scenes,
     clearedZones: ZONES.filter((z) => !z.siege).map((z) => z.id),
     path,

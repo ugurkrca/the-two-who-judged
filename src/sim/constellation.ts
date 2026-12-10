@@ -30,7 +30,8 @@ export function exclusionReason(state: GameState, star: Star): string | null {
     if (rival) return star.group === 'keystone' ? `Only one keystone: ${rival.name} is lit.` : `Chosen instead: ${rival.name}.`;
   }
   const rivalBranch = RIVAL[star.branch];
-  if (rivalBranch && star.tier >= BROTHERS_TIER) {
+  // in New Game+ the brothers' quarrel no longer binds: both branches can go deep
+  if (rivalBranch && star.tier >= BROTHERS_TIER && !(state.newGamePlus > 0)) {
     const deep = state.stars.map(getStar).find((s) => s.branch === rivalBranch && s.tier >= BROTHERS_TIER);
     if (deep) return 'No one can carry both the light and the chains.';
   }
@@ -46,17 +47,18 @@ export function starStatus(state: GameState, starId: string): StarStatus {
   return 'available';
 }
 
-const shiftCorruption = (state: GameState, delta: number) => Math.min(100, Math.max(0, state.corruption + delta));
 
 /** Returns the new state, or null if the star cannot be lit. */
+/** A star's price in Starlight: its tier (1 to 4; a keystone, 5). */
+export const starCost = (star: Star) => star.tier;
+
 export function lightStar(state: GameState, starId: string): GameState | null {
   const star = getStar(starId);
-  if (starStatus(state, starId) !== 'available' || state.essence < star.cost) return null;
+  if (starStatus(state, starId) !== 'available' || (state.starlight ?? 0) < starCost(star)) return null;
   return {
     ...state,
-    essence: state.essence - star.cost,
+    starlight: (state.starlight ?? 0) - starCost(star),
     stars: [...state.stars, starId],
-    corruption: shiftCorruption(state, BRANCH_CORRUPTION[star.branch]),
     activeKeystone: star.kind === 'keystone' ? starId : state.activeKeystone,
   };
 }
@@ -69,15 +71,14 @@ export function canUnlight(state: GameState, starId: string): boolean {
     .some((s) => s.requires?.includes(starId) && !s.requires.some((r) => r !== starId && state.stars.includes(r)));
 }
 
-/** Puts a star out, refunding its full cost and undoing its corruption. */
+/** Puts a star out, refunding its full cost. */
 export function unlightStar(state: GameState, starId: string): GameState | null {
   if (!canUnlight(state, starId)) return null;
   const star = getStar(starId);
   return {
     ...state,
-    essence: state.essence + star.cost,
+    starlight: (state.starlight ?? 0) + starCost(star),
     stars: state.stars.filter((id) => id !== starId),
-    corruption: shiftCorruption(state, -BRANCH_CORRUPTION[star.branch]),
     activeKeystone: state.activeKeystone === starId ? null : state.activeKeystone,
   };
 }
@@ -87,9 +88,8 @@ export function resetConstellation(state: GameState): GameState {
   const lit = state.stars.map(getStar);
   return {
     ...state,
-    essence: state.essence + lit.reduce((sum, s) => sum + s.cost, 0),
+    starlight: (state.starlight ?? 0) + lit.reduce((sum, s) => sum + starCost(s), 0),
     stars: [],
-    corruption: shiftCorruption(state, -lit.reduce((sum, s) => sum + BRANCH_CORRUPTION[s.branch], 0)),
     activeKeystone: null,
   };
 }

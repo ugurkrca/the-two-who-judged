@@ -258,8 +258,6 @@ export interface Star {
 export interface GameState {
   version: number;
   essence: number;
-  /** Hidden 0-100 track shown only through the Evening Star. */
-  corruption: number;
   /** Lit Constellation stars. */
   stars: string[];
   /** Only one keystone works at a time. */
@@ -273,6 +271,10 @@ export interface GameState {
   ability: AbilityId;
   /** The thief's stall (after the golden altar): its lot, and a gift waiting for the next road. */
   trader?: { visit: number; bought: boolean; pending: string | null };
+  /** Starlight: lights the Constellation; earned by clearing stages for the first time. */
+  starlight: number;
+  /** Stages cleared at least once, by zone (how far each has been got): the source of Starlight. */
+  stagesCleared: Record<string, number>;
   /** Abilities carried into fights (up to 4); empty = the deepest unlocked. */
   loadout: AbilityId[];
   /** Hub conversation topics already heard. */
@@ -409,7 +411,6 @@ export interface Expedition {
   status: ExpeditionStatus;
   log: string[];
   rngState: number;
-  corruptionGained: number;
   /** Events of the most recently fought stage. */
   lastEvents: CombatEvent[];
   /** Rounds until the ability is ready again; carries over between stages. */

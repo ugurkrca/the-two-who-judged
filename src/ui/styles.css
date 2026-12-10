@@ -2595,3 +2595,9 @@ button.ability.ready {
   background: linear-gradient(90deg, #c8d860, #f0f0a0);
   transition: width 0.08s;
 }
+
+.starlight {
+  margin-left: 12px;
+  color: #d8e2ff;
+  text-shadow: 0 0 8px rgba(190, 210, 255, 0.5);
+}

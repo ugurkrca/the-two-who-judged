@@ -22,7 +22,7 @@ import {
 } from '../sim/expedition';
 import { RESOLVE_MAX, STRIKE_RESOLVE, canUse, cooldownOf, costOf, pendingAttack, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
-import { starLevel, starText } from '../sim/star';
+import { starLevel, starText, storyLean } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { ABILITIES, LOADOUT_SLOTS, MASTERY_PER_STAR, abilityKit, getAbility, isAbilityUnlocked, lockReason } from '../sim/abilities';
 import { isLegendary, equippedArmor, newArmorWaiting } from '../sim/armory';
@@ -1034,8 +1034,8 @@ export function App() {
     const zoneDone = getZone(exp.zoneId);
     grant(earnedFromExpedition(exp, buildHero(state, exp.perkIds, zoneDone).stats.maxHp, !!zoneDone.siege));
 
-    const starBefore = starLevel(state.corruption);
-    const starAfter = starLevel(outcome.state.corruption);
+    const starBefore = starLevel(state);
+    const starAfter = starLevel(outcome.state);
     if (starAfter > starBefore) sfx('star-brighten', 0.6, 400);
     else if (starAfter < starBefore) sfx('star-dim', 0.6, 400);
     const newlyCleared = outcome.state.clearedZones.length > state.clearedZones.length;
@@ -1052,7 +1052,7 @@ export function App() {
           : `The night ended at wave ${waves + 1}. ${waves} held.${best} +${outcome.essence} Essence`,
       );
     } else {
-      setLastReward(`${exp.status === 'won' ? 'Victory' : 'Defeat'}: +${outcome.essence} Essence`);
+      setLastReward(`${exp.status === 'won' ? 'Victory' : 'Defeat'}: +${outcome.essence} Essence${outcome.starlight ? `, +${outcome.starlight} Starlight` : ''}`);
     }
     setExpedition(null);
 
@@ -1155,7 +1155,6 @@ export function App() {
     setState((st) => ({
       ...st,
       choices: { ...st.choices, [topic.id]: choice.id },
-      corruption: Math.min(100, Math.max(0, st.corruption + choice.corruption)),
     }));
     setTalk({ speaker: topic.speaker, phase: 'speaking', topic });
     const done = await speakLines(choice.lines);
@@ -1200,12 +1199,14 @@ export function App() {
           <p className="subtitle">Prototype v0.3{sandbox && <span className="sandbox-tag">SANDBOX</span>}</p>
         </div>
         <div className="resources">
-          <span className="essence">{Math.floor(state.essence)} Essence</span>
+          <span className="essence">
+            {Math.floor(state.essence)} Essence <span className="starlight" title="Starlight lights the Constellation. Every stage cleared for the first time gives one.">✦ {state.starlight ?? 0} Starlight</span>
+          </span>
         </div>
       </header>
 
       {/* During an expedition the star lives in the combat strip instead. */}
-      {!expedition && <EveningStar corruption={state.corruption} debug={debug} />}
+      {!expedition && <EveningStar state={state} debug={debug} />}
 
       {lastReward && <div className="banner">{lastReward}</div>}
 
@@ -1234,7 +1235,7 @@ export function App() {
         <>
         <div className="hub-wrap" data-tut="hub">
         <HubScene
-          starLevel={starLevel(state.corruption)}
+          starLevel={starLevel(state)}
           speaker={subtitle?.speaker ?? null}
           frail={state.seenScenes.includes('a2-change')}
           ruined={state.seenScenes.includes('a2-catastrophe')}
@@ -1317,7 +1318,7 @@ export function App() {
 
           <section className="panel" data-tut="constellation">
             <h2>
-              The Constellation <span className="muted">· {Math.floor(state.essence)} Essence</span>
+              The Constellation <span className="muted">· {state.starlight ?? 0} Starlight</span>
             </h2>
             <ConstellationPanel state={state} onChange={setState} onLight={() => sfx('upgrade-buy', 0.5)} />
           </section>
@@ -1529,12 +1530,10 @@ export function App() {
           scene={activeScene}
           seenScenes={state.seenScenes}
           choices={state.choices}
-          starLevel={starLevel(state.corruption)}
+          starLevel={starLevel(state)}
           onChoice={(o) => {
-            const delta = o.corruption ?? (o.line ? getLine(o.line)?.corruption ?? 0 : 0);
             setState((st) => ({
               ...st,
-              corruption: Math.min(100, Math.max(0, st.corruption + delta)),
               path: o.path ?? st.path,
               choices: { ...st.choices, [activeScene.id]: o.line ?? o.label ?? '' },
             }));
@@ -1575,13 +1574,13 @@ export function App() {
   );
 }
 
-function EveningStar({ corruption, debug }: { corruption: number; debug: boolean }) {
-  const level = starLevel(corruption);
+function EveningStar({ state, debug }: { state: GameState; debug: boolean }) {
+  const level = starLevel(state);
   return (
     <div className="star-row">
       <span className={`star star-${level}`}>✦</span>
-      <span className="muted">{starText(corruption)}</span>
-      {debug && <span className="debug">corruption {corruption}</span>}
+      <span className="muted">{starText(state)}</span>
+      {debug && <span className="debug">lean {storyLean(state.choices)}</span>}
     </div>
   );
 }
@@ -1738,7 +1737,7 @@ function ExpeditionView({
       <CombatStage
         ref={stageRef}
         zoneId={exp.zoneId}
-        starLevel={starLevel(state.corruption)}
+        starLevel={starLevel(state)}
         mode={mode}
         hasDog={state.seenScenes.includes('ash-join')}
         armorId={equippedArmor(state)?.armor.id ?? null}

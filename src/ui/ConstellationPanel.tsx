@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import {
-  BRANCH_CORRUPTION,
+import { starCost,
   canUnlight,
   exclusionReason,
   lightStar,
@@ -101,7 +100,6 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
     if (state.stars.length && confirm('Put out every star and get all Essence back?')) onChange(resetConstellation(state));
   };
 
-  const corruption = BRANCH_CORRUPTION[star.branch];
   const reason = exclusionReason(state, star);
   return (
     <div className="constellation">
@@ -189,21 +187,16 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
               onClick={unlight}
               title={canUnlight(state, star.id) ? '' : 'Put out the stars beyond it first.'}
             >
-              Put out · +{star.cost} back
+              Put out · +{starCost(star)} back
             </button>
           ) : status === 'excluded' ? (
             <span className="star-moral dark">{reason}</span>
           ) : status === 'locked' ? (
             <span className="muted">Light a star before it first.</span>
           ) : (
-            <button disabled={state.essence < star.cost} onClick={light}>
-              Light · {star.cost} Essence
+            <button disabled={(state.starlight ?? 0) < starCost(star)} onClick={light}>
+              Light · {starCost(star)} Starlight
             </button>
-          )}
-          {corruption !== 0 && status !== 'lit' && status !== 'excluded' && (
-            <span className={`star-moral ${corruption > 0 ? 'dark' : 'light'}`}>
-              {corruption > 0 ? 'The Evening Star brightens.' : 'The Evening Star dims.'}
-            </span>
           )}
           <button className="link star-reset" onClick={reset}>
             Reset all
