@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react';
 import { BlurFilter, Container, Graphics, type Application } from 'pixi.js';
 import { INK, drawDog, drawForge, drawIlias, drawNan, drawPerson, drawSmith, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
-import { animateTownsfolk, drawAnimatedHero } from './heroSprite';
+import { COMPANION_ANIMS, FigureAnimator, animateTownsfolk, drawAnimatedHero, loadSheets, type CompanionAnim } from './heroSprite';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
 const W = 1100;
@@ -40,6 +40,11 @@ interface Props {
   hasSmith?: boolean;
   smithHasNews?: boolean;
   onSmithClick?: () => void;
+  /** Hired companions at the fire (the one walking with Aren in front). */
+  companions?: { id: string; active: boolean }[];
+  /** A new companion can be hired: a balloon where they gather. */
+  companionNews?: boolean;
+  onCompanionClick?: () => void;
 }
 
 export function HubScene({
@@ -58,9 +63,31 @@ export function HubScene({
   hasSmith = false,
   smithHasNews = false,
   onSmithClick,
+  companions = [],
+  companionNews = false,
+  onCompanionClick,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const props = { starLevel, speaker, frail, ruined, hasTheia, onNanClick, hasDog, hasIlias, onDogClick, onIliasClick, nanHasNews, iliasHasNews, hasSmith, smithHasNews, onSmithClick };
+  const props = {
+    starLevel,
+    speaker,
+    frail,
+    ruined,
+    hasTheia,
+    onNanClick,
+    hasDog,
+    hasIlias,
+    onDogClick,
+    onIliasClick,
+    nanHasNews,
+    iliasHasNews,
+    hasSmith,
+    smithHasNews,
+    onSmithClick,
+    companions,
+    companionNews,
+    onCompanionClick,
+  };
   const live = useRef(props);
   live.current = props;
 
@@ -208,6 +235,56 @@ export function HubScene({
       ilias.hitArea = { contains: (x: number, y: number) => x > -16 && x < 22 && y > -64 && y < 4 };
       ilias.on('pointertap', () => live.current.onIliasClick?.());
       world.addChild(iliasGlow, ilias);
+
+      // the companions Aren has hired gather between Ilias and the fire: the one who
+      // walks with him stands at his side, the others a little back
+      const crew = new Container();
+      const crewGlow = new Graphics().ellipse(0, -30, 70, 44).fill({ color: 0xffd8a0, alpha: 0.25 });
+      crewGlow.filters = [new BlurFilter({ strength: 14 })];
+      crewGlow.alpha = 0;
+      crew.addChild(crewGlow);
+      crew.eventMode = 'static';
+      crew.cursor = 'pointer';
+      crew.hitArea = { contains: (x: number, y: number) => x > -86 && x < 56 && y > -70 && y < 4 };
+      crew.on('pointertap', () => live.current.onCompanionClick?.());
+      let hoverCrew = false;
+      crew.on('pointerover', () => (hoverCrew = true)).on('pointerout', () => (hoverCrew = false));
+      crew.position.set(AREN_X - 40, GROUND_Y);
+      world.addChild(crew);
+      let crewKey = '';
+      const crewAnims: FigureAnimator<CompanionAnim>[] = [];
+      const buildCrew = (list: { id: string; active: boolean }[]) => {
+        for (const c of crew.children.slice(1)) c.destroy({ children: true });
+        crewAnims.length = 0;
+        // the active one first (front), the rest behind it, further left
+        const sorted = [...list].sort((a, b) => Number(b.active) - Number(a.active));
+        sorted.forEach((m, i) => {
+          const spot = new Container();
+          spot.position.set(i === 0 && m.active ? 0 : -28 - i * 22, i === 0 && m.active ? 0 : -2);
+          spot.alpha = m.active ? 1 : 0.72;
+          crew.addChild(spot);
+          void loadSheets(`companions/${m.id}`, COMPANION_ANIMS).then((sheets) => {
+            if (!alive || spot.destroyed) return;
+            const a = new FigureAnimator<CompanionAnim>(sheets, 0x101016, () => 'idle', m.active ? 0.5 : 0.44, true);
+            spot.addChild(a.sprite);
+            crewAnims.push(a);
+          });
+        });
+      };
+      const crewBalloon = new Container();
+      crewBalloon.addChild(
+        new Graphics()
+          .roundRect(-14, -12, 28, 20, 8)
+          .fill({ color: 0xf2e8d4, alpha: 0.95 })
+          .poly([-4, 7, 4, 7, -2, 14])
+          .fill({ color: 0xf2e8d4, alpha: 0.95 }),
+        new Graphics().rect(-1.5, -8, 3, 8).fill(0x3a3026).circle(0, 3, 1.8).fill(0x3a3026),
+      );
+      crewBalloon.eventMode = 'static';
+      crewBalloon.cursor = 'pointer';
+      crewBalloon.on('pointertap', () => live.current.onCompanionClick?.());
+      crewBalloon.position.set(AREN_X - 52, GROUND_Y - 84);
+      world.addChild(crewBalloon);
 
       // the smith's forge, right of Nan's house
       const FORGE_X = W * 0.9;
@@ -382,6 +459,16 @@ export function HubScene({
         dog.standing.x = alarmed ? Math.sin(time / 30) * 0.6 : 0;
         dog.head.y = -26 + (alarmed ? 3 : 0);
         dog.lying.y = Math.sin(time / 900) * 0.4;
+
+        // the companions: rebuilt when who is hired (or who walks with Aren) changes
+        const key = (live.current.companions ?? []).map((m) => `${m.id}${m.active ? '*' : ''}`).join(',');
+        if (key !== crewKey) {
+          crewKey = key;
+          buildCrew(live.current.companions ?? []);
+        }
+        crewGlow.alpha = lerp(crewGlow.alpha, hoverCrew && crewKey ? 1 : 0, Math.min(1, dt / 200));
+        crewBalloon.visible = !!live.current.companionNews;
+        crewBalloon.y = GROUND_Y - 84 - Math.abs(Math.sin(time / 450 + 2)) * 4;
 
         // Ilias, lit when he speaks
         ilias.visible = live.current.hasIlias;

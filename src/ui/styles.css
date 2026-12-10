@@ -2601,3 +2601,36 @@ button.ability.ready {
   color: #d8e2ff;
   text-shadow: 0 0 8px rgba(190, 210, 255, 0.5);
 }
+
+/* the companion card in the hub, and the news mark on companion links */
+.companion-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.companion-chip {
+  padding: 2px 8px;
+  border: 1px solid #6e5532;
+  border-radius: 4px;
+}
+.companion-chip.empty {
+  color: #a8987c;
+  border-style: dashed;
+}
+.link.has-news {
+  position: relative;
+}
+.link.has-news::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffd98a;
+  box-shadow: 0 0 6px #ffd98a;
+  animation: parry-pulse 0.6s ease-in-out infinite alternate;
+}

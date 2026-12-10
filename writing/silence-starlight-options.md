@@ -141,7 +141,7 @@ The steps could be named: Whispered, Quiet, Hushed, Silent, Hollow.
 
 ### 4.1 Who cleanses
 
-- [ ] A **(recommended)**: **Nan, then Theia.** Before the catastrophe, Nan burns herbs over Aren ("old woman's ways"); after it, Theia does it the Keepers' way. Both already stand at the fire.
+- [X] A **(recommended)**: **Nan, then Theia.** Before the catastrophe, Nan burns herbs over Aren ("old woman's ways"); after it, Theia does it the Keepers' way. Both already stand at the fire.
 - [ ] B: **a new character**, an old temple priest who survived the fire (new voice, new figure).
 - [ ] C: **Ilias** (if he stayed): the sweeper turned keeper of the fire; if he left, Theia.
 - [ ] D: **the Well**: a shrine at the edge of the hub; Haros's voice answers. Cheaper on the hero path, dearer on the fallen one.

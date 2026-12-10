@@ -26,7 +26,7 @@ import { starLevel, starText, storyLean } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { ABILITIES, LOADOUT_SLOTS, MASTERY_PER_STAR, abilityKit, getAbility, isAbilityUnlocked, lockReason } from '../sim/abilities';
 import { isLegendary, equippedArmor, newArmorWaiting } from '../sim/armory';
-import { activeMerc } from '../sim/mercs';
+import { MERCS, activeMerc, isMercAvailable } from '../sim/mercs';
 import { cancelPending, preloadVoices, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
 import { SCENES, displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, parryWindowMs, type CombatStageApi, type StageMode } from './CombatStage';
@@ -492,6 +492,25 @@ export function App() {
   const [armoryOpen, setArmoryOpen] = useState(false);
   const [traderOpen_, setTraderOpen] = useState(false);
   const [mercsOpen, setMercsOpen] = useState(false);
+  // a companion who can be hired and has not been looked at yet: a balloon at the fire
+  const [mercsSeen, setMercsSeen] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('ttwj:mercs-seen') ?? '[]');
+    } catch {
+      return [];
+    }
+  });
+  const newCompanion = MERCS.some((m) => isMercAvailable(state, m) && !state.mercs.owned.includes(m.id) && !mercsSeen.includes(m.id));
+  const openCompanions = () => {
+    setMercsOpen(true);
+    const seenNow = MERCS.filter((m) => isMercAvailable(state, m)).map((m) => m.id);
+    setMercsSeen(seenNow);
+    try {
+      localStorage.setItem('ttwj:mercs-seen', JSON.stringify(seenNow));
+    } catch {
+      // ignore
+    }
+  };
   const [lastReward, setLastReward] = useState<string | null>(null);
   const [muted, setMutedState] = useState(isMuted());
   const [subtitle, setSubtitle] = useState<Subtitle | null>(null);
@@ -1246,6 +1265,9 @@ export function App() {
           onIliasClick={() => openTalk('ILIAS')}
           nanHasNews={hasNewTopic(state, 'NINE')}
           hasSmith={state.seenScenes.includes('smith-meet')}
+          companions={state.mercs.owned.map((id) => ({ id, active: state.mercs.active === id }))}
+          companionNews={newCompanion}
+          onCompanionClick={() => openCompanions()}
           smithHasNews={newArmorWaiting(state) || hasNewTopic(state, 'SMITH')}
           onSmithClick={() => {
             cancelVoices();
@@ -1288,7 +1310,7 @@ export function App() {
                     The Thief's Stall
                   </button>
                 )}
-                <button className="link" data-tut="companions" onClick={() => setMercsOpen(true)}>
+                <button className={`link ${newCompanion ? 'has-news' : ''}`} data-tut="companions" onClick={openCompanions}>
                   {activeMerc(state) ? `Companion · ${activeMerc(state)!.name.split(',')[0].split(' ')[0]}` : 'Companions'}
                 </button>
               </span>
@@ -1314,6 +1336,7 @@ export function App() {
             })}
             </div>
             <AbilityPicker state={state} onChange={setState} />
+            <CompanionCard state={state} news={newCompanion} onOpen={openCompanions} />
           </section>
 
           <section className="panel" data-tut="constellation">
@@ -2215,6 +2238,28 @@ function GiftCard({
  * The loadout: every ability, by branch, with what it takes to unlock it. Up to four
  * are carried into fights (Strike always is); click to carry or set down.
  */
+/** In the hub: who walks with Aren, with a way to change it. */
+function CompanionCard({ state, news, onOpen }: { state: GameState; news: boolean; onOpen: () => void }) {
+  const m = activeMerc(state);
+  const anyone = MERCS.some((x) => isMercAvailable(state, x));
+  if (!anyone) return null;
+  return (
+    <div className={`companion-card ${m ? '' : 'alone'}`}>
+      <span className="muted">Beside you</span>
+      {m ? (
+        <span className="companion-chip" title={m.description}>
+          <strong>{m.name.split(',')[0]}</strong> <span className="muted">· {m.role}</span>
+        </span>
+      ) : (
+        <span className="companion-chip empty">No one walks with you</span>
+      )}
+      <button className={`link ${news ? 'has-news' : ''}`} onClick={onOpen}>
+        {m ? 'Change' : state.mercs.owned.length ? 'Bring someone' : 'Hire'}
+      </button>
+    </div>
+  );
+}
+
 /** In the hub: the four carried abilities on one line, and a button to change them. */
 function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {
   const kit = abilityKit(state);
