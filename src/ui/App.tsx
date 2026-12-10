@@ -23,7 +23,7 @@ import {
 } from '../sim/expedition';
 import { RESOLVE_MAX, STRIKE_RESOLVE, canUse, cooldownOf, costOf, pendingAttack, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
-import { starLevel, starText, storyLean } from '../sim/star';
+import { starLevel, storyLean } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
 import { ABILITIES, LOADOUT_SLOTS, MASTERY_PER_STAR, abilityKit, getAbility, isAbilityUnlocked, lockReason } from '../sim/abilities';
 import { isLegendary, equippedArmor, newArmorWaiting } from '../sim/armory';
@@ -1133,6 +1133,13 @@ export function App() {
     playable.forEach(queueScene);
     if (playable.some((id) => !seen(id))) return;
 
+    // A Hollow comes home to people speaking to him, not with him
+    if (isHollow(outcome.state)) {
+      const who = outcome.state.seenScenes.includes('a2-catastrophe') ? 'theia' : 'nan';
+      say(anyLine([`hol.${who}.01`, `hol.${who}.02`]), 2600, true);
+      return;
+    }
+
     // Otherwise the hub greets Aren.
     const afterWell = vaelCold();
     let t = 500;
@@ -1265,8 +1272,7 @@ export function App() {
       </header>
 
       {/* During an expedition the star lives in the combat strip instead. */}
-      {!expedition && <EveningStar state={state} debug={debug} />}
-      {!expedition && silenceOf(state) > 0 && <SilenceMark state={state} onOpen={() => setCleanseOpen(true)} />}
+      {!expedition && <SilenceMark state={state} debug={debug} onOpen={() => setCleanseOpen(true)} />}
 
       {lastReward && <div className="banner">{lastReward}</div>}
 
@@ -1308,6 +1314,7 @@ export function App() {
           hasSmith={state.seenScenes.includes('smith-meet')}
           companions={state.mercs.owned.map((id) => ({ id, active: state.mercs.active === id }))}
           silence={silenceOf(state)}
+          onTheiaClick={() => setCleanseOpen(true)}
           companionNews={newCompanion}
           onCompanionClick={() => openCompanions()}
           smithHasNews={newArmorWaiting(state) || hasNewTopic(state, 'SMITH')}
@@ -1352,9 +1359,6 @@ export function App() {
                     The Thief's Stall
                   </button>
                 )}
-                <button className={`link ${newCompanion ? 'has-news' : ''}`} data-tut="companions" onClick={openCompanions}>
-                  {activeMerc(state) ? `Companion · ${activeMerc(state)!.name.split(',')[0].split(' ')[0]}` : 'Companions'}
-                </button>
               </span>
             </div>
             <div className="zone-list">
@@ -1658,16 +1662,6 @@ export function App() {
   );
 }
 
-function EveningStar({ state, debug }: { state: GameState; debug: boolean }) {
-  const level = starLevel(state);
-  return (
-    <div className="star-row">
-      <span className={`star star-${level}`}>✦</span>
-      <span className="muted">{starText(state)}</span>
-      {debug && <span className="debug">lean {storyLean(state.choices)}</span>}
-    </div>
-  );
-}
 
 interface ExpeditionViewProps {
   vitals: { hp: number; ward: number; resolve?: number } | null;
@@ -2102,8 +2096,20 @@ function countParry(): void {
 }
 
 /** The Silence in the hub: its steps as notches, and a way to the healer. */
-function SilenceMark({ state, onOpen }: { state: GameState; onOpen: () => void }) {
+function SilenceMark({ state, onOpen, debug = false }: { state: GameState; onOpen: () => void; debug?: boolean }) {
   const n = silenceOf(state);
+  if (n === 0)
+    return (
+      <div className="silence-mark clear" data-tut="silence">
+        <span className="silence-notches">
+          {Array.from({ length: SILENCE_MAX }, (_, i) => (
+            <span key={i} />
+          ))}
+        </span>
+        <span>The Silence has not touched you.</span>
+        {debug && <span className="debug">star {starLevel(state)} · lean {storyLean(state.choices)}</span>}
+      </div>
+    );
   return (
     <div className={`silence-mark ${n >= SILENCE_MAX ? 'hollow' : ''}`} data-tut="silence" title="Every death leaves a step of the Silence. It does not fade on its own.">
       <span className="silence-notches">
@@ -2377,7 +2383,7 @@ function CompanionCard({ state, news, onOpen }: { state: GameState; news: boolea
       ) : (
         <span className="companion-chip empty">No one walks with you</span>
       )}
-      <button className={`link ${news ? 'has-news' : ''}`} onClick={onOpen}>
+      <button className={`link ${news ? 'has-news' : ''}`} data-tut="companions" onClick={onOpen}>
         {m ? 'Change' : state.mercs.owned.length ? 'Bring someone' : 'Hire'}
       </button>
     </div>

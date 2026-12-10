@@ -22,6 +22,7 @@ const SOURCES = [
   'writing/tutorial-options.md',
   'writing/cold-open-options.md',
   'writing/consequences-options.md',
+  'writing/silence-lines-options.md',
   'writing/flashbacks-options.md',
 ];
 const md = SOURCES.flatMap((f) => readFileSync(join(ROOT, f), 'utf8').split('\n'));

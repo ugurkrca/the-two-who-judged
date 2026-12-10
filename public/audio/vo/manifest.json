@@ -3102,5 +3102,269 @@
     "text": "That big man by the anvil is Brennos. Click on him and he'll forge you armor, and harden it, for Essence. Each armor belongs to one of your paths.",
     "cost": 64,
     "generatedAt": "2026-12-10T08:17:25.229Z"
+  },
+  "sil.nan.1b.mp3": {
+    "id": "sil.nan.1b",
+    "speaker": "NINE",
+    "hash": "9cc29c500d0b4691",
+    "text": "Something followed you home. I can see it in your eyes.",
+    "cost": 24,
+    "generatedAt": "2026-12-10T08:59:49.543Z"
+  },
+  "sil.nan.1a.mp3": {
+    "id": "sil.nan.1a",
+    "speaker": "NINE",
+    "hash": "474b9537ca8d8e87",
+    "text": "You came back quieter, little one. Sit closer to the fire.",
+    "cost": 26,
+    "generatedAt": "2026-12-10T08:59:50.348Z"
+  },
+  "sil.theia.1a.mp3": {
+    "id": "sil.theia.1a",
+    "speaker": "THEIA",
+    "hash": "6e214ddb67bbe38d",
+    "text": "The Silence touched you out there. It leaves a mark. I can take it, if you let me.",
+    "cost": 36,
+    "generatedAt": "2026-12-10T08:59:50.547Z"
+  },
+  "sil.theia.1b.mp3": {
+    "id": "sil.theia.1b",
+    "speaker": "THEIA",
+    "hash": "5872c13f751285bb",
+    "text": "You're quiet. That's how it starts.",
+    "cost": 15,
+    "generatedAt": "2026-12-10T08:59:51.448Z"
+  },
+  "sil.theia.2a.mp3": {
+    "id": "sil.theia.2a",
+    "speaker": "THEIA",
+    "hash": "4a04dd2577e688fc",
+    "text": "It's in your blood now. Not deep. Not yet.",
+    "cost": 18,
+    "generatedAt": "2026-12-10T08:59:52.512Z"
+  },
+  "sil.nan.2b.mp3": {
+    "id": "sil.nan.2b",
+    "speaker": "NINE",
+    "hash": "f1c1b3163b1d585c",
+    "text": "Your shadow's grey, Aren. Shadows shouldn't be grey.",
+    "cost": 23,
+    "generatedAt": "2026-12-10T08:59:53.654Z"
+  },
+  "sil.theia.2b.mp3": {
+    "id": "sil.theia.2b",
+    "speaker": "THEIA",
+    "hash": "15619b0cecd483e1",
+    "text": "The Keepers have a word for what's happening to you. I'd rather not say it.",
+    "cost": 33,
+    "generatedAt": "2026-12-10T08:59:54.284Z"
+  },
+  "sil.nan.3a.mp3": {
+    "id": "sil.nan.3a",
+    "speaker": "NINE",
+    "hash": "91cfdf4c6d9d4876",
+    "text": "Even your friends look away from you now. Don't wait any longer.",
+    "cost": 28,
+    "generatedAt": "2026-12-10T08:59:55.222Z"
+  },
+  "sil.nan.3b.mp3": {
+    "id": "sil.nan.3b",
+    "speaker": "NINE",
+    "hash": "f2c0f3259e6905b0",
+    "text": "I called your name three times before you heard me.",
+    "cost": 22,
+    "generatedAt": "2026-12-10T08:59:55.505Z"
+  },
+  "sil.theia.3a.mp3": {
+    "id": "sil.theia.3a",
+    "speaker": "THEIA",
+    "hash": "68d300e688601e77",
+    "text": "Your companions are afraid of you. They're right to be.",
+    "cost": 24,
+    "generatedAt": "2026-12-10T08:59:56.085Z"
+  },
+  "sil.theia.3b.mp3": {
+    "id": "sil.theia.3b",
+    "speaker": "THEIA",
+    "hash": "2551b12f8f40892c",
+    "text": "You walked past me just now as if I wasn't here.",
+    "cost": 21,
+    "generatedAt": "2026-12-10T08:59:57.758Z"
+  },
+  "sil.nan.4b.mp3": {
+    "id": "sil.nan.4b",
+    "speaker": "NINE",
+    "hash": "f92f525c6ef18267",
+    "text": "One more, little one, and there'll be nothing left of you to bring home.",
+    "cost": 32,
+    "generatedAt": "2026-12-10T08:59:58.610Z"
+  },
+  "sil.nan.4a.mp3": {
+    "id": "sil.nan.4a",
+    "speaker": "NINE",
+    "hash": "9df901410a580261",
+    "text": "[whispers] I won't speak again until you let me cleanse you. Words don't reach you anymore.",
+    "cost": 40,
+    "generatedAt": "2026-12-10T08:59:59.140Z"
+  },
+  "sil.theia.4a.mp3": {
+    "id": "sil.theia.4a",
+    "speaker": "THEIA",
+    "hash": "9461d6d33dbabb98",
+    "text": "This is the last thing I'll say to you while it's on you. Let me help.",
+    "cost": 31,
+    "generatedAt": "2026-12-10T09:00:00.485Z"
+  },
+  "sil.aren.5a.mp3": {
+    "id": "sil.aren.5a",
+    "speaker": "AREN",
+    "hash": "6f5b785838dd19cd",
+    "text": "It's... so quiet.",
+    "cost": 7,
+    "generatedAt": "2026-12-10T09:00:00.691Z"
+  },
+  "sil.theia.4b.mp3": {
+    "id": "sil.theia.4b",
+    "speaker": "THEIA",
+    "hash": "95632aab49484f18",
+    "text": "One more step and you're one of them. I've buried enough of them.",
+    "cost": 29,
+    "generatedAt": "2026-12-10T09:00:00.957Z"
+  },
+  "sil.aren.5b.mp3": {
+    "id": "sil.aren.5b",
+    "speaker": "AREN",
+    "hash": "3ecdf3669f5559c6",
+    "text": "I can't... hear the fire.",
+    "cost": 11,
+    "generatedAt": "2026-12-10T09:00:01.871Z"
+  },
+  "sil.aren.5c.mp3": {
+    "id": "sil.aren.5c",
+    "speaker": "AREN",
+    "hash": "df32c5db528c6397",
+    "text": "Nothing. Nothing at all.",
+    "cost": 11,
+    "generatedAt": "2026-12-10T09:00:02.636Z"
+  },
+  "cle.nan.02.mp3": {
+    "id": "cle.nan.02",
+    "speaker": "NINE",
+    "hash": "7717ba02398bafb6",
+    "text": "Smoke and salt and a little shouting. It's not pretty, but it works.",
+    "cost": 30,
+    "generatedAt": "2026-12-10T09:00:04.334Z"
+  },
+  "cle.nan.01.mp3": {
+    "id": "cle.nan.01",
+    "speaker": "NINE",
+    "hash": "e3f7f1c217463595",
+    "text": "Hold still. There. The old gods still owe me a favour or two.",
+    "cost": 27,
+    "generatedAt": "2026-12-10T09:00:04.365Z"
+  },
+  "cle.theia.01.mp3": {
+    "id": "cle.theia.01",
+    "speaker": "THEIA",
+    "hash": "05d953cb0f85ed77",
+    "text": "Breathe out. Let it go with the breath. Good.",
+    "cost": 20,
+    "generatedAt": "2026-12-10T09:00:04.971Z"
+  },
+  "cle.theia.03.mp3": {
+    "id": "cle.theia.03",
+    "speaker": "THEIA",
+    "hash": "ee90ef339145fceb",
+    "text": "It always costs something. It's never enough to make it cheap.",
+    "cost": 27,
+    "generatedAt": "2026-12-10T09:00:06.159Z"
+  },
+  "cle.theia.02.mp3": {
+    "id": "cle.theia.02",
+    "speaker": "THEIA",
+    "hash": "f4199c23440dfe8d",
+    "text": "The Keepers learned this from her, you know. From Hesper.",
+    "cost": 25,
+    "generatedAt": "2026-12-10T09:00:06.397Z"
+  },
+  "cle.theia.04.mp3": {
+    "id": "cle.theia.04",
+    "speaker": "THEIA",
+    "hash": "cf605cf628f806ef",
+    "text": "You're you again. Try to stay that way a while.",
+    "cost": 21,
+    "generatedAt": "2026-12-10T09:00:07.288Z"
+  },
+  "cle.theia.full.mp3": {
+    "id": "cle.theia.full",
+    "speaker": "THEIA",
+    "hash": "3e22aebcc780f7cd",
+    "text": "I didn't think anyone came back from that. You're lucky she was watching.",
+    "cost": 32,
+    "generatedAt": "2026-12-10T09:00:08.114Z"
+  },
+  "cle.nan.full.mp3": {
+    "id": "cle.nan.full",
+    "speaker": "NINE",
+    "hash": "de881db0cbc78020",
+    "text": "[laughs softly] I thought I'd lost you. Don't you ever do that to me again.",
+    "cost": 33,
+    "generatedAt": "2026-12-10T09:00:08.633Z"
+  },
+  "cle.aren.full.mp3": {
+    "id": "cle.aren.full",
+    "speaker": "AREN",
+    "hash": "adf0c3d0399aff0e",
+    "text": "The fire. I can feel the fire.",
+    "cost": 13,
+    "generatedAt": "2026-12-10T09:00:08.703Z"
+  },
+  "hol.nan.01.mp3": {
+    "id": "hol.nan.01",
+    "speaker": "NINE",
+    "hash": "a14a63d1daa45b61",
+    "text": "He's still in there. Somewhere.",
+    "cost": 14,
+    "generatedAt": "2026-12-10T09:00:10.394Z"
+  },
+  "cle.theia.poor.mp3": {
+    "id": "cle.theia.poor",
+    "speaker": "THEIA",
+    "hash": "fa0f7e8053b7ef6b",
+    "text": "It takes Essence. More than you have. Come back.",
+    "cost": 21,
+    "generatedAt": "2026-12-10T09:00:11.346Z"
+  },
+  "cle.nan.poor.mp3": {
+    "id": "cle.nan.poor",
+    "speaker": "NINE",
+    "hash": "e0af30ef6f7b1d48",
+    "text": "Herbs cost coin, little one. Bring me some Essence and we'll try.",
+    "cost": 29,
+    "generatedAt": "2026-12-10T09:00:11.689Z"
+  },
+  "hol.nan.02.mp3": {
+    "id": "hol.nan.02",
+    "speaker": "NINE",
+    "hash": "2d234b08794ceb97",
+    "text": "I'll keep the fire. You come back when you're ready.",
+    "cost": 23,
+    "generatedAt": "2026-12-10T09:00:11.998Z"
+  },
+  "hol.theia.02.mp3": {
+    "id": "hol.theia.02",
+    "speaker": "THEIA",
+    "hash": "26c7fca98d8bce96",
+    "text": "If you can hear me: we're still here.",
+    "cost": 16,
+    "generatedAt": "2026-12-10T09:00:12.981Z"
+  },
+  "tut.sil.01.mp3": {
+    "id": "tut.sil.01",
+    "speaker": "NINE",
+    "hash": "e0cbc50c2a44b868",
+    "text": "Every time the dark takes you, it keeps a little of you. When it's too much, come to me. It costs, but I can take it back.",
+    "cost": 54,
+    "generatedAt": "2026-12-10T09:00:17.472Z"
   }
 }

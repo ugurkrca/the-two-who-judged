@@ -2283,6 +2283,212 @@
     "tts": "I kept the tale, Aren. Not yours. Hers."
   },
   {
+    "id": "sil.nan.1a",
+    "speaker": "NINE",
+    "text": "You came back quieter, little one. Sit closer to the fire.",
+    "tts": "You came back quieter, little one. Sit closer to the fire."
+  },
+  {
+    "id": "sil.nan.1b",
+    "speaker": "NINE",
+    "text": "Something followed you home. I can see it in your eyes.",
+    "tts": "Something followed you home. I can see it in your eyes."
+  },
+  {
+    "id": "sil.theia.1a",
+    "speaker": "THEIA",
+    "text": "The Silence touched you out there. It leaves a mark. I can take it, if you let me.",
+    "tts": "The Silence touched you out there. It leaves a mark. I can take it, if you let me."
+  },
+  {
+    "id": "sil.theia.1b",
+    "speaker": "THEIA",
+    "text": "You're quiet. That's how it starts.",
+    "tts": "You're quiet. That's how it starts."
+  },
+  {
+    "id": "sil.nan.2b",
+    "speaker": "NINE",
+    "text": "Your shadow's grey, Aren. Shadows shouldn't be grey.",
+    "tts": "Your shadow's grey, Aren. Shadows shouldn't be grey."
+  },
+  {
+    "id": "sil.theia.2a",
+    "speaker": "THEIA",
+    "text": "It's in your blood now. Not deep. Not yet.",
+    "tts": "It's in your blood now. Not deep. Not yet."
+  },
+  {
+    "id": "sil.theia.2b",
+    "speaker": "THEIA",
+    "text": "The Keepers have a word for what's happening to you. I'd rather not say it.",
+    "tts": "The Keepers have a word for what's happening to you. I'd rather not say it."
+  },
+  {
+    "id": "sil.nan.3a",
+    "speaker": "NINE",
+    "text": "Even your friends look away from you now. Don't wait any longer.",
+    "tts": "Even your friends look away from you now. Don't wait any longer."
+  },
+  {
+    "id": "sil.nan.3b",
+    "speaker": "NINE",
+    "text": "I called your name three times before you heard me.",
+    "tts": "I called your name three times before you heard me."
+  },
+  {
+    "id": "sil.theia.3a",
+    "speaker": "THEIA",
+    "text": "Your companions are afraid of you. They're right to be.",
+    "tts": "Your companions are afraid of you. They're right to be."
+  },
+  {
+    "id": "sil.theia.3b",
+    "speaker": "THEIA",
+    "text": "You walked past me just now as if I wasn't here.",
+    "tts": "You walked past me just now as if I wasn't here."
+  },
+  {
+    "id": "sil.nan.4a",
+    "speaker": "NINE",
+    "text": "I won't speak again until you let me cleanse you. Words don't reach you anymore.",
+    "tts": "[whispers] I won't speak again until you let me cleanse you. Words don't reach you anymore.",
+    "direction": "quietly"
+  },
+  {
+    "id": "sil.nan.4b",
+    "speaker": "NINE",
+    "text": "One more, little one, and there'll be nothing left of you to bring home.",
+    "tts": "One more, little one, and there'll be nothing left of you to bring home."
+  },
+  {
+    "id": "sil.theia.4a",
+    "speaker": "THEIA",
+    "text": "This is the last thing I'll say to you while it's on you. Let me help.",
+    "tts": "This is the last thing I'll say to you while it's on you. Let me help."
+  },
+  {
+    "id": "sil.theia.4b",
+    "speaker": "THEIA",
+    "text": "One more step and you're one of them. I've buried enough of them.",
+    "tts": "One more step and you're one of them. I've buried enough of them."
+  },
+  {
+    "id": "sil.aren.5a",
+    "speaker": "AREN",
+    "text": "It's... so quiet.",
+    "tts": "It's... so quiet.",
+    "direction": "hoarse"
+  },
+  {
+    "id": "sil.aren.5b",
+    "speaker": "AREN",
+    "text": "I can't... hear the fire.",
+    "tts": "I can't... hear the fire."
+  },
+  {
+    "id": "sil.aren.5c",
+    "speaker": "AREN",
+    "text": "Nothing. Nothing at all.",
+    "tts": "Nothing. Nothing at all.",
+    "direction": "a long breath"
+  },
+  {
+    "id": "cle.nan.01",
+    "speaker": "NINE",
+    "text": "Hold still. There. The old gods still owe me a favour or two.",
+    "tts": "Hold still. There. The old gods still owe me a favour or two.",
+    "direction": "blows on the herbs"
+  },
+  {
+    "id": "cle.nan.02",
+    "speaker": "NINE",
+    "text": "Smoke and salt and a little shouting. It's not pretty, but it works.",
+    "tts": "Smoke and salt and a little shouting. It's not pretty, but it works."
+  },
+  {
+    "id": "cle.theia.01",
+    "speaker": "THEIA",
+    "text": "Breathe out. Let it go with the breath. Good.",
+    "tts": "Breathe out. Let it go with the breath. Good.",
+    "direction": "a pause"
+  },
+  {
+    "id": "cle.theia.02",
+    "speaker": "THEIA",
+    "text": "The Keepers learned this from her, you know. From Hesper.",
+    "tts": "The Keepers learned this from her, you know. From Hesper."
+  },
+  {
+    "id": "cle.theia.03",
+    "speaker": "THEIA",
+    "text": "It always costs something. It's never enough to make it cheap.",
+    "tts": "It always costs something. It's never enough to make it cheap."
+  },
+  {
+    "id": "cle.theia.04",
+    "speaker": "THEIA",
+    "text": "You're you again. Try to stay that way a while.",
+    "tts": "You're you again. Try to stay that way a while."
+  },
+  {
+    "id": "cle.nan.full",
+    "speaker": "NINE",
+    "text": "I thought I'd lost you. Don't you ever do that to me again.",
+    "tts": "[laughs softly] I thought I'd lost you. Don't you ever do that to me again.",
+    "direction": "crying, laughing"
+  },
+  {
+    "id": "cle.theia.full",
+    "speaker": "THEIA",
+    "text": "I didn't think anyone came back from that. You're lucky she was watching.",
+    "tts": "I didn't think anyone came back from that. You're lucky she was watching."
+  },
+  {
+    "id": "cle.aren.full",
+    "speaker": "AREN",
+    "text": "The fire. I can feel the fire.",
+    "tts": "The fire. I can feel the fire.",
+    "direction": "gasping"
+  },
+  {
+    "id": "cle.nan.poor",
+    "speaker": "NINE",
+    "text": "Herbs cost coin, little one. Bring me some Essence and we'll try.",
+    "tts": "Herbs cost coin, little one. Bring me some Essence and we'll try."
+  },
+  {
+    "id": "cle.theia.poor",
+    "speaker": "THEIA",
+    "text": "It takes Essence. More than you have. Come back.",
+    "tts": "It takes Essence. More than you have. Come back."
+  },
+  {
+    "id": "hol.nan.01",
+    "speaker": "NINE",
+    "text": "He's still in there. Somewhere.",
+    "tts": "He's still in there. Somewhere.",
+    "direction": "to no one"
+  },
+  {
+    "id": "hol.nan.02",
+    "speaker": "NINE",
+    "text": "I'll keep the fire. You come back when you're ready.",
+    "tts": "I'll keep the fire. You come back when you're ready."
+  },
+  {
+    "id": "hol.theia.02",
+    "speaker": "THEIA",
+    "text": "If you can hear me: we're still here.",
+    "tts": "If you can hear me: we're still here."
+  },
+  {
+    "id": "tut.sil.01",
+    "speaker": "NINE",
+    "text": "Every time the dark takes you, it keeps a little of you. When it's too much, come to me. It costs, but I can take it back.",
+    "tts": "Every time the dark takes you, it keeps a little of you. When it's too much, come to me. It costs, but I can take it back."
+  },
+  {
     "id": "fb.vael.01",
     "speaker": "YOUNG_VAEL",
     "text": "Guilty. Next.",

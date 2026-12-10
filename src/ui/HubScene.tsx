@@ -44,6 +44,8 @@ interface Props {
   companions?: { id: string; active: boolean }[];
   /** Steps of the Silence (0-5): a grey mist creeps in from the edges. */
   silence?: number;
+  /** Theia (after the fire) cleanses the Silence. */
+  onTheiaClick?: () => void;
   /** A new companion can be hired: a balloon where they gather. */
   companionNews?: boolean;
   onCompanionClick?: () => void;
@@ -67,6 +69,7 @@ export function HubScene({
   onSmithClick,
   companions = [],
   silence = 0,
+  onTheiaClick,
   companionNews = false,
   onCompanionClick,
 }: Props) {
@@ -89,6 +92,7 @@ export function HubScene({
     onSmithClick,
     companions,
     silence,
+    onTheiaClick,
     companionNews,
     onCompanionClick,
   };
@@ -344,7 +348,17 @@ export function HubScene({
       const theia = drawPerson('woman');
       theia.position.set(NAN_X + 6, GROUND_Y);
       animateTownsfolk(theia, 'theia');
-      ruin.addChild(theia);
+      // Theia keeps the fire after Nan: she cleanses the Silence
+      const theiaGlow = new Graphics().ellipse(NAN_X + 6, GROUND_Y - 30, 26, 36).fill({ color: 0xc8d8ff, alpha: 0.35 });
+      theiaGlow.filters = [new BlurFilter({ strength: 12 })];
+      theiaGlow.alpha = 0;
+      theia.eventMode = 'static';
+      theia.cursor = 'pointer';
+      theia.hitArea = { contains: (x: number, y: number) => x > -18 && x < 18 && y > -64 && y < 4 };
+      theia.on('pointertap', () => live.current.onTheiaClick?.());
+      let hoverTheia = false;
+      theia.on('pointerover', () => (hoverTheia = true)).on('pointerout', () => (hoverTheia = false));
+      ruin.addChild(theiaGlow, theia);
       world.addChild(ruin);
 
       // speech balloons over characters with something new to say
@@ -475,6 +489,8 @@ export function HubScene({
         dog.standing.x = alarmed ? Math.sin(time / 30) * 0.6 : 0;
         dog.head.y = -26 + (alarmed ? 3 : 0);
         dog.lying.y = Math.sin(time / 900) * 0.4;
+
+        theiaGlow.alpha = lerp(theiaGlow.alpha, speaker === 'THEIA' ? 1 : hoverTheia ? 0.6 : 0, Math.min(1, dt / 200));
 
         // the mist thickens with each step of the Silence, and breathes
         const step = live.current.silence ?? 0;
