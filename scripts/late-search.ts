@@ -2,7 +2,7 @@
 // Each zone is played with the progress a player plausibly has by then: stars, a tempered
 // armor and a trained companion. Run: npx vite-node scripts/late-search.ts [--report]
 import { readFileSync } from 'node:fs';
-import { getPerk, getZone } from '../src/sim/content';
+import { ZONES, getPerk, getZone } from '../src/sim/content';
 import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expedition';
 import { newGame } from '../src/sim/state';
 import type { GameState, PathSource } from '../src/sim/types';
@@ -143,6 +143,41 @@ if (process.argv.includes('--keystones')) {
   process.exit(0);
 }
 const PATHS: PathSource[] = ['vael', 'gods', 'haros', 'wall'];
+/** Fits each path's lean in a zone so that path wins about TARGET % (log-scale bisection). */
+function fitLeans(zoneId: string, paths: PathSource[], rate: (p: PathSource) => number): Record<string, number> {
+  const zone = ZONES.find((z) => z.id === zoneId)!;
+  const out: Record<string, number> = {};
+  for (const p of paths) {
+    let lo = Math.log(0.5);
+    let hi = Math.log(2.2);
+    for (let i = 0; i < 7; i++) {
+      const mid = (lo + hi) / 2;
+      zone.lean = { ...out, [p]: Math.exp(mid) };
+      if (rate(p) > TARGET) hi = mid;
+      else lo = mid;
+    }
+    out[p] = Math.round(Math.exp((lo + hi) / 2) * 100) / 100;
+    zone.lean = { ...out };
+  }
+  return out;
+}
+
+if (process.argv.includes('--lean')) {
+  const all: Record<string, Record<string, number>> = {};
+  const ONLY_L = process.env.ZONES?.split(',');
+  for (const zoneId of Object.keys(PROGRESS)) {
+    if (ONLY_L && !ONLY_L.includes(zoneId)) continue;
+    const zone = getZone(zoneId);
+    // the fallen road gives no Burden gifts: Burden there is Aren's own training
+    const paths = PATHS;
+    zone.lean = {};
+    all[zoneId] = fitLeans(zoneId, paths, (p) => win(zoneId, p));
+    console.log(zoneId.padEnd(15), JSON.stringify(all[zoneId]), paths.map((p) => `${p} ${win(zoneId, p)}%`).join(' '));
+  }
+  console.log('LEANS ' + JSON.stringify(all));
+  process.exit(0);
+}
+
 const ONLY = process.env.ZONES?.split(',');
 for (const zoneId of Object.keys(PROGRESS)) {
   if (ONLY && !ONLY.includes(zoneId)) continue;

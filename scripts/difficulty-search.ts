@@ -54,6 +54,37 @@ function win(zoneId: string, fav: PathSource): number {
   return (100 * wins) / RUNS;
 }
 
+
+/** Fits each path's lean in a zone so that path wins about TARGET % (log-scale bisection). */
+function fitLeans(zoneId: string, paths: PathSource[], rate: (p: PathSource) => number): Record<string, number> {
+  const zone = ZONES.find((z) => z.id === zoneId)!;
+  const out: Record<string, number> = {};
+  for (const p of paths) {
+    let lo = Math.log(0.5);
+    let hi = Math.log(2.2);
+    for (let i = 0; i < 7; i++) {
+      const mid = (lo + hi) / 2;
+      zone.lean = { ...out, [p]: Math.exp(mid) };
+      if (rate(p) > TARGET) hi = mid;
+      else lo = mid;
+    }
+    out[p] = Math.round(Math.exp((lo + hi) / 2) * 100) / 100;
+    zone.lean = { ...out };
+  }
+  return out;
+}
+
+if (process.argv.includes('--lean')) {
+  const all: Record<string, Record<string, number>> = {};
+  for (const zone of ZONES.filter((z) => z.id in PROGRESS)) {
+    const paths: PathSource[] = zone.id === 'ur-sakkar' ? ['vael', 'gods', 'haros', 'wall'] : ['vael', 'gods', 'wall'];
+    zone.lean = {};
+    all[zone.id] = fitLeans(zone.id, paths, (p) => win(zone.id, p));
+    console.log(zone.id.padEnd(20), JSON.stringify(all[zone.id]), paths.map((p) => `${p} ${win(zone.id, p).toFixed(0)}%`).join(' '));
+  }
+  console.log('LEANS ' + JSON.stringify(all));
+  process.exit(0);
+}
 for (const zone of ZONES.filter((z) => z.id in PROGRESS)) {
   const paths: PathSource[] = zone.id === 'ur-sakkar' ? ['vael', 'gods', 'haros', 'wall'] : ['vael', 'gods', 'wall'];
   let best = { d: 1, avg: 0, rates: [] as number[] };

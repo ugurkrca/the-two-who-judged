@@ -97,6 +97,31 @@ export interface Hero {
   counts: PathCounts;
 }
 
+/**
+ * The path Aren walks: the branch of the Constellation he has lit most (his build),
+ * or, while no branch leads, the one most of his gifts come from. Null on a tie.
+ */
+export function walkedPath(state: GameState, counts: PathCounts): PathSource | null {
+  const sources: PathSource[] = ['vael', 'gods', 'haros', 'wall'];
+  const by = (score: (s: PathSource) => number) => {
+    const top = Math.max(...sources.map(score));
+    const leaders = sources.filter((s) => score(s) === top);
+    return top > 0 && leaders.length === 1 ? leaders[0] : null;
+  };
+  return by((s) => branchStars(state, s)) ?? by((s) => counts[s]);
+}
+
+/** The zone's lean for the walked path, on Power and Max HP. */
+function leanEffects(state: GameState, counts: PathCounts, zone?: Zone): StatEffect[] {
+  const path = walkedPath(state, counts);
+  const k = path ? zone?.lean?.[path] : undefined;
+  if (!k || k === 1) return [];
+  return [
+    { stat: 'power', op: 'mult', value: k },
+    { stat: 'maxHp', op: 'mult', value: k },
+  ];
+}
+
 export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Hero {
   const counts = pathCounts(perkIds);
   // where a path gives no gifts (Haros on the fallen road), Aren's own training keeps it alive
@@ -111,8 +136,7 @@ export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Her
     ...giftEffects(perkIds),
     ...pathBonusEffects(counts),
     ...(zone?.unchainResist ? [{ stat: 'unchainMultiplier' as const, op: 'mult' as const, value: 1 - zone.unchainResist }] : []),
-    // a zone that favours a path: only while Aren walks it (its gifts, or his own training)
-    ...(zone?.favor && (counts[zone.favor.source] > 0 || trained(zone.favor.source)) ? zone.favor.effects : []),
+    ...leanEffects(state, counts, zone),
   ]);
   return {
     stats,

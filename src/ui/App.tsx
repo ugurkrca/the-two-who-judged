@@ -24,7 +24,7 @@ import {
 import { RESOLVE_MAX, STRIKE_RESOLVE, canUse, cooldownOf, costOf, pendingAttack, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel } from '../sim/star';
-import type { AbilityId, CombatEvent, Expedition, GameState, Perk } from '../sim/types';
+import type { AbilityId, CombatEvent, Expedition, GameState, PathSource, Perk, Zone } from '../sim/types';
 import { ABILITIES, LOADOUT_SLOTS, MASTERY_PER_STAR, abilityKit, getAbility, isAbilityUnlocked, lockReason } from '../sim/abilities';
 import { isLegendary, equippedArmor, newArmorWaiting } from '../sim/armory';
 import { MERCS, activeMerc, isMercAvailable } from '../sim/mercs';
@@ -1378,7 +1378,7 @@ export function App() {
                       </span>
                     </div>
                     <p className="muted">{unlocked ? zone.description : 'Locked.'}</p>
-                    {unlocked && zone.favor && <p className="zone-favor">{zone.favor.note}</p>}
+                    {unlocked && <ZoneLean zone={zone} />}
                   </div>
                   <ZoneDoor zoneId={zone.id} locked={!unlocked} disabled={false} onEnter={() => setOut(zone.id)} />
                 </div>
@@ -2144,6 +2144,21 @@ function SilenceOrb({ state, onOpen }: { state: GameState; onOpen: () => void })
       </span>
       <span className="so-label">{n ? STEP_NAMES[n] : 'Silence'}</span>
     </button>
+  );
+}
+
+const LEAN_NAME: Record<PathSource, string> = { vael: 'Radiance', gods: 'Prayer', haros: 'Burden', wall: 'Steel' };
+
+/** Which paths this road favours or resists (only where the lean is marked). */
+function ZoneLean({ zone }: { zone: Zone }) {
+  const marked = Object.entries(zone.lean ?? {}).filter(([, k]) => Math.abs((k ?? 1) - 1) >= 0.1) as [PathSource, number][];
+  if (!marked.length) return null;
+  const up = marked.filter(([, k]) => k > 1).map(([p]) => LEAN_NAME[p]);
+  const down = marked.filter(([, k]) => k < 1).map(([p]) => LEAN_NAME[p]);
+  return (
+    <p className="zone-favor" title="Aren is stronger or weaker here on these paths: every path should find each road about as hard.">
+      {up.length > 0 && `Favours ${up.join(', ')}.`} {down.length > 0 && `Resists ${down.join(', ')}.`}
+    </p>
   );
 }
 
