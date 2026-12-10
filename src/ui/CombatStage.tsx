@@ -428,10 +428,11 @@ interface Props {
 }
 
 /** Animated enemies: on-screen scale and eye position for each kind. */
-const FOE_LOOK: Record<string, { scale: number; eyes: [number, number] }> = {
+const FOE_LOOK: Record<string, { scale: number; eyes: [number, number]; nudge?: [number, number] }> = {
   pilgrim: { scale: 0.6, eyes: [-2, -58] },
   husk: { scale: 0.62, eyes: [-2, -60] },
-  brute: { scale: 0.74, eyes: [-4, -76] },
+  // the brute sheets mark the top of the helmet's crest; the face is a head lower
+  brute: { scale: 0.74, eyes: [-4, -76], nudge: [-3, 14] },
   cult: { scale: 0.62, eyes: [-6, -55] },
   judge: { scale: 0.66, eyes: [-2, -63] },
   hound: { scale: 0.62, eyes: [-22, -17] },
@@ -530,7 +531,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           [...ids].filter((id) => id !== 'vael-unbound' && id !== 'hesper').map((id) => enemyKind(id, getEnemy(id).tags)),
         );
         const loads: Promise<Record<string, { frames: import('pixi.js').Texture[] }>>[] = [loadAren()];
-        for (const k of kinds) loads.push(loadSheets(`enemies/${k}`, k === 'hound' ? (['idle', 'death'] as FoeAnim[]) : FOE_ANIMS));
+        for (const k of kinds) loads.push(loadSheets(`enemies/${k}`, k === 'hound' ? (['idle'] as FoeAnim[]) : FOE_ANIMS));
         if (mercRef.current) loads.push(loadSheets(`companions/${mercRef.current}`, COMPANION_ANIMS));
         const all = await Promise.all(loads);
         if (!alive) return;
@@ -1460,9 +1461,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             // the drawn figure stands in until the animated one loads (the two final bosses stay light)
             if (id !== 'vael-unbound' && id !== 'hesper') {
               const look = FOE_LOOK[kind];
-              void loadSheets(`enemies/${kind}`, kind === 'hound' ? (['idle', 'death'] as FoeAnim[]) : FOE_ANIMS).then((sheets) => {
+              void loadSheets(`enemies/${kind}`, kind === 'hound' ? (['idle'] as FoeAnim[]) : FOE_ANIMS).then((sheets) => {
                 if (c.destroyed || !actor.alive) return;
                 const anim = new FigureAnimator<FoeAnim>(sheets, ENEMY_TONE[kind], () => 'idle', look.scale, false);
+                if (look.nudge) anim.eyeNudge = look.nudge;
                 for (const child of c.children) if (child !== marks) child.visible = false;
                 // two eyes drawn at the origin; each frame they are moved onto the head
                 const eyeDots = new Graphics().circle(0, 0, 1.6).fill(theme.accent).circle(3.6, 0.4, 1.3).fill(theme.accent);
@@ -1615,7 +1617,12 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           dying++;
           lastDeath = performance.now();
           const c = t.c;
-          t.anim?.play('death', { hold: true, ms: t.boss ? 1300 : 650 });
+          // a figure with no death of its own (the hounds: their death sheet is a kneeling
+          // man) freezes and slumps into the ash
+          const slump = !!t.anim && !t.anim.has('death');
+          if (slump) t.anim!.freeze();
+          else t.anim?.play('death', { hold: true, ms: t.boss ? 1300 : 650 });
+          const sy = c.scale.y;
           t.marks.clear();
           burst(c.x, GROUND_Y - 24 * c.scale.y, t.boss ? 50 : 18, 0x3a3530, 0.12, -0.0002, 3);
           // the body comes apart as ash and a few embers that drift up
@@ -1636,6 +1643,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               c.alpha = 1 - k;
               c.y = GROUND_Y + 10 * k;
               if (!t.anim) c.rotation = 0.15 * k;
+              if (slump) c.scale.y = sy * (1 - 0.55 * easeOut(k));
             },
             () => {
               dying = Math.max(0, dying - 1);

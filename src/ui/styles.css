@@ -2853,3 +2853,10 @@ button.ability.ready {
   .hub-wrap .silence-orb { left: 2px; bottom: 2px; }
   .hub-wrap .so-glass { width: 52px; height: 52px; }
 }
+
+.zone-favor {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #c9b88a;
+  font-style: italic;
+}

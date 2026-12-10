@@ -99,6 +99,16 @@ export class FigureAnimator<N extends string> {
    * Plays an animation. `ms` squeezes a one-shot into that many milliseconds so
    * it fits the beat of the fight; `hold` keeps the last frame (death).
    */
+  /** Whether this figure has that animation at all. */
+  has(name: N): boolean {
+    return !!this.sheets[name];
+  }
+
+  /** Freezes the current frame. */
+  freeze() {
+    this.sprite.stop();
+  }
+
   play(name: N, opts: { loop?: boolean; ms?: number; hold?: boolean } = {}) {
     const sheet = this.sheets[name];
     if (!sheet) return;
@@ -121,12 +131,18 @@ export class FigureAnimator<N extends string> {
     else this.play(name, { loop: true });
   }
 
+  /** A correction to the recorded eye point, in sheet pixels (some sheets mark the crown, not the face). */
+  eyeNudge: [number, number] = [0, 0];
+
   /** Where the eyes are right now, in the figure's own coordinates (null if unknown). */
   eyeAt(): [number, number] | null {
     const sheet = this.sheets[this.current];
     const e = sheet?.eyes?.[this.sprite.currentFrame];
     if (!e) return null;
-    return [(e[0] - sheet.w * 0.5) * this.sprite.scale.x, (e[1] - sheet.anchorY * sheet.h) * this.sprite.scale.y];
+    return [
+      (e[0] + this.eyeNudge[0] - sheet.w * 0.5) * this.sprite.scale.x,
+      (e[1] + this.eyeNudge[1] - sheet.anchorY * sheet.h) * this.sprite.scale.y,
+    ];
   }
 
   get playing(): N {

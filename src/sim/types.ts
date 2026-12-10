@@ -213,6 +213,8 @@ export interface Zone {
   description: string;
   /** Share of Unchain damage the zone's enemies shrug off (Haros's own prison resists his chains). */
   unchainResist?: number;
+  /** A path the zone favours: its gifts carry more weight here (shown on the zone). */
+  favor?: { source: PathSource; note: string; effects: StatEffect[] };
   /** Enemy ids per stage. The last stage is the boss stage. */
   stages: string[][];
   essenceReward: number;

@@ -154,7 +154,23 @@
       "wall"
     ],
     "requiresScene": "a2-catastrophe",
-    "difficulty": 2.09
+    "difficulty": 2.09,
+    "favor": {
+      "source": "vael",
+      "note": "Where the Silence is thickest, the Envoy's light burns brighter: on the path of Radiance, Judgment hits 60% harder and Aren has 40% more Max HP here.",
+      "effects": [
+        {
+          "stat": "judgmentMultiplier",
+          "op": "mult",
+          "value": 1.6
+        },
+        {
+          "stat": "maxHp",
+          "op": "mult",
+          "value": 1.4
+        }
+      ]
+    }
   },
   {
     "id": "keepers-hollow",
@@ -196,7 +212,23 @@
     ],
     "requires": "ashes",
     "requiresScene": "a3-vael",
-    "difficulty": 1.52
+    "difficulty": 1.52,
+    "favor": {
+      "source": "vael",
+      "note": "Where the Silence is thickest, the Envoy's light burns brighter: on the path of Radiance, Judgment hits 60% harder and Aren has 40% more Max HP here.",
+      "effects": [
+        {
+          "stat": "judgmentMultiplier",
+          "op": "mult",
+          "value": 1.6
+        },
+        {
+          "stat": "maxHp",
+          "op": "mult",
+          "value": 1.4
+        }
+      ]
+    }
   },
   {
     "id": "shining-road",
@@ -328,7 +360,23 @@
     "requiresStory": "choice:a4-village=(Nod. Let it be done.)",
     "difficulty": 1.75,
     "corruptionPerRun": 2,
-    "side": true
+    "side": true,
+    "favor": {
+      "source": "haros",
+      "note": "Close to his prison, Haros's chains weigh more: on the path of Burden, Aren starts each stage with 3 Burden and it turns aside 25% more here.",
+      "effects": [
+        {
+          "stat": "startBurden",
+          "op": "add",
+          "value": 3
+        },
+        {
+          "stat": "burdenReduction",
+          "op": "mult",
+          "value": 1.25
+        }
+      ]
+    }
   },
   {
     "id": "under-seal",
@@ -375,7 +423,23 @@
     ],
     "requires": "shining-road",
     "requiresScene": "a4-village",
-    "difficulty": 1.22
+    "difficulty": 1.22,
+    "favor": {
+      "source": "haros",
+      "note": "Close to his prison, Haros's chains weigh more: on the path of Burden, Aren starts each stage with 3 Burden and it turns aside 25% more here.",
+      "effects": [
+        {
+          "stat": "startBurden",
+          "op": "add",
+          "value": 3
+        },
+        {
+          "stat": "burdenReduction",
+          "op": "mult",
+          "value": 1.25
+        }
+      ]
+    }
   },
   {
     "id": "descent",

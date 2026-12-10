@@ -99,6 +99,9 @@ export interface Hero {
 
 export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Hero {
   const counts = pathCounts(perkIds);
+  // where a path gives no gifts (Haros on the fallen road), Aren's own training keeps it alive
+  const trained = (source: PathSource) =>
+    !!zone && !zone.siege && !zone.perkSources.includes(source) && branchStars(state, source) >= OWN_PATH_STARS;
   const stats = applyEffects(BASE_STATS, [
     ...storyEffects(state),
     ...silenceEffects(state),
@@ -108,10 +111,9 @@ export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Her
     ...giftEffects(perkIds),
     ...pathBonusEffects(counts),
     ...(zone?.unchainResist ? [{ stat: 'unchainMultiplier' as const, op: 'mult' as const, value: 1 - zone.unchainResist }] : []),
+    // a zone that favours a path: only while Aren walks it (its gifts, or his own training)
+    ...(zone?.favor && (counts[zone.favor.source] > 0 || trained(zone.favor.source)) ? zone.favor.effects : []),
   ]);
-  // where a path gives no gifts (Haros on the fallen road), Aren's own training keeps it alive
-  const trained = (source: PathSource) =>
-    !!zone && !zone.siege && !zone.perkSources.includes(source) && branchStars(state, source) >= OWN_PATH_STARS;
   return {
     stats,
     counts,

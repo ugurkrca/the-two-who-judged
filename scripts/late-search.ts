@@ -143,7 +143,9 @@ if (process.argv.includes('--keystones')) {
   process.exit(0);
 }
 const PATHS: PathSource[] = ['vael', 'gods', 'haros', 'wall'];
+const ONLY = process.env.ZONES?.split(',');
 for (const zoneId of Object.keys(PROGRESS)) {
+  if (ONLY && !ONLY.includes(zoneId)) continue;
   const zone = getZone(zoneId);
   if (!report) {
     let lo = 0.3;

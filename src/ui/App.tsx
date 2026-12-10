@@ -1378,6 +1378,7 @@ export function App() {
                       </span>
                     </div>
                     <p className="muted">{unlocked ? zone.description : 'Locked.'}</p>
+                    {unlocked && zone.favor && <p className="zone-favor">{zone.favor.note}</p>}
                   </div>
                   <ZoneDoor zoneId={zone.id} locked={!unlocked} disabled={false} onEnter={() => setOut(zone.id)} />
                 </div>
@@ -1439,6 +1440,13 @@ export function App() {
               title="Switch which Act 5 road is open"
             >
               Path: {state.path ?? 'none'}
+            </button>
+            <button
+              className="link"
+              onClick={() => setState((s) => startNewGamePlus(s, Date.now()))}
+              title="Start the next New Game+ cycle from here (sandbox only)"
+            >
+              NG+{state.newGamePlus ? ` (${state.newGamePlus})` : ''} →
             </button>
             <span className="sandbox-silence" title="Set the Silence to any step (sandbox only)">
               Silence
