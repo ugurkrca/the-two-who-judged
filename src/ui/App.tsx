@@ -731,6 +731,9 @@ export function App() {
       if (!attack) return finish('none');
       void parryWindow(attack, from.duel?.parryWindow ?? 1).then((r) => {
         if (r === 'perfect') countParry();
+        const t = attack.foe.tags;
+        if (!attack.unblockable)
+          countMech(attack.grab ? 'mash' : attack.heavy && t.includes('boss') ? 'combo' : t.includes('brute') ? 'hold' : t.includes('swarm') || t.includes('hound') ? 'double' : 'tap');
         finish(r);
       });
     };
@@ -746,90 +749,194 @@ export function App() {
   const actAt = useRef(0);
 
   /**
-   * The enemy draws back while a ring closes on it; when the ring closes, the blow
-   * lands. Each kind has its rhythm (hounds quick, brutes and bosses slow) and some
-   * (the cult) hesitate half-way. Press in the wide window to guard (half damage),
-   * right at the moment to parry perfectly. A violet ring cannot be parried: pressing
-   * throws Aren off balance. Too early spends the attempt.
+   * The enemy's blow, met with one button. How depends on the enemy:
+   *   tap     most: press as the ring closes (wide window = guard, the moment = perfect);
+   *           the cult often stops the ring half-way to catch the hasty
+   *   hold    brutes: hold the key through the wind-up, release as the ring closes
+   *   double  hounds and swarms: two quick bites, two rings, two presses
+   *   combo   a boss's heavy blow: three rings in a row
+   *   mash    the hollow's grab: press again and again to break free before it closes
+   * A violet blow cannot be met at all: any press throws Aren off balance.
+   * Too early spends the attempt; a key already held counts as too early.
    */
-  const parryWindow = (attack: { slot: number; heavy: boolean; unblockable: boolean; foe: { tags: string[] } }, scale = 1) =>
+  const parryWindow = (
+    attack: { slot: number; heavy: boolean; unblockable: boolean; grab: boolean; foe: { tags: string[] } },
+    scale = 1,
+  ) =>
     new Promise<ParryResult>((resolve) => {
-      const { slot, heavy, unblockable, foe } = attack;
-      const quick = foe.tags.includes('swarm') || foe.tags.includes('hound');
-      // a violet blow winds up a little longer, so its warning can be read
-      const windup = (heavy || foe.tags.includes('brute') ? 700 : quick ? 450 : 550) + (unblockable ? 300 : 0);
-      // the cult lies: often the ring stops half-way, waits, then closes
-      const feint = foe.tags.includes('cult') && Math.random() < 0.6;
-      const pauseAt = feint ? windup * 0.5 : 0;
-      const pause = feint ? 280 + Math.random() * 160 : 0;
-      const impact = windup + pause;
-      const win = parryWindowMs(heavy) * scale;
-      const open = Math.max(120, impact - win * 0.7);
-      const close = impact + win * 0.3;
-      const perfect = (heavy ? 120 : 160) * scale;
-      const pOpen = impact - perfect * 0.7;
-      const pClose = impact + perfect * 0.3;
-      if (unblockable) sfx('well-echo', 0.5);
-      else later(() => sfx('star-pulse', 0.45), open);
+      const { slot, heavy, unblockable, grab, foe } = attack;
+      const tags = foe.tags;
+      const mech: ParryMech = unblockable
+        ? 'tap'
+        : grab
+          ? 'mash'
+          : heavy && tags.includes('boss')
+            ? 'combo'
+            : tags.includes('brute')
+              ? 'hold'
+              : tags.includes('swarm') || tags.includes('hound')
+                ? 'double'
+                : 'tap';
       const t0 = performance.now();
       let settled = false;
-      // a key already held as the wind-up starts counts as too early: holding does not parry
       let spent = parryKeyHeld.current;
-      setParryCue({ heavy, unblockable });
-      // the wind-up is only a picture: if it fails, the blow must still come
-      try {
-        stageRef.current?.windup(slot, heavy, windup, open, { pauseAt, pause, unblockable });
-      } catch {
-        // ignore
+      const stage = () => stageRef.current;
+      const say = (text: string) => stage()?.parryFeedback(text);
+      // the rings of this blow: when each lands, its windows, and how it was met
+      type Ring = { impact: number; open: number; close: number; pOpen: number; pClose: number; got: 'none' | 'good' | 'perfect' };
+      const ring = (impact: number, win: number, perfect: number): Ring => ({
+        impact,
+        open: Math.max(100, impact - win * 0.7),
+        close: impact + win * 0.3,
+        pOpen: impact - perfect * 0.7,
+        pClose: impact + perfect * 0.3,
+        got: 'none',
+      });
+      const rings: Ring[] = [];
+      let end = 0;
+      const winOf = (h: boolean) => parryWindowMs(h) * scale;
+      const perfOf = (h: boolean) => (h ? 120 : 160) * scale;
+      // mash: presses needed before the grab closes
+      const MASH_MS = 1500;
+      const MASH_NEED = 8;
+      let mashed = 0;
+      const windupAt = (at: number, ms: number, opts: { pauseAt?: number; pause?: number; unblockable?: boolean } = {}, h = heavy) =>
+        later(() => {
+          // the wind-up is only a picture: if it fails, the blow must still come
+          try {
+            stage()?.windup(slot, h, ms, opts.unblockable ? undefined : Math.max(0, ms + (opts.pause ?? 0) - winOf(h) * 0.7), opts);
+          } catch {
+            // ignore
+          }
+        }, at);
+      if (mech === 'mash') {
+        end = MASH_MS;
+        try {
+          stage()?.grab(slot, MASH_MS);
+        } catch {
+          // ignore
+        }
+        sfx('dog-growl', 0.4);
+      } else if (mech === 'double') {
+        const a = 420;
+        const b = a + 300;
+        rings.push(ring(a, winOf(false) * 0.7, perfOf(false)), ring(b, winOf(false) * 0.7, perfOf(false)));
+        windupAt(0, a);
+        windupAt(a + 40, b - a - 40);
+        end = b + winOf(false) * 0.3;
+      } else if (mech === 'combo') {
+        const first = 700;
+        const gap = 420;
+        for (let i = 0; i < 3; i++) rings.push(ring(first + i * gap, winOf(true), perfOf(true)));
+        windupAt(0, first, {}, true);
+        windupAt(first + 40, gap - 40, {}, true);
+        windupAt(first + gap + 40, gap - 40, {}, true);
+        end = first + 2 * gap + winOf(true) * 0.3;
+      } else {
+        const quick = tags.includes('swarm') || tags.includes('hound');
+        const windup = (heavy || tags.includes('brute') ? 700 : quick ? 450 : 550) + (unblockable ? 300 : 0);
+        // the cult lies: often the ring stops half-way, waits, then closes
+        const feint = mech === 'tap' && !unblockable && tags.includes('cult') && Math.random() < 0.6;
+        const pauseAt = feint ? windup * 0.5 : 0;
+        const pause = feint ? 280 + Math.random() * 160 : 0;
+        rings.push(ring(windup + pause, winOf(heavy), perfOf(heavy)));
+        windupAt(0, windup, { pauseAt, pause, unblockable });
+        end = rings[0].close;
       }
+      if (unblockable) sfx('well-echo', 0.5);
+      else for (const r of rings) later(() => sfx('star-pulse', 0.4), r.open);
+      setParryCue({ heavy, unblockable, mech, mash: mech === 'mash' ? 0 : undefined });
+      // dev only: lets the browser tests meet each kind of blow on time
+      if (import.meta.env.DEV) (window as unknown as { __parry?: (m: string, impacts: number[]) => void }).__parry?.(mech, rings.map((r) => r.impact));
+
       const done = (r: ParryResult) => {
         if (settled) return;
         settled = true;
-        window.removeEventListener('keydown', onKey, true);
-        window.removeEventListener('pointerdown', onTap, true);
+        window.removeEventListener('keydown', onDown, true);
+        window.removeEventListener('keyup', onUp, true);
+        window.removeEventListener('pointerdown', onTapDown, true);
+        window.removeEventListener('pointerup', onTapUp, true);
         setParryCue(null);
+        if (import.meta.env.DEV) console.debug('PARRY', mech, r);
         resolve(r);
       };
+      const tally = (): ParryResult => {
+        if (!rings.length) return 'none';
+        const perfect = rings.every((r) => r.got === 'perfect');
+        const hits = rings.filter((r) => r.got !== 'none').length;
+        if (perfect) return 'perfect';
+        return hits >= Math.ceil(rings.length / 2) ? 'good' : 'none';
+      };
+      /** A moment of contact (a press, or for "hold" a release) at dt. */
+      const contact = (dt: number) => {
+        const r = rings.find((x) => x.got === 'none' && dt <= x.close);
+        if (!r) return;
+        if (dt >= r.pOpen && dt <= r.pClose) r.got = 'perfect';
+        else if (dt >= r.open) r.got = 'good';
+        else {
+          // too early for this ring: it is lost
+          spent = mech === 'tap' || mech === 'hold';
+          say('Too early');
+          r.got = 'none';
+          r.close = -1;
+        }
+        if (mech === 'tap' || mech === 'hold' || rings.every((x) => x.got !== 'none' || x.close < 0)) done(tally());
+      };
+      let holding = false;
       const press = () => {
-        if (settled || spent) return;
+        if (settled) return;
         const dt = performance.now() - t0;
         if (unblockable) {
-          if (dt <= close) done('misread');
+          if (dt <= end) done('misread');
           return;
         }
-        if (dt >= pOpen && dt <= pClose) done('perfect');
-        else if (dt >= open && dt <= close) done('good');
-        else if (dt < open) {
-          spent = true;
-          stageRef.current?.parryFeedback('Too early');
+        if (mech === 'mash') {
+          mashed++;
+          setParryCue((c) => (c ? { ...c, mash: Math.min(1, mashed / MASH_NEED) } : c));
+          stage()?.grabStruggle?.();
+          if (mashed >= MASH_NEED) done('perfect');
+          return;
         }
+        if (spent) return;
+        if (mech === 'hold') {
+          holding = true;
+          return;
+        }
+        contact(dt);
       };
-      const onKey = (ev: KeyboardEvent) => {
-        if (ev.repeat || !(ev.code === 'Space' || ev.code === 'Enter' || ev.code === 'KeyJ' || ev.code === 'KeyF')) return;
+      const release = () => {
+        if (settled || mech !== 'hold' || !holding || spent) return;
+        holding = false;
+        contact(performance.now() - t0);
+      };
+      const isKey = (ev: KeyboardEvent) => ev.code === 'Space' || ev.code === 'Enter' || ev.code === 'KeyJ' || ev.code === 'KeyF';
+      const onDown = (ev: KeyboardEvent) => {
+        if (ev.repeat || !isKey(ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
         press();
       };
-      const onTap = (ev: PointerEvent) => {
-        if (!(ev.target instanceof Element) || !ev.target.closest('.fight-screen')) return;
-        press();
+      const onUp = (ev: KeyboardEvent) => {
+        if (!isKey(ev)) return;
+        ev.preventDefault();
+        release();
       };
-      window.addEventListener('keydown', onKey, true);
-      window.addEventListener('pointerdown', onTap, true);
+      const onScreen = (ev: PointerEvent) => ev.target instanceof Element && !!ev.target.closest('.fight-screen');
+      const onTapDown = (ev: PointerEvent) => onScreen(ev) && press();
+      const onTapUp = (ev: PointerEvent) => onScreen(ev) && release();
+      window.addEventListener('keydown', onDown, true);
+      window.addEventListener('keyup', onUp, true);
+      window.addEventListener('pointerdown', onTapDown, true);
+      window.addEventListener('pointerup', onTapUp, true);
       setTimeout(() => {
         if (settled) return;
-        done('none');
-        // a press just after the window closed: say so
-        const late = (ev: KeyboardEvent) => {
-          if (ev.code === 'Space' || ev.code === 'Enter' || ev.code === 'KeyJ' || ev.code === 'KeyF') stageRef.current?.parryFeedback('Too late');
-        };
-        if (!spent && !unblockable) {
-          window.addEventListener('keydown', late, true);
-          setTimeout(() => window.removeEventListener('keydown', late, true), 350);
-        }
-      }, close + 10);
+        if (mech === 'mash') return done(mashed >= MASH_NEED / 2 ? 'good' : 'none');
+        // held a brute's blow too long
+        if (mech === 'hold' && holding) say('Too late');
+        done(tally());
+      }, end + 20);
     });
-  const [parryCue, setParryCue] = useState<{ heavy: boolean; unblockable?: boolean } | null>(null);
+  const [parryCue, setParryCue] = useState<ParryCue | null>(null);
   // whether a parry key is held down right now (holding it must not parry)
   const parryKeyHeld = useRef(false);
   useEffect(() => {
@@ -1483,7 +1590,7 @@ interface ExpeditionViewProps {
   vitals: { hp: number; ward: number; resolve?: number } | null;
   onAct: (action: DuelAction) => void;
   /** A blow is winding up: the parry window is about to open. */
-  parryCue?: { heavy: boolean; unblockable?: boolean } | null;
+  parryCue?: ParryCue | null;
   stageRef: React.Ref<CombatStageApi>;
   state: GameState;
   exp: Expedition;
@@ -1582,7 +1689,7 @@ function ExpeditionView({
         hp: busy ? NaN : Math.max(0, f.hp),
         maxHp: f.def.maxHp,
         // no words or numbers: only the big moves show, as a tell on the enemy
-        tell: yourTurn ? (f.intent.unblockable ? 'unblockable' : TELL[f.intent.kind]) : null,
+        tell: yourTurn ? (f.intent.unblockable ? 'unblockable' : f.intent.grab ? 'grab' : TELL[f.intent.kind]) : null,
         selected: yourTurn && i === liveTarget,
       })),
     );
@@ -1700,16 +1807,25 @@ function ExpeditionView({
       {duel && <span className="foe-anchor" data-tut="foes" />}
 
       {/* the parry prompt, while a blow winds up (until the player has the hang of it) */}
-      {parryCue && (parryHints() || parryCue.unblockable) && (
+      {parryCue && (parryHints() || parryCue.unblockable || (parryCue.mech && parryCue.mech !== 'tap' && mechHints(parryCue.mech))) && (
         <div className={`parry-cue ${parryCue.heavy ? 'heavy' : ''} ${parryCue.unblockable ? 'violet' : ''}`}>
           {parryCue.unblockable ? (
             <>
               <strong>DO NOT PARRY</strong> the violet blow
             </>
+          ) : parryCue.mech === 'hold' ? (
+            <>
+              <kbd>Space</kbd> {MECH_HINT.hold.toLowerCase()}
+            </>
           ) : (
             <>
-              <kbd>Space</kbd> as the ring closes to parry
+              <kbd>Space</kbd> {MECH_HINT[parryCue.mech ?? 'tap']}
             </>
+          )}
+          {parryCue.mech === 'mash' && (
+            <span className="mash-bar">
+              <span style={{ width: `${Math.round((parryCue.mash ?? 0) * 100)}%` }} />
+            </span>
           )}
         </div>
       )}
@@ -1850,12 +1966,47 @@ const TELL: Record<Intent['kind'], 'heavy' | 'heal' | 'stunned' | null> = {
   stunned: 'stunned',
 };
 
+type ParryMech = 'tap' | 'hold' | 'double' | 'combo' | 'mash';
+interface ParryCue {
+  heavy: boolean;
+  unblockable?: boolean;
+  mech?: ParryMech;
+  /** A grab: how far the struggle has got (0-1). */
+  mash?: number;
+}
+/** What each kind of blow asks of the player, for the prompt. */
+const MECH_HINT: Record<ParryMech, string> = {
+  tap: 'as the ring closes to parry',
+  hold: 'Hold, and release as the ring closes',
+  double: 'twice: two bites, two rings',
+  combo: 'three times: one for each ring',
+  mash: 'again and again to break free',
+};
+
 /** The parry prompt shows until the player has landed a few parries. */
 function parryHints(): boolean {
   try {
     return Number(localStorage.getItem('ttwj:parries') ?? 0) < 5;
   } catch {
     return true;
+  }
+}
+/** A new kind of blow keeps its prompt for its first few meetings. */
+function mechHints(mech: string): boolean {
+  try {
+    const key = `ttwj:mech:${mech}`;
+    const seen = Number(sessionStorage.getItem(key) ?? 0);
+    return seen < 4;
+  } catch {
+    return true;
+  }
+}
+function countMech(mech: string): void {
+  try {
+    const key = `ttwj:mech:${mech}`;
+    sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key) ?? 0) + 1));
+  } catch {
+    // ignore
   }
 }
 function countParry(): void {

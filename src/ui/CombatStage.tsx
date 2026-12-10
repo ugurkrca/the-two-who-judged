@@ -72,6 +72,10 @@ export interface CombatStageApi {
   parryFeedback(text: string): void;
   /** A boss shrugs off a stun. */
   resist(): void;
+  /** A grab: the enemy lunges and holds Aren for `ms`. */
+  grab(slot: number, ms: number): void;
+  /** Aren struggles in a grab (each press). */
+  grabStruggle(): void;
   /** The plates over the enemies' heads (name, HP, intent), by place in the wave; null hides them. */
   plates(info: PlateInfo[] | null): void;
   /** An enemy's HP as a beat lands, so its bar drops with the blow. */
@@ -399,7 +403,7 @@ export interface PlateInfo {
   hp: number;
   maxHp: number;
   /** A tell on the enemy itself for its big moves (no words, no numbers); null for the rest. */
-  tell: 'heavy' | 'heal' | 'stunned' | 'unblockable' | null;
+  tell: 'heavy' | 'heal' | 'stunned' | 'unblockable' | 'grab' | null;
   selected: boolean;
 }
 
@@ -476,6 +480,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     parried: () => api.current?.parried(),
     parryFeedback: (t) => api.current?.parryFeedback(t),
     resist: () => api.current?.resist(),
+    grab: (sl, ms) => api.current?.grab(sl, ms),
+    grabStruggle: () => api.current?.grabStruggle(),
     plates: (i) => api.current?.plates(i),
     foeHp: (sl, hp) => api.current?.foeHp(sl, hp),
     settled: () => api.current?.settled() ?? Promise.resolve(),
@@ -1267,7 +1273,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           // the enemy draws back; a glint on it opens the parry window
           const t = enemies[slot];
           if (!t || !t.alive) return;
-          const x0 = t.c.x;
+          const x0 = t.homeX;
           tween(total, (k) => (t.c.x = x0 + 10 * easeOut(Math.min(1, progress(k * total) * 1.3))), () => (t.c.x = x0));
           // a ring closes in on the enemy: when it closes, the blow lands. That is the moment.
           const at0 = t.anim?.eyeAt();
@@ -1313,6 +1319,28 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               star.destroy();
             });
           }, glintAt);
+        },
+        grab(slot, ms) {
+          // it lunges at him and holds on; then lets go (or is thrown off)
+          const t = enemies[slot];
+          if (!t || !t.alive) return;
+          const reach = HERO_X + 34;
+          t.anim?.play('attack', { ms: 260 });
+          const from = t.c.x;
+          tween(220, (k) => (t.c.x = from + (reach - from) * easeOut(k)));
+          // then back to its own place in the line (not wherever it was standing)
+          setTimeout(() => {
+            if (t.c.destroyed) return;
+            const at = t.c.x;
+            tween(260, (k) => (t.c.x = at + (t.homeX - at) * easeInOut(k)), () => !t.c.destroyed && (t.c.x = t.homeX));
+          }, ms);
+          if (!heroDown) anim?.play('impact', { ms: Math.min(ms, 600) });
+          shake = Math.max(shake, 3);
+        },
+        grabStruggle() {
+          shake = Math.max(shake, 2.5);
+          squash(hero.root, 1.06, 0.95, 120);
+          burst(HERO_X + 20, GROUND_Y - 40, 5, 0xd8c8a8, 0.12, 0.0003, 2);
         },
         resist() {
           const t = target();
@@ -1501,10 +1529,14 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           setTimeout(() => {
             burst(hx, hy, crit ? 22 : 9, crit ? 0xffd77a : 0xf2efe6, crit ? 0.32 : 0.2, 0.0006, crit ? 3 : 2);
             floatText(hx, hy - 16, crit ? `${damage}!` : `${damage}`, crit ? 0xffd77a : 0xe8e2d4, crit ? 22 : 15);
-            const ex = t.c.x;
-            tween(180, (k) => {
-              t.c.x = ex + 8 * Math.sin(k * Math.PI);
-            });
+            const ex = t.homeX;
+            tween(
+              180,
+              (k) => {
+                t.c.x = ex + 8 * Math.sin(k * Math.PI);
+              },
+              () => !t.c.destroyed && (t.c.x = ex),
+            );
             squash(t.c, crit ? 0.8 : 0.9, crit ? 1.12 : 1.06, crit ? 260 : 180);
             t.anim?.play('hit', { ms: 260 });
             if (crit) {
@@ -1529,7 +1561,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           if (!t) return;
           burdenShown = burden;
           if (absorbed > 0) setTimeout(() => burst(HERO_X + 14, GROUND_Y - 44, 10, 0xbfd4ff, 0.15, 0, 2), 100);
-          const fromX = t.c.x;
+          // from its own place in the line, wherever a grab or a lunge left it
+          const fromX = t.homeX;
           tween(240, (k) => {
             const p = k < 0.4 ? easeOut(k / 0.4) : 1 - easeInOut((k - 0.4) / 0.6);
             t.c.x = fromX - 28 * p;
@@ -2146,8 +2179,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               burst(x - 10, GROUND_Y - 4, 14, 0x6a6058, 0.12, 0.0003, 3);
               shards(x - 14, GROUND_Y - 40, 12, 0xeef4ff, 0.3, false);
               floatText(x, GROUND_Y - 100, `${damage}`, 0xdfe8f2, 22);
-              const ex = t.c.x;
-              tween(420, (k) => (t.c.x = ex + 24 * Math.sin(Math.min(1, k * 1.4) * Math.PI * 0.5) * (1 - k * 0.6)));
+              // knocked back, then it steps back into its place
+              const ex = t.homeX;
+              tween(420, (k) => (t.c.x = ex + 24 * Math.sin(Math.min(1, k * 1.4) * Math.PI * 0.5) * (1 - k)), () => !t.c.destroyed && (t.c.x = ex));
               squash(t.c, 0.8, 1.12, 280);
               shake = Math.max(shake, 8);
               hitStop(100);
@@ -2298,7 +2332,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
                   aura.addChild(star);
                 }
               } else {
-                const glow = softGlow(pl.tell === 'heavy' ? 0xff3a1e : pl.tell === 'unblockable' ? 0x9a5cff : 0xa8f0a0, 34 * sx, 46 * sy, 1);
+                const glow = softGlow(pl.tell === 'heavy' ? 0xff3a1e : pl.tell === 'unblockable' ? 0x9a5cff : pl.tell === 'grab' ? 0xc8d860 : 0xa8f0a0, 34 * sx, 46 * sy, 1);
                 glow.blendMode = 'add';
                 aura.addChild(glow);
               }

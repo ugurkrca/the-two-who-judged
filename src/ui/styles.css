@@ -2579,3 +2579,19 @@ button.ability.ready {
 .parry-cue.violet strong {
   color: #d8b8ff;
 }
+
+.mash-bar {
+  display: block;
+  width: 140px;
+  height: 6px;
+  margin-top: 5px;
+  background: #2a1a14;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.mash-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #c8d860, #f0f0a0);
+  transition: width 0.08s;
+}

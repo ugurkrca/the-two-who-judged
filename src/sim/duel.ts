@@ -26,6 +26,8 @@ export interface Intent {
   amount?: number;
   /** A blow that cannot be parried (a violet tell): pressing to parry throws Aren off balance. */
   unblockable?: boolean;
+  /** A grab: the player breaks free by mashing; held, it lands harder. */
+  grab?: boolean;
 }
 
 /**
@@ -147,6 +149,8 @@ const BRUTE_HEAVY = 2;
 /** Bosses strike lighter twice, then a heavy blow on the third round. */
 const BOSS_LIGHT = 0.75;
 const BOSS_HEAVY = 1.8;
+/** A grab that is not broken lands this much harder. */
+const GRAB_DAMAGE = 1.3;
 /** After a stun lands on a boss, its next two turns shrug stuns off (the stunned turn counts too). */
 const BOSS_STUN_GUARD = 3;
 
@@ -182,6 +186,8 @@ function planIntent(d: Duel, i: number): Intent {
       : { kind: 'strike', damage: Math.round(raw * BOSS_LIGHT) };
   }
   if (tags.includes('relentless')) return { kind: 'strike', damage: Math.round(raw * (1 + RELENTLESS_STEP * Math.floor(d.round / RELENTLESS_EVERY))) };
+  // the hollow reach for him: every third turn a grab, harder if he does not break free
+  if (tags.includes('hollow') && f.turn % 3 === 2) return { kind: 'strike', damage: Math.round(raw * GRAB_DAMAGE), grab: true };
   return { kind: 'strike', damage: raw };
 }
 
@@ -222,12 +228,12 @@ export const PARRY_RIPOSTE = 1;
 export const PARRY_RESOLVE = 2;
 
 /** The blow about to land this round, if any (for the parry window). */
-export function pendingAttack(d: Duel): { slot: number; heavy: boolean; unblockable: boolean; foe: Enemy } | null {
+export function pendingAttack(d: Duel): { slot: number; heavy: boolean; unblockable: boolean; grab: boolean; foe: Enemy } | null {
   if (d.over || d.phase !== 'enemy' || d.attacker === null) return null;
   const f = d.foes[d.attacker];
   if (!f || f.dead || frontIndex(d) !== d.attacker) return null;
   if (f.intent.kind !== 'strike' && f.intent.kind !== 'heavy') return null;
-  return { slot: d.attacker, heavy: f.intent.kind === 'heavy', unblockable: !!f.intent.unblockable, foe: f.def };
+  return { slot: d.attacker, heavy: f.intent.kind === 'heavy', unblockable: !!f.intent.unblockable, grab: !!f.intent.grab, foe: f.def };
 }
 
 /** Everything a round needs, bound to one duel (mutated in place). */
