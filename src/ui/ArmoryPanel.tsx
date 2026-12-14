@@ -34,6 +34,8 @@ interface Props {
   onLegendary?: (next: GameState) => void;
   onTalk: () => void;
   onClose: () => void;
+  /** More of Brennos's work, below the armors (tempering a blade for the next road). */
+  children?: import('react').ReactNode;
 }
 
 /** Brennos hardens a forged armor, level by level, for ever more Essence. */
@@ -62,7 +64,7 @@ function TemperRow({ level, next, onTemper }: { level: number; next: GameState |
 /** The smith's forge: armors unlock with the story; each is forged with one of two engravings. */
 const TREE_NAME: Record<string, string> = { radiance: 'Radiance', burden: 'Burden', prayer: 'Prayer', steel: 'Steel' };
 
-export function ArmoryPanel({ state, smithName, onForge, onEquip, onTemper, onLegendary, onTalk, onClose }: Props) {
+export function ArmoryPanel({ state, smithName, onForge, onEquip, onTemper, onLegendary, onTalk, onClose, children }: Props) {
   return (
     <div className="codex-backdrop" onClick={onClose}>
       <div className="codex armory" onClick={(e) => e.stopPropagation()}>
@@ -164,6 +166,7 @@ export function ArmoryPanel({ state, smithName, onForge, onEquip, onTemper, onLe
           );
         })}
       </div>
+      {children}
     </div>
   );
 }

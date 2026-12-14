@@ -4,9 +4,16 @@ import { iliasStays, storyWhen } from '../sim/story';
 import { SILENCE_MAX, STEP_NAMES, cleanse, cleanseCost, companionsSilent, fireSilent, isHollow, silenceOf } from '../sim/silence';
 import { TRADER_PRICE, buyFromTrader, nextTraderVisit, traderOpen, traderStock } from '../sim/trader';
 import { isBranchOpen } from '../sim/constellation';
+import { logRun, readRuns, runLogText } from './runLog';
+import { FORGE_TEMPER_COST, buyForgeTemper, lessonCost, takeLesson } from '../sim/spend';
 import {
   PATH_BONUS_TEXT,
   buildHero,
+  pathCounts,
+  walkedPath,
+  offeringCost,
+  rerollCost,
+  rerollOffer,
   choosePerk,
   fightNextStage,
   finishExpedition,
@@ -744,6 +751,7 @@ export function App() {
   const act = (action: DuelAction) => {
     const e = expedition;
     if (!e || e.status !== 'fighting' || reveal) return;
+    runTally.current.turns++;
     const gen = generation.current;
     const mine = actAt.current;
     const half = actInStage(stateRef.current, e, action);
@@ -767,6 +775,11 @@ export function App() {
       if (!attack) return finish('none');
       void parryWindow(attack, from.duel?.parryWindow ?? 1).then((r) => {
         if (r === 'perfect') countParry();
+        const tally = runTally.current;
+        if (r === 'perfect') tally.perfect++;
+        else if (r === 'good') tally.guard++;
+        else if (r === 'misread') tally.misread++;
+        else if (!attack.unblockable) tally.missed++; // letting a violet blow land is the right play
         const t = attack.foe.tags;
         if (!attack.unblockable)
           countMech(attack.grab ? 'mash' : attack.heavy && t.includes('boss') ? 'combo' : t.includes('brute') ? 'hold' : t.includes('swarm') || t.includes('hound') ? 'double' : 'tap');
@@ -783,6 +796,9 @@ export function App() {
     playback(e, half, 0, e.log.length, true, () => enemies(half));
   };
   const actAt = useRef(0);
+  const [offering, setOffering] = useState<PathSource | null>(null);
+  /** This expedition's turns and parries, for the run log. */
+  const runTally = useRef({ turns: 0, perfect: 0, guard: 0, missed: 0, misread: 0 });
 
   /**
    * The enemy's blow, met with one button. How depends on the enemy:
@@ -1006,10 +1022,16 @@ export function App() {
 
   const setOut = (zoneId: string) => {
     cancelVoices();
+    // an offering left at the shrine: paid now, if Aren can, and only for a path this road gives
+    const paid = offering && getZone(zoneId).perkSources.includes(offering) && state.essence >= offeringCost(zoneId) ? offering : undefined;
+    if (paid) setState((s) => ({ ...s, essence: s.essence - offeringCost(zoneId) }));
     setLastReward(null);
     sfx('ui-open', 0.5);
     setExpeditionKey((k) => k + 1);
-    setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32)));
+    setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32), paid));
+    // Brennos's tempered blade has gone with him
+    if (state.forgeTemper) setState((s) => ({ ...s, forgeTemper: null }));
+    runTally.current = { turns: 0, perfect: 0, guard: 0, missed: 0, misread: 0 };
     // the thief's gift has been handed over
     if (state.trader?.pending) setState((s) => ({ ...s, trader: s.trader && { ...s.trader, pending: null } }));
     spokenThisRun.clear();
@@ -1068,6 +1090,19 @@ export function App() {
     const outcome = finishExpedition(state, exp, Date.now());
     sfx('ui-close', 0.5);
     const zoneDone = getZone(exp.zoneId);
+    logRun({
+      at: new Date().toISOString(),
+      zone: exp.zoneId,
+      path: walkedPath(state, pathCounts(exp.perkIds)) ?? 'mixed',
+      result: exp.status === 'won' && !zoneDone.endless ? 'won' : exp.status === 'lost' ? 'lost' : 'withdrew',
+      reached: exp.status === 'won' && !zoneDone.endless ? zoneDone.stages.length : exp.stageIndex,
+      of: zoneDone.endless ? 0 : zoneDone.stages.length,
+      ...runTally.current,
+      gifts: exp.perkIds.length,
+      silence: silenceOf(state),
+      ngPlus: state.newGamePlus,
+      hpLeft: Math.round(exp.heroHp),
+    });
     grant(earnedFromExpedition(exp, buildHero(state, exp.perkIds, zoneDone).stats.maxHp, !!zoneDone.siege));
 
     const starBefore = starLevel(state);
@@ -1293,6 +1328,13 @@ export function App() {
           parryCue={parryCue}
           vitals={vitals}
           onChoose={choose}
+          onReroll={() => {
+            const r = rerollOffer(state, expedition);
+            if (!r) return;
+            sfx('ui-open', 0.4);
+            setState(r.state);
+            setExpedition(r.exp);
+          }}
           onReturn={() => returnHome()}
           onWithdraw={() => {
             const out = withdrawExpedition(expedition);
@@ -1340,6 +1382,26 @@ export function App() {
             onTopic={runTopic}
             onChoice={chooseAnswer}
             onClose={closeTalk}
+            extra={
+              talk.speaker === 'ILIAS' && iliasStays(state) ? (
+                <AbilityShop
+                  state={state}
+                  title="Lessons"
+                  note="Ilias drills one of your abilities with you: +10% mastery for good, three lessons each."
+                  status={(id) => {
+                    const c = lessonCost(state, id);
+                    return c === null ? { label: 'Learned' } : { label: `Lesson ${(state.lessons?.[id] ?? 0) + 1} · ${c}`, cost: c };
+                  }}
+                  onBuy={(id) => {
+                    const next = takeLesson(state, id);
+                    if (next) {
+                      setState(next);
+                      sfx('upgrade-buy', 0.6);
+                    }
+                  }}
+                />
+              ) : null
+            }
           />
         )}
         </div>
@@ -1386,6 +1448,7 @@ export function App() {
             })}
             </div>
             <AbilityPicker state={state} onChange={setState} />
+            <OfferingRow state={state} value={offering} onChange={setOffering} />
             <CompanionCard state={state} news={newCompanion} onOpen={openCompanions} />
           </section>
 
@@ -1429,6 +1492,7 @@ export function App() {
         <button className="link" onClick={resetGame}>
           Reset save
         </button>
+        <CopyRunLog />
         {sandbox ? (
           <span className="sandbox-tools">
             <button className="link" onClick={() => setScenesOpen(true)}>
@@ -1634,7 +1698,26 @@ export function App() {
             openTalk('SMITH');
           }}
           onClose={() => setArmoryOpen(false)}
-        />
+        >
+          <AbilityShop
+            state={state}
+            title="Temper a blade for the road"
+            note={
+              state.forgeTemper
+                ? `${getAbility(state.forgeTemper).name} is tempered: it goes with you on the next road.`
+                : 'Brennos tempers one ability before you set out: stronger for the whole next road.'
+            }
+            status={(id) => (state.forgeTemper ? { label: state.forgeTemper === id ? 'Tempered' : '—' } : { label: `Temper · ${FORGE_TEMPER_COST}`, cost: FORGE_TEMPER_COST })}
+            onBuy={(id) => {
+              const next = buyForgeTemper(state, id);
+              if (next) {
+                setState(next);
+                sfx('upgrade-buy', 0.6);
+                sfx(pick('hit-sword-1', 'hit-sword-2'), 0.4, 250);
+              }
+            }}
+          />
+        </ArmoryPanel>
       )}
 
       {activeScene && (
@@ -1701,6 +1784,8 @@ interface ExpeditionViewProps {
   onAuto: (on: boolean) => void;
   onFight: () => void;
   onChoose: (perkId: string) => void;
+  /** Pay Essence for a fresh gift offer. */
+  onReroll: () => void;
   onReturn: () => void;
   onWithdraw: () => void;
   debug?: boolean;
@@ -1718,6 +1803,7 @@ function ExpeditionView({
   onAuto,
   onFight,
   onChoose,
+  onReroll,
   onReturn,
   onWithdraw,
   debug = false,
@@ -2022,6 +2108,16 @@ function ExpeditionView({
                   />
                 ))}
               </div>
+              {!picked && (
+                <button
+                  className="link reroll"
+                  disabled={state.essence < rerollCost(exp)}
+                  onClick={onReroll}
+                  title="Ask again: a new offer for Essence (dearer each time this road)"
+                >
+                  Ask again · {rerollCost(exp)} Essence
+                </button>
+              )}
             </>
           )}
           {auto && <span className="muted">Auto waits for your choice.</span>}
@@ -2159,6 +2255,90 @@ function ZoneLean({ zone }: { zone: Zone }) {
     <p className="zone-favor" title="Aren is stronger or weaker here on these paths: every path should find each road about as hard.">
       {up.length > 0 && `Favours ${up.join(', ')}.`} {down.length > 0 && `Resists ${down.join(', ')}.`}
     </p>
+  );
+}
+
+/** Copies the run log for a playtester to paste back. */
+function CopyRunLog() {
+  const [done, setDone] = useState(false);
+  const runs = readRuns().length;
+  if (!runs) return null;
+  const copy = async () => {
+    const text = runLogText();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // no clipboard (http, old browser): hand over a file instead
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/tab-separated-values' }));
+      a.download = 'two-who-judged-runs.tsv';
+      a.click();
+    }
+    setDone(true);
+    setTimeout(() => setDone(false), 1800);
+  };
+  return (
+    <button className="link" onClick={copy} title="Every expedition you have played, to paste back to the developer">
+      {done ? 'Copied' : `Copy run log (${runs})`}
+    </button>
+  );
+}
+
+/** Abilities Aren carries, each with something to buy for it (Ilias's lessons, Brennos's tempering). */
+function AbilityShop({
+  state,
+  title,
+  note,
+  status,
+  onBuy,
+}: {
+  state: GameState;
+  title: string;
+  note: string;
+  status: (id: AbilityId) => { label: string; cost?: number };
+  onBuy: (id: AbilityId) => void;
+}) {
+  return (
+    <div className="ability-shop">
+      <strong>{title}</strong>
+      <p className="muted">{note}</p>
+      {abilityKit(state).map((a) => {
+        const st = status(a.id);
+        return (
+          <div key={a.id} className="ability-shop-row">
+            <GameIcon id={a.id} className="ability-icon" />
+            <span>{a.name}</span>
+            {st.cost !== undefined ? (
+              <button className="link" disabled={state.essence < st.cost} onClick={() => onBuy(a.id)}>
+                {st.label}
+              </button>
+            ) : (
+              <span className="muted">{st.label}</span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The shrine at the road's edge: leave Essence for a first gift of one path on the next road. */
+function OfferingRow({ state, value, onChange }: { state: GameState; value: PathSource | null; onChange: (p: PathSource | null) => void }) {
+  const open: PathSource[] = (['vael', 'gods', 'haros', 'wall'] as const).filter((p) =>
+    p === 'haros' ? state.seenScenes.includes('a2-haros') : p === 'wall' ? state.seenScenes.includes('smith-meet') : true,
+  );
+  return (
+    <div className="ability-picker-row offering-row" title="Paid when you set out: a quarter of what the road pays. Only for a path the road offers.">
+      <span className="muted">Offering</span>
+      <button className={`link ${value === null ? 'chosen' : ''}`} onClick={() => onChange(null)}>
+        None
+      </button>
+      {open.map((p) => (
+        <button key={p} className={`link ${value === p ? 'chosen' : ''}`} onClick={() => onChange(p)}>
+          {LEAN_NAME[p]}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -2743,7 +2923,9 @@ function TalkPanel({
   onTopic,
   onChoice,
   onClose,
+  extra,
 }: {
+  extra?: import('react').ReactNode;
   talk: Talk;
   state: GameState;
   seenScenes: string[];
@@ -2767,6 +2949,7 @@ function TalkPanel({
             {t.prompt}
           </button>
         ))}
+      {talk.phase === 'menu' && extra}
       {talk.phase === 'speaking' && <div className="muted talk-wait">…</div>}
       {talk.phase === 'choice' &&
         talk.topic?.choice?.map((c) => (

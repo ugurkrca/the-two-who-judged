@@ -257,7 +257,14 @@ export function rollPerkOffer(
   return picked;
 }
 
-export function startExpedition(state: GameState, zoneId: string, seed: number): Expedition {
+/** What an offering at the shrine costs before this road (a quarter of what the road pays). */
+export const offeringCost = (zoneId: string) => Math.max(15, Math.round(getZone(zoneId).essenceReward * 0.25));
+
+/**
+ * `offering`: Essence left at the shrine (the caller pays offeringCost) buys a first
+ * gift from that path before the road, in place of the stars' starting gift.
+ */
+export function startExpedition(state: GameState, zoneId: string, seed: number, offering?: PathSource): Expedition {
   const zone = getZone(zoneId);
   if (!isZoneUnlocked(state, zone)) throw new Error(`Zone is locked: ${zoneId}`);
   const rng = new Rng(seed);
@@ -275,9 +282,11 @@ export function startExpedition(state: GameState, zoneId: string, seed: number):
     lastEvents: [],
     abilityCooldown: 0,
     lastWave: [],
+    // a blade Brennos tempered at the forge before the road
+    tempers: state.forgeTemper && abilityKit(state).some((a) => a.id === state.forgeTemper) ? { [state.forgeTemper]: 1 } : undefined,
   };
-  // A well-lit branch of the Constellation grants a starting gift from its path.
-  const sources = startingGiftSources(state).filter((s) => zone.perkSources.includes(s));
+  // A well-lit branch of the Constellation grants a starting gift from its path; an offering chooses the path.
+  const sources = offering && zone.perkSources.includes(offering) ? [offering] : startingGiftSources(state).filter((s) => zone.perkSources.includes(s));
   if (sources.length) {
     const offer = rollPerkOffer(zone, [], rng, OFFER_SIZE, sources, 0, abilityKit(state).map((a) => a.id), state);
     if (offer.length) {
@@ -458,6 +467,30 @@ export function withdrawExpedition(exp: Expedition): Expedition | null {
   return { ...exp, status: 'won', log: [...exp.log, `Aren withdraws behind the walls after ${exp.stageIndex} waves.`] };
 }
 
+/** Re-rolling a gift offer: 20 Essence, doubling with each re-roll in the same expedition. */
+export const rerollCost = (exp: Expedition) => 20 * 2 ** (exp.rerolls ?? 0);
+
+/** Pays Essence for a fresh gift offer at the fire. Null if there is no gift offer, or not enough Essence. */
+export function rerollOffer(state: GameState, exp: Expedition): { state: GameState; exp: Expedition } | null {
+  const cost = rerollCost(exp);
+  if (exp.status !== 'choosing' || !exp.offer.length || exp.temperOffer?.length || state.essence < cost) return null;
+  const zone = getZone(exp.zoneId);
+  const rng = new Rng(exp.rngState);
+  // the offer before the road keeps to its path(s); one at the fire draws as the fire does
+  const sources = !exp.offerAdvances
+    ? [...new Set(exp.offer.map((id) => getPerk(id).source).filter((s): s is PathSource => s !== 'duo'))]
+    : isHollow(state)
+      ? HOLLOW_SOURCES.filter((s) => zone.perkSources.includes(s))
+      : undefined;
+  const offer = rollPerkOffer(zone, exp.perkIds, rng, exp.offer.length, sources, 0, abilityKit(state).map((a) => a.id), state);
+  if (!offer.length) return null;
+  const blessed = offer.filter((id) => getPerk(id).source !== 'duo' && rng.next() < BLESSED_CHANCE);
+  return {
+    state: { ...state, essence: state.essence - cost },
+    exp: { ...exp, offer, blessed, cursed: null, rerolls: (exp.rerolls ?? 0) + 1, rngState: rng.state },
+  };
+}
+
 /** Brennos tempers one of the abilities Aren carries. */
 export function chooseTemper(exp: Expedition, id: AbilityId): Expedition {
   if (exp.status !== 'choosing' || !exp.temperOffer?.includes(id)) throw new Error(`Cannot temper ${id}`);
@@ -540,8 +573,8 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
       clearedZones,
       lastSeen: now,
       longNight: zone.endless ? { best: Math.max(state.longNight.best, waves) } : state.longNight,
-      // a death leaves a step of the Silence
-      ...(won ? {} : deepenFields(state)),
+      // a death on the road leaves a step of the Silence (the Long Night is a trial: it always ends in a fall)
+      ...(won || zone.endless ? {} : deepenFields(state)),
     },
   };
 }

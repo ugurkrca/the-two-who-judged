@@ -212,6 +212,9 @@ export const LOADOUT_SLOTS = 4;
 export const ARMOR_MASTERY_STARS = 2;
 /** Mastery: each star lit in a branch makes its abilities this much stronger. */
 export const MASTERY_PER_STAR = 0.06;
+/** Each of Ilias's lessons in an ability: +10% mastery, three at most. */
+export const LESSON_STEP = 0.1;
+export const MAX_LESSONS = 3;
 /** Stars needed for a branch's first ability. */
 export const ABILITY_STARS = TIER_STARS[1];
 
@@ -256,6 +259,7 @@ export function abilityKit(state: GameState): KitAbility[] {
     // wearing the tree's own armor: its abilities cost 1 less, and mastery counts two more stars
     const own = a.branch !== 'core' && a.branch === armorTree;
     const stars = (a.branch === 'core' ? 0 : branchStars(state, a.branch).length) + (own ? ARMOR_MASTERY_STARS : 0);
-    return { ...a, cost: own ? Math.max(1, a.cost - 1) : a.cost, mastery: 1 + MASTERY_PER_STAR * stars };
+    const lessons = Math.min(MAX_LESSONS, state.lessons?.[a.id] ?? 0);
+    return { ...a, cost: own ? Math.max(1, a.cost - 1) : a.cost, mastery: (1 + MASTERY_PER_STAR * stars) * (1 + LESSON_STEP * lessons) };
   });
 }

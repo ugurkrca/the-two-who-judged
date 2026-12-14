@@ -280,6 +280,10 @@ export interface GameState {
   ability: AbilityId;
   /** The thief's stall (after the golden altar): its lot, and a gift waiting for the next road. */
   trader?: { visit: number; bought: boolean; pending: string | null };
+  /** Ilias's lessons (if he stayed): lessons taken per ability, each a little more mastery for good. */
+  lessons?: Partial<Record<AbilityId, number>>;
+  /** An ability Brennos has tempered at the forge for the next road (bought in the hub). */
+  forgeTemper?: AbilityId | null;
   /** Steps of the Silence carried (0-5; 5 is Hollow). */
   silence: number;
   /** Steps of it ever cleansed (each makes the next dearer). */
@@ -438,6 +442,8 @@ export interface Expedition {
   cursed?: string | null;
   /** A cursed choice has been offered this expedition already. */
   cursedSeen?: boolean;
+  /** Gift offers re-rolled for Essence this expedition (each costs more). */
+  rerolls?: number;
   /** Brennos's offer: the carried abilities, one of which he will temper. */
   temperOffer?: AbilityId[];
   /** How many times Brennos has tempered each ability this expedition. */

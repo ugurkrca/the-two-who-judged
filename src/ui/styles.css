@@ -2860,3 +2860,34 @@ button.ability.ready {
   color: #c9b88a;
   font-style: italic;
 }
+
+.ability-shop {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #3a3430;
+}
+.ability-shop p {
+  margin: 4px 0 8px;
+  font-size: 13px;
+}
+.ability-shop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+.ability-shop-row > span:nth-child(2) {
+  flex: 1;
+}
+.offering-row .link.chosen,
+.reroll {
+  color: #e2c98a;
+}
+.offering-row .link.chosen {
+  text-decoration: none;
+  font-weight: bold;
+}
+.reroll {
+  display: block;
+  margin: 8px auto 0;
+}

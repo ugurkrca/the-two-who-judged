@@ -42,6 +42,8 @@ import {
 import { Rng } from './rng';
 import { storyWhen, iliasStays } from './story';
 import { cleanse, cleanseCost } from './silence';
+import { FORGE_TEMPER_COST, buyForgeTemper, lessonCost, takeLesson } from './spend';
+import { offeringCost, rerollCost, rerollOffer } from './expedition';
 import { TRADER_PRICE, buyFromTrader, traderStock } from './trader';
 import { SAVE_VERSION, deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
 import { hireMerc, trainMerc } from './mercs';
@@ -920,6 +922,47 @@ describe('choices that change the road', () => {
   });
 });
 
+describe('Essence in the hub and at the fire', () => {
+  const rich = (extra: Partial<GameState> = {}): GameState => ({ ...newGame(NOW), essence: 5000, clearedZones: ['myrrhane-outskirts'], ...extra });
+
+  it('re-rolls a gift offer, dearer each time', () => {
+    const s = rich();
+    let e = startExpedition(s, 'myrrhane-outskirts', 3);
+    while (e.status !== 'choosing') e = fightNextStage(s, e);
+    const r = rerollOffer(s, e)!;
+    expect(r.state.essence).toBe(5000 - 20);
+    expect(r.exp.offer.length).toBe(e.offer.length);
+    expect(rerollCost(r.exp)).toBe(40);
+    expect(rerollOffer({ ...s, essence: 10 }, e)).toBeNull();
+  });
+
+  it('an offering at the shrine starts the road with a gift of that path', () => {
+    const e = startExpedition(rich(), 'myrrhane-outskirts', 1, 'gods');
+    expect(e.status).toBe('choosing');
+    expect(e.offer.every((id) => getPerk(id).source === 'gods')).toBe(true);
+    expect(offeringCost('myrrhane-outskirts')).toBeGreaterThan(0);
+  });
+
+  it("Ilias teaches only if he stayed; each lesson adds mastery and costs more", () => {
+    const id = abilityKit(rich())[0].id;
+    expect(takeLesson(rich(), id)).toBeNull();
+    const withIlias = rich({ seenScenes: ['ilias-meet'] });
+    expect(iliasStays(withIlias)).toBe(true);
+    const once = takeLesson(withIlias, id)!;
+    expect(abilityKit(once)[0].mastery).toBeGreaterThan(abilityKit(withIlias)[0].mastery);
+    expect(lessonCost(once, id)!).toBeGreaterThan(lessonCost(withIlias, id)!);
+  });
+
+  it('a blade tempered at the forge rides along on the next road', () => {
+    const s = rich();
+    const id = abilityKit(s)[0].id;
+    const paid = buyForgeTemper(s, id)!;
+    expect(paid.essence).toBe(5000 - FORGE_TEMPER_COST);
+    expect(buyForgeTemper(paid, id)).toBeNull();
+    expect(startExpedition(paid, 'myrrhane-outskirts', 1).tempers?.[id]).toBe(1);
+  });
+});
+
 describe('the Silence', () => {
   const at = (silence: number, cleansed = 0): GameState => ({ ...newGame(NOW), essence: 5000, silence, cleansed, clearedZones: ['myrrhane-outskirts'] });
 
@@ -931,6 +974,12 @@ describe('the Silence', () => {
     expect(after.silenceEver).toBe(true);
     const won: Expedition = { ...startExpedition(s, 'myrrhane-outskirts', 1), status: 'won', stageIndex: 5 };
     expect(finishExpedition(after, won, NOW).state.silence).toBe(1);
+  });
+
+  it('the Long Night is a trial: falling there leaves no step', () => {
+    const s = { ...at(0), clearedZones: ['myrrhane-outskirts', 'road-east', 'ur-sakkar'] };
+    const lost: Expedition = { ...startExpedition(s, 'long-night', 1), status: 'lost' };
+    expect(finishExpedition(s, lost, NOW).state.silence).toBe(0);
   });
 
   it('weakens Aren step by step, thins the gifts, and pays more Essence', () => {
