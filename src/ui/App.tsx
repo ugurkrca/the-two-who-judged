@@ -6,6 +6,7 @@ import { TRADER_PRICE, buyFromTrader, nextTraderVisit, traderOpen, traderStock }
 import { isBranchOpen } from '../sim/constellation';
 import { logRun, readRuns, runLogText } from './runLog';
 import { K, useKeys } from './keys';
+import { isCalm, setCalm } from './calm';
 import { FORGE_TEMPER_COST, buyForgeTemper, lessonCost, takeLesson } from '../sim/spend';
 import {
   PATH_BONUS_TEXT,
@@ -2595,6 +2596,7 @@ function SettingsPanel({
   const [vol, setVol] = useState(() => ({ music: getVolume('music'), voice: getVolume('voice'), sfx: getVolume('sfx') }));
   const [code, setCode] = useState('');
   const [note, setNote] = useState('');
+  const [calm, setCalmState] = useState(isCalm());
   const [full, setFull] = useState(!!document.fullscreenElement);
   useEffect(() => {
     const on = () => setFull(!!document.fullscreenElement);
@@ -2666,6 +2668,10 @@ function SettingsPanel({
             checked={full}
             onChange={(e) => void (e.target.checked ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.())?.catch(() => {})}
           />
+        </label>
+        <label className="settings-row">
+          <span>Reduce flashes and shake</span>
+          <input type="checkbox" checked={calm} onChange={(e) => (setCalm(e.target.checked), setCalmState(e.target.checked))} />
         </label>
         <label className="settings-row">
           <span>Key hints on buttons</span>

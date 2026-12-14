@@ -3,6 +3,7 @@
 // always land in a consistent picture), the current speaker is lit, and sound
 // cues (Vael's descent, the chain snapping, the temple falling) get visual hits.
 
+import { flashScale, shakeScale } from './calm';
 import { useEffect, useRef } from 'react';
 import { Container, Graphics } from 'pixi.js';
 import {
@@ -1193,10 +1194,10 @@ export function StoryBackdrop({ scene, step }: Props) {
               particles.push({ g, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.4, gravity, life, maxLife: life });
             }
           },
-          shake: (n) => (shakeAmt = Math.max(shakeAmt, n)),
+          shake: (n) => (shakeAmt = Math.max(shakeAmt, n * shakeScale())),
           flash: (color, alpha) => {
             flashG.tint = color;
-            flashG.alpha = alpha;
+            flashG.alpha = alpha * flashScale();
           },
         };
         const built = builder(ctx);

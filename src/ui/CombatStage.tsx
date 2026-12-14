@@ -3,6 +3,7 @@
 // the same combat events that drive the sounds. This strip is also what the
 // desktop "strip mode" will show later.
 
+import { flashScale, shakeScale } from './calm';
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { BitmapFont, BitmapText, Container, Graphics, Text, type Application } from 'pixi.js';
 import 'pixi.js/prepare';
@@ -921,7 +922,10 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
 
       const flash = new Graphics().rect(0, 0, CANVAS_W, CANVAS_H).fill(0xffffff);
       flash.alpha = 0;
-      app.stage.addChild(flash);
+      // the flash sits in a layer the "reduce flashes" setting dims
+      const flashLayer = new Container();
+      flashLayer.addChild(flash);
+      app.stage.addChild(flashLayer);
       // soft vignette: a thick blurred dark frame around the edges
       const vignette = new Graphics()
         .rect(-40, -40, CANVAS_W + 80, CANVAS_H + 80)
@@ -1328,6 +1332,14 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               ring.clear();
               ring.circle(c0.x - 6, c0.y + 10, r).stroke({ width: 2 + 2 * k, color: ringColor, alpha: 0.25 + 0.65 * k });
               ring.circle(c0.x - 6, c0.y + 10, 8).stroke({ width: 1, color: ringColor, alpha: 0.35 });
+              // a shape as well as a colour, for players who cannot tell red from violet:
+              // an X on a blow that cannot be parried, two bars on a heavy one
+              const cx = c0.x - 6;
+              const cy = c0.y + 10;
+              const ga = 0.5 + 0.5 * k;
+              if (opts.unblockable)
+                ring.moveTo(cx - 5, cy - 5).lineTo(cx + 5, cy + 5).moveTo(cx + 5, cy - 5).lineTo(cx - 5, cy + 5).stroke({ width: 2.2, color: ringColor, alpha: ga });
+              else if (heavy) ring.rect(cx - 5, cy - 3.5, 10, 2.2).rect(cx - 5, cy + 1.3, 10, 2.2).fill({ color: ringColor, alpha: ga });
             },
             () => ring.destroy(),
           );
@@ -2534,9 +2546,11 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         // zoom about the focus point, plus shake, plus a slow breathing drift
         world.pivot.set(focus.x, focus.y);
         world.scale.set(1 + zoom + holdZoom);
+        const sk = shake * shakeScale();
+        flashLayer.alpha = flashScale();
         world.position.set(
-          focus.x + (Math.random() - 0.5) * shake + Math.sin(time / 3100) * 2.5,
-          focus.y + (Math.random() - 0.5) * shake + Math.sin(time / 2300) * 1.5,
+          focus.x + (Math.random() - 0.5) * sk + Math.sin(time / 3100) * 2.5,
+          focus.y + (Math.random() - 0.5) * sk + Math.sin(time / 2300) * 1.5,
         );
         if (comboShow > 0) {
           comboShow -= realDt;
