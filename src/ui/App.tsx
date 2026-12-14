@@ -8,6 +8,17 @@ import { logRun, readRuns, runLogText } from './runLog';
 import { K, useKeys } from './keys';
 import { isCalm, setCalm } from './calm';
 import { OATHS, OATH_ESSENCE, type OathId } from '../sim/oaths';
+import { dailyRoad, today } from '../sim/daily';
+
+const DAILY_KEY = 'the-two-who-judged:daily';
+/** Best stage reached on the road of each day (kept in this browser). */
+function readDaily(): Record<string, { zone: string; best: number; of: number }> {
+  try {
+    return JSON.parse(localStorage.getItem(DAILY_KEY) ?? '{}');
+  } catch {
+    return {};
+  }
+}
 import { FORGE_TEMPER_COST, buyForgeTemper, lessonCost, takeLesson } from '../sim/spend';
 import {
   PATH_BONUS_TEXT,
@@ -1057,7 +1068,9 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auto, expedition, reveal, activeScene]);
 
-  const setOut = (zoneId: string) => {
+  const dailyRun = useRef<string | null>(null);
+  const setOut = (zoneId: string, seed?: number, daily: string | null = null) => {
+    dailyRun.current = daily;
     cancelVoices();
     // an offering left at the shrine: paid now, if Aren can, and only for a path this road gives
     const paid = offering && getZone(zoneId).perkSources.includes(offering) && state.essence >= offeringCost(zoneId) ? offering : undefined;
@@ -1065,7 +1078,7 @@ export function App() {
     setLastReward(null);
     sfx('ui-open', 0.5);
     setExpeditionKey((k) => k + 1);
-    setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32), paid, oaths));
+    setExpedition(startExpedition(state, zoneId, seed ?? Math.floor(Math.random() * 2 ** 32), paid, oaths));
     // Brennos's tempered blade has gone with him
     if (state.forgeTemper) setState((s) => ({ ...s, forgeTemper: null }));
     runTally.current = { turns: 0, perfect: 0, guard: 0, missed: 0, misread: 0, dmg: 0, best: 0 };
@@ -1127,6 +1140,21 @@ export function App() {
     const outcome = finishExpedition(state, exp, Date.now());
     sfx('ui-close', 0.5);
     const zoneDone = getZone(exp.zoneId);
+    // the road of the day: keep the day's best
+    if (dailyRun.current) {
+      const reached = exp.status === 'won' ? zoneDone.stages.length : exp.stageIndex;
+      const all = readDaily();
+      const was = all[dailyRun.current];
+      if (!was || reached > was.best) {
+        all[dailyRun.current] = { zone: exp.zoneId, best: reached, of: zoneDone.stages.length };
+        try {
+          localStorage.setItem(DAILY_KEY, JSON.stringify(all));
+        } catch {
+          // the best lasts this visit
+        }
+      }
+      dailyRun.current = null;
+    }
     logRun({
       at: new Date().toISOString(),
       zone: exp.zoneId,
@@ -1386,6 +1414,10 @@ export function App() {
       s: () => setCleanseOpen(true),
       o: () => state.clearedZones.length > 0 && setOffering(offerPaths[(offerPaths.indexOf(offering) + 1) % offerPaths.length]),
       l: () => state.clearedZones.includes('myrrhane-outskirts') && setOut('long-night'),
+      d: () => {
+        const road = dailyRoad(state, today());
+        if (road) setOut(road.zoneId, road.seed, today());
+      },
       t: () => traderOpen(state) && setTraderOpen(true),
       k: () => setCodexOpen(true),
       '?': () => setKeysOpen(true),
@@ -1558,6 +1590,21 @@ export function App() {
                     Long Night{state.longNight.best ? ` · best ${state.longNight.best}` : ''} <K k="L" />
                   </button>
                 )}
+                {(() => {
+                  const day = today();
+                  const road = dailyRoad(state, day);
+                  if (!road) return null;
+                  const best = readDaily()[day];
+                  return (
+                    <button
+                      className="link"
+                      onClick={() => setOut(road.zoneId, road.seed, day)}
+                      title={`Today's road is ${getZone(road.zoneId).name}, with the same gifts and fires for everyone today. A new road every day.`}
+                    >
+                      Road of the day{best ? ` · best ${best.best}/${best.of}` : ''} <K k="D" />
+                    </button>
+                  );
+                })()}
                 {traderOpen(state) && (
                   <button className="link" onClick={() => setTraderOpen(true)}>
                     The Thief's Stall <K k="T" />
@@ -2557,7 +2604,7 @@ function OfferingRow({ state, value, onChange }: { state: GameState; value: Path
 
 const KEY_HELP: [string, [string, string][]][] = [
   ['Myrrhane', [
-    ['↑ ↓', 'choose a road'], ['Enter', 'set out'], ['O', 'change the offering'], ['L', 'the Long Night'],
+    ['↑ ↓', 'choose a road'], ['Enter', 'set out'], ['O', 'change the offering'], ['L', 'the Long Night'], ['D', 'the road of the day'],
     ['C', 'the Constellation'], ['A', 'choose your abilities'], ['B', 'Brennos and the forge'], ['N', 'Nan (later Theia: cleansing)'], ['I', 'Ilias'],
     ['H', 'companions'], ['S', 'the Silence: cleansing'], ['T', "the thief's stall"], ['K', 'the Codex'], ['Esc', 'close a panel'],
   ]],

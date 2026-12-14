@@ -42,6 +42,7 @@ import {
 import { Rng } from './rng';
 import { storyWhen, iliasStays } from './story';
 import { cleanse, cleanseCost } from './silence';
+import { dailyRoad } from './daily';
 import { FORGE_TEMPER_COST, buyForgeTemper, lessonCost, takeLesson } from './spend';
 import { beginStage, offeringCost, rerollCost, rerollOffer } from './expedition';
 import { TRADER_PRICE, buyFromTrader, traderStock } from './trader';
@@ -963,6 +964,18 @@ describe('Essence in the hub and at the fire', () => {
     expect(paid.essence).toBe(5000 - FORGE_TEMPER_COST);
     expect(buyForgeTemper(paid, id)).toBeNull();
     expect(startExpedition(paid, 'myrrhane-outskirts', 1).tempers?.[id]).toBe(1);
+  });
+});
+
+describe('the road of the day', () => {
+  it('is the same road and seed all day, among cleared roads only', () => {
+    const st: GameState = { ...newGame(NOW), clearedZones: ['myrrhane-outskirts', 'road-east'] };
+    const a = dailyRoad(st, '2026-12-14')!;
+    expect(dailyRoad(st, '2026-12-14')).toEqual(a);
+    expect(['myrrhane-outskirts', 'road-east']).toContain(a.zoneId);
+    expect(dailyRoad({ ...st, clearedZones: [] }, '2026-12-14')).toBeNull();
+    const days = new Set(Array.from({ length: 30 }, (_, i) => dailyRoad(st, `2026-11-${String(i + 1).padStart(2, '0')}`)!.seed));
+    expect(days.size).toBe(30);
   });
 });
 
