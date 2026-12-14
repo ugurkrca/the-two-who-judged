@@ -2,8 +2,8 @@
 // Characters react to who is speaking; clicking Nan makes her talk.
 
 import { useEffect, useRef } from 'react';
-import { BlurFilter, Container, Graphics, type Application } from 'pixi.js';
-import { INK, drawDog, drawForge, drawIlias, drawNan, drawPerson, drawSmith, drawVael, lerp, mixColor, seeded, type Particle } from './pixiKit';
+import { Container, Graphics, type Application } from 'pixi.js';
+import { INK, drawDog, drawForge, drawIlias, drawNan, drawPerson, drawSmith, drawVael, lerp, mixColor, seeded, type Particle, softBlur } from './pixiKit';
 import { COMPANION_ANIMS, FigureAnimator, animateTownsfolk, drawAnimatedHero, loadSheets, type CompanionAnim } from './heroSprite';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 
@@ -102,7 +102,7 @@ export function HubScene({
   useEffect(() => {
     let alive = true;
     let lease: Lease | null = null;
-    void acquireApp(W, H, 0x0b0e16).then((l) => {
+    void acquireApp(W, H, 0x0b0e16, 30).then((l) => {
         if (!alive) {
           releaseApp(l);
           return;
@@ -137,7 +137,7 @@ export function HubScene({
 
       const evening = new Container();
       const eGlow = new Graphics().circle(0, 0, 14).fill({ color: 0xc8d8ff, alpha: 0.5 });
-      eGlow.filters = [new BlurFilter({ strength: 10 })];
+      eGlow.filters = [softBlur(10)];
       const eCore = new Graphics().circle(0, 0, 2.4).fill(0xffffff);
       evening.addChild(eGlow, eCore);
       evening.position.set(W * 0.82, 30);
@@ -175,7 +175,7 @@ export function HubScene({
       world.addChild(house);
       const windowGlow = new Graphics().rect(HOUSE_X + 82, GROUND_Y - 58, 30, 24).fill({ color: 0xffa94a, alpha: 0.9 });
       const windowHalo = new Graphics().circle(HOUSE_X + 97, GROUND_Y - 46, 34).fill({ color: 0xff9a3a, alpha: 0.3 });
-      windowHalo.filters = [new BlurFilter({ strength: 14 })];
+      windowHalo.filters = [softBlur(14)];
       const mullion = new Graphics().rect(HOUSE_X + 96, GROUND_Y - 58, 2, 24).fill(0x0f0f12).rect(HOUSE_X + 82, GROUND_Y - 47, 30, 2).fill(0x0f0f12);
       world.addChild(windowHalo, windowGlow, mullion);
 
@@ -189,7 +189,7 @@ export function HubScene({
       // ground and the fire's light pool
       world.addChild(new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x070708));
       const pool = new Graphics().ellipse(FIRE_X, GROUND_Y + 4, 120, 16).fill({ color: 0xff8a30, alpha: 0.25 });
-      pool.filters = [new BlurFilter({ strength: 12 })];
+      pool.filters = [softBlur(12)];
       world.addChild(pool);
 
       // characters
@@ -209,7 +209,7 @@ export function HubScene({
       animateTownsfolk(nan.root, 'nan');
           // warm rim light behind Nan when she speaks
       const nanGlow = new Graphics().ellipse(NAN_X, GROUND_Y - 30, 30, 34).fill({ color: 0xffb060, alpha: 0.45 });
-      nanGlow.filters = [new BlurFilter({ strength: 14 })];
+      nanGlow.filters = [softBlur(14)];
       nanGlow.alpha = 0;
       world.addChild(nanGlow, nan.root);
       nan.root.eventMode = 'static';
@@ -236,7 +236,7 @@ export function HubScene({
       ilias.position.set(W * 0.3, GROUND_Y);
       animateTownsfolk(ilias, 'ilias');
       const iliasGlow = new Graphics().ellipse(W * 0.3, GROUND_Y - 30, 26, 36).fill({ color: 0xc8d4e0, alpha: 0.35 });
-      iliasGlow.filters = [new BlurFilter({ strength: 12 })];
+      iliasGlow.filters = [softBlur(12)];
       iliasGlow.alpha = 0;
       ilias.eventMode = 'static';
       ilias.cursor = 'pointer';
@@ -248,7 +248,7 @@ export function HubScene({
       const mist = new Container();
       for (const side of [0, 1]) {
         const band = new Graphics().rect(0, 0, W * 0.34, H).fill({ color: 0x9a96a8, alpha: 1 });
-        band.filters = [new BlurFilter({ strength: 40 })];
+        band.filters = [softBlur(40)];
         band.x = side ? W * 0.72 : -W * 0.06;
         mist.addChild(band);
       }
@@ -260,7 +260,7 @@ export function HubScene({
       // walks with him stands at his side, the others a little back
       const crew = new Container();
       const crewGlow = new Graphics().ellipse(0, -30, 70, 44).fill({ color: 0xffd8a0, alpha: 0.25 });
-      crewGlow.filters = [new BlurFilter({ strength: 14 })];
+      crewGlow.filters = [softBlur(14)];
       crewGlow.alpha = 0;
       crew.addChild(crewGlow);
       crew.eventMode = 'static';
@@ -315,7 +315,7 @@ export function HubScene({
       const smithBody = animateTownsfolk(smith.root, 'brennos');
       let lastCycle = 0;
       const smithGlow = new Graphics().ellipse(FORGE_X - 36, GROUND_Y - 34, 30, 40).fill({ color: 0xff8a40, alpha: 0.35 });
-      smithGlow.filters = [new BlurFilter({ strength: 12 })];
+      smithGlow.filters = [softBlur(12)];
       smithGlow.alpha = 0;
       const smithArea = new Container();
       smithArea.addChild(forge.root, smithGlow, smith.root);
@@ -332,7 +332,7 @@ export function HubScene({
       const fires: Graphics[] = [];
       for (const fx of [W * 0.2, W * 0.34, W * 0.47, W * 0.58, W * 0.78]) {
         const g = new Graphics().circle(0, 0, 26).fill({ color: 0xff5a1a, alpha: 0.5 });
-        g.filters = [new BlurFilter({ strength: 16 })];
+        g.filters = [softBlur(16)];
         g.position.set(fx, GROUND_Y - 44 - Math.random() * 24);
         ruin.addChild(g);
         fires.push(g);
@@ -350,7 +350,7 @@ export function HubScene({
       animateTownsfolk(theia, 'theia');
       // Theia keeps the fire after Nan: she cleanses the Silence
       const theiaGlow = new Graphics().ellipse(NAN_X + 6, GROUND_Y - 30, 26, 36).fill({ color: 0xc8d8ff, alpha: 0.35 });
-      theiaGlow.filters = [new BlurFilter({ strength: 12 })];
+      theiaGlow.filters = [softBlur(12)];
       theiaGlow.alpha = 0;
       theia.eventMode = 'static';
       theia.cursor = 'pointer';
@@ -394,7 +394,7 @@ export function HubScene({
 
       // the fire
       const fireGlow = new Graphics().circle(FIRE_X, GROUND_Y - 10, 48).fill({ color: 0xff8a30, alpha: 0.45 });
-      fireGlow.filters = [new BlurFilter({ strength: 18 })];
+      fireGlow.filters = [softBlur(18)];
       const logs = new Graphics()
         .moveTo(FIRE_X - 14, GROUND_Y)
         .lineTo(FIRE_X + 14, GROUND_Y - 6)
@@ -408,7 +408,7 @@ export function HubScene({
       const fx = new Container();
       world.addChild(fx);
       const vignette = new Graphics().rect(-40, -40, W + 80, H + 80).stroke({ width: 110, color: 0x000000, alpha: 0.55 });
-      vignette.filters = [new BlurFilter({ strength: 40, quality: 4 })];
+      vignette.filters = [softBlur(40, 4)];
       app.stage.addChild(vignette);
 
       const particles: Particle[] = [];

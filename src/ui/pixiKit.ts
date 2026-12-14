@@ -416,6 +416,8 @@ import { Application, type Ticker } from 'pixi.js';
 
 export interface Lease {
   app: Application;
+  /** Watches whether the canvas is on screen (drawing stops when it is not). */
+  seen: IntersectionObserver;
   /** Adds a per-frame callback that is removed automatically on release. */
   tick: (fn: (ticker: Ticker) => void) => void;
   ticks: Array<(ticker: Ticker) => void>;
@@ -461,7 +463,11 @@ export function softGlow(color: number, rx: number, ry = rx, alpha = 1): Contain
   return c;
 }
 
-export async function acquireApp(width: number, height: number, background: number): Promise<Lease> {
+/**
+ * `fps` caps the frame rate: a 120 Hz screen would otherwise redraw everything 120
+ * times a second. Ambient scenes need 30; fights 60.
+ */
+export async function acquireApp(width: number, height: number, background: number, fps = 60): Promise<Lease> {
   const pooled = pool.pop();
   const app = pooled ?? new Application();
   if (!pooled) {
@@ -479,10 +485,17 @@ export async function acquireApp(width: number, height: number, background: numb
     app.renderer.background.color = background;
     app.ticker.start();
   }
+  app.ticker.maxFPS = fps;
   app.canvas.style.width = '100%';
   app.canvas.style.height = 'auto';
+  // a canvas scrolled out of sight is not drawn at all
+  const seen = new IntersectionObserver(([entry]) => {
+    if (!pool.includes(app)) entry.isIntersecting ? app.ticker.start() : app.ticker.stop();
+  });
+  seen.observe(app.canvas);
   const lease: Lease = {
     app,
+    seen,
     ticks: [],
     tick: (fn) => {
       lease.ticks.push(fn);
@@ -494,6 +507,7 @@ export async function acquireApp(width: number, height: number, background: numb
 
 export function releaseApp(lease: Lease): void {
   const { app } = lease;
+  lease.seen.disconnect();
   for (const fn of lease.ticks) app.ticker.remove(fn);
   lease.ticks.length = 0;
   app.ticker.stop();

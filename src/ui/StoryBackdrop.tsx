@@ -4,7 +4,7 @@
 // cues (Vael's descent, the chain snapping, the temple falling) get visual hits.
 
 import { useEffect, useRef } from 'react';
-import { BlurFilter, Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import {
   INK,
   drawDog,
@@ -22,6 +22,7 @@ import {
   mixColor,
   seeded,
   type Particle,
+  softBlur,
 } from './pixiKit';
 import { acquireApp, releaseApp, type Lease } from './pixiKit';
 import { animateTownsfolk, drawAnimatedHero } from './heroSprite';
@@ -90,7 +91,7 @@ function starfield(world: Container, n: number, seed: number) {
 function eveningStar(world: Container, x: number, y: number, size = 1) {
   const c = new Container();
   const glow = new Graphics().circle(0, 0, 14 * size).fill({ color: 0xc8d8ff, alpha: 0.55 });
-  glow.filters = [new BlurFilter({ strength: 10 })];
+  glow.filters = [softBlur(10)];
   c.addChild(glow, new Graphics().circle(0, 0, 2.4 * size).fill(0xffffff));
   c.position.set(x, y);
   world.addChild(c);
@@ -104,9 +105,9 @@ function ground(world: Container, color = 0x070708) {
 /** A campfire with glow; returns its per-frame updater. */
 function campfire(world: Container, fx: Container, x: number, scale = 1) {
   const glow = new Graphics().circle(x, GROUND_Y - 10, 50 * scale).fill({ color: 0xff8a30, alpha: 0.45 });
-  glow.filters = [new BlurFilter({ strength: 18 })];
+  glow.filters = [softBlur(18)];
   const pool = new Graphics().ellipse(x, GROUND_Y + 4, 120 * scale, 14).fill({ color: 0xff8a30, alpha: 0.22 });
-  pool.filters = [new BlurFilter({ strength: 12 })];
+  pool.filters = [softBlur(12)];
   const flame = new Graphics();
   world.addChild(pool, glow, flame);
   return (time: number, burst: Ctx['burst']) => {
@@ -138,7 +139,7 @@ function house(world: Container, x: number, doorOpen: boolean) {
   world.addChild(win);
   if (doorOpen) {
     const spill = new Graphics().poly([x + 30, GROUND_Y, x + 66, GROUND_Y, x + 120, H, x - 20, H]).fill({ color: 0xffa04a, alpha: 0.25 });
-    spill.filters = [new BlurFilter({ strength: 8 })];
+    spill.filters = [softBlur(8)];
     world.addChild(new Graphics().rect(x + 30, GROUND_Y - 60, 36, 60).fill({ color: 0xffb060, alpha: 0.9 }), spill);
   } else {
     world.addChild(new Graphics().rect(x + 30, GROUND_Y - 60, 36, 60).fill(0x050506));
@@ -207,7 +208,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     const vael = place(drawVael(), W * 0.47, -80);
     vael.alpha = 0;
     const beam = new Graphics().rect(-26, -H, 52, H + GROUND_Y).fill({ color: 0xffe8b0, alpha: 0.6 });
-    beam.filters = [new BlurFilter({ strength: 14 })];
+    beam.filters = [softBlur(14)];
     beam.position.set(W * 0.47, 0);
     beam.alpha = 0;
     world.addChild(beam, aren.root, ...pilgrims, vael);
@@ -275,7 +276,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     place(aren.root, W * 0.2);
     aren.sword.rotation = 1.35;
     const aura = new Graphics().ellipse(0, -36, 22, 40).fill({ color: 0xffe0a0, alpha: 0.35 });
-    aura.filters = [new BlurFilter({ strength: 10 })];
+    aura.filters = [softBlur(10)];
     aren.root.addChildAt(aura, 0);
     world.addChild(nan, aren.root);
     return {
@@ -372,7 +373,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
   'a3-letters'({ world }) {
     world.addChild(new Graphics().rect(0, 0, W, H).fill(0x0c0907));
     const glow = new Graphics().circle(W * 0.5, H * 0.55, 90).fill({ color: 0xff9a40, alpha: 0.3 });
-    glow.filters = [new BlurFilter({ strength: 24 })];
+    glow.filters = [softBlur(24)];
     world.addChild(glow, new Graphics().rect(W * 0.5 - 2, H * 0.5, 4, 14).fill(0xffe0a0));
     const papers = new Graphics();
     for (let i = 0; i < 4; i++) papers.rect(W * 0.32 + i * 70, H * 0.62 + (i % 2) * 8, 54, 38).fill({ color: 0xd8c8a8, alpha: 0.75 });
@@ -387,7 +388,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     ground(world, 0x201808);
     const altar = new Graphics().rect(W * 0.5 - 30, GROUND_Y - 40, 60, 40).fill(0x6a5420).rect(W * 0.5 - 40, GROUND_Y - 46, 80, 8).fill(0x8a7030);
     const altarGlow = new Graphics().circle(W * 0.5, GROUND_Y - 50, 50).fill({ color: 0xffe08a, alpha: 0.35 });
-    altarGlow.filters = [new BlurFilter({ strength: 18 })];
+    altarGlow.filters = [softBlur(18)];
     const thief = place(drawPerson('man'), W * 0.5, GROUND_Y - 46);
     thief.scale.set(0.8);
     const crowd = [0.18, 0.26, 0.7, 0.8, 0.88].map((x, i) => place(drawPerson(i % 2 ? 'woman' : 'man'), W * x));
@@ -439,7 +440,7 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     world.addChild(dunes);
     const lamp = new Graphics().circle(W * 0.86, GROUND_Y - 22, 2).fill(0xffc070);
     const lampGlow = new Graphics().circle(W * 0.86, GROUND_Y - 22, 8).fill({ color: 0xffa040, alpha: 0.5 });
-    lampGlow.filters = [new BlurFilter({ strength: 6 })];
+    lampGlow.filters = [softBlur(6)];
     world.addChild(new Graphics().rect(W * 0.83, GROUND_Y - 32, 40, 14).fill(0x4a3e36), lampGlow, lamp);
     ground(world, 0x1b1713);
     const fire = campfire(world, fx, W * 0.45);
@@ -468,14 +469,14 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     }
     world.addChild(bricks);
     const shaft = new Graphics().poly([W * 0.45, 0, W * 0.57, 0, W * 0.64, H, W * 0.4, H]).fill({ color: 0xa8b8e0, alpha: 0.22 });
-    shaft.filters = [new BlurFilter({ strength: 12 })];
+    shaft.filters = [softBlur(12)];
     world.addChild(shaft);
     const stairs = new Graphics();
     for (let i = 0; i < 6; i++) stairs.rect(i * 26, GROUND_Y - 80 + i * 14, 40, 10).fill(0x101014);
     world.addChild(stairs);
     ground(world, 0x050507);
     const backlight = new Graphics().ellipse(W * 0.52, GROUND_Y - 80, 70, 90).fill({ color: 0x8a9ccc, alpha: 0.35 });
-    backlight.filters = [new BlurFilter({ strength: 24 })];
+    backlight.filters = [softBlur(24)];
     backlight.alpha = 0;
     world.addChild(backlight);
     const haros = place(drawHarosChained(0x5a4a40), W * 0.52, GROUND_Y - 40);
@@ -538,10 +539,10 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     bed.addChild(new Graphics().rect(0, 0, W, H).fill(0x15110e));
     const moon = new Graphics().rect(W * 0.18, 40, 60, 80).fill({ color: 0x8fa4d0, alpha: 0.5 });
     const moonSpill = new Graphics().poly([W * 0.18, 120, W * 0.18 + 60, 120, W * 0.4, GROUND_Y, W * 0.26, GROUND_Y]).fill({ color: 0x8fa4d0, alpha: 0.12 });
-    moonSpill.filters = [new BlurFilter({ strength: 10 })];
+    moonSpill.filters = [softBlur(10)];
     bed.addChild(moon, moonSpill, new Graphics().rect(W * 0.18 + 28, 40, 4, 80).fill(0x15110e));
     const candle = new Graphics().circle(W * 0.62, GROUND_Y - 60, 60).fill({ color: 0xff9a40, alpha: 0.3 });
-    candle.filters = [new BlurFilter({ strength: 20 })];
+    candle.filters = [softBlur(20)];
     bed.addChild(candle, new Graphics().rect(W * 0.62 - 2, GROUND_Y - 58, 4, 10).fill(0xffe0a0));
     bed.addChild(new Graphics().rect(W * 0.38, GROUND_Y - 22, 150, 8).fill(0x1a1410).rect(W * 0.38, GROUND_Y - 14, 6, 14).fill(0x1a1410).rect(W * 0.38 + 144, GROUND_Y - 14, 6, 14).fill(0x1a1410));
     const nanBed = place(drawNanLying(), W * 0.38 + 80, GROUND_Y - 22);
@@ -558,12 +559,12 @@ const BUILDERS: Record<string, (ctx: Ctx) => Built> = {
     ritual.addChild(gate, new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x0a0909));
     const silence = new Graphics();
     for (let i = 0; i < 9; i++) silence.circle(W * 0.74 + i * 14, GROUND_Y - 20 - (i % 3) * 18, 26).fill({ color: 0x000000, alpha: 0.6 });
-    silence.filters = [new BlurFilter({ strength: 10 })];
+    silence.filters = [softBlur(10)];
     const circle = new Graphics().ellipse(0, 0, 70, 12).stroke({ width: 3, color: 0xd02020 });
     circle.position.set(W * 0.4, GROUND_Y + 4);
     circle.alpha = 0;
     const circleGlow = new Graphics().ellipse(0, 0, 80, 18).fill({ color: 0xff2a1a, alpha: 0.5 });
-    circleGlow.filters = [new BlurFilter({ strength: 12 })];
+    circleGlow.filters = [softBlur(12)];
     circleGlow.position.copyFrom(circle.position);
     circleGlow.alpha = 0;
     const arenRit = drawAnimatedHero();
@@ -676,7 +677,7 @@ function ruinsScenes(): Record<string, (ctx: Ctx) => Built> {
     const fires: Graphics[] = [];
     for (const x of [W * 0.15, W * 0.42, W * 0.7, W * 0.9]) {
       const f = new Graphics().circle(x, GROUND_Y - 50, 40).fill({ color: 0xff5a1a, alpha: 0.5 });
-      f.filters = [new BlurFilter({ strength: 18 })];
+      f.filters = [softBlur(18)];
       world.addChild(f);
       fires.push(f);
     }
@@ -749,7 +750,7 @@ function sealScenes(): Record<string, (ctx: Ctx) => Built> {
     starfield(world, 60, 41);
     const ring = new Graphics().circle(0, 0, 46).stroke({ width: 3, color: gate ? 0xffffff : 0xc8a0ff });
     const ringGlow = new Graphics().circle(0, 0, 70).fill({ color: gate ? 0xdfe6ff : 0xb090ff, alpha: 0.35 });
-    ringGlow.filters = [new BlurFilter({ strength: 22 })];
+    ringGlow.filters = [softBlur(22)];
     const sealC = new Container();
     sealC.addChild(ringGlow, ring);
     sealC.position.set(W * 0.5, 70);
@@ -821,7 +822,7 @@ function coldOpen(ctx: Ctx): Built {
   for (let i = 0; i < 9; i++) {
     const y = H * 0.55 + (i % 3) * 22 + rnd() * 10;
     const g = new Graphics().ellipse(0, 0, 90 + rnd() * 120, 16 + rnd() * 12).fill({ color: 0xf4d8b0, alpha: 0.45 + rnd() * 0.3 });
-    g.filters = [new BlurFilter({ strength: 8 })];
+    g.filters = [softBlur(8)];
     g.position.set(rnd() * W, y);
     // leave the gap over the town clear
     if (Math.abs(g.x - W * 0.5) < 110) g.x += g.x < W * 0.5 ? -140 : 140;
@@ -850,13 +851,13 @@ function coldOpen(ctx: Ctx): Built {
   // the gods: a light above everything that grows when it speaks, with rays reaching down
   const godLight = new Container();
   const core = new Graphics().circle(W * 0.5, -30, 150).fill({ color: 0xfff6e0, alpha: 0.95 });
-  core.filters = [new BlurFilter({ strength: 50, quality: 4 })];
+  core.filters = [softBlur(50, 4)];
   const rays = new Graphics();
   for (let i = 0; i < 9; i++) {
     const a = -0.9 + (i / 8) * 1.8;
     rays.poly([W * 0.5 - 6, -20, W * 0.5 + 6, -20, W * 0.5 + Math.sin(a) * 420 + 30, H, W * 0.5 + Math.sin(a) * 420 - 30, H]).fill({ color: 0xfff0c8, alpha: 0.12 });
   }
-  rays.filters = [new BlurFilter({ strength: 10 })];
+  rays.filters = [softBlur(10)];
   godLight.addChild(rays, core);
   godLight.alpha = 0;
   world.addChild(godLight);
@@ -973,7 +974,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
     for (let y = 0; y < H; y += 14) for (let x = (y / 14) % 2 ? -20 : 0; x < W; x += 40) bricks.rect(x + 1, y + 1, 38, 12).fill(mixColor(0x09090c, 0x121014, rnd()));
     depths.addChild(bricks);
     const glow = new Graphics().ellipse(W * 0.55, GROUND_Y - 70, 80, 90).fill({ color: 0xffd890, alpha: 0.25 });
-    glow.filters = [new BlurFilter({ strength: 26 })];
+    glow.filters = [softBlur(26)];
     depths.addChild(glow);
     depths.addChild(new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x050507));
     const haros = place(drawHarosChained(0x5a4a40), W * 0.6, GROUND_Y - 40);
@@ -1007,7 +1008,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
     // 1. beyond the gate: pale, endless, and empty thrones
     gradient(heavens, 0xd8d4c8, 0x8a8478);
     const gateRing = new Graphics().circle(W * 0.5, 60, 120).stroke({ width: 6, color: 0xf6f2e6, alpha: 0.5 });
-    gateRing.filters = [new BlurFilter({ strength: 3 })];
+    gateRing.filters = [softBlur(3)];
     heavens.addChild(gateRing);
     const floor = new Graphics().rect(W * 0.12, GROUND_Y - 6, W * 0.76, 12).fill({ color: 0xb8b2a4, alpha: 0.8 });
     heavens.addChild(floor);
@@ -1033,7 +1034,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
     kneel.addChild(new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x0a0706));
     const skyLights = new Graphics().circle(W * 0.42, 40, 6).fill(0xfff0c0).circle(W * 0.5, 34, 8).fill(0xfff6d8);
     const skyGlow = new Graphics().ellipse(W * 0.46, 40, 90, 40).fill({ color: 0xffe0a0, alpha: 0.4 });
-    skyGlow.filters = [new BlurFilter({ strength: 20 })];
+    skyGlow.filters = [softBlur(20)];
     kneel.addChild(skyGlow, skyLights);
     const crowd = new Container();
     for (let row = 0; row < 2; row++) {
@@ -1070,7 +1071,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
     for (let i = 0; i < 6; i++) hall.rect(W * 0.1 + i * W * 0.16, 20, 16, GROUND_Y - 20).fill(0x1a120c);
     years.addChild(hall, new Graphics().rect(0, GROUND_Y, W, H - GROUND_Y).fill(0x080504));
     const shaftY = new Graphics().poly([W * 0.48, 0, W * 0.56, 0, W * 0.62, GROUND_Y, W * 0.44, GROUND_Y]).fill({ color: 0xffe0a0, alpha: 0.18 });
-    shaftY.filters = [new BlurFilter({ strength: 14 })];
+    shaftY.filters = [softBlur(14)];
     years.addChild(shaftY);
     const throne = new Graphics().rect(W * 0.53 - 20, GROUND_Y - 70, 40, 70).fill(0x241810).rect(W * 0.53 - 26, GROUND_Y - 30, 52, 8).fill(0x2a1c12);
     years.addChild(throne);
@@ -1080,7 +1081,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
     arenY.sword.rotation = 1.5;
     const eyesY = new Graphics().circle(3, -63, 1.6).fill(0xffe08a).circle(-1, -63, 1.4).fill(0xffe08a);
     const eyesGlow = eyesY.clone();
-    eyesGlow.filters = [new BlurFilter({ strength: 3 })];
+    eyesGlow.filters = [softBlur(3)];
     arenY.root.addChild(eyesGlow, eyesY);
     const vaelGhost = place(drawVael(), W * 0.62, GROUND_Y - 20);
     vaelGhost.alpha = 0.35;
@@ -1096,7 +1097,7 @@ function fallenScenes(): Record<string, (ctx: Ctx) => Built> {
     starfield(end, 90, 13);
     const mover = new Graphics().circle(0, 0, 2.2).fill(0xfff6d8);
     const moverGlow = new Graphics().circle(0, 0, 8).fill({ color: 0xffe9b0, alpha: 0.6 });
-    moverGlow.filters = [new BlurFilter({ strength: 6 })];
+    moverGlow.filters = [softBlur(6)];
     const moving = new Container();
     moving.addChild(moverGlow, mover);
     moving.position.set(W * 0.2, 40);
@@ -1157,7 +1158,7 @@ export function StoryBackdrop({ scene, step }: Props) {
     if (!builder) return;
     let alive = true;
     let lease: Lease | null = null;
-    void acquireApp(W, H, 0x000000).then((l) => {
+    void acquireApp(W, H, 0x000000, 30).then((l) => {
         if (!alive) {
           releaseApp(l);
           return;
@@ -1171,7 +1172,7 @@ export function StoryBackdrop({ scene, step }: Props) {
         const flashG = new Graphics().rect(0, 0, W, H).fill(0xffffff);
         flashG.alpha = 0;
         const vignette = new Graphics().rect(-40, -40, W + 80, H + 80).stroke({ width: 110, color: 0x000000, alpha: 0.6 });
-        vignette.filters = [new BlurFilter({ strength: 40, quality: 4 })];
+        vignette.filters = [softBlur(40, 4)];
         app.stage.addChild(world);
 
         const particles: Particle[] = [];
@@ -1216,7 +1217,7 @@ export function StoryBackdrop({ scene, step }: Props) {
 
         // a soft light behind whoever is speaking
         const glow = new Graphics().ellipse(0, 0, 30, 44).fill(0xffffff);
-        glow.filters = [new BlurFilter({ strength: 16 })];
+        glow.filters = [softBlur(16)];
         glow.alpha = 0;
         world.addChildAt(glow, Math.max(0, world.children.length - 1));
         cueRef.current = (id) => built.cue?.(id);
