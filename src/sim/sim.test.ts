@@ -721,7 +721,10 @@ describe('story', () => {
     expect(isZoneUnlocked(s, getZone('ashes'))).toBe(false);
     expect(isZoneUnlocked({ ...s, seenScenes: ['a2-catastrophe'] }, getZone('ashes'))).toBe(true);
     const end = { ...s, seenScenes: ['a4-end'], path: 'hero' as const };
-    expect(isZoneUnlocked(end, getZone('descent'))).toBe(true);
+    // the hero road goes down the Well's Stair first, then the Descent
+    expect(isZoneUnlocked(end, getZone('wells-stair'))).toBe(true);
+    expect(isZoneUnlocked(end, getZone('descent'))).toBe(false);
+    expect(isZoneUnlocked({ ...end, clearedZones: [...end.clearedZones, 'wells-stair'] }, getZone('descent'))).toBe(true);
     expect(isZoneUnlocked(end, getZone('last-keepers'))).toBe(false);
   });
 

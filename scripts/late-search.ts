@@ -37,6 +37,7 @@ const PROGRESS: Record<string, [number, number, number, number, number]> = {
   'sweepers-sermon': [5, 2, 5, 5, 25],
   'gilded-village': [5, 2, 5, 5, 40],
   'under-seal': [5, 3, 6, 6, 25],
+  'wells-stair': [5, 4, 8, 8, 15],
   descent: [5, 4, 8, 8, 15],
   'last-keepers': [5, 4, 8, 8, 55],
   'the-gate': [5, 4, 9, 9, 60],

@@ -11,6 +11,7 @@ const SETUPS: [string, string[], number][] = [
   ['ur-sakkar', ['mudbrick-revenant', 'keeper-of-the-steps', 'lapis-judge'], 4],
   ['ashes', ['grief-wraith', 'ember-hound'], 2],
   ['the-gate', ['hesper'], 4],
+  ['wells-stair', ['chained-dead', 'judge-bones', 'door-warden'], 2],
 ];
 
 function One({ zone, enemies, star }: { zone: string; enemies: string[]; star: number }) {

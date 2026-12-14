@@ -430,6 +430,43 @@
     }
   },
   {
+    "id": "wells-stair",
+    "name": "The Well's Stair",
+    "act": 5,
+    "description": "The old stair cut into the Well's wall. The chained dead climb it; old judges keep the door below.",
+    "scenery": "well",
+    "path": "hero",
+    "stages": [
+      [
+        "chained-dead",
+        "chained-dead"
+      ],
+      [
+        "judge-bones",
+        "chained-dead",
+        "judge-bones"
+      ],
+      [
+        "door-warden"
+      ]
+    ],
+    "essenceReward": 800,
+    "perkSources": [
+      "vael",
+      "gods",
+      "haros",
+      "wall"
+    ],
+    "requiresScene": "a4-end",
+    "difficulty": 1.32,
+    "lean": {
+      "vael": 0.97,
+      "gods": 1.14,
+      "haros": 0.97,
+      "wall": 1.12
+    }
+  },
+  {
     "id": "descent",
     "name": "The Descent",
     "act": 5,
@@ -465,13 +502,14 @@
       "wall"
     ],
     "requiresScene": "a4-end",
-    "difficulty": 1.32,
+    "difficulty": 1.34,
     "lean": {
-      "vael": 0.96,
-      "gods": 0.94,
-      "haros": 1.1,
-      "wall": 1.09
-    }
+      "vael": 0.98,
+      "gods": 0.95,
+      "haros": 1.08,
+      "wall": 1.12
+    },
+    "requires": "wells-stair"
   },
   {
     "id": "last-keepers",

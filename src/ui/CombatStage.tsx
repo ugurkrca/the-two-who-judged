@@ -296,6 +296,7 @@ const THEMES: Record<string, Theme> = {
 };
 // side roads borrow the look of the place they lie in
 THEMES['sweepers-sermon'] = THEMES.ashes;
+THEMES['wells-stair'] = THEMES.descent;
 THEMES['gilded-village'] = THEMES['shining-road'];
 
 // ---------- silhouettes ----------

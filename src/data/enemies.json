@@ -256,6 +256,39 @@
     "armor": 8
   },
   {
+    "id": "chained-dead",
+    "name": "The Chained Dead",
+    "maxHp": 120,
+    "damage": 26,
+    "tags": [
+      "silence",
+      "hollow"
+    ],
+    "armor": 3
+  },
+  {
+    "id": "judge-bones",
+    "name": "Bones of an Old Judge",
+    "maxHp": 135,
+    "damage": 27,
+    "tags": [
+      "silence"
+    ],
+    "armor": 5
+  },
+  {
+    "id": "door-warden",
+    "name": "Warden of the Last Door",
+    "maxHp": 650,
+    "damage": 30,
+    "tags": [
+      "silence",
+      "brute",
+      "boss"
+    ],
+    "armor": 6
+  },
+  {
     "id": "well-shade",
     "name": "Shade of the Well",
     "maxHp": 110,
