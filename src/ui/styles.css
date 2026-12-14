@@ -3094,3 +3094,41 @@ label.file-button:focus-within {
   outline: 2px solid #e2c27a;
   outline-offset: 2px;
 }
+
+/* ---- the end of a road ---- */
+.run-summary {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  transform: translateX(-50%);
+  min-width: 300px;
+  padding: 14px 18px;
+  background: rgba(14, 11, 9, 0.92);
+  border: 1px solid #5a4a38;
+  border-radius: 8px;
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.6);
+  animation: title-in 0.6s ease-out;
+}
+.run-summary > strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 17px;
+  color: #ecdcbc;
+}
+.run-summary.lost > strong {
+  color: #e09080;
+}
+.run-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 2px 0;
+  font-size: 14px;
+}
+.run-pay {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #3a3028;
+  color: #e2c98a;
+  font-size: 14px;
+}

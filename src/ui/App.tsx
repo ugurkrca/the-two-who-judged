@@ -755,6 +755,7 @@ export function App() {
     const next = zone.endless ? fightNextStage(stateRef.current, e) : beginStage(stateRef.current, e);
     const ward = buildHero(stateRef.current, e.perkIds, zone).stats.ward;
     stageLog.current = { events: [...next.lastEvents], startHp: e.heroHp };
+    tallyDamage(next.lastEvents);
     setReveal({ shown: e.log.length, hp: e.heroHp });
     setVitals({ hp: e.heroHp, ward, resolve: next.duel?.resolve });
     playback(e, next, 0, e.log.length);
@@ -778,6 +779,7 @@ export function App() {
     const half = actInStage(stateRef.current, e, action);
     setExpedition(half);
     stageLog.current.events.push(...half.lastEvents);
+    tallyDamage(half.lastEvents);
     setReveal({ shown: e.log.length, hp: e.heroHp });
     const enemies = (from: Expedition) => {
       if (gen !== generation.current || mine !== actAt.current) return;
@@ -787,6 +789,7 @@ export function App() {
         const next = enemyTurn(stateRef.current, from, parry);
         setExpedition(next);
         stageLog.current.events.push(...next.lastEvents);
+        tallyDamage(next.lastEvents);
         playback(from, next, 0, e.log.length, true);
         if (next.status !== 'fighting') {
           const feats = earnedFromStage(stageLog.current.events, stageLog.current.startHp, next.heroHp, next.status !== 'lost');
@@ -819,7 +822,18 @@ export function App() {
   const actAt = useRef(0);
   const [offering, setOffering] = useState<PathSource | null>(null);
   /** This expedition's turns and parries, for the run log. */
-  const runTally = useRef({ turns: 0, perfect: 0, guard: 0, missed: 0, misread: 0 });
+  const runTally = useRef({ turns: 0, perfect: 0, guard: 0, missed: 0, misread: 0, dmg: 0, best: 0 });
+  /** Aren's side's damage in these events, into the run's tally (for the summary at the end). */
+  const tallyDamage = (events: CombatEvent[]) => {
+    const t = runTally.current;
+    for (const ev of events) {
+      const d = ev.type === 'prayer' ? ev.smite : 'damage' in ev && ev.type !== 'enemyStrike' && ev.type !== 'defense' ? ev.damage : 0;
+      if (d > 0) {
+        t.dmg += d;
+        t.best = Math.max(t.best, d);
+      }
+    }
+  };
 
   /**
    * The enemy's blow, met with one button. How depends on the enemy:
@@ -1052,7 +1066,7 @@ export function App() {
     setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32), paid));
     // Brennos's tempered blade has gone with him
     if (state.forgeTemper) setState((s) => ({ ...s, forgeTemper: null }));
-    runTally.current = { turns: 0, perfect: 0, guard: 0, missed: 0, misread: 0 };
+    runTally.current = { turns: 0, perfect: 0, guard: 0, missed: 0, misread: 0, dmg: 0, best: 0 };
     // the thief's gift has been handed over
     if (state.trader?.pending) setState((s) => ({ ...s, trader: s.trader && { ...s.trader, pending: null } }));
     spokenThisRun.clear();
@@ -1118,7 +1132,11 @@ export function App() {
       result: exp.status === 'won' && !zoneDone.endless ? 'won' : exp.status === 'lost' ? 'lost' : 'withdrew',
       reached: exp.status === 'won' && !zoneDone.endless ? zoneDone.stages.length : exp.stageIndex,
       of: zoneDone.endless ? 0 : zoneDone.stages.length,
-      ...runTally.current,
+      turns: runTally.current.turns,
+      perfect: runTally.current.perfect,
+      guard: runTally.current.guard,
+      missed: runTally.current.missed,
+      misread: runTally.current.misread,
       gifts: exp.perkIds.length,
       silence: silenceOf(state),
       ngPlus: state.newGamePlus,
@@ -1436,6 +1454,7 @@ export function App() {
           parryCue={parryCue}
           vitals={vitals}
           onChoose={choose}
+          tally={runTally.current}
           onReroll={() => {
             const r = rerollOffer(state, expedition);
             if (!r) return;
@@ -1941,6 +1960,8 @@ interface ExpeditionViewProps {
   onChoose: (perkId: string) => void;
   /** Pay Essence for a fresh gift offer. */
   onReroll: () => void;
+  /** This road's turns, parries and damage, for the summary at its end. */
+  tally: { turns: number; perfect: number; guard: number; missed: number; misread: number; dmg: number; best: number };
   onReturn: () => void;
   onWithdraw: () => void;
   debug?: boolean;
@@ -1959,6 +1980,7 @@ function ExpeditionView({
   onFight,
   onChoose,
   onReroll,
+  tally,
   onReturn,
   onWithdraw,
   debug = false,
@@ -2195,9 +2217,12 @@ function ExpeditionView({
       {/* bottom centre: the few controls */}
       <div className="hud hud-bottom">
         {over && !busy ? (
-          <button className="hud-main" onClick={onReturn}>
-            Return to Myrrhane <K k="Space" />
-          </button>
+          <>
+            <RunSummary state={state} exp={exp} tally={tally} />
+            <button className="hud-main" onClick={onReturn}>
+              Return to Myrrhane <K k="Space" />
+            </button>
+          </>
         ) : duel ? (
           <div className={`action-bar ${yourTurn ? '' : 'waiting'}`} data-tut="ability">
             {actions.map((a, i) => (
@@ -2721,6 +2746,38 @@ function SettingsPanel({
             Erase all progress
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** The end of a road, in numbers: how far, how hard, and what it paid. */
+function RunSummary({ state, exp, tally }: { state: GameState; exp: Expedition; tally: ExpeditionViewProps['tally'] }) {
+  const zone = getZone(exp.zoneId);
+  const out = finishExpedition(state, exp, Date.now());
+  const won = exp.status === 'won';
+  const title = zone.endless ? `The Long Night · ${exp.stageIndex} waves` : won ? `${zone.name} · cleared` : 'Aren falls';
+  const parries = tally.perfect + tally.guard + tally.missed + tally.misread;
+  const rows: [string, string][] = [
+    ['Stages', zone.endless ? `${exp.stageIndex}` : `${won ? zone.stages.length : exp.stageIndex} / ${zone.stages.length}`],
+    ['Turns', `${tally.turns}`],
+    ['Damage dealt', `${tally.dmg}`],
+    ['Best blow', `${tally.best}`],
+    ['Parries', parries ? `${tally.perfect} perfect · ${tally.guard} guarded · ${tally.missed + tally.misread} missed` : '—'],
+    ['Gifts', `${exp.perkIds.length}`],
+  ];
+  return (
+    <div className={`run-summary ${won || zone.endless ? 'won' : 'lost'}`}>
+      <strong>{title}</strong>
+      {rows.map(([k, v]) => (
+        <div key={k} className="run-row">
+          <span className="muted">{k}</span>
+          <span>{v}</span>
+        </div>
+      ))}
+      <div className="run-pay">
+        +{out.essence} Essence{out.starlight > 0 ? ` · +${out.starlight} Starlight` : ''}
+        {!won && !zone.endless ? ' · the Silence deepens' : ''}
       </div>
     </div>
   );
