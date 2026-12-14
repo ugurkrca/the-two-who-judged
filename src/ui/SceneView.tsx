@@ -1,3 +1,4 @@
+import { K, useKeys } from './keys';
 import { storyWhen } from '../sim/story';
 import { useEffect, useRef, useState } from 'react';
 import { preloadVoices, sfx, speak, stopVoice } from './audio';
@@ -115,6 +116,16 @@ export function SceneView({ scene, seenScenes, choices = {}, starLevel = 0, onCh
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // keys: Space/Enter go on, 1-9 answer, Esc skips (never past a decision)
+  const goOn = () => (index < 0 ? setIndex(0) : !step?.choice && next());
+  const answer = (i: number) => () => step?.choice?.[i] && choose(step.choice[i]);
+  useKeys({
+    Space: goOn,
+    Enter: goOn,
+    Escape: () => index >= 0 && skip(),
+    ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [String(n), answer(n - 1)])),
+  });
+
   return (
     <div className="scene">
       <div className="scene-box">
@@ -122,7 +133,9 @@ export function SceneView({ scene, seenScenes, choices = {}, starLevel = 0, onCh
         {index < 0 ? (
           <div className="scene-title">
             <h2>{scene.title}</h2>
-            <button onClick={() => setIndex(0)}>Begin</button>
+            <button onClick={() => setIndex(0)}>
+              Begin <K k="Space" />
+            </button>
           </div>
         ) : (
           <>
@@ -146,7 +159,7 @@ export function SceneView({ scene, seenScenes, choices = {}, starLevel = 0, onCh
                     const label = l ? `"${l.text}"` : o.label ?? '...';
                     return (
                       <button key={i} className="scene-choice" onClick={() => choose(o)}>
-                        {label}
+                        <K k={String(i + 1)} /> {label}
                       </button>
                     );
                   })}
@@ -161,10 +174,10 @@ export function SceneView({ scene, seenScenes, choices = {}, starLevel = 0, onCh
                 <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Auto
               </label>
               <button onClick={next} disabled={!!step?.choice}>
-                Next
+                Next <K k="Space" />
               </button>
               <button className="link" onClick={skip}>
-                Skip
+                Skip <K k="Esc" />
               </button>
             </div>
           </>

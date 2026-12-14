@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { K, useKeys } from './keys';
 import { starCost,
   canUnlight,
   exclusionReason,
@@ -78,10 +79,34 @@ interface Props {
   onChange: (next: GameState) => void;
   /** A star was lit (the keystone that ends a tree gets the bigger sound). */
   onLight?: (starId: string) => void;
+  /** The keyboard is on the stars: arrows move, Enter lights, Backspace puts out, Esc leaves. */
+  keyboard?: boolean;
+  onKeyboardDone?: () => void;
 }
 
-export function ConstellationPanel({ state, onChange, onLight }: Props) {
+/** The nearest shown star in an arrow's direction: ahead of the current one, favouring the straight line. */
+export function starToward(from: string, dir: [number, number], shown: string[]): string | null {
+  const [fx, fy] = POS.get(from) ?? [0, 0];
+  let best: string | null = null;
+  let bestScore = Infinity;
+  for (const id of shown) {
+    if (id === from) continue;
+    const [x, y] = POS.get(id)!;
+    const ahead = (x - fx) * dir[0] + (y - fy) * dir[1];
+    if (ahead <= 0.5) continue;
+    const aside = Math.abs((x - fx) * dir[1] - (y - fy) * dir[0]);
+    const score = ahead + 2 * aside;
+    if (score < bestScore) [best, bestScore] = [id, score];
+  }
+  return best;
+}
+
+export function ConstellationPanel({ state, onChange, onLight, keyboard = false, onKeyboardDone }: Props) {
   const [selected, setSelected] = useState<string>('core-first-light');
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (keyboard) box.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [keyboard]);
   const star = getStar(selected);
   const status = starStatus(state, selected);
   const statusOf = (id: string): StarStatus => starStatus(state, id);
@@ -102,8 +127,26 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
   };
 
   const reason = exclusionReason(state, star);
+  const move = (dir: [number, number]) => () => {
+    const to = starToward(selected, dir, STARS.filter((st) => statusOf(st.id) !== 'hidden').map((st) => st.id));
+    if (to) setSelected(to);
+  };
+  useKeys(
+    {
+      ArrowUp: move([0, -1]),
+      ArrowDown: move([0, 1]),
+      ArrowLeft: move([-1, 0]),
+      ArrowRight: move([1, 0]),
+      Enter: () => status !== 'lit' && light(),
+      Space: () => status !== 'lit' && light(),
+      Backspace: () => status === 'lit' && unlight(),
+      Escape: () => onKeyboardDone?.(),
+      c: () => onKeyboardDone?.(),
+    },
+    keyboard,
+  );
   return (
-    <div className="constellation">
+    <div className={`constellation ${keyboard ? 'kb-stars' : ''}`} ref={box}>
       <svg viewBox={`${MIN_X} ${MIN_Y} ${VIEW_W} ${VIEW_H}`} className="star-map" role="img" aria-label="Constellation">
         {/* links from every prerequisite */}
         {STARS.flatMap((s) =>
@@ -148,6 +191,7 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
           return (
             <g key={s.id} className={`map-star ${st} ${selected === s.id ? 'selected' : ''}`} onClick={() => setSelected(s.id)}>
               <circle cx={x} cy={y} r={r + 7} fill="transparent" />
+              {selected === s.id && <circle cx={x} cy={y} r={r + 4.5} fill="none" stroke="#f0dca0" strokeWidth={1.3} className="map-cursor" />}
               {st === 'lit' && <circle cx={x} cy={y} r={r + 4} fill={color} opacity={0.25} className="map-glow" />}
               {s.kind === 'keystone' ? (
                 <polygon
@@ -188,7 +232,7 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
               onClick={unlight}
               title={canUnlight(state, star.id) ? '' : 'Put out the stars beyond it first.'}
             >
-              Put out · +{starCost(star)} back
+              Put out · +{starCost(star)} back {keyboard && <K k="⌫" />}
             </button>
           ) : status === 'excluded' ? (
             <span className="star-moral dark">{reason}</span>
@@ -196,7 +240,7 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
             <span className="muted">Light a star before it first.</span>
           ) : (
             <button disabled={(state.starlight ?? 0) < starCost(star)} onClick={light}>
-              Light · {starCost(star)} Starlight
+              Light · {starCost(star)} Starlight {keyboard && <K k="Enter" />}
             </button>
           )}
           <button className="link star-reset" onClick={reset}>

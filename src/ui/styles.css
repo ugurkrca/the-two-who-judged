@@ -2894,3 +2894,57 @@ button.ability.ready {
 .offering-row .link {
   font-size: 13px;
 }
+
+/* ---- key hints: a small badge on a button showing its key ---- */
+.key-hint {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 4px;
+  margin-left: 6px;
+  border: 1px solid #5a5048;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #1c1916;
+  color: #c9bba0;
+  font: 600 11px/1.5 ui-monospace, Menlo, monospace;
+  text-align: center;
+  vertical-align: middle;
+  text-transform: none;
+}
+.gift-card > .key-hint {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  margin: 0;
+}
+body.no-key-hints .key-hint {
+  display: none;
+}
+
+.zone.kb-road {
+  box-shadow: inset 3px 0 0 #d9b96a;
+  background: rgba(217, 185, 106, 0.05);
+}
+.keys-group {
+  margin: 10px 0 14px;
+}
+.keys-row {
+  display: flex;
+  gap: 12px;
+  padding: 2px 0;
+}
+.keys-row kbd {
+  min-width: 150px;
+  font: 600 12px/1.6 ui-monospace, Menlo, monospace;
+  color: #d9c9a8;
+}
+
+.constellation.kb-stars {
+  outline: 1px solid rgba(217, 185, 106, 0.5);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.map-cursor {
+  animation: parry-pulse 1.2s ease-in-out infinite alternate;
+}

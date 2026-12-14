@@ -5,6 +5,7 @@ import { SILENCE_MAX, STEP_NAMES, cleanse, cleanseCost, companionsSilent, fireSi
 import { TRADER_PRICE, buyFromTrader, nextTraderVisit, traderOpen, traderStock } from '../sim/trader';
 import { isBranchOpen } from '../sim/constellation';
 import { logRun, readRuns, runLogText } from './runLog';
+import { K, useKeys } from './keys';
 import { FORGE_TEMPER_COST, buyForgeTemper, lessonCost, takeLesson } from '../sim/spend';
 import {
   PATH_BONUS_TEXT,
@@ -1297,6 +1298,72 @@ export function App() {
             ? 'gift'
             : null;
 
+  // ---- the hub by keyboard: a letter per place, arrows for the roads, Esc closes ----
+  const [keyHints, setKeyHints] = useState(() => {
+    try {
+      return localStorage.getItem('the-two-who-judged:keyhints') !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    document.body.classList.toggle('no-key-hints', !keyHints);
+    try {
+      localStorage.setItem('the-two-who-judged:keyhints', keyHints ? 'on' : 'off');
+    } catch {
+      // no storage: the choice lasts this visit
+    }
+  }, [keyHints]);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const [starKeys, setStarKeys] = useState(false);
+  const panelOpen = armoryOpen || cleanseOpen || codexOpen || achievementsOpen || mercsOpen || scenesOpen || traderOpen_ || keysOpen;
+  const hubKeys = !expedition && !activeScene && !ending && !talk && !panelOpen && !tutorialGroup && !starKeys;
+  const roads = ZONES.filter((z) => isZoneVisible(state, z) && isZoneUnlocked(state, z));
+  const [roadAt, setRoadAt] = useState<string | null>(null);
+  // the road under the cursor: the chosen one, or the first not yet cleared
+  const road = roads.find((z) => z.id === roadAt) ?? roads.find((z) => !state.clearedZones.includes(z.id)) ?? roads[roads.length - 1];
+  const stepRoad = (d: number) => {
+    const i = Math.max(0, roads.indexOf(road!));
+    setRoadAt(roads[(i + d + roads.length) % roads.length]?.id ?? null);
+  };
+  const ruinedHub = state.seenScenes.includes('a2-catastrophe');
+  const offerPaths: (PathSource | null)[] = [null, 'vael', 'gods', ...(state.seenScenes.includes('a2-haros') ? ['haros' as const] : []), ...(state.seenScenes.includes('smith-meet') ? ['wall' as const] : [])];
+  useKeys(
+    {
+      ArrowUp: () => stepRoad(-1),
+      ArrowDown: () => stepRoad(1),
+      Enter: () => road && setOut(road.id),
+      c: () => setStarKeys(true),
+      b: () => state.seenScenes.includes('smith-meet') && setArmoryOpen(true),
+      n: () => (ruinedHub ? setCleanseOpen(true) : openTalk('NINE')),
+      i: () => iliasStays(state) && openTalk('ILIAS'),
+      h: () => MERCS.some((m) => isMercAvailable(state, m)) && openCompanions(),
+      s: () => setCleanseOpen(true),
+      o: () => state.clearedZones.length > 0 && setOffering(offerPaths[(offerPaths.indexOf(offering) + 1) % offerPaths.length]),
+      l: () => state.clearedZones.includes('myrrhane-outskirts') && setOut('long-night'),
+      t: () => traderOpen(state) && setTraderOpen(true),
+      k: () => setCodexOpen(true),
+      '?': () => setKeysOpen(true),
+    },
+    hubKeys,
+  );
+  // Esc closes whatever panel is open (conversations close themselves)
+  useKeys(
+    {
+      Escape: () => {
+        setArmoryOpen(false);
+        setCleanseOpen(false);
+        setCodexOpen(false);
+        setAchievementsOpen(false);
+        setMercsOpen(false);
+        setScenesOpen(false);
+        setTraderOpen(false);
+        setKeysOpen(false);
+      },
+    },
+    panelOpen && !talk,
+  );
+
   return (
     <div className={`app ${expedition ? 'fighting' : ''}`}>
       <header className="header">
@@ -1418,12 +1485,12 @@ export function App() {
                     title="No story, no dawn: endless waves at the walls. Your companion fights beside you; a gift every third wave."
                     onClick={() => setOut('long-night')}
                   >
-                    Long Night{state.longNight.best ? ` · best ${state.longNight.best}` : ''}
+                    Long Night{state.longNight.best ? ` · best ${state.longNight.best}` : ''} <K k="L" />
                   </button>
                 )}
                 {traderOpen(state) && (
                   <button className="link" onClick={() => setTraderOpen(true)}>
-                    The Thief's Stall
+                    The Thief's Stall <K k="T" />
                   </button>
                 )}
               </span>
@@ -1433,7 +1500,7 @@ export function App() {
               const unlocked = isZoneUnlocked(state, zone);
               const cleared = state.clearedZones.includes(zone.id);
               return (
-                <div key={zone.id} className={`zone ${unlocked ? '' : 'locked'}`}>
+                <div key={zone.id} className={`zone ${unlocked ? '' : 'locked'} ${road?.id === zone.id ? 'kb-road' : ''}`}>
                   <div className="zone-text">
                     <div className="zone-head">
                       <strong>{zone.name}</strong>
@@ -1456,9 +1523,14 @@ export function App() {
 
           <section className="panel" data-tut="constellation">
             <h2>
-              The Constellation <span className="muted">· {state.starlight ?? 0} Starlight</span>
+              The Constellation <span className="muted">· {state.starlight ?? 0} Starlight</span> <K k={starKeys ? 'Esc' : 'C'} />
             </h2>
-            <ConstellationPanel state={state} onChange={setState} onLight={(id) => sfx(getStar(id).group === 'keystone' ? 'star-clank-e' : 'star-clank-b', 0.7)} />
+            <ConstellationPanel
+              state={state}
+              keyboard={starKeys}
+              onKeyboardDone={() => setStarKeys(false)}
+              onChange={setState}
+              onLight={(id) => sfx(getStar(id).group === 'keystone' ? 'star-clank-e' : 'star-clank-b', 0.7)} />
           </section>
         </div>
         </>
@@ -1480,8 +1552,14 @@ export function App() {
           Sound
         </label>
         <button className="link" data-tut="codex" onClick={() => setCodexOpen(true)}>
-          Codex
+          Codex <K k="K" />
         </button>
+        <button className="link" onClick={() => setKeysOpen(true)}>
+          Keys <K k="?" />
+        </button>
+        <label>
+          <input type="checkbox" checked={keyHints} onChange={(e) => setKeyHints(e.target.checked)} /> Key hints
+        </label>
         <button className="link" onClick={() => setAchievementsOpen(true)}>
           Achievements {state.achievements.length}/{ACHIEVEMENTS.length}
         </button>
@@ -1552,6 +1630,7 @@ export function App() {
       )}
 
       {codexOpen && <Codex onClose={() => setCodexOpen(false)} />}
+      {keysOpen && <KeysHelp onClose={() => setKeysOpen(false)} />}
       {scenesOpen && (
         <div className="codex-backdrop" onClick={() => setScenesOpen(false)}>
           <div className="codex" onClick={(e) => e.stopPropagation()}>
@@ -1923,6 +2002,24 @@ function ExpeditionView({
     return () => window.removeEventListener('keydown', onKey);
   });
   const choosing = exp.status === 'choosing' && !busy;
+  const canWithdraw = !!zone.endless && !over && !busy && exp.status === 'ready' && exp.stageIndex > 0;
+  // keys between blows: 1-4 choose, R asks again, Space/Enter go on, W withdraws
+  const offerIds: string[] = exp.temperOffer?.length ? exp.temperOffer : exp.offer;
+  const choose = (i: number) => () => choosing && offerIds[i] && pick(offerIds[i]);
+  const goOn = () => (over ? onReturn() : exp.status === 'ready' && !busy ? onFight() : undefined);
+  useKeys(
+    {
+      '1': choose(0),
+      '2': choose(1),
+      '3': choose(2),
+      '4': choose(3),
+      r: () => choosing && !exp.temperOffer?.length && !picked && state.clearedZones.length > 0 && onReroll(),
+      Enter: goOn,
+      Space: goOn,
+      w: () => canWithdraw && onWithdraw(),
+    },
+    !duel && (choosing || over || (exp.status === 'ready' && !busy)),
+  );
   return (
     <div className="fight-screen">
       <CombatStage
@@ -2025,7 +2122,7 @@ function ExpeditionView({
       <div className="hud hud-bottom">
         {over && !busy ? (
           <button className="hud-main" onClick={onReturn}>
-            Return to Myrrhane
+            Return to Myrrhane <K k="Space" />
           </button>
         ) : duel ? (
           <div className={`action-bar ${yourTurn ? '' : 'waiting'}`} data-tut="ability">
@@ -2049,12 +2146,12 @@ function ExpeditionView({
           </div>
         ) : (
           <button className="hud-main" data-tut="fight" onClick={onFight} disabled={busy || exp.status !== 'ready'}>
-            {busy ? 'Fighting...' : zone.siege ? 'Fight next wave' : 'Fight next stage'}
+            {busy ? 'Fighting...' : zone.siege ? 'Fight next wave' : 'Fight next stage'} {!busy && <K k="Space" />}
           </button>
         )}
         {zone.endless && !over && !busy && exp.status === 'ready' && exp.stageIndex > 0 && (
           <button className="withdraw" onClick={onWithdraw} title="Return to Myrrhane with the Essence earned so far.">
-            Withdraw · +{finishExpedition(state, { ...exp, status: 'won' }, Date.now()).essence}
+            Withdraw · +{finishExpedition(state, { ...exp, status: 'won' }, Date.now()).essence} <K k="W" />
           </button>
         )}
         {zone.endless && (
@@ -2083,6 +2180,7 @@ function ExpeditionView({
                       style={{ animationDelay: `${i * 110}ms` }}
                       onClick={() => pick(id)}
                     >
+                      <K k={String(i + 1)} />
                       <span className="gift-card-icon">
                         <GameIcon id={id} />
                       </span>
@@ -2117,7 +2215,7 @@ function ExpeditionView({
                   onClick={onReroll}
                   title="Ask again: a new offer for Essence (dearer each time this road)"
                 >
-                  Ask again · {rerollCost(exp)} Essence
+                  Ask again · {rerollCost(exp)} Essence <K k="R" />
                 </button>
               )}
             </>
@@ -2344,6 +2442,47 @@ function OfferingRow({ state, value, onChange }: { state: GameState; value: Path
   );
 }
 
+const KEY_HELP: [string, [string, string][]][] = [
+  ['Myrrhane', [
+    ['↑ ↓', 'choose a road'], ['Enter', 'set out'], ['O', 'change the offering'], ['L', 'the Long Night'],
+    ['C', 'the Constellation'], ['B', 'Brennos and the forge'], ['N', 'Nan (later Theia: cleansing)'], ['I', 'Ilias'],
+    ['H', 'companions'], ['S', 'the Silence: cleansing'], ['T', "the thief's stall"], ['K', 'the Codex'], ['Esc', 'close a panel'],
+  ]],
+  ['The Constellation', [['← ↑ → ↓', 'move between stars'], ['Enter / Space', 'light the star'], ['Backspace', 'put it out'], ['Esc / C', 'back to the roads']]],
+  ['Fights', [
+    ['1-5', 'act (Strike and abilities)'], ['Tab / ← →', 'change the target'], ['Space / Enter / J / F', 'parry'],
+    ['1-4', 'choose a gift or a blade to temper'], ['R', 'ask again for a gift'], ['Space / Enter', 'fight on, or go home'], ['W', 'withdraw (the Long Night)'],
+  ]],
+  ['Scenes and talk', [['Space / Enter', 'go on'], ['1-9', 'answer, or pick a topic'], ['Esc', 'skip a scene, or leave a talk']]],
+];
+
+/** Every key in one place. */
+function KeysHelp({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="codex-backdrop" onClick={onClose}>
+      <div className="codex keys-help" onClick={(e) => e.stopPropagation()}>
+        <div className="codex-head">
+          <h2>Keys</h2>
+          <button className="link" onClick={onClose}>
+            Close <K k="Esc" />
+          </button>
+        </div>
+        {KEY_HELP.map(([title, rows]) => (
+          <div key={title} className="keys-group">
+            <strong>{title}</strong>
+            {rows.map(([k, what]) => (
+              <div key={title + k + what} className="keys-row">
+                <kbd>{k}</kbd>
+                <span>{what}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** The healer at the fire (Nan, then Theia): one step at a time, or all at once for the same price. */
 function CleansePanel({ state, onCleanse, onClose }: { state: GameState; onCleanse: (steps: number) => void; onClose: () => void }) {
   const n = silenceOf(state);
@@ -2565,6 +2704,7 @@ function GiftCard({
   return (
     <button className={`gift-card perk-${perk.source} ${state ?? ''} ${kind ?? ''}`} style={{ animationDelay: `${index * 110}ms` }} onClick={onPick}>
       {kind && <span className={`gift-ribbon ${kind}`}>{kind === 'blessed' ? 'Blessed' : 'Cursed'}</span>}
+      <K k={String(index + 1)} />
       <span className="gift-card-icon">{ICONS[perk.id] ? <GameIcon id={perk.id} /> : <Sigil source={perk.source} />}</span>
       <strong>{perk.name}</strong>
       <span className="perk-source">
@@ -2937,17 +3077,24 @@ function TalkPanel({
   onClose: () => void;
 }) {
   const topics = openTopics(state, talk.speaker);
+  // keys: 1-9 pick a topic or an answer, Esc leaves
+  const pickN = (i: number) => () => {
+    if (talk.phase === 'menu' && topics[i]) onTopic(topics[i]);
+    else if (talk.phase === 'choice' && talk.topic?.choice?.[i]) onChoice(talk.topic, talk.topic.choice[i]);
+  };
+  useKeys({ Escape: onClose, ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [String(n), pickN(n - 1)])) });
   return (
     <div className={`talk talk-${talk.speaker.toLowerCase()}`}>
       <div className="talk-head">
         <strong>{displayName(talk.speaker, seenScenes)}</strong>
         <button className="link" onClick={onClose}>
-          Leave
+          Leave <K k="Esc" />
         </button>
       </div>
       {talk.phase === 'menu' &&
         topics.map((t) => (
           <button key={t.id} className="talk-topic" onClick={() => onTopic(t)}>
+            <K k={String(topics.indexOf(t) + 1)} />
             {!state.heardTopics.includes(t.id) && <span className="talk-new">●</span>}
             {t.prompt}
           </button>
@@ -2955,8 +3102,9 @@ function TalkPanel({
       {talk.phase === 'menu' && extra}
       {talk.phase === 'speaking' && <div className="muted talk-wait">…</div>}
       {talk.phase === 'choice' &&
-        talk.topic?.choice?.map((c) => (
+        talk.topic?.choice?.map((c, i) => (
           <button key={c.id} className="talk-topic talk-answer" onClick={() => onChoice(talk.topic!, c)}>
+            <K k={String(i + 1)} />
             {c.label}
           </button>
         ))}
