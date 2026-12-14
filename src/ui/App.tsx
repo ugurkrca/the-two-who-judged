@@ -1745,7 +1745,8 @@ export function App() {
 
       {codexOpen && <Codex state={state} onClose={() => setCodexOpen(false)} />}
       {keysOpen && <KeysHelp onClose={() => setKeysOpen(false)} />}
-      {fadeKey > 0 && <div key={fadeKey} className="screen-fade" />}
+      {/* its own key space: a bare number would collide with the expedition view's key */}
+      {fadeKey > 0 && <div key={`fade-${fadeKey}`} className="screen-fade" />}
       {settingsOpen && (
         <SettingsPanel
           state={state}
