@@ -3132,3 +3132,53 @@ label.file-button:focus-within {
   color: #e2c98a;
   font-size: 14px;
 }
+
+/* between screens: black, fading away */
+.screen-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: #050403;
+  pointer-events: none;
+  animation: screen-fade 0.55s ease-out forwards;
+}
+@keyframes screen-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.codex-tabs {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+  margin-right: 18px;
+}
+.codex-tabs .link.chosen {
+  color: #e2c98a;
+  text-decoration: none;
+  font-weight: bold;
+}
+.codex-entry.beast {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.beast-boss {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid #7a4a30;
+  border-radius: 3px;
+  font-size: 11px;
+  color: #e0a070;
+  text-transform: uppercase;
+}
+.beast-tell {
+  font-size: 13px;
+}
+.beast-line {
+  font-size: 13px;
+  color: #a89880;
+}

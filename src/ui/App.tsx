@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { STARS, ZONES, getEnemy, getPerk, getStar, getZone } from '../sim/content';
+import { ENEMIES, STARS, ZONES, getEnemy, getPerk, getStar, getZone } from '../sim/content';
 import { iliasStays, storyWhen } from '../sim/story';
 import { SILENCE_MAX, STEP_NAMES, cleanse, cleanseCost, companionsSilent, fireSilent, isHollow, silenceOf } from '../sim/silence';
 import { TRADER_PRICE, buyFromTrader, nextTraderVisit, traderOpen, traderStock } from '../sim/trader';
@@ -1407,6 +1407,15 @@ export function App() {
     },
     panelOpen && !talk && !titleOpen,
   );
+  // the screen changes (out on a road, home again, a scene begins or ends): a short fade from black
+  const [fadeKey, setFadeKey] = useState(0);
+  const screenNow = `${expedition ? 'road' : 'hub'}|${activeScene?.id ?? ''}|${ending ?? ''}`;
+  const screenWas = useRef(screenNow);
+  useEffect(() => {
+    if (screenWas.current !== screenNow) setFadeKey((k) => k + 1);
+    screenWas.current = screenNow;
+  }, [screenNow]);
+
   // a panel that opens takes the keyboard: focus lands on its first button
   // (Tab moves on, Enter or Space presses, Esc closes)
   useEffect(() => {
@@ -1683,8 +1692,9 @@ export function App() {
         </div>
       )}
 
-      {codexOpen && <Codex onClose={() => setCodexOpen(false)} />}
+      {codexOpen && <Codex state={state} onClose={() => setCodexOpen(false)} />}
       {keysOpen && <KeysHelp onClose={() => setKeysOpen(false)} />}
+      {fadeKey > 0 && <div key={fadeKey} className="screen-fade" />}
       {settingsOpen && (
         <SettingsPanel
           state={state}
@@ -3414,17 +3424,73 @@ function TalkPanel({
 /** The Codex: every game term in one place. */
 const ICON_AUTHOR_NAMES: Record<string, string> = { lorc: 'Lorc', delapouite: 'Delapouite', skoll: 'Skoll', andymeneely: 'Andy Meneely' };
 
-function Codex({ onClose }: { onClose: () => void }) {
+/** How each trait shows itself in a fight: what the bestiary teaches. */
+const TRAIT_TELL: Record<string, string> = {
+  brute: 'Gathers strength every other turn, then strikes heavy (a red glow). Hold the key through the wind-up and let go as the ring closes.',
+  swarm: 'Quick: bites twice in one go. Two rings, two presses.',
+  hollow: 'Reaches for you every third turn. Press again and again to break the grab, or it lands harder.',
+  zealot: 'From behind the line, chants and heals the one in front (a pale light). Kill it first, or drag it forward.',
+  cult: 'Often stops its wind-up half-way to catch the hasty. Wait for the ring to move again.',
+  relentless: 'Hits harder the longer the fight goes on.',
+  boss: 'Every third blow is heavy, and some are violet: those cannot be parried at all. Do not press.',
+};
+
+/** The enemies Aren has met: everyone in the stages he has reached. */
+function metEnemies(state: GameState): string[] {
+  const met = new Set<string>();
+  for (const z of ZONES) {
+    const reached = state.clearedZones.includes(z.id) ? z.stages.length : (state.stagesCleared?.[z.id] ?? 0) + (state.stagesCleared?.[z.id] ? 1 : 0);
+    for (const stage of z.stages.slice(0, z.endless ? 0 : reached)) for (const id of stage) met.add(id);
+  }
+  return ENEMIES.filter((e) => met.has(e.id)).map((e) => e.id);
+}
+
+function Codex({ state, onClose }: { state: GameState; onClose: () => void }) {
+  const [tab, setTab] = useState<'terms' | 'bestiary'>('terms');
+  const met = metEnemies(state);
   return (
     <div className="codex-backdrop" onClick={onClose}>
       <div className="codex" onClick={(e) => e.stopPropagation()}>
         <div className="codex-head">
           <h2>Codex</h2>
+          <span className="codex-tabs">
+            <button className={`link ${tab === 'terms' ? 'chosen' : ''}`} onClick={() => setTab('terms')}>
+              Terms
+            </button>
+            <button className={`link ${tab === 'bestiary' ? 'chosen' : ''}`} onClick={() => setTab('bestiary')}>
+              Bestiary · {met.length}/{ENEMIES.length}
+            </button>
+          </span>
           <button className="link" onClick={onClose}>
             Close
           </button>
         </div>
-        {GLOSSARY.map((g) => (
+        {tab === 'bestiary' && (
+          <>
+            {met.length === 0 && <p className="muted">Nothing met yet. Whatever Aren faces on the roads is written down here.</p>}
+            {met.map((id) => {
+              const e = getEnemy(id);
+              const tells = e.tags.filter((t) => TRAIT_TELL[t]);
+              return (
+                <div key={id} className="codex-entry beast">
+                  <strong>
+                    {e.name} {e.tags.includes('boss') && <span className="beast-boss">boss</span>}
+                  </strong>
+                  {e.armor ? <span className="muted">Armored: every blow loses {e.armor} against it (light from above goes through).</span> : null}
+                  {tells.length === 0 && <span className="beast-tell">Fights plainly: watch the wind-up and meet the blow as the ring closes.</span>}
+                  {tells.map((t) => (
+                    <span key={t} className="beast-tell">
+                      {TRAIT_TELL[t]}
+                    </span>
+                  ))}
+                  {e.deathLine && <em className="beast-line">"{e.deathLine}"</em>}
+                </div>
+              );
+            })}
+            {ENEMIES.length > met.length && <p className="muted">{ENEMIES.length - met.length} more wait further down the roads.</p>}
+          </>
+        )}
+        {tab === 'terms' && GLOSSARY.map((g) => (
           <div key={g.term} className="codex-entry">
             <strong>{g.term}</strong>
             <span>{g.text}</span>
