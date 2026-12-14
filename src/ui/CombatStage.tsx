@@ -430,6 +430,23 @@ interface Props {
 }
 
 /** Animated enemies: on-screen scale and eye position for each kind. */
+/**
+ * Each boss its own look on the shared figures: a body colour, a glow behind it in its
+ * own light, and for the big ones a little more size.
+ */
+const BOSS_LOOK: Record<string, { tone: number; aura: number; scale?: number }> = {
+  'temple-husk': { tone: 0x3a2a18, aura: 0xc08a40 },
+  'salt-colossus': { tone: 0x6e695e, aura: 0xeee6cf, scale: 1.1 },
+  'lapis-judge': { tone: 0x16245e, aura: 0x4a70ff },
+  'mourning-choir': { tone: 0x2a2438, aura: 0x9a88c8 },
+  'hollow-mother': { tone: 0x1c281a, aura: 0x86b060, scale: 1.12 },
+  'gilded-prophet': { tone: 0x4a3a10, aura: 0xffd34a },
+  'seal-warden': { tone: 0x24163a, aura: 0xb88cff, scale: 1.12 },
+  'door-warden': { tone: 0x262b33, aura: 0x7ab0d8, scale: 1.06 },
+  theia: { tone: 0x3a1e1a, aura: 0xff9a6a },
+  'ilias-sermon': { tone: 0x2e2618, aura: 0xc9a0ff },
+};
+
 const FOE_LOOK: Record<string, { scale: number; eyes: [number, number]; nudge?: [number, number] }> = {
   pilgrim: { scale: 0.6, eyes: [-2, -58] },
   husk: { scale: 0.62, eyes: [-2, -60] },
@@ -1475,11 +1492,22 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             const boss = def.tags.includes('boss');
             const kind = enemyKind(id, def.tags);
             // the two final bosses are figures of light, not silhouettes
-            const c = id === 'vael-unbound' ? drawVael() : id === 'hesper' ? drawHesper() : drawEnemy(kind, theme.accent, ENEMY_TONE[kind]);
+            const look = BOSS_LOOK[id];
+            const tone = look?.tone ?? ENEMY_TONE[kind];
+            const c = id === 'vael-unbound' ? drawVael() : id === 'hesper' ? drawHesper() : drawEnemy(kind, theme.accent, tone);
             // big bosses get a softer rim or they wash out
             const r = rank(i, boss);
             const homeX = r.x;
+            if (look?.scale) r.scale *= look.scale;
             c.scale.set(r.scale);
+            if (look) {
+              // the boss's own light, behind it
+              const aura = softGlow(look.aura, 34, 52, 0.32);
+              aura.blendMode = 'add';
+              aura.position.set(0, -46);
+              aura.label = 'boss-aura';
+              c.addChildAt(aura, 0);
+            }
             c.zIndex = r.z;
             c.position.set(STAGE_W + 60 + i * 40, r.y);
             c.alpha = 0;
@@ -1508,9 +1536,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
               const look = FOE_LOOK[kind];
               void loadSheets(`enemies/${kind}`, kind === 'hound' ? (['idle'] as FoeAnim[]) : FOE_ANIMS).then((sheets) => {
                 if (c.destroyed || !actor.alive) return;
-                const anim = new FigureAnimator<FoeAnim>(sheets, ENEMY_TONE[kind], () => 'idle', look.scale, false);
+                const anim = new FigureAnimator<FoeAnim>(sheets, BOSS_LOOK[id]?.tone ?? ENEMY_TONE[kind], () => 'idle', look.scale, false);
                 if (look.nudge) anim.eyeNudge = look.nudge;
-                for (const child of c.children) if (child !== marks) child.visible = false;
+                for (const child of c.children) if (child !== marks && child.label !== 'boss-aura') child.visible = false;
                 // two eyes drawn at the origin; each frame they are moved onto the head
                 const eyeDots = new Graphics().circle(0, 0, 1.6).fill(theme.accent).circle(3.6, 0.4, 1.3).fill(theme.accent);
                 const eyeGlow = softGlow(theme.accent, 6, 4, 0.8);

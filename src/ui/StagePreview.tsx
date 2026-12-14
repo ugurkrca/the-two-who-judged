@@ -13,6 +13,12 @@ const SETUPS: [string, string[], number][] = [
   ['the-gate', ['hesper'], 4],
   ['wells-stair', ['chained-dead', 'judge-bones', 'door-warden'], 2],
   ['ashes', ['grief-wraith', 'ember-hound', 'ash-looter', 'ember-hound'], 2],
+  ['road-east', ['salt-colossus'], 2],
+  ['ur-sakkar', ['lapis-judge'], 2],
+  ['keepers-hollow', ['hollow-mother'], 2],
+  ['gilded-village', ['gilded-prophet'], 2],
+  ['under-seal', ['seal-warden'], 2],
+  ['sweepers-sermon', ['mourning-choir'], 2],
 ];
 
 function One({ zone, enemies, star }: { zone: string; enemies: string[]; star: number }) {
@@ -109,7 +115,7 @@ export function StagePreview() {
       {!zoneOnly && <HubScene starLevel={1} speaker="NINE" frail={false} onNanClick={() => {}} />}
       {!zoneOnly && <HubScene starLevel={3} speaker="VAEL" frail onNanClick={() => {}} />}
       {SETUPS.filter(([z]) => !zoneOnly || zoneOnly === z).map(([zone, enemies, star]) => (
-        <One key={zone} zone={zone} enemies={enemies} star={star} />
+        <One key={zone + enemies.join()} zone={zone} enemies={enemies} star={star} />
       ))}
     </div>
   );
