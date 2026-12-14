@@ -38,7 +38,7 @@ async function generate(t) {
   const file = `${t.id}.mp3`;
   if (!force && existsSync(join(OUT_DIR, file)) && manifest[file]?.hash === hash) return;
   for (let attempt = 1; attempt <= 6; attempt++) {
-    const res = await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128', {
+    const res = await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_96', {
       method: 'POST',
       headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

@@ -49,3 +49,22 @@ export function clearSave(): void {
     // Ignore.
   }
 }
+
+/** The save as a text code to keep or carry to another browser (base64 of the save). */
+export function exportSave(state: GameState): string {
+  const bytes = new TextEncoder().encode(serialize(state));
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+/** Reads a code made by exportSave (or a raw save). Null if it is not a save. */
+export function importSave(code: string): GameState | null {
+  const text = code.trim();
+  try {
+    const json = text.startsWith('{') ? text : new TextDecoder().decode(Uint8Array.from(atob(text), (c) => c.charCodeAt(0)));
+    return deserialize(json);
+  } catch {
+    return null;
+  }
+}

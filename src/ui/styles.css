@@ -2959,3 +2959,128 @@ body.no-key-hints .key-hint {
 .zone-list {
   overflow-x: hidden;
 }
+
+/* ---- the title screen ---- */
+.title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 70%, #2a1a10 0%, #0c0a09 55%, #050404 100%);
+  animation: title-in 1.2s ease-out;
+}
+.title-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: 260px;
+  height: 120px;
+  margin-left: -130px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 140, 60, 0.35), transparent 70%);
+  filter: blur(10px);
+  animation: title-flicker 3.2s ease-in-out infinite alternate;
+}
+.title-inner {
+  position: relative;
+  text-align: center;
+  padding: 0 16px;
+}
+.title-inner h1 {
+  font-size: clamp(34px, 6vw, 64px);
+  letter-spacing: 1px;
+  margin: 0;
+  color: #ecdcbc;
+  text-shadow: 0 2px 24px rgba(255, 150, 70, 0.25);
+}
+.title-tag {
+  margin: 10px 0 36px;
+  color: #a89880;
+  font-style: italic;
+}
+.title-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.title-buttons button:not(.link) {
+  min-width: 220px;
+  padding: 10px 18px;
+  font-size: 17px;
+}
+.title-buttons .title-main {
+  border-color: #c9a860;
+  color: #f3e2b8;
+}
+.title-foot {
+  margin-top: 40px;
+  font-size: 12px;
+  color: #6e6458;
+}
+@keyframes title-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes title-flicker {
+  to {
+    opacity: 0.6;
+    transform: scale(1.06);
+  }
+}
+
+/* ---- settings ---- */
+.settings h3 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+  color: #d9c9a8;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+.settings-row > span:first-child {
+  min-width: 170px;
+}
+.settings-row input[type='range'] {
+  flex: 1;
+  max-width: 260px;
+  accent-color: #c9a860;
+}
+.settings-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.file-button {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.file-button input {
+  display: none;
+}
+.save-code {
+  width: 100%;
+  box-sizing: border-box;
+  background: #14110f;
+  color: #d9c9a8;
+  border: 1px solid var(--border);
+  font: 12px ui-monospace, Menlo, monospace;
+}
+button.danger {
+  border-color: #7a3a30;
+  color: #e8a090;
+}
+/* settings can open from the title screen: above it */
+.codex-backdrop:has(.settings) {
+  z-index: 300;
+}

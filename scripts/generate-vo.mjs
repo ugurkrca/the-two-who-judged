@@ -65,7 +65,7 @@ for (const line of lines) {
 
 async function generate({ line, voiceId, hash, file }) {
   for (let attempt = 1; attempt <= 4; attempt++) {
-    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_64`, {
       method: 'POST',
       headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: line.tts, model_id: MODEL }),

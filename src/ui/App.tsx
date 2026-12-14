@@ -36,7 +36,7 @@ import type { AbilityId, CombatEvent, Expedition, GameState, PathSource, Perk, Z
 import { ABILITIES, LOADOUT_SLOTS, MASTERY_PER_STAR, abilityKit, getAbility, isAbilityUnlocked, lockReason } from '../sim/abilities';
 import { isLegendary, equippedArmor, newArmorWaiting } from '../sim/armory';
 import { MERCS, activeMerc, isMercAvailable } from '../sim/mercs';
-import { cancelPending, preloadVoices, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle } from './audio';
+import { cancelPending, preloadVoices, isMuted, isSpeaking, later, pick, setLoop, setMuted, sfx, speak, whenVoiceIdle, getVolume, setVolume, type VolumeKind } from './audio';
 import { SCENES, displayName, getLine, getScene, linesWithPrefix } from './lines';
 import { CombatStage, parryWindowMs, type CombatStageApi, type StageMode } from './CombatStage';
 import { ArmoryPanel } from './ArmoryPanel';
@@ -50,7 +50,7 @@ import { GLOSSARY, glossaryText } from './glossary';
 import { hasNewTopic, openTopics, type Topic, type TopicChoice } from './topics';
 import { HubScene } from './HubScene';
 import { SceneView } from './SceneView';
-import { clearSave, isSandbox, loadGame, saveGame, setSandbox } from './storage';
+import { clearSave, exportSave, importSave, isSandbox, loadGame, saveGame, setSandbox } from './storage';
 import { SANDBOX_ESSENCE, sandboxGame } from '../sim/state';
 
 // ---------- audio and voice tables ----------
@@ -668,7 +668,11 @@ export function App() {
   useEffect(() => saveGame(state), [state]);
   // the sandbox: Essence never runs out
   const sandbox = isSandbox();
+  // developer tools (Debug, Sandbox) show only in development, with ?dev, or inside the sandbox
+  const devMode = import.meta.env.DEV || new URLSearchParams(location.search).has('dev') || sandbox;
   const [scenesOpen, setScenesOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [titleOpen, setTitleOpen] = useState(() => !new URLSearchParams(location.search).has('notitle'));
   useEffect(() => {
     if (sandbox && state.essence < SANDBOX_ESSENCE / 10) setState((s) => ({ ...s, essence: SANDBOX_ESSENCE }));
   }, [sandbox, state.essence]);
@@ -1266,8 +1270,8 @@ export function App() {
     if (done) setTalk({ speaker: topic.speaker, phase: 'menu' });
   };
 
-  const resetGame = () => {
-    if (!confirm('Erase all progress?')) return;
+  const resetGame = (ask = true) => {
+    if (ask && !confirm('Erase all progress?')) return;
     cancelVoices();
     clearSave();
     setState(newGame(Date.now()));
@@ -1316,8 +1320,8 @@ export function App() {
   }, [keyHints]);
   const [keysOpen, setKeysOpen] = useState(false);
   const [starKeys, setStarKeys] = useState(false);
-  const panelOpen = armoryOpen || cleanseOpen || codexOpen || achievementsOpen || mercsOpen || scenesOpen || traderOpen_ || keysOpen;
-  const hubKeys = !expedition && !activeScene && !ending && !talk && !panelOpen && !tutorialGroup && !starKeys;
+  const panelOpen = armoryOpen || cleanseOpen || codexOpen || achievementsOpen || mercsOpen || scenesOpen || traderOpen_ || keysOpen || settingsOpen;
+  const hubKeys = !titleOpen && !expedition && !activeScene && !ending && !talk && !panelOpen && !tutorialGroup && !starKeys;
   const roads = ZONES.filter((z) => isZoneVisible(state, z) && isZoneUnlocked(state, z));
   const [roadAt, setRoadAt] = useState<string | null>(null);
   // the road under the cursor: the chosen one, or the first not yet cleared
@@ -1363,17 +1367,20 @@ export function App() {
         setScenesOpen(false);
         setTraderOpen(false);
         setKeysOpen(false);
+        setSettingsOpen(false);
       },
     },
-    panelOpen && !talk,
+    panelOpen && !talk && !titleOpen,
   );
+  // Esc in the hub, with nothing open: the settings
+  useKeys({ Escape: () => setSettingsOpen(true) }, hubKeys);
 
   return (
     <div className={`app ${expedition ? 'fighting' : ''}`}>
       <header className="header">
         <div>
           <h1>The Two Who Judged</h1>
-          <p className="subtitle">Prototype v0.3{sandbox && <span className="sandbox-tag">SANDBOX</span>}</p>
+          {sandbox && <p className="subtitle"><span className="sandbox-tag">SANDBOX</span></p>}
         </div>
         <div className="resources">
           <span className="essence">
@@ -1541,9 +1548,11 @@ export function App() {
       )}
 
       <footer className="footer">
-        <label>
-          <input type="checkbox" checked={debug} onChange={(e) => setDebug(e.target.checked)} /> Debug
-        </label>
+        {devMode && (
+          <label>
+            <input type="checkbox" checked={debug} onChange={(e) => setDebug(e.target.checked)} /> Debug
+          </label>
+        )}
         <label>
           <input
             type="checkbox"
@@ -1561,23 +1570,17 @@ export function App() {
         <button className="link" onClick={() => setKeysOpen(true)}>
           Keys <K k="?" />
         </button>
-        <label>
-          <input type="checkbox" checked={keyHints} onChange={(e) => setKeyHints(e.target.checked)} /> Key hints
-        </label>
         <button className="link" onClick={() => setAchievementsOpen(true)}>
           Achievements {state.achievements.length}/{ACHIEVEMENTS.length}
         </button>
         <button className="link" onClick={() => setState((s) => ({ ...s, tutorial: [] }))}>
           Tutorial
         </button>
-        <button className="link" onClick={() => setSceneQueue((q) => (q.length ? q : ['cold-open', 'prologue']))}>
-          Replay prologue
-        </button>
-        <button className="link" onClick={resetGame}>
-          Reset save
+        <button className="link" onClick={() => setSettingsOpen(true)}>
+          Settings <K k="Esc" />
         </button>
         <CopyRunLog />
-        {sandbox ? (
+        {!devMode ? null : sandbox ? (
           <span className="sandbox-tools">
             <button className="link" onClick={() => setScenesOpen(true)}>
               Scenes
@@ -1635,6 +1638,45 @@ export function App() {
 
       {codexOpen && <Codex onClose={() => setCodexOpen(false)} />}
       {keysOpen && <KeysHelp onClose={() => setKeysOpen(false)} />}
+      {settingsOpen && (
+        <SettingsPanel
+          state={state}
+          muted={muted}
+          onMuted={(m) => {
+            setMuted(m);
+            setMutedState(m);
+          }}
+          keyHints={keyHints}
+          onKeyHints={setKeyHints}
+          onImport={(next) => {
+            cancelVoices();
+            setExpedition(null);
+            setState(next);
+            setSettingsOpen(false);
+          }}
+          onReplayPrologue={() => {
+            setSettingsOpen(false);
+            setSceneQueue((q) => (q.length ? q : ['cold-open', 'prologue']));
+          }}
+          onReset={() => {
+            setSettingsOpen(false);
+            resetGame();
+          }}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
+      {titleOpen && (
+        <TitleScreen
+          hasSave={state.seenScenes.length > 0 || state.clearedZones.length > 0}
+          onContinue={() => setTitleOpen(false)}
+          onNewGame={() => {
+            if (state.seenScenes.length > 0 && !confirm('Start a new game? Your progress here will be erased.')) return;
+            resetGame(false);
+            setTitleOpen(false);
+          }}
+          onSettings={() => setSettingsOpen(true)}
+        />
+      )}
       {scenesOpen && (
         <div className="codex-backdrop" onClick={() => setScenesOpen(false)}>
           <div className="codex" onClick={(e) => e.stopPropagation()}>
@@ -1805,7 +1847,7 @@ export function App() {
         </ArmoryPanel>
       )}
 
-      {activeScene && (
+      {activeScene && !titleOpen && (
         <SceneView
           key={activeScene.id}
           scene={activeScene}
@@ -2482,6 +2524,170 @@ function KeysHelp({ onClose }: { onClose: () => void }) {
             ))}
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** The first screen: the name, and the way in. */
+function TitleScreen({ hasSave, onContinue, onNewGame, onSettings }: { hasSave: boolean; onContinue: () => void; onNewGame: () => void; onSettings: () => void }) {
+  useKeys({ Enter: hasSave ? onContinue : onNewGame, Space: hasSave ? onContinue : onNewGame, n: onNewGame, o: onSettings });
+  return (
+    <div className="title-screen">
+      <div className="title-glow" />
+      <div className="title-inner">
+        <h1>The Two Who Judged</h1>
+        <p className="title-tag">Two brothers. One Well. A world gone silent.</p>
+        <div className="title-buttons">
+          {hasSave && (
+            <button className="title-main" onClick={onContinue}>
+              Continue <K k="Enter" />
+            </button>
+          )}
+          <button className={hasSave ? '' : 'title-main'} onClick={onNewGame}>
+            New game <K k={hasSave ? 'N' : 'Enter'} />
+          </button>
+          <button className="link" onClick={onSettings}>
+            Settings <K k="O" />
+          </button>
+        </div>
+        <p className="title-foot">Best with sound, keyboard or mouse. Progress is saved in this browser.</p>
+      </div>
+    </div>
+  );
+}
+
+/** Sound, display, keys and the save. */
+function SettingsPanel({
+  state,
+  muted,
+  onMuted,
+  keyHints,
+  onKeyHints,
+  onImport,
+  onReplayPrologue,
+  onReset,
+  onClose,
+}: {
+  state: GameState;
+  muted: boolean;
+  onMuted: (m: boolean) => void;
+  keyHints: boolean;
+  onKeyHints: (on: boolean) => void;
+  onImport: (s: GameState) => void;
+  onReplayPrologue: () => void;
+  onReset: () => void;
+  onClose: () => void;
+}) {
+  const [vol, setVol] = useState(() => ({ music: getVolume('music'), voice: getVolume('voice'), sfx: getVolume('sfx') }));
+  const [code, setCode] = useState('');
+  const [note, setNote] = useState('');
+  const [full, setFull] = useState(!!document.fullscreenElement);
+  useEffect(() => {
+    const on = () => setFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
+  const slider = (kind: VolumeKind, label: string) => (
+    <label className="settings-row">
+      <span>{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={Math.round(vol[kind] * 100)}
+        onChange={(e) => {
+          const v = Number(e.target.value) / 100;
+          setVolume(kind, v);
+          setVol((o) => ({ ...o, [kind]: v }));
+        }}
+        onPointerUp={() => kind === 'sfx' && sfx('ui-click', 0.7)}
+      />
+      <span className="muted">{Math.round(vol[kind] * 100)}</span>
+    </label>
+  );
+  const copyCode = async () => {
+    const c = exportSave(state);
+    try {
+      await navigator.clipboard.writeText(c);
+      setNote('Save code copied. Keep it somewhere safe.');
+    } catch {
+      setCode(c);
+      setNote('Copy the code below and keep it somewhere safe.');
+    }
+  };
+  const download = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([exportSave(state)], { type: 'text/plain' }));
+    a.download = 'the-two-who-judged.save';
+    a.click();
+  };
+  const load = (text: string) => {
+    const next = importSave(text);
+    if (!next) return setNote('That is not a save of this game.');
+    if (!confirm('Load this save? The progress here will be replaced.')) return;
+    onImport(next);
+  };
+  return (
+    <div className="codex-backdrop" onClick={onClose}>
+      <div className="codex settings" onClick={(e) => e.stopPropagation()}>
+        <div className="codex-head">
+          <h2>Settings</h2>
+          <button className="link" onClick={onClose}>
+            Close <K k="Esc" />
+          </button>
+        </div>
+        <h3>Sound</h3>
+        <label className="settings-row">
+          <span>Sound on</span>
+          <input type="checkbox" checked={!muted} onChange={(e) => onMuted(!e.target.checked)} />
+        </label>
+        {slider('music', 'Music and ambience')}
+        {slider('voice', 'Voices')}
+        {slider('sfx', 'Effects')}
+        <h3>Display and keys</h3>
+        <label className="settings-row">
+          <span>Full screen</span>
+          <input
+            type="checkbox"
+            checked={full}
+            onChange={(e) => void (e.target.checked ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.())?.catch(() => {})}
+          />
+        </label>
+        <label className="settings-row">
+          <span>Key hints on buttons</span>
+          <input type="checkbox" checked={keyHints} onChange={(e) => onKeyHints(e.target.checked)} />
+        </label>
+        <h3>Your save</h3>
+        <p className="muted">Progress lives in this browser. Clearing its data erases it: keep a copy.</p>
+        <div className="settings-buttons">
+          <button onClick={copyCode}>Copy save code</button>
+          <button onClick={download}>Download save file</button>
+          <label className="file-button">
+            Load a save file
+            <input type="file" accept=".save,.txt" onChange={(e) => void e.target.files?.[0]?.text().then(load)} />
+          </label>
+        </div>
+        <textarea
+          className="save-code"
+          placeholder="…or paste a save code here"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          rows={3}
+        />
+        <div className="settings-buttons">
+          <button disabled={!code.trim()} onClick={() => load(code)}>
+            Load this code
+          </button>
+          {note && <span className="muted">{note}</span>}
+        </div>
+        <h3>Story</h3>
+        <div className="settings-buttons">
+          <button onClick={onReplayPrologue}>Replay the prologue</button>
+          <button className="danger" onClick={onReset}>
+            Erase all progress
+          </button>
+        </div>
       </div>
     </div>
   );

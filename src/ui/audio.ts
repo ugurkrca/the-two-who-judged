@@ -18,6 +18,33 @@ let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
 let loopBus: GainNode | null = null;
 
+/** The player's three volumes (0-1): music and ambience, voices, effects. */
+export type VolumeKind = 'music' | 'voice' | 'sfx';
+const VOLUME_KEY = 'the-two-who-judged:volumes';
+const volumes: Record<VolumeKind, number> = (() => {
+  try {
+    return { music: 1, voice: 1, sfx: 1, ...JSON.parse(localStorage.getItem(VOLUME_KEY) ?? '{}') };
+  } catch {
+    return { music: 1, voice: 1, sfx: 1 };
+  }
+})();
+const buses: Partial<Record<VolumeKind, GainNode>> = {};
+
+export function getVolume(kind: VolumeKind): number {
+  return volumes[kind];
+}
+
+export function setVolume(kind: VolumeKind, value: number): void {
+  volumes[kind] = Math.max(0, Math.min(1, value));
+  try {
+    localStorage.setItem(VOLUME_KEY, JSON.stringify(volumes));
+  } catch {
+    // the setting lasts this visit
+  }
+  const bus = buses[kind];
+  if (bus && ctx) bus.gain.setTargetAtTime(volumes[kind], ctx.currentTime, 0.05);
+}
+
 function readMuted(): boolean {
   try {
     return localStorage.getItem(MUTE_KEY) === '1';
@@ -32,8 +59,15 @@ function audio(): { ctx: AudioContext; out: GainNode } {
     out = ctx.createGain();
     out.gain.value = muted ? 0 : 1;
     out.connect(ctx.destination);
+    // a bus per volume; loops go through the music bus (ducking stays on loopBus)
+    for (const kind of ['music', 'voice', 'sfx'] as const) {
+      const g = ctx.createGain();
+      g.gain.value = volumes[kind];
+      g.connect(out);
+      buses[kind] = g;
+    }
     loopBus = ctx.createGain();
-    loopBus.connect(out);
+    loopBus.connect(buses.music!);
   }
   return { ctx, out: loopBus };
 }
@@ -155,7 +189,7 @@ const WORDS_END: Record<string, number> = {
 };
 
 /** Starts a decoded sound on the master output (not ducked with the music). */
-function start(buffer: AudioBuffer, volume: number, endAt?: number): Voice {
+function start(buffer: AudioBuffer, volume: number, endAt?: number, kind: VolumeKind = 'sfx'): Voice {
   const { ctx: c } = audio();
   if (c.state !== 'running') void c.resume();
   const src = c.createBufferSource();
@@ -163,7 +197,7 @@ function start(buffer: AudioBuffer, volume: number, endAt?: number): Voice {
   const gain = c.createGain();
   gain.gain.value = volume;
   src.connect(gain);
-  gain.connect(out!);
+  gain.connect(buses[kind] ?? out!);
   if (endAt !== undefined && endAt < buffer.duration - 0.01) {
     // stop where the words end, with a quick fade so the cut makes no click of its own
     const t = c.currentTime;
@@ -266,7 +300,7 @@ export function speak(lineId: string, volume = 1): Promise<void> {
     decode(`vo/${lineId}`, false)
       .then((buffer) => {
         if (mine !== voiceToken || muted) return finish();
-        const v = start(buffer, volume, WORDS_END[lineId]);
+        const v = start(buffer, volume, WORDS_END[lineId], 'voice');
         currentVoice = v;
         v.src.onended = finish;
       })
