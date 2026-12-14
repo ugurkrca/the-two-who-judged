@@ -672,6 +672,12 @@ export function App() {
   const devMode = import.meta.env.DEV || new URLSearchParams(location.search).has('dev') || sandbox;
   const [scenesOpen, setScenesOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // development only: the playthrough bot wins the current road at once
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    (window as unknown as { __win?: () => void }).__win = () =>
+      setExpedition((e) => e && { ...e, status: 'won', stageIndex: getZone(e.zoneId).stages.length, duel: null, offer: [], temperOffer: [] });
+  }, []);
   const [titleOpen, setTitleOpen] = useState(() => !new URLSearchParams(location.search).has('notitle'));
   useEffect(() => {
     if (sandbox && state.essence < SANDBOX_ESSENCE / 10) setState((s) => ({ ...s, essence: SANDBOX_ESSENCE }));
@@ -1874,7 +1880,7 @@ export function App() {
                 : 'Aren and Vael judge an empty sky, and a world that kneels.'}
             </p>
             <p className="muted">
-              New Game+ begins the story again. Your Constellation, armor, Night Watch and Essence stay. Enemies grow stronger,
+              New Game+ begins the story again. Your Constellation, armor, companions and Essence stay. Enemies grow stronger,
               rewards grow richer, and the other path is waiting.
             </p>
             <div className="ending-actions">
