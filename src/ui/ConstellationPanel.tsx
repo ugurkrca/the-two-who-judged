@@ -76,7 +76,8 @@ const LABEL_POS = LABEL_AT;
 interface Props {
   state: GameState;
   onChange: (next: GameState) => void;
-  onLight?: () => void;
+  /** A star was lit (the keystone that ends a tree gets the bigger sound). */
+  onLight?: (starId: string) => void;
 }
 
 export function ConstellationPanel({ state, onChange, onLight }: Props) {
@@ -89,7 +90,7 @@ export function ConstellationPanel({ state, onChange, onLight }: Props) {
     const next = lightStar(state, selected);
     if (next) {
       onChange(next);
-      onLight?.();
+      onLight?.(selected);
     }
   };
   const unlight = () => {

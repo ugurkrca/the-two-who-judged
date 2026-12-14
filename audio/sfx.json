@@ -615,6 +615,18 @@
       "group": "ui",
       "duration": 1.8,
       "prompt": "a soft, bright chime of two small bells rising, warm and rewarding, with a gentle shimmer tail, fantasy UI"
+    },
+    {
+      "id": "star-clank-b",
+      "group": "ui",
+      "duration": 2.5,
+      "prompt": "one massive ancient bronze war gong struck hard, very low and ominous, heavy sub-bass swell, dark rumbling tail, not a temple bell"
+    },
+    {
+      "id": "star-clank-e",
+      "group": "ui",
+      "duration": 2.5,
+      "prompt": "deep dark cinematic impact hit, brass braam layered with a struck iron bell, powerful and ominous, long dark tail"
     }
   ]
 }

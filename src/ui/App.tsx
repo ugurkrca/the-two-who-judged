@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { STARS, ZONES, getEnemy, getPerk, getZone } from '../sim/content';
+import { STARS, ZONES, getEnemy, getPerk, getStar, getZone } from '../sim/content';
 import { iliasStays, storyWhen } from '../sim/story';
 import { SILENCE_MAX, STEP_NAMES, cleanse, cleanseCost, companionsSilent, fireSilent, isHollow, silenceOf } from '../sim/silence';
 import { TRADER_PRICE, buyFromTrader, nextTraderVisit, traderOpen, traderStock } from '../sim/trader';
@@ -1458,7 +1458,7 @@ export function App() {
             <h2>
               The Constellation <span className="muted">· {state.starlight ?? 0} Starlight</span>
             </h2>
-            <ConstellationPanel state={state} onChange={setState} onLight={() => sfx('upgrade-buy', 0.5)} />
+            <ConstellationPanel state={state} onChange={setState} onLight={(id) => sfx(getStar(id).group === 'keystone' ? 'star-clank-e' : 'star-clank-b', 0.7)} />
           </section>
         </div>
         </>

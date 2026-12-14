@@ -1038,5 +1038,55 @@
     "loop": false,
     "cost": 20,
     "generatedAt": "2026-12-07T12:58:44.938Z"
+  },
+  "star-clank-c.mp3": {
+    "id": "star-clank-c",
+    "group": "ui",
+    "hash": "4d542b9267990272",
+    "prompt": "heavy iron chains slam down and a great iron lock snaps shut, deep metallic clank echoing in a stone dungeon",
+    "duration": 2.5,
+    "loop": false,
+    "cost": 28,
+    "generatedAt": "2026-12-14T09:53:12.823Z"
+  },
+  "star-clank-b.mp3": {
+    "id": "star-clank-b",
+    "group": "ui",
+    "hash": "3c7b354ba197f88f",
+    "prompt": "one massive ancient bronze war gong struck hard, very low and ominous, heavy sub-bass swell, dark rumbling tail, not a temple bell",
+    "duration": 2.5,
+    "loop": false,
+    "cost": 28,
+    "generatedAt": "2026-12-14T09:53:12.833Z"
+  },
+  "star-clank-a.mp3": {
+    "id": "star-clank-a",
+    "group": "ui",
+    "hash": "bcea9d294e46979f",
+    "prompt": "a single huge blacksmith hammer blow on an iron anvil inside a vast dark cathedral, deep boom and long metallic ring fading into echo",
+    "duration": 2.5,
+    "loop": false,
+    "cost": 28,
+    "generatedAt": "2026-12-14T09:53:13.130Z"
+  },
+  "star-clank-d.mp3": {
+    "id": "star-clank-d",
+    "group": "ui",
+    "hash": "78ffa789afffda2e",
+    "prompt": "a colossal stone and iron seal slamming shut, deep thunderous boom with a dark metallic resonance",
+    "duration": 2.5,
+    "loop": false,
+    "cost": 28,
+    "generatedAt": "2026-12-14T09:53:19.418Z"
+  },
+  "star-clank-e.mp3": {
+    "id": "star-clank-e",
+    "group": "ui",
+    "hash": "b3b74121817764d0",
+    "prompt": "deep dark cinematic impact hit, brass braam layered with a struck iron bell, powerful and ominous, long dark tail",
+    "duration": 2.5,
+    "loop": false,
+    "cost": 28,
+    "generatedAt": "2026-12-14T09:53:22.258Z"
   }
 }
