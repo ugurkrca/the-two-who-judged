@@ -64,11 +64,16 @@ export function pathBonusEffects(counts: PathCounts): StatEffect[] {
     add('burdenReduction', 0.025);
     add('unchainMultiplier', 0.6);
   }
-  if (counts.gods >= 2) add('firstPrayerInstant', 1);
+  // the forgotten gods answer with a blow: Prayer's own damage
+  if (counts.gods >= 2) {
+    add('firstPrayerInstant', 1);
+    add('prayerSmite', 1.5);
+  }
   if (counts.gods >= 3) {
+    add('prayerSmite', 2.5);
     add('prayerInterval', -2);
     add('prayerWardBonus', 5);
-    add('prayerHeal', 0.035);
+    add('prayerHeal', 0.028);
   }
   // Aren's own: no god's favour, only practice
   if (counts.wall >= 2) {
@@ -87,7 +92,7 @@ export function pathBonusEffects(counts: PathCounts): StatEffect[] {
 export const PATH_BONUS_TEXT: Record<PathSource, [string, string]> = {
   vael: ['Judgment one mark sooner', 'Judgment three marks sooner, chains to a second enemy, and hits far harder'],
   haros: ['Start each stage with 4 Burden', 'Unchain stuns and hits far harder; Burden blocks much more'],
-  gods: ['The first prayer comes at once', 'Prayers come two rounds sooner, heal more and grant 5 Ward'],
+  gods: ['The first prayer comes at once, and every prayer smites the front enemy through armor (1.5x Power)', 'Prayers come two rounds sooner, smite far harder, heal more and grant 5 Ward'],
   wall: ['+10% block chance and +1 Armor', '+2 Power; momentum builds faster and being hurt only halves it; a stronger second wind'],
 };
 

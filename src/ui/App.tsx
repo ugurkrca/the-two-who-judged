@@ -394,6 +394,13 @@ function playStage(
         }
         break;
       case 'judgment':
+        // a prayer's answer (the Plea, Answered in Kind) is the old sky's bolt, not Vael's beam
+        if (e.by === 'plea' || e.by === 'kind') {
+          show(t, (s) => s.prayer(0, 0, e.damage));
+          sfx('perk-gods', 0.35, t);
+          t += 250;
+          break;
+        }
         // Vael's light: a beam from above, the golden chord.
         show(t, (s) => s.judgment(e.damage));
         sfx('judgment-execute', 0.55, t);

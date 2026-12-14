@@ -125,7 +125,7 @@ export const ABILITIES: Ability[] = [
     tier: 1,
     cost: 6,
     cooldown: 3,
-    description: 'A prayer without ceremony, shouted at a silent sky: an immediate prayer at double strength, with all its heals, wards and smites; the next blow glances off, and the sky strikes the target for 1x Power, ignoring armor.',
+    description: 'A prayer without ceremony, shouted at a silent sky: an immediate prayer at double strength, with all its heals, wards and smites; the next blow glances off, and the sky strikes the target for 2x Power, ignoring armor.',
     flavor: 'Nan says the gods hear the loud ones first. Nan says a lot of things.',
   },
   {

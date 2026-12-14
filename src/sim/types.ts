@@ -376,7 +376,8 @@ export type ExpeditionStatus = 'ready' | 'fighting' | 'choosing' | 'won' | 'lost
 /** `slot` is the enemy's place in the wave (names can repeat); `resolve` is Aren's after the event. */
 export type CombatEvent = { round: number; hp: number; ward: number; slot?: number; resolve?: number; foeHp?: number } & (
   | { type: 'heroStrike'; enemyId: string; crit: boolean; damage: number; marks: number }
-  | { type: 'judgment'; enemyId: string; damage: number }
+  /** Light from above. `by`: not Radiance's own Judgment but a prayer's smite, the Plea's answer, or the chains' lash. */
+  | { type: 'judgment'; enemyId: string; damage: number; by?: 'kind' | 'plea' | 'lash' }
   | { type: 'unchain'; enemyId: string; damage: number; healed: number }
   | { type: 'prayer'; heal: number; warded: number; smite: number }
   | { type: 'enemyStrike'; enemyId: string; blocked: boolean; parried?: boolean; guard?: 'good' | 'misread'; heroHpRatio: number; damage: number; absorbed: number; burden: number }

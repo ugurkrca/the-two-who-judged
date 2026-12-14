@@ -430,15 +430,15 @@
     "branch": "prayer",
     "kind": "notable",
     "name": "Litany",
-    "description": "Prayers heal 2% more Max HP.",
+    "description": "Prayers smite for 0.6x Power more.",
     "cost": 55,
     "tier": 2,
     "lane": -1,
     "effects": [
       {
-        "stat": "prayerHeal",
+        "stat": "prayerSmite",
         "op": "add",
-        "value": 0.02
+        "value": 0.6
       }
     ],
     "requires": [
@@ -493,7 +493,7 @@
     "branch": "prayer",
     "kind": "notable",
     "name": "Old Wrath",
-    "description": "Prayers smite for 0.5x Power more.",
+    "description": "Prayers smite for 1x Power more.",
     "cost": 120,
     "tier": 4,
     "lane": -1,
@@ -501,7 +501,7 @@
       {
         "stat": "prayerSmite",
         "op": "add",
-        "value": 0.5
+        "value": 1
       }
     ],
     "requires": [

@@ -144,6 +144,39 @@ if (process.argv.includes('--keystones')) {
   process.exit(0);
 }
 const PATHS: PathSource[] = ['vael', 'gods', 'haros', 'wall'];
+if (process.argv.includes('--pace')) {
+  // how each path plays, leans off: wins, turns per stage, damage and healing per turn, damage by source
+  const zoneId = process.env.ZONE ?? 'descent';
+  const zone = getZone(zoneId);
+  zone.lean = {};
+  for (const fav of PATHS) {
+    let wins = 0, rounds = 0, stages = 0, dmg = 0, heal = 0;
+    const by: Record<string, number> = {};
+    for (let seed = 1; seed <= RUNS; seed++) {
+      const state = stateFor(zoneId, fav);
+      let e = startExpedition(state, zoneId, seed);
+      while (e.status === 'ready' || e.status === 'choosing') {
+        if (e.status === 'choosing') { e = choosePerk(state, e, pick(zoneId, e.offer, fav)); continue; }
+        e = fightNextStage(state, e);
+        stages++;
+        rounds += Math.max(0, ...e.lastEvents.map((ev) => ev.round));
+        for (const ev of e.lastEvents) {
+          const d = 'damage' in ev && ev.type !== 'enemyStrike' ? ev.damage : ev.type === 'prayer' ? ev.smite : 0;
+          if (d) {
+            const k = ev.type === 'ability' ? ev.ability : ev.type === 'prayer' ? 'prayer smite' : ev.type === 'judgment' && ev.by ? `${ev.by} (light)` : ev.type;
+            by[k] = (by[k] ?? 0) + d;
+            dmg += d;
+          }
+          heal += ev.type === 'prayer' ? ev.heal + ev.warded : ev.type === 'mend' || ev.type === 'secondWind' ? ev.heal : ev.type === 'unchain' ? ev.healed : 0;
+        }
+      }
+      if (e.status === 'won') wins++;
+    }
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ${Math.round((100 * v) / dmg)}%`).join(', ');
+    console.log(`${fav.padEnd(6)} win ${Math.round((100 * wins) / RUNS)}%  turns/stage ${(rounds / stages).toFixed(1)}  dmg/turn ${(dmg / rounds).toFixed(1)}  heal/turn ${(heal / rounds).toFixed(1)}  | ${top}`);
+  }
+  process.exit(0);
+}
 /** Fits each path's lean in a zone so that path wins about TARGET % (log-scale bisection). */
 function fitLeans(zoneId: string, paths: PathSource[], rate: (p: PathSource) => number): Record<string, number> {
   const zone = ZONES.find((z) => z.id === zoneId)!;

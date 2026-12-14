@@ -111,7 +111,7 @@ const ABILITY_JUDGMENT = 2;
 const ABILITY_UNCHAIN = 2;
 const ABILITY_PRAYER = 2;
 /** Desperate Plea's answer from the sky, through armor. */
-const PLEA_SMITE = 1;
+const PLEA_SMITE = 2;
 const STEADY_STRIKE = 2.2;
 const SHIELD_BASH = 1.5;
 const SHIELD_BASH_MOMENTUM = 3;
@@ -295,7 +295,8 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     let smite = 0;
     const f = front();
     if (stats.prayerSmite > 0 && f) {
-      smite = hit(f, stats.power * stats.prayerSmite * potency);
+      // the gods strike from above: through any armor
+      smite = hit(f, stats.power * stats.prayerSmite * potency, true);
     }
     if (stats.martyrsHymn && paths.burden) d.burden = Math.min(stats.burdenCap, d.burden + MARTYR_BURDEN);
     if (stats.prayerEmbers) for (const x of d.foes) if (!x.dead) x.embers += stats.prayerEmbers;
@@ -307,7 +308,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       const r = alive.length ? alive[Math.floor(rng.next() * alive.length)] : f;
       if (r) {
         const dmg = hit(r, stats.power * stats.prayerRandomSmite, true);
-        emit({ type: 'judgment', enemyId: r.def.id, damage: dmg }, slotOf(r));
+        emit({ type: 'judgment', enemyId: r.def.id, damage: dmg, by: 'kind' }, slotOf(r));
         settle(r);
       }
     }
@@ -352,7 +353,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     for (const other of d.foes) {
       if (other === f || other.dead) continue;
       const lash = hit(other, d.burden * stats.power * stats.unchainMultiplier * boost * lashShare, false, UNCHAIN_ARMOR);
-      emit({ type: 'judgment', enemyId: other.def.id, damage: lash }, slotOf(other));
+      emit({ type: 'judgment', enemyId: other.def.id, damage: lash, by: 'lash' }, slotOf(other));
       settle(other);
     }
     d.log.push(`Aren breaks his chains on ${f.def.name} (${dmg}).`);
@@ -504,7 +505,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         d.glance = Math.max(d.glance, 1);
         if (!f.dead) {
           const dmg = hit(f, stats.power * PLEA_SMITE * m, true);
-          emit({ type: 'judgment', enemyId: f.def.id, damage: dmg }, slot);
+          emit({ type: 'judgment', enemyId: f.def.id, damage: dmg, by: 'plea' }, slot);
           settle(f);
         }
         // Loud Prayer: whatever they were winding up comes to nothing
