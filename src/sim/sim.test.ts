@@ -43,7 +43,7 @@ import { Rng } from './rng';
 import { storyWhen, iliasStays } from './story';
 import { cleanse, cleanseCost } from './silence';
 import { FORGE_TEMPER_COST, buyForgeTemper, lessonCost, takeLesson } from './spend';
-import { offeringCost, rerollCost, rerollOffer } from './expedition';
+import { beginStage, offeringCost, rerollCost, rerollOffer } from './expedition';
 import { TRADER_PRICE, buyFromTrader, traderStock } from './trader';
 import { SAVE_VERSION, deserialize, newGame, refundOldUpgrades, serialize, startNewGamePlus } from './state';
 import { hireMerc, trainMerc } from './mercs';
@@ -963,6 +963,20 @@ describe('Essence in the hub and at the fire', () => {
     expect(paid.essence).toBe(5000 - FORGE_TEMPER_COST);
     expect(buyForgeTemper(paid, id)).toBeNull();
     expect(startExpedition(paid, 'myrrhane-outskirts', 1).tempers?.[id]).toBe(1);
+  });
+});
+
+describe('oaths', () => {
+  const s = (): GameState => ({ ...newGame(NOW), essence: 0, clearedZones: ['myrrhane-outskirts'] });
+  it('each oath makes the road harder and pays 25% more Essence', () => {
+    const plain = startExpedition(s(), 'myrrhane-outskirts', 4);
+    const sworn = startExpedition(s(), 'myrrhane-outskirts', 4, undefined, ['iron', 'bone']);
+    const a = beginStage(s(), plain).duel!.foes[0].def;
+    const b = beginStage(s(), sworn).duel!.foes[0].def;
+    expect(b.maxHp).toBeGreaterThan(a.maxHp);
+    expect(b.damage).toBeGreaterThan(a.damage);
+    const won = (e: Expedition) => finishExpedition(s(), { ...e, status: 'won', stageIndex: 5 }, NOW).essence;
+    expect(won(sworn)).toBe(Math.round(won(plain) * 1.5));
   });
 });
 

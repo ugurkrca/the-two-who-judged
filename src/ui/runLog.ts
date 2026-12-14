@@ -18,6 +18,8 @@ export interface RunRecord {
   missed: number;
   misread: number;
   gifts: number;
+  /** Oaths sworn for the road. */
+  oaths?: number;
   silence: number;
   ngPlus: number;
   hpLeft: number;
@@ -41,6 +43,6 @@ export function logRun(r: RunRecord): void {
 
 /** The log as tab-separated lines, with a header (pastes into a spreadsheet as-is). */
 export function runLogText(runs = readRuns()): string {
-  const cols: (keyof RunRecord)[] = ['at', 'zone', 'path', 'result', 'reached', 'of', 'turns', 'perfect', 'guard', 'missed', 'misread', 'gifts', 'silence', 'ngPlus', 'hpLeft'];
-  return [cols.join('\t'), ...runs.map((r) => cols.map((c) => r[c]).join('\t'))].join('\n');
+  const cols: (keyof RunRecord)[] = ['at', 'zone', 'path', 'result', 'reached', 'of', 'turns', 'perfect', 'guard', 'missed', 'misread', 'gifts', 'oaths', 'silence', 'ngPlus', 'hpLeft'];
+  return [cols.join('\t'), ...runs.map((r) => cols.map((c) => r[c] ?? '').join('\t'))].join('\n');
 }

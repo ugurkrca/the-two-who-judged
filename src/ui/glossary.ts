@@ -9,6 +9,7 @@ export const GLOSSARY: { term: string; text: string }[] = [
   { term: 'Starlight', text: 'Lights the stars of the Constellation. Every stage of the story cleared for the first time gives one; replaying gives nothing. Stars can be put out again for free.' },
   { term: 'Silence', text: 'Every fall on the road leaves a step of it (the Long Night does not). Each step weakens Aren a little more but pays +10% Essence; the fifth makes him Hollow. Nan, later Theia, cleanses it for Essence, dearer each time. Click the orb.' },
   { term: 'Offering', text: 'In the hub, choose a path at the shrine: setting out pays a quarter of what the road pays, and the road begins with a gift of that path.' },
+  { term: 'Oaths', text: 'In the hub, swear hardships before a road: Iron (enemies hit 25% harder), Bone (25% more HP), the Empty Bowl (no rest between stages), Few Gifts (two at a time). Each pays +25% Essence. They stay sworn until you take them back.' },
   { term: 'Ask again', text: 'At the fire, a gift offer can be drawn again for Essence: 20, doubling each time on the same road.' },
   { term: 'Lessons', text: 'If Ilias stayed, he drills one of your abilities with you: +10% mastery for good, three lessons each. Talk to him.' },
   { term: 'Tempered blade', text: 'Brennos tempers one ability for the next road (80 Essence), in the forge. By the fire he sometimes does it for free, instead of a gift.' },

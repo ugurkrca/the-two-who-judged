@@ -1,3 +1,4 @@
+import { OATH_ESSENCE, sworn, type OathId } from './oaths';
 import { abilityKit, getAbility } from './abilities';
 import { startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction, type ParryResult } from './duel';
 import { chose, storyEffects, storyWhen } from './story';
@@ -269,7 +270,7 @@ export const offeringCost = (zoneId: string) => Math.max(15, Math.round(getZone(
  * `offering`: Essence left at the shrine (the caller pays offeringCost) buys a first
  * gift from that path before the road, in place of the stars' starting gift.
  */
-export function startExpedition(state: GameState, zoneId: string, seed: number, offering?: PathSource): Expedition {
+export function startExpedition(state: GameState, zoneId: string, seed: number, offering?: PathSource, oaths: OathId[] = []): Expedition {
   const zone = getZone(zoneId);
   if (!isZoneUnlocked(state, zone)) throw new Error(`Zone is locked: ${zoneId}`);
   const rng = new Rng(seed);
@@ -287,6 +288,7 @@ export function startExpedition(state: GameState, zoneId: string, seed: number, 
     lastEvents: [],
     abilityCooldown: 0,
     lastWave: [],
+    ...(oaths.length ? { oaths: [...new Set(oaths)] } : {}),
     // a blade Brennos tempered at the forge before the road
     tempers: state.forgeTemper && abilityKit(state).some((a) => a.id === state.forgeTemper) ? { [state.forgeTemper]: 1 } : undefined,
   };
@@ -337,7 +339,9 @@ function setupStage(state: GameState, exp: Expedition): StageSetup {
   const enemies = wave.map(({ id, mult }) => {
     const e = getEnemy(id);
     const m = d * mult;
-    return m === 1 ? e : { ...e, maxHp: Math.round(e.maxHp * m), damage: Math.round(e.damage * m) };
+    const hpM = m * (sworn(exp.oaths, 'bone') ? 1.25 : 1);
+    const dmgM = m * (sworn(exp.oaths, 'iron') ? 1.25 : 1);
+    return hpM === 1 && dmgM === 1 ? e : { ...e, maxHp: Math.round(e.maxHp * hpM), damage: Math.round(e.damage * dmgM) };
   });
   return { zone, endless, total, isBoss, hero, enemies, wave: wave.map((w) => w.id), rng };
 }
@@ -362,9 +366,9 @@ function concludeStage(
   if (isBoss && !endless) {
     return { ...base, heroHp: result.heroHp, stageIndex: total, status: 'won', log: [...log, `${zone.name} is quiet again. For now.`] };
   }
-  const rested = Math.min(hero.stats.maxHp, result.heroHp + Math.round(hero.stats.maxHp * REST_HEAL));
-  // the Silence thins the gifts; a Hollow is offered only Steel and Haros
-  const size = silenceOfferSize(state, OFFER_SIZE);
+  const rested = sworn(exp.oaths, 'bowl') ? result.heroHp : Math.min(hero.stats.maxHp, result.heroHp + Math.round(hero.stats.maxHp * REST_HEAL));
+  // the Silence thins the gifts (and so does an oath); a Hollow is offered only Steel and Haros
+  const size = Math.min(silenceOfferSize(state, OFFER_SIZE), sworn(exp.oaths, 'few') ? 2 : OFFER_SIZE);
   // in the Long Night a gift comes every third wave
   const giftWave = !endless || exp.stageIndex % 3 === 2;
   // Brennos at the fire: sometimes, instead of a gift, he tempers one of Aren's abilities
@@ -559,7 +563,7 @@ export function finishExpedition(state: GameState, exp: Expedition, now: number)
       ? zone.essenceReward
       : (zone.essenceReward * DEFEAT_REWARD_SHARE * exp.stageIndex) / zone.stages.length;
   // carrying the Silence pays: each step, a little more Essence
-  const essence = Math.round(base * cycle * (1 + SILENCE_ESSENCE * silenceOf(state)));
+  const essence = Math.round(base * cycle * (1 + SILENCE_ESSENCE * silenceOf(state)) * (1 + OATH_ESSENCE * (exp.oaths?.length ?? 0)));
   const clearedZones =
     won && !zone.siege && !state.clearedZones.includes(zone.id) ? [...state.clearedZones, zone.id] : state.clearedZones;
   // Starlight: one for every stage of the story cleared for the first time (this cycle)

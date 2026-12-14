@@ -445,6 +445,8 @@ export interface Expedition {
   cursedSeen?: boolean;
   /** Gift offers re-rolled for Essence this expedition (each costs more). */
   rerolls?: number;
+  /** Hardships sworn before the road (each pays more Essence). */
+  oaths?: import('./oaths').OathId[];
   /** Brennos's offer: the carried abilities, one of which he will temper. */
   temperOffer?: AbilityId[];
   /** How many times Brennos has tempered each ability this expedition. */

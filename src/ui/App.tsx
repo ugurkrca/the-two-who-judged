@@ -7,6 +7,7 @@ import { isBranchOpen } from '../sim/constellation';
 import { logRun, readRuns, runLogText } from './runLog';
 import { K, useKeys } from './keys';
 import { isCalm, setCalm } from './calm';
+import { OATHS, OATH_ESSENCE, type OathId } from '../sim/oaths';
 import { FORGE_TEMPER_COST, buyForgeTemper, lessonCost, takeLesson } from '../sim/spend';
 import {
   PATH_BONUS_TEXT,
@@ -821,6 +822,7 @@ export function App() {
   };
   const actAt = useRef(0);
   const [offering, setOffering] = useState<PathSource | null>(null);
+  const [oaths, setOaths] = useState<OathId[]>([]);
   /** This expedition's turns and parries, for the run log. */
   const runTally = useRef({ turns: 0, perfect: 0, guard: 0, missed: 0, misread: 0, dmg: 0, best: 0 });
   /** Aren's side's damage in these events, into the run's tally (for the summary at the end). */
@@ -1063,7 +1065,7 @@ export function App() {
     setLastReward(null);
     sfx('ui-open', 0.5);
     setExpeditionKey((k) => k + 1);
-    setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32), paid));
+    setExpedition(startExpedition(state, zoneId, Math.floor(Math.random() * 2 ** 32), paid, oaths));
     // Brennos's tempered blade has gone with him
     if (state.forgeTemper) setState((s) => ({ ...s, forgeTemper: null }));
     runTally.current = { turns: 0, perfect: 0, guard: 0, missed: 0, misread: 0, dmg: 0, best: 0 };
@@ -1138,6 +1140,7 @@ export function App() {
       missed: runTally.current.missed,
       misread: runTally.current.misread,
       gifts: exp.perkIds.length,
+      oaths: exp.oaths?.length ?? 0,
       silence: silenceOf(state),
       ngPlus: state.newGamePlus,
       hpLeft: Math.round(exp.heroHp),
@@ -1585,6 +1588,7 @@ export function App() {
             </div>
             <AbilityPicker state={state} onChange={setState} open={loadoutOpen} setOpen={setLoadoutOpen} />
             {state.clearedZones.length > 0 && <OfferingRow state={state} value={offering} onChange={setOffering} />}
+            {state.clearedZones.length > 0 && <OathsRow value={oaths} onChange={setOaths} />}
             <CompanionCard state={state} news={newCompanion} onOpen={openCompanions} />
           </section>
 
@@ -2775,6 +2779,7 @@ function RunSummary({ state, exp, tally }: { state: GameState; exp: Expedition; 
     ['Best blow', `${tally.best}`],
     ['Parries', parries ? `${tally.perfect} perfect · ${tally.guard} guarded · ${tally.missed + tally.misread} missed` : '—'],
     ['Gifts', `${exp.perkIds.length}`],
+    ...(exp.oaths?.length ? [['Oaths', exp.oaths.map((o) => OATHS.find((x) => x.id === o)!.name.replace('Oath of ', '').replace('the ', '')).join(', ')] as [string, string]] : []),
   ];
   return (
     <div className={`run-summary ${won || zone.endless ? 'won' : 'lost'}`}>
@@ -2789,6 +2794,29 @@ function RunSummary({ state, exp, tally }: { state: GameState; exp: Expedition; 
         +{out.essence} Essence{out.starlight > 0 ? ` · +${out.starlight} Starlight` : ''}
         {!won && !zone.endless ? ' · the Silence deepens' : ''}
       </div>
+    </div>
+  );
+}
+
+/** Oaths before the road: hardships sworn freely, each paying more Essence. */
+function OathsRow({ value, onChange }: { value: OathId[]; onChange: (o: OathId[]) => void }) {
+  return (
+    <div className="ability-picker-row offering-row" title="Hardships sworn before the road. Each pays +25% Essence. They last until you unswear them.">
+      <span className="muted">Oaths</span>
+      {OATHS.map((o) => {
+        const on = value.includes(o.id);
+        return (
+          <button
+            key={o.id}
+            className={`link ${on ? 'chosen' : ''}`}
+            title={`${o.name}: ${o.text} (+${Math.round(OATH_ESSENCE * 100)}% Essence)`}
+            onClick={() => onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id])}
+          >
+            {o.name.replace('Oath of ', '').replace('the ', '')}
+          </button>
+        );
+      })}
+      {value.length > 0 && <span className="muted">+{Math.round(OATH_ESSENCE * 100 * value.length)}% Essence</span>}
     </div>
   );
 }
