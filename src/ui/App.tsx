@@ -1450,7 +1450,7 @@ export function App() {
             })}
             </div>
             <AbilityPicker state={state} onChange={setState} />
-            <OfferingRow state={state} value={offering} onChange={setOffering} />
+            {state.clearedZones.length > 0 && <OfferingRow state={state} value={offering} onChange={setOffering} />}
             <CompanionCard state={state} news={newCompanion} onOpen={openCompanions} />
           </section>
 
@@ -2110,7 +2110,7 @@ function ExpeditionView({
                   />
                 ))}
               </div>
-              {!picked && (
+              {!picked && state.clearedZones.length > 0 && (
                 <button
                   className="link reroll"
                   disabled={state.essence < rerollCost(exp)}
