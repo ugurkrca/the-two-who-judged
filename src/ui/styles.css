@@ -109,7 +109,7 @@ h3 {
 
 .columns {
   display: grid;
-  grid-template-columns: 3fr 2fr;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); /* fixed shares: a long row never widens its column */
   gap: 16px;
 }
 @media (max-width: 720px) {
@@ -2951,4 +2951,11 @@ body.no-key-hints .key-hint {
 
 .zone.kb-road {
   padding-left: 10px;
+}
+/* the highlighted road keeps its width: no sideways scroll for the arrows to follow */
+.zone {
+  box-sizing: border-box;
+}
+.zone-list {
+  overflow-x: hidden;
 }

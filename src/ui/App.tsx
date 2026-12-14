@@ -1328,7 +1328,7 @@ export function App() {
   };
   // the road chosen by the arrows scrolls into view in the road list
   useEffect(() => {
-    if (roadAt) document.querySelector('.zone.kb-road')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (roadAt) document.querySelector('.zone.kb-road')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   }, [roadAt]);
   const ruinedHub = state.seenScenes.includes('a2-catastrophe');
   const offerPaths: (PathSource | null)[] = [null, 'vael', 'gods', ...(state.seenScenes.includes('a2-haros') ? ['haros' as const] : []), ...(state.seenScenes.includes('smith-meet') ? ['wall' as const] : [])];
