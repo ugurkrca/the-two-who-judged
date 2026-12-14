@@ -1024,9 +1024,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
        * so a whole line reads at a glance instead of standing on one another.
        */
       const rank = (i: number, boss: boolean) => ({
-        x: STAGE_W * 0.58 + i * 54 + (boss ? 30 : 0),
-        y: GROUND_Y - i * 11,
-        scale: (boss ? 1.9 : 1) * (1 - i * 0.07),
+        x: STAGE_W * 0.6 + i * 30 + (boss ? 30 : 0),
+        y: GROUND_Y - i * 14,
+        scale: (boss ? 1.9 : 1) * (1 - i * 0.06),
         z: 100 - i,
       });
       /** Squash and stretch: a quick scale pop that settles back. */
