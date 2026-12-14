@@ -2948,3 +2948,7 @@ body.no-key-hints .key-hint {
 .map-cursor {
   animation: parry-pulse 1.2s ease-in-out infinite alternate;
 }
+
+.zone.kb-road {
+  padding-left: 10px;
+}
