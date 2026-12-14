@@ -622,6 +622,11 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         }
       }
       const groundG = new Graphics().rect(0, GROUND_Y, STAGE_W, STAGE_H - GROUND_Y).fill(theme.ground);
+      // the ground catches the sky's light near the horizon and darkens toward us,
+      // so figures standing on it (the enemy line steps down onto it) have a floor
+      for (let k = 0; k < 12; k++) {
+        groundG.rect(0, GROUND_Y + k * 2.5, STAGE_W, 2.5).fill({ color: theme.skyBottom, alpha: 0.3 * (1 - k / 12) });
+      }
       // a thin lit edge on the horizon and a few cracks in the ground
       groundG.rect(0, GROUND_Y, STAGE_W, 1.5).fill({ color: theme.rim, alpha: 0.18 });
       const grnd = seeded(31);
@@ -1019,15 +1024,16 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         focus = { x, y };
       };
       /**
-       * Where the enemy in line position i stands: the front one at the bottom, each one
-       * behind a step up and to the right, a little smaller, drawn behind the one before,
-       * so a whole line reads at a glance instead of standing on one another.
+       * Where the enemy in line position i stands: the front one (the one that strikes) on
+       * the horizon line; each one after it a step down and to the right, onto the ground
+       * and nearer the eye: a little bigger, drawn over the one before. Every foot stands
+       * on the ground, and the whole line reads at a glance.
        */
       const rank = (i: number, boss: boolean) => ({
-        x: STAGE_W * 0.6 + i * 30 + (boss ? 30 : 0),
-        y: GROUND_Y - i * 14,
-        scale: (boss ? 1.9 : 1) * (1 - i * 0.06),
-        z: 100 - i,
+        x: STAGE_W * 0.6 + i * 34 + (boss ? 30 : 0),
+        y: GROUND_Y + Math.min(i, 3) * 9,
+        scale: (boss ? 1.9 : 1) * (1 + Math.min(i, 3) * 0.04),
+        z: 100 + i,
       });
       /** Squash and stretch: a quick scale pop that settles back. */
       // each actor's resting scale, captured once so overlapping pops never drift
