@@ -1333,8 +1333,9 @@ export function App() {
     }
   }, [keyHints]);
   const [keysOpen, setKeysOpen] = useState(false);
+  const [loadoutOpen, setLoadoutOpen] = useState(false);
   const [starKeys, setStarKeys] = useState(false);
-  const panelOpen = armoryOpen || cleanseOpen || codexOpen || achievementsOpen || mercsOpen || scenesOpen || traderOpen_ || keysOpen || settingsOpen;
+  const panelOpen = armoryOpen || cleanseOpen || codexOpen || achievementsOpen || mercsOpen || scenesOpen || traderOpen_ || keysOpen || settingsOpen || loadoutOpen;
   const hubKeys = !titleOpen && !expedition && !activeScene && !ending && !talk && !panelOpen && !tutorialGroup && !starKeys;
   const roads = ZONES.filter((z) => isZoneVisible(state, z) && isZoneUnlocked(state, z));
   const [roadAt, setRoadAt] = useState<string | null>(null);
@@ -1356,6 +1357,7 @@ export function App() {
       ArrowDown: () => stepRoad(1),
       Enter: () => road && setOut(road.id),
       c: () => setStarKeys(true),
+      a: () => setLoadoutOpen(true),
       b: () => state.seenScenes.includes('smith-meet') && setArmoryOpen(true),
       n: () => (ruinedHub ? setCleanseOpen(true) : openTalk('NINE')),
       i: () => iliasStays(state) && openTalk('ILIAS'),
@@ -1382,10 +1384,22 @@ export function App() {
         setTraderOpen(false);
         setKeysOpen(false);
         setSettingsOpen(false);
+        setLoadoutOpen(false);
       },
     },
     panelOpen && !talk && !titleOpen,
   );
+  // a panel that opens takes the keyboard: focus lands on its first button
+  // (Tab moves on, Enter or Space presses, Esc closes)
+  useEffect(() => {
+    if (!panelOpen) return;
+    const id = setTimeout(() => {
+      const panel = document.querySelector('.codex-backdrop .codex');
+      const first = panel?.querySelector<HTMLElement>('button:not(:disabled):not(.codex-head button), input, textarea') ?? panel?.querySelector<HTMLElement>('button');
+      first?.focus({ preventScroll: true });
+    }, 60);
+    return () => clearTimeout(id);
+  }, [panelOpen]);
   // Esc in the hub, with nothing open: the settings
   useKeys({ Escape: () => setSettingsOpen(true) }, hubKeys);
 
@@ -1541,7 +1555,7 @@ export function App() {
               );
             })}
             </div>
-            <AbilityPicker state={state} onChange={setState} />
+            <AbilityPicker state={state} onChange={setState} open={loadoutOpen} setOpen={setLoadoutOpen} />
             {state.clearedZones.length > 0 && <OfferingRow state={state} value={offering} onChange={setOffering} />}
             <CompanionCard state={state} news={newCompanion} onOpen={openCompanions} />
           </section>
@@ -2505,7 +2519,7 @@ function OfferingRow({ state, value, onChange }: { state: GameState; value: Path
 const KEY_HELP: [string, [string, string][]][] = [
   ['Myrrhane', [
     ['↑ ↓', 'choose a road'], ['Enter', 'set out'], ['O', 'change the offering'], ['L', 'the Long Night'],
-    ['C', 'the Constellation'], ['B', 'Brennos and the forge'], ['N', 'Nan (later Theia: cleansing)'], ['I', 'Ilias'],
+    ['C', 'the Constellation'], ['A', 'choose your abilities'], ['B', 'Brennos and the forge'], ['N', 'Nan (later Theia: cleansing)'], ['I', 'Ilias'],
     ['H', 'companions'], ['S', 'the Silence: cleansing'], ['T', "the thief's stall"], ['K', 'the Codex'], ['Esc', 'close a panel'],
   ]],
   ['The Constellation', [['← ↑ → ↓', 'move between stars'], ['Enter / Space', 'light the star'], ['Backspace', 'put it out'], ['Esc / C', 'back to the roads']]],
@@ -2979,9 +2993,8 @@ function CompanionCard({ state, news, onOpen }: { state: GameState; news: boolea
 }
 
 /** In the hub: the four carried abilities on one line, and a button to change them. */
-function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {
+function AbilityPicker({ state, onChange, open, setOpen }: { state: GameState; onChange: (s: GameState) => void; open: boolean; setOpen: (o: boolean) => void }) {
   const kit = abilityKit(state);
-  const [open, setOpen] = useState(false);
   return (
     <div className="ability-picker">
       <div className="ability-picker-row">
@@ -2993,7 +3006,7 @@ function AbilityPicker({ state, onChange }: { state: GameState; onChange: (s: Ga
           </span>
         ))}
         <button className="link" onClick={() => setOpen(true)}>
-          Change
+          Change <K k="A" />
         </button>
       </div>
       {open && (

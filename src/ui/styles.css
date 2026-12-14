@@ -3084,3 +3084,13 @@ button.danger {
 .codex-backdrop:has(.settings) {
   z-index: 300;
 }
+
+/* keyboard focus: a clear gold edge on whatever Tab has reached */
+button:focus-visible,
+.link:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+label.file-button:focus-within {
+  outline: 2px solid #e2c27a;
+  outline-offset: 2px;
+}
