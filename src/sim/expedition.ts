@@ -202,10 +202,11 @@ export function isZoneVisible(state: GameState, zone: Zone): boolean {
   return isZoneUnlocked(state, zone) || !zone.requiresScene || state.seenScenes.includes(zone.requiresScene);
 }
 
-function offerablePerks(zone: Zone, owned: string[], sources?: PathSource[], kit?: string[], allow?: (when: string) => boolean): Perk[] {
+function offerablePerks(zone: Zone, owned: string[], sources?: PathSource[], kit?: string[], allow?: (when: string) => boolean, line = true): Perk[] {
   const counts = pathCounts(owned);
   return PERKS.filter((p) => {
     if (p.hidden) return false;
+    if (p.lineOnly && !line) return false;
     if (p.requiresStory && !(allow?.(p.requiresStory) ?? false)) return false;
     // a gift already carried can come again to level up, up to the most levels
     if (giftLevel(owned, p.id) >= MAX_GIFT_LEVEL) return false;
@@ -233,9 +234,9 @@ export function rollPerkOffer(
   _unused = 0,
   kit?: string[],
   /** What Aren chose: unlocks story gifts and leans the weights. */
-  story?: Pick<GameState, 'choices' | 'seenScenes'>,
+  story?: Pick<GameState, 'choices' | 'seenScenes'> & { lineCombat?: boolean },
 ): string[] {
-  const pool = offerablePerks(zone, owned, sources, kit, story ? (w) => storyWhen(story, w) : undefined);
+  const pool = offerablePerks(zone, owned, sources, kit, story ? (w) => storyWhen(story, w) : undefined, story?.lineCombat !== false);
   const lean = (s: PerkSource) =>
     !story
       ? 1
@@ -295,7 +296,7 @@ export function startExpedition(state: GameState, zoneId: string, seed: number, 
   // A well-lit branch of the Constellation grants a starting gift from its path; an offering chooses the path.
   const sources = offering && zone.perkSources.includes(offering) ? [offering] : startingGiftSources(state).filter((s) => zone.perkSources.includes(s));
   if (sources.length) {
-    const offer = rollPerkOffer(zone, [], rng, OFFER_SIZE, sources, 0, abilityKit(state).map((a) => a.id), state);
+    const offer = rollPerkOffer(zone, [], rng, OFFER_SIZE, sources, 0, abilityKit(state, isLineFight(state) ? DECK_SIZE : LOADOUT_SLOTS).map((a) => a.id), state);
     if (offer.length) {
       return { ...exp, offer, offerAdvances: false, status: 'choosing', rngState: rng.state, log: [...exp.log, 'The stars offer a gift before the road.'] };
     }
@@ -503,7 +504,7 @@ export function rerollOffer(state: GameState, exp: Expedition): { state: GameSta
     : isHollow(state)
       ? HOLLOW_SOURCES.filter((s) => zone.perkSources.includes(s))
       : undefined;
-  const offer = rollPerkOffer(zone, exp.perkIds, rng, exp.offer.length, sources, 0, abilityKit(state).map((a) => a.id), state);
+  const offer = rollPerkOffer(zone, exp.perkIds, rng, exp.offer.length, sources, 0, abilityKit(state, isLineFight(state) ? DECK_SIZE : LOADOUT_SLOTS).map((a) => a.id), state);
   if (!offer.length) return null;
   const blessed = offer.filter((id) => getPerk(id).source !== 'duo' && rng.next() < BLESSED_CHANCE);
   return {

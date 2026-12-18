@@ -224,6 +224,34 @@ describe('line fights', () => {
   });
 });
 
+describe('board gifts', () => {
+  it('Crashing Wall: the bump is 2x Power', () => {
+    const st = stats({ power: 10, bumpBonus: 1 });
+    const d = lineDuel([foe('a', []), foe('b', [])], st);
+    playerPhase(d, st, NONE, { kind: 'shove', target: 0 });
+    expect(d.foes[0].hp).toBe(d.foes[0].def.maxHp - 20);
+  });
+
+  it('Weight of Others: a foe hurt by a foe gives Aren Burden', () => {
+    const st = stats({ collideBurden: 1 });
+    const burden = { ...NONE, burden: true };
+    const d = startDuel(st, st.maxHp, [foe('a', []), foe('b', [])], 1, burden, ALL, { line: true }).duel;
+    const before = d.burden;
+    playerPhase(d, st, burden, { kind: 'shove', target: 0 });
+    expect(d.burden).toBe(before + 2); // two foes bumped
+  });
+
+  it('Light Through the Line: Judgment goes on into the foe behind', () => {
+    const st = stats({ judgmentBehind: 0.5 });
+    const rad = { ...NONE, radiance: true };
+    const d = startDuel(st, st.maxHp, [foe('a', [], { maxHp: 5000 }), foe('b', [], { maxHp: 5000 })], 1, rad, ALL, { line: true }).duel;
+    d.foes[0].marks = 99;
+    const b = d.foes[1].hp;
+    playerPhase(d, st, rad, { kind: 'strike', target: 0 });
+    expect(d.foes[1].hp).toBeLessThan(b);
+  });
+});
+
 describe('line fights everywhere', () => {
   it('every stage of every zone, and every boss, plays out with the automatic player', () => {
     // a sturdy Aren: this checks that nothing throws or hangs, not the balance

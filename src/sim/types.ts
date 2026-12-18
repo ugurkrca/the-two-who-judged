@@ -115,6 +115,12 @@ export const STAT_KEYS = [
   'sanctuaryBlows',
   /** Line fights: a blow the gods turn onto another foe lands this much harder. */
   'turnedBonus',
+  /** Line fights: extra Power on a Shove or Shield Bash collision. */
+  'bumpBonus',
+  /** Line fights (Burden): chains gained whenever a foe is hurt by another foe. */
+  'collideBurden',
+  /** Line fights (Radiance): Judgment also falls on the foe behind its target, at this share. */
+  'judgmentBehind',
   'sanctuaryWardDelta',
   'hymnTurns',
   'hymnDelta',
@@ -173,6 +179,8 @@ export interface Perk {
   mechanic?: string;
   /** Duo perks: mechanics Aren must already carry a gift of. */
   needs?: string[];
+  /** Offered only in line fights (it works on the ranks). */
+  lineOnly?: boolean;
   /** A gift that changes an ability: offered only while it is in the loadout. */
   ability?: AbilityId;
   /** Never offered (the curse of a cursed choice). */

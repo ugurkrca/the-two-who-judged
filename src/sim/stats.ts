@@ -33,6 +33,9 @@ export const BASE_STATS: Stats = {
   firstPrayerInstant: 0,
   prayerWardBonus: 0,
   turnedBonus: 0,
+  bumpBonus: 0,
+  collideBurden: 0,
+  judgmentBehind: 0,
 
   burningChains: 0,
   sanctifiedJudgment: 0,

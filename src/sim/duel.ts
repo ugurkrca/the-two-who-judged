@@ -480,6 +480,16 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     stun(f);
     emit({ type: 'judgment', enemyId: f.def.id, damage: dmg }, slotOf(f));
     d.log.push(`Judgment falls on ${f.def.name} (${dmg}).`);
+    // Light Through the Line: it goes on into the foe behind
+    if (d.line && stats.judgmentBehind > 0) {
+      const order = ranks(d);
+      const b = d.foes[order[order.indexOf(slotOf(f)) + 1]];
+      if (b) {
+        const through = hit(b, raw * stats.judgmentBehind, true);
+        emit({ type: 'judgment', enemyId: b.def.id, damage: through }, slotOf(b));
+        settle(b);
+      }
+    }
     d.ward += stats.judgmentWard;
     if (stats.judgmentResolve) gain(stats.judgmentResolve);
     if (stats.judgmentHeal) heal(stats.maxHp * stats.judgmentHeal);
@@ -552,9 +562,11 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     omenCheck();
   };
 
-  /** Line fights: a foe hurt another; Hymn of Discord turns some of it into Aren's healing. */
+  /** Line fights: a foe hurt another. The chains take on the weight (a Burden gift); Hymn of Discord heals Aren. */
   const discord = (dmg: number) => {
-    if (!d.line || d.hymn <= 0 || dmg <= 0) return;
+    if (!d.line || dmg <= 0) return;
+    if (paths.burden && stats.collideBurden) d.burden = Math.min(stats.burdenCap, d.burden + Math.round(stats.collideBurden));
+    if (d.hymn <= 0) return;
     const share = DISCORD * Math.max(0.25, (HYMN_HEAL + stats.hymnDelta) / HYMN_HEAL);
     const healed = heal(dmg * share);
     if (healed > 0) emit({ type: 'mend', heal: healed });
@@ -573,7 +585,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     emit({ type: 'move', from: i, to: j });
     d.log.push(`${f.def.name} is driven back into ${g.def.name}.`);
     for (const x of [g, f]) {
-      const dmg = hit(x, stats.power * BUMP, true);
+      const dmg = hit(x, stats.power * (BUMP + stats.bumpBonus), true);
       emit({ type: 'collide', enemyId: x.def.id, damage: dmg, by: 'bump' }, slotOf(x));
       discord(dmg);
     }

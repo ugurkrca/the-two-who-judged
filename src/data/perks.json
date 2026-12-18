@@ -1945,5 +1945,74 @@
     "corruption": 1,
     "description": "Every Judgment heals Aren for 2% of his Max HP.",
     "flavor": "\"Because you would ask,\" he said. \"No one else ever did.\""
+  },
+  {
+    "id": "crashing-wall",
+    "name": "Crashing Wall",
+    "source": "wall",
+    "lineOnly": true,
+    "effects": [
+      {
+        "stat": "bumpBonus",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "maxHp",
+        "op": "mult",
+        "value": 0.95,
+        "drawback": true
+      }
+    ],
+    "corruption": 0,
+    "description": "Shoves and Shield Bash collisions hit twice as hard: 2x Power on both foes.",
+    "flavor": "Brennos never fought one man at a time. \"Use the other one,\" he said.",
+    "drawback": "-5% Max HP."
+  },
+  {
+    "id": "weight-of-others",
+    "name": "Weight of Others",
+    "source": "haros",
+    "lineOnly": true,
+    "effects": [
+      {
+        "stat": "collideBurden",
+        "op": "add",
+        "value": 1
+      },
+      {
+        "stat": "burdenReduction",
+        "op": "add",
+        "value": -0.005,
+        "drawback": true
+      }
+    ],
+    "corruption": -1,
+    "description": "Whenever a foe is hurt by another foe (a slam, a bump, a turned blow), Aren takes up 1 Burden.",
+    "flavor": "Haros carried every blow ever struck in his name. These are lighter.",
+    "drawback": "Each Burden blocks a little less."
+  },
+  {
+    "id": "light-through-the-line",
+    "name": "Light Through the Line",
+    "source": "vael",
+    "lineOnly": true,
+    "effects": [
+      {
+        "stat": "judgmentBehind",
+        "op": "add",
+        "value": 0.5
+      },
+      {
+        "stat": "maxHp",
+        "op": "mult",
+        "value": 0.95,
+        "drawback": true
+      }
+    ],
+    "corruption": 1,
+    "description": "Judgment goes on into the foe behind its target, at half strength.",
+    "flavor": "\"Light does not stop at the first thing it finds,\" the Envoy said. \"Neither should you.\"",
+    "drawback": "-5% Max HP."
   }
 ]
