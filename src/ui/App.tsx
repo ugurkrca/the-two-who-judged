@@ -236,9 +236,14 @@ const SOURCE_LABEL: Record<Perk['source'], string> = {
 type Say = (lineId: string | undefined, delayMs?: number, priority?: boolean) => void;
 
 /** Long fights are thinned to a readable number of beats; deaths and crits always stay. */
-function thinEvents(events: CombatEvent[]): CombatEvent[] {
+export function thinEvents(events: CombatEvent[]): CombatEvent[] {
   if (events.length <= MAX_BEATS) return events;
   const important = (e: CombatEvent) =>
+    // the line's order: dropping a move would leave the figures where the fight no longer has them (and a wind-up on the wrong one)
+    e.type === 'move' ||
+    e.type === 'drag' ||
+    // a blow on Aren is always shown: it is what the parry was for
+    e.type === 'enemyStrike' ||
     e.type === 'enemyDeath' ||
     e.type === 'heroDeath' ||
     e.type === 'judgment' ||

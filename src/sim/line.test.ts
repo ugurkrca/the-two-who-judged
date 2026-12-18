@@ -394,3 +394,45 @@ describe('mastered trees', () => {
     expect(e.resolve).toBe(10);
   });
 });
+
+describe('the screen can follow the line', () => {
+  it('replaying drag and move events the way the stage does always gives the fight’s own order', () => {
+    const MASTERED = ABILITIES.map((a) => ({ ...a, mastery: 1, mastered: true }));
+    const ALLP = { radiance: true, burden: true, prayer: true };
+    const st = stats({ power: 6, maxHp: 3000 });
+    for (let seed = 1; seed <= 60; seed++) {
+      const kit = seed % 2 ? MASTERED : ALL;
+      const pack = [foe('a', ['swarm']), foe('b', ['brute']), foe('c', ['cult']), foe('d', ['zealot'])].map((f, i) => ({ ...f, maxHp: 120 + i * 10 }));
+      const start = startDuel(st, st.maxHp, pack, seed, ALLP, kit, { line: true });
+      const d = start.duel;
+      // the stage's copy of the line, moved only by events
+      const shown = d.foes.map((f) => f.def.id);
+      const follow = (events: { type: string; from?: number; to?: number; slot?: number }[]) => {
+        for (const e of events) {
+          if (e.type === 'drag') {
+            const [m] = shown.splice(e.from!, 1);
+            shown.splice(e.slot ?? 0, 0, m);
+          } else if (e.type === 'move') [shown[e.from!], shown[e.to!]] = [shown[e.to!], shown[e.from!]];
+        }
+      };
+      for (let g = 0; g < 200 && !d.over; g++) {
+        const moves = d.line!.hand.filter((id) => canUse(d, getAbility(id)));
+        const alive = d.foes.map((f, i) => (f.dead ? -1 : i)).filter((i) => i >= 0);
+        const target = alive[(g * 7 + seed) % alive.length];
+        const id = moves[(g + seed) % Math.max(1, moves.length)];
+        let ev;
+        try {
+          ev = id && canTarget(d, id, target) ? playerPhase(d, st, ALLP, { kind: 'ability', id, target }) : canShove(d, target) && g % 3 === 0 ? playerPhase(d, st, ALLP, { kind: 'shove', target }) : playerPhase(d, st, ALLP, { kind: 'strike', target });
+        } catch {
+          ev = playerPhase(d, st, ALLP, { kind: 'strike', target: alive[0] });
+        }
+        follow(ev);
+        expect(shown).toEqual(d.foes.map((f) => f.def.id));
+        if (d.phase === 'enemy') {
+          follow(enemyPhase(d, st, ALLP, 'none'));
+          expect(shown).toEqual(d.foes.map((f) => f.def.id));
+        }
+      }
+    }
+  });
+});
