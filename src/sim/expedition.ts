@@ -413,9 +413,12 @@ function concludeStage(
   };
 }
 
-/** Zones fought as line fights when the playtest switch is on. */
-export const LINE_ZONES = ['myrrhane-outskirts', 'road-east', 'ur-sakkar'];
-export const isLineFight = (state: GameState, zoneId: string) => !!state.lineCombat && LINE_ZONES.includes(zoneId);
+/**
+ * Line fights are the game: a drawn hand, two actions a round, foes that act by rank.
+ * `lineCombat: false` (Settings → Classic combat) brings back the old fights. Zones
+ * without `lineStages` keep their usual packs. `zoneId` is kept for a per-zone rule later.
+ */
+export const isLineFight = (state: GameState, _zoneId?: string) => state.lineCombat !== false;
 
 /** The kit for this expedition: Brennos's tempering on top of mastery (a whole deck in line fights). */
 export function temperedKit(state: GameState, exp: Expedition) {

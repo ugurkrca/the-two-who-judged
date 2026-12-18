@@ -295,7 +295,7 @@ export interface GameState {
   lessons?: Partial<Record<AbilityId, number>>;
   /** An ability Brennos has tempered at the forge for the next road (bought in the hub). */
   forgeTemper?: AbilityId | null;
-  /** Playtest switch: fight the line zones with a drawn hand on a board of ranks (see LINE_ZONES). */
+  /** false: the classic fights (Settings). Otherwise every fight is a line fight (see isLineFight). */
   lineCombat?: boolean;
   /** Steps of the Silence carried (0-5; 5 is Hollow). */
   silence: number;

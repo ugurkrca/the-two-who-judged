@@ -146,7 +146,7 @@ const TURN_ALL = 99;
 const FADED = 0.5;
 /** Hymn of Discord: it still hums a little each round, at this share of the old Hymn. */
 const DISCORD_HUM = 0.5;
-/** Line fights: foes' HP multiplier, since Aren acts twice a round (a zone's `lineHp` overrides it). Tuned with scripts/balance.ts (LINE=1). */
+/** Line fights: foes' HP multiplier, since Aren acts twice a round (a zone's `lineHp` overrides it). Tuned with scripts/balance.ts (CLASSIC=1 for the old fights). */
 export const LINE_FOE_HP = 1.4;
 export const RESOLVE_START = 3;
 /** Resolve gained by a plain strike. */

@@ -224,8 +224,7 @@ export function ConstellationPanel({ state, onChange, onLight, keyboard = false,
             {star.group && star.group !== 'keystone' ? ' · fork' : ''}
           </span>
         </div>
-        <div className="star-desc">{star.description}</div>
-        {state.lineCombat && star.lineDescription && <div className="star-desc">In line fights instead: {star.lineDescription}</div>}
+        <div className="star-desc">{state.lineCombat !== false && star.lineDescription ? star.lineDescription : star.description}</div>
         <div className="star-actions">
           {status === 'lit' ? (
             <button

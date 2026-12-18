@@ -3,7 +3,7 @@ import { ABILITIES } from './abilities';
 import { fightStage, type ActivePaths } from './combat';
 import { DECK_SIZE, HAND_SIZE, LINE_ACTIONS, canShove, canTarget, canUse, enemyPhase, pendingAttacks, playerPhase, startDuel, turnedBlows, type Duel } from './duel';
 import { getAbility } from './abilities';
-import { getEnemy, getZone } from './content';
+import { ZONES, getEnemy, getZone } from './content';
 import { Rng } from './rng';
 import { BASE_STATS, applyEffects } from './stats';
 import type { AbilityId, Enemy, Stats } from './types';
@@ -222,4 +222,18 @@ describe('line fights', () => {
       expect(d.hp).toBe(500 + 10 + 20 - 1);
     });
   });
+});
+
+describe('line fights everywhere', () => {
+  it('every stage of every zone, and every boss, plays out with the automatic player', () => {
+    // a sturdy Aren: this checks that nothing throws or hangs, not the balance
+    const st = stats({ maxHp: 5000, power: 40 });
+    for (const z of ZONES) {
+      const packs = [...(z.lineStages ?? z.stages), ...(z.bosses ?? []).map((b) => [b])];
+      for (const pack of packs) {
+        const r = fightStage(st, st.maxHp, pack.map(getEnemy), new Rng(5), NONE, ALL, { line: true });
+        expect(r.events.length).toBeGreaterThan(0);
+      }
+    }
+  }, 60000);
 });

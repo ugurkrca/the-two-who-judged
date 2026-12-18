@@ -41,7 +41,6 @@ import {
   giftLevel,
   MAX_GIFT_LEVEL,
   CURSE_ID,
-  LINE_ZONES,
   isLineFight,
 } from '../sim/expedition';
 import { RESOLVE_MAX, STRIKE_RESOLVE, canShove, canTarget, canUse, cooldownOf, costOf, pendingAttacks, turnedBlows, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
@@ -708,10 +707,7 @@ export function App() {
   const sandbox = isSandbox();
   // developer tools (Debug, Sandbox) show only in development, with ?dev, or inside the sandbox
   const devMode = import.meta.env.DEV || new URLSearchParams(location.search).has('dev') || sandbox;
-  // playtest links: ?line switches line fights on for this save (Settings can switch them off again)
-  useEffect(() => {
-    if (new URLSearchParams(location.search).has('line')) setState((s) => (s.lineCombat ? s : { ...s, lineCombat: true }));
-  }, []);
+
   const [scenesOpen, setScenesOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // development only: the playthrough bot wins the current road at once
@@ -2938,10 +2934,10 @@ function SettingsPanel({
           <span>Key hints on buttons</span>
           <input type="checkbox" checked={keyHints} onChange={(e) => onKeyHints(e.target.checked)} />
         </label>
-        <h3>Playtest</h3>
+        <h3>Combat</h3>
         <label className="settings-row">
-          <span>Line combat in {LINE_ZONES.map((id) => getZone(id).name).join(', ')}: a hand of cards, two actions a round, foes that act by rank</span>
-          <input type="checkbox" checked={!!state.lineCombat} onChange={(e) => onLineCombat(e.target.checked)} />
+          <span>Classic combat: the old fights (one move a round, a fixed ability bar), in place of the line</span>
+          <input type="checkbox" checked={state.lineCombat === false} onChange={(e) => onLineCombat(!e.target.checked)} />
         </label>
         <h3>Your save</h3>
         <p className="muted">Progress lives in this browser. Clearing its data erases it: keep a copy.</p>
