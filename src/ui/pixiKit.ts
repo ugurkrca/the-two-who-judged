@@ -504,8 +504,14 @@ export async function acquireApp(width: number, height: number, background: numb
       app.ticker.add(fn);
     },
   };
+  // a slow device: after ~3 s well under the frame cap, draw at 1x instead of up to 1.5x (less than half the pixels)
+  let slow = 0;
   lease.tick(() => {
     if (sinceBake++ % 30 === 1) bakeBlurs(app.stage);
+    if (app.renderer.resolution > 1 && sinceBake > 60) {
+      slow = app.ticker.FPS < fps * 0.7 ? slow + 1 : 0;
+      if (slow > fps * 3) app.renderer.resize(app.renderer.screen.width, app.renderer.screen.height, 1);
+    }
   });
   return lease;
 }
