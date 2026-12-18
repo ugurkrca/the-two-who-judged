@@ -1391,7 +1391,9 @@ export function App() {
         ? null
         : expedition.status === 'ready' && !tutorialDone('fight') && !getZone(expedition.zoneId).endless
           ? 'fight'
-          : expedition.status === 'fighting' && !tutorialDone('turn')
+          : expedition.status === 'fighting' && expedition.duel?.line && !tutorialDone('line')
+            ? 'line'
+            : expedition.status === 'fighting' && !expedition.duel?.line && !tutorialDone('turn')
             ? 'turn'
             : expedition.status === 'choosing' && !tutorialDone('gift')
             ? 'gift'

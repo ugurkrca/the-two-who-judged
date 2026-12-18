@@ -6,7 +6,7 @@ import { getLine } from './lines';
  * (an element marked data-tut="..."). Shown in groups the first time each
  * situation comes up; the group is then remembered in the save.
  */
-export type TutorialGroup = 'hub' | 'camp' | 'silence' | 'fight' | 'turn' | 'gift';
+export type TutorialGroup = 'hub' | 'camp' | 'silence' | 'fight' | 'turn' | 'line' | 'gift';
 
 interface Step {
   line: string;
@@ -31,6 +31,13 @@ export const TUTORIAL: Record<TutorialGroup, Step[]> = {
   turn: [
     { line: 'tut.turn.04', target: 'foes' },
     { line: 'tut.turn.05', target: 'ability' },
+    { line: 'tut.turn.03', target: 'resolve' },
+  ],
+  // line fights (the game's fights now): the board, the two moves, the hand
+  line: [
+    { line: 'tut.line.01', target: 'foes' },
+    { line: 'tut.line.02', target: 'ability' },
+    { line: 'tut.line.03', target: 'foes' },
     { line: 'tut.turn.03', target: 'resolve' },
   ],
   gift: [{ line: 'tut.gift.01', target: 'gifts' }],

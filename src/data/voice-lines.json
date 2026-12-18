@@ -2052,6 +2052,24 @@
     "tts": "That's your resolve, there in the chains. Fill it up, then spend it on the right head."
   },
   {
+    "id": "tut.line.01",
+    "speaker": "NINE",
+    "text": "Read them before you swing. Each card says what that one means to do this round, and to whom. Red reaches you. Amber hurts its own kind.",
+    "tts": "Read them before you swing. Each card says what that one means to do this round, and to whom. Red reaches you. Amber hurts its own kind."
+  },
+  {
+    "id": "tut.line.02",
+    "speaker": "NINE",
+    "text": "Two moves a round, then they answer. Your hand changes every round, but Strike and Shove never leave you. When one of them swings at you, watch the ring close, and turn the blow aside.",
+    "tts": "Two moves a round, then they answer. Your hand changes every round, but Strike and Shove never leave you. When one of them swings at you, watch the ring close, and turn the blow aside."
+  },
+  {
+    "id": "tut.line.03",
+    "speaker": "NINE",
+    "text": "Where they stand is what they do. A brute hits whatever's in front of it, you or one of its own. Shove the right one into its way.",
+    "tts": "Where they stand is what they do. A brute hits whatever's in front of it, you or one of its own. Shove the right one into its way."
+  },
+  {
     "id": "tut.gift.01",
     "speaker": "NINE",
     "text": "A gift. Someone up there is offering you a piece of their power. Pick one, and read the cost. There is always a cost.",
