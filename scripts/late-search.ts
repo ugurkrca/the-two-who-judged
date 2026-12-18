@@ -1,6 +1,6 @@
 // Fits Act 3-5 zone difficulty so focused builds win about TARGET % of runs.
 // Each zone is played with the progress a player plausibly has by then: stars, a tempered
-// armor and a trained companion. Run: npx vite-node scripts/late-search.ts [--report]
+// armor and a trained companion. Run: npx vite-node scripts/late-search.ts [--report | --line-hp]
 import { readFileSync } from 'node:fs';
 import { ZONES, getPerk, getZone } from '../src/sim/content';
 import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expedition';
@@ -216,7 +216,19 @@ const ONLY = process.env.ZONES?.split(',');
 for (const zoneId of Object.keys(PROGRESS)) {
   if (ONLY && !ONLY.includes(zoneId)) continue;
   const zone = getZone(zoneId);
-  if (!report) {
+  if (process.argv.includes('--line-hp')) {
+    // line fights: fit the zone's foe HP multiplier (line only), leaving `difficulty` (shared with Classic) alone
+    let lo = 0.5;
+    let hi = 3.5;
+    for (let i = 0; i < 7; i++) {
+      zone.lineHp = (lo + hi) / 2;
+      const avg = PATHS.reduce((s, p) => s + win(zoneId, p), 0) / PATHS.length;
+      if (avg > TARGET) lo = zone.lineHp;
+      else hi = zone.lineHp;
+    }
+    zone.lineHp = Math.round(((lo + hi) / 2) * 100) / 100;
+    console.log(`LINEHP ${zoneId} ${zone.lineHp}`);
+  } else if (!report) {
     let lo = 0.3;
     let hi = 3;
     for (let i = 0; i < 8; i++) {
@@ -228,5 +240,5 @@ for (const zoneId of Object.keys(PROGRESS)) {
     zone.difficulty = Math.round(((lo + hi) / 2) * 100) / 100;
   }
   const cells = [...PATHS, 'random' as const].map((p) => `${p} ${win(zoneId, p)}%`.padEnd(12));
-  console.log(`${zoneId.padEnd(15)} difficulty ${zone.difficulty?.toFixed(2)}  ${cells.join('')}`);
+  console.log(`${zoneId.padEnd(15)} difficulty ${zone.difficulty?.toFixed(2)}${zone.lineHp ? ` lineHp ${zone.lineHp}` : ''}  ${cells.join('')}`);
 }

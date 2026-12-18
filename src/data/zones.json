@@ -278,7 +278,43 @@
       "gods": 0.86,
       "haros": 0.75,
       "wall": 1.21
-    }
+    },
+    "lineStages": [
+      [
+        "grief-wraith",
+        "ember-hound",
+        "ash-looter"
+      ],
+      [
+        "ash-looter",
+        "ember-hound",
+        "ember-hound"
+      ],
+      [
+        "ember-hound",
+        "grief-wraith",
+        "ember-hound",
+        "ash-looter"
+      ],
+      [
+        "grief-wraith",
+        "ash-looter",
+        "ember-hound",
+        "ash-looter"
+      ],
+      [
+        "grief-wraith",
+        "grief-wraith",
+        "ember-hound",
+        "ash-looter"
+      ],
+      [
+        "mourning-choir",
+        "ash-looter",
+        "ember-hound"
+      ]
+    ],
+    "lineHp": 0.89
   },
   {
     "id": "keepers-hollow",
@@ -326,7 +362,40 @@
       "gods": 0.81,
       "haros": 0.7,
       "wall": 1.13
-    }
+    },
+    "lineStages": [
+      [
+        "cave-stalker",
+        "silence-shade"
+      ],
+      [
+        "silence-shade",
+        "cave-stalker",
+        "silence-shade"
+      ],
+      [
+        "cave-stalker",
+        "silence-shade",
+        "cave-stalker"
+      ],
+      [
+        "silence-shade",
+        "silence-shade",
+        "cave-stalker"
+      ],
+      [
+        "cave-stalker",
+        "silence-shade",
+        "cave-stalker",
+        "silence-shade"
+      ],
+      [
+        "hollow-mother",
+        "silence-shade",
+        "cave-stalker"
+      ]
+    ],
+    "lineHp": 1.31
   },
   {
     "id": "shining-road",
@@ -379,7 +448,47 @@
       "gods": 0.87,
       "haros": 1.05,
       "wall": 1.07
-    }
+    },
+    "lineStages": [
+      [
+        "gilded-hound",
+        "envoy-zealot"
+      ],
+      [
+        "gilded-hound",
+        "gilded-hound",
+        "envoy-zealot"
+      ],
+      [
+        "envoy-zealot",
+        "gilded-hound",
+        "envoy-zealot"
+      ],
+      [
+        "gilded-hound",
+        "envoy-zealot",
+        "gilded-hound",
+        "envoy-zealot"
+      ],
+      [
+        "envoy-zealot",
+        "gilded-hound",
+        "gilded-hound",
+        "envoy-zealot"
+      ],
+      [
+        "gilded-hound",
+        "envoy-zealot",
+        "envoy-zealot",
+        "gilded-hound"
+      ],
+      [
+        "gilded-prophet",
+        "envoy-zealot",
+        "gilded-hound"
+      ]
+    ],
+    "lineHp": 0.89
   },
   {
     "id": "sweepers-sermon",
@@ -426,7 +535,37 @@
       "gods": 0.83,
       "haros": 0.95,
       "wall": 1.16
-    }
+    },
+    "lineStages": [
+      [
+        "whisper-cultist",
+        "whisper-cultist",
+        "whisper-cultist"
+      ],
+      [
+        "whisper-warden",
+        "keeper-of-the-steps",
+        "whisper-cultist"
+      ],
+      [
+        "whisper-cultist",
+        "keeper-of-the-steps",
+        "whisper-warden",
+        "whisper-cultist"
+      ],
+      [
+        "whisper-warden",
+        "keeper-of-the-steps",
+        "keeper-of-the-steps",
+        "whisper-cultist"
+      ],
+      [
+        "ilias-sermon",
+        "keeper-of-the-steps",
+        "whisper-warden"
+      ]
+    ],
+    "lineHp": 1.17
   },
   {
     "id": "gilded-village",
@@ -476,7 +615,38 @@
       "gods": 0.86,
       "haros": 1.36,
       "wall": 1.09
-    }
+    },
+    "lineStages": [
+      [
+        "gilded-hound",
+        "envoy-zealot",
+        "envoy-zealot"
+      ],
+      [
+        "gilded-hound",
+        "envoy-zealot",
+        "gilded-hound",
+        "envoy-zealot"
+      ],
+      [
+        "envoy-zealot",
+        "gilded-hound",
+        "envoy-zealot",
+        "gilded-hound"
+      ],
+      [
+        "gilded-hound",
+        "gilded-hound",
+        "envoy-zealot",
+        "envoy-zealot"
+      ],
+      [
+        "gilded-prophet",
+        "gilded-hound",
+        "envoy-zealot"
+      ]
+    ],
+    "lineHp": 0.96
   },
   {
     "id": "under-seal",
@@ -529,7 +699,46 @@
       "gods": 0.96,
       "haros": 1.28,
       "wall": 1.02
-    }
+    },
+    "lineStages": [
+      [
+        "the-unseen",
+        "seal-sentinel"
+      ],
+      [
+        "the-unseen",
+        "seal-sentinel",
+        "the-unseen"
+      ],
+      [
+        "seal-sentinel",
+        "the-unseen",
+        "seal-sentinel"
+      ],
+      [
+        "the-unseen",
+        "the-unseen",
+        "seal-sentinel"
+      ],
+      [
+        "the-unseen",
+        "seal-sentinel",
+        "the-unseen",
+        "seal-sentinel"
+      ],
+      [
+        "seal-sentinel",
+        "the-unseen",
+        "seal-sentinel",
+        "the-unseen"
+      ],
+      [
+        "seal-warden",
+        "the-unseen",
+        "seal-sentinel"
+      ]
+    ],
+    "lineHp": 2.01
   },
   {
     "id": "wells-stair",
@@ -566,7 +775,26 @@
       "gods": 1.08,
       "haros": 1.02,
       "wall": 1.12
-    }
+    },
+    "lineStages": [
+      [
+        "chained-dead",
+        "judge-bones",
+        "chained-dead"
+      ],
+      [
+        "judge-bones",
+        "chained-dead",
+        "judge-bones",
+        "chained-dead"
+      ],
+      [
+        "door-warden",
+        "chained-dead",
+        "judge-bones"
+      ]
+    ],
+    "lineHp": 1.19
   },
   {
     "id": "descent",
@@ -611,7 +839,34 @@
       "haros": 1.09,
       "wall": 1.12
     },
-    "requires": "wells-stair"
+    "requires": "wells-stair",
+    "lineStages": [
+      [
+        "well-shade",
+        "chained-echo"
+      ],
+      [
+        "well-shade",
+        "chained-echo",
+        "well-shade"
+      ],
+      [
+        "chained-echo",
+        "well-shade",
+        "chained-echo",
+        "well-shade"
+      ],
+      [
+        "well-shade",
+        "chained-echo",
+        "well-shade",
+        "chained-echo"
+      ],
+      [
+        "vael-unbound"
+      ]
+    ],
+    "lineHp": 2.06
   },
   {
     "id": "last-keepers",
@@ -654,7 +909,36 @@
       "gods": 0.92,
       "haros": 1.04,
       "wall": 1.07
-    }
+    },
+    "lineStages": [
+      [
+        "keeper-blade",
+        "keeper-guard"
+      ],
+      [
+        "keeper-blade",
+        "keeper-guard",
+        "keeper-blade"
+      ],
+      [
+        "keeper-blade",
+        "keeper-guard",
+        "keeper-guard",
+        "keeper-blade"
+      ],
+      [
+        "keeper-guard",
+        "keeper-blade",
+        "keeper-guard",
+        "keeper-blade"
+      ],
+      [
+        "theia",
+        "keeper-guard",
+        "keeper-blade"
+      ]
+    ],
+    "lineHp": 0.72
   },
   {
     "id": "the-gate",
@@ -694,7 +978,8 @@
       "gods": 0.92,
       "haros": 0.97,
       "wall": 1.17
-    }
+    },
+    "lineHp": 1.8
   },
   {
     "id": "long-night",
