@@ -2327,7 +2327,8 @@ function ExpeditionView({
       {duel && <span className="foe-anchor" data-tut="foes" />}
 
       {/* the parry prompt, while a blow winds up (until the player has the hang of it) */}
-      {parryCue && (parryHints() || parryCue.unblockable || (parryCue.mech && parryCue.mech !== 'tap' && mechHints(parryCue.mech))) && (
+      {/* hints fade after a few meetings; a grab's break-free bar is not a hint, it always shows */}
+      {parryCue && (parryCue.mech === 'mash' || parryHints() || parryCue.unblockable || (parryCue.mech && parryCue.mech !== 'tap' && mechHints(parryCue.mech))) && (
         <div className={`parry-cue ${parryCue.heavy ? 'heavy' : ''} ${parryCue.unblockable ? 'violet' : ''}`}>
           {parryCue.unblockable ? (
             <>
