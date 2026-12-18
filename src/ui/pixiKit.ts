@@ -486,8 +486,7 @@ export async function acquireApp(width: number, height: number, background: numb
     app.ticker.start();
   }
   app.ticker.maxFPS = fps;
-  // blurred glows are drawn into a texture once instead of re-blurred every frame (see bakeBlurs)
-  let sinceBake = 0;
+  let frames = 0;
   app.canvas.style.width = '100%';
   app.canvas.style.height = 'auto';
   // a canvas scrolled out of sight is not drawn at all
@@ -507,28 +506,12 @@ export async function acquireApp(width: number, height: number, background: numb
   // a slow device: after ~3 s well under the frame cap, draw at 1x instead of up to 1.5x (less than half the pixels)
   let slow = 0;
   lease.tick(() => {
-    if (sinceBake++ % 30 === 1) bakeBlurs(app.stage);
-    if (app.renderer.resolution > 1 && sinceBake > 60) {
+    if (app.renderer.resolution > 1 && ++frames > 60) {
       slow = app.ticker.FPS < fps * 0.7 ? slow + 1 : 0;
       if (slow > fps * 3) app.renderer.resize(app.renderer.screen.width, app.renderer.screen.height, 1);
     }
   });
   return lease;
-}
-
-/**
- * Bakes every blurred shape under `root` that is a plain drawing (a Graphics with no
- * children): it is drawn, blurred and kept as a texture, so moving, fading or scaling it
- * costs nothing extra. None of the scenes redraws or re-blurs these, so the bake holds;
- * a shape that one day does must not be a childless Graphics with filters, or must
- * call updateCacheTexture().
- */
-export function bakeBlurs(root: Container): void {
-  for (const child of root.children) {
-    if (child.destroyed) continue;
-    if (child instanceof Graphics && child.children.length === 0 && child.filters && (child.filters as unknown[]).length && !child.isCachedAsTexture) child.cacheAsTexture(true);
-    else if (child.children.length) bakeBlurs(child);
-  }
 }
 
 export function releaseApp(lease: Lease): void {
