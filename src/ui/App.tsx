@@ -44,7 +44,7 @@ import {
   LINE_ZONES,
   isLineFight,
 } from '../sim/expedition';
-import { RESOLVE_MAX, STRIKE_RESOLVE, canTarget, canUse, cooldownOf, costOf, pendingAttacks, turnedBlows, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
+import { RESOLVE_MAX, STRIKE_RESOLVE, canShove, canTarget, canUse, cooldownOf, costOf, pendingAttacks, turnedBlows, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, PathSource, Perk, Zone } from '../sim/types';
@@ -708,6 +708,10 @@ export function App() {
   const sandbox = isSandbox();
   // developer tools (Debug, Sandbox) show only in development, with ?dev, or inside the sandbox
   const devMode = import.meta.env.DEV || new URLSearchParams(location.search).has('dev') || sandbox;
+  // playtest links: ?line switches line fights on for this save (Settings can switch them off again)
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('line')) setState((s) => (s.lineCombat ? s : { ...s, lineCombat: true }));
+  }, []);
   const [scenesOpen, setScenesOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // development only: the playthrough bot wins the current road at once
@@ -2157,6 +2161,19 @@ function ExpeditionView({
   const actions: { key: string; label: string; sub: string; icon?: string; ok: boolean; title: string; run: () => void }[] = duel
     ? [
         { key: 'strike', label: 'Strike', sub: `+${STRIKE_RESOLVE} Resolve`, ok: true, title: 'A blow of the blade. Gathers Resolve.', run: () => onAct({ kind: 'strike', target: liveTarget }) },
+        // line fights: Aren's own way to move the board, always at hand
+        ...(duel.line
+          ? [
+              {
+                key: 'shove',
+                label: 'Shove',
+                sub: canShove(duel, liveTarget) ? 'back one rank' : 'no room',
+                ok: canShove(duel, liveTarget),
+                title: 'Push the chosen foe back one rank. It and the foe it hits both take a bump. Bosses cannot be moved.',
+                run: () => onAct({ kind: 'shove', target: liveTarget }),
+              },
+            ]
+          : []),
         // line fights: the cards in hand (a card may come twice), each aimed at the chosen foe
         ...(duel.line
           ? duel.line.hand.map((id, n) => {

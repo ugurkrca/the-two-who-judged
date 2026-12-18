@@ -1,6 +1,6 @@
 import { OATH_ESSENCE, sworn, type OathId } from './oaths';
 import { LOADOUT_SLOTS, abilityKit, getAbility } from './abilities';
-import { DECK_SIZE, startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction, type ParryResult } from './duel';
+import { DECK_SIZE, LINE_FOE_HP, startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction, type ParryResult } from './duel';
 import { chose, storyEffects, storyWhen } from './story';
 import { HOLLOW_SOURCES, SILENCE_ESSENCE, deepen, isHollow, silenceEffects, silenceOf, silenceOfferSize } from './silence';
 const deepenFields = (state: GameState) => {
@@ -339,7 +339,8 @@ function setupStage(state: GameState, exp: Expedition): StageSetup {
   const enemies = wave.map(({ id, mult }) => {
     const e = getEnemy(id);
     const m = d * mult;
-    const hpM = m * (sworn(exp.oaths, 'bone') ? 1.25 : 1);
+    // line fights: Aren acts twice a round, so foes are sturdier
+    const hpM = m * (sworn(exp.oaths, 'bone') ? 1.25 : 1) * (isLineFight(state, zone.id) ? (zone.lineHp ?? LINE_FOE_HP) : 1);
     const dmgM = m * (sworn(exp.oaths, 'iron') ? 1.25 : 1);
     return hpM === 1 && dmgM === 1 ? e : { ...e, maxHp: Math.round(e.maxHp * hpM), damage: Math.round(e.damage * dmgM) };
   });
@@ -413,7 +414,7 @@ function concludeStage(
 }
 
 /** Zones fought as line fights when the playtest switch is on. */
-export const LINE_ZONES = ['ur-sakkar'];
+export const LINE_ZONES = ['myrrhane-outskirts', 'road-east', 'ur-sakkar'];
 export const isLineFight = (state: GameState, zoneId: string) => !!state.lineCombat && LINE_ZONES.includes(zoneId);
 
 /** The kit for this expedition: Brennos's tempering on top of mastery (a whole deck in line fights). */

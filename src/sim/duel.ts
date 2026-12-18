@@ -125,6 +125,8 @@ export interface Duel {
 
 export type DuelAction =
   | { kind: 'strike'; target: number }
+  /** Line fights: Aren's own way to move the board, always at hand: push the target back one rank. */
+  | { kind: 'shove'; target: number }
   | { kind: 'ability'; id: AbilityId; target: number };
 
 export const RESOLVE_MAX = 10;
@@ -144,8 +146,8 @@ const TURN_ALL = 99;
 const FADED = 0.5;
 /** Hymn of Discord: it still hums a little each round, at this share of the old Hymn. */
 const DISCORD_HUM = 0.5;
-/** Line fights: foes' HP multiplier, since Aren acts twice a round. Tuned with scripts/balance.ts (LINE=1). */
-export const LINE_FOE_HP = 2.2;
+/** Line fights: foes' HP multiplier, since Aren acts twice a round (a zone's `lineHp` overrides it). Tuned with scripts/balance.ts (LINE=1). */
+export const LINE_FOE_HP = 1.4;
 export const RESOLVE_START = 3;
 /** Resolve gained by a plain strike. */
 export const STRIKE_RESOLVE = 2;
@@ -289,6 +291,15 @@ export function canUse(d: Duel, a: Ability): boolean {
   const k = d.kit.find((x) => x.id === a.id);
   if (d.line) return !d.over && d.phase === 'player' && !!k && d.line.actionsLeft > 0 && d.line.hand.includes(a.id) && d.resolve >= k.cost;
   return !d.over && d.phase === 'player' && !!k && d.resolve >= k.cost && cooldownOf(d, a.id) <= 0;
+}
+
+/** Line fights: whether Aren can shove the foe at `i` back (someone behind it, and no boss either side). */
+export function canShove(d: Duel, i: number): boolean {
+  const f = d.foes[i];
+  if (!d.line || d.over || d.phase !== 'player' || d.line.actionsLeft <= 0 || !f || f.dead || isBoss(f)) return false;
+  const order = ranks(d);
+  const j = order[order.indexOf(i) + 1];
+  return j !== undefined && !isBoss(d.foes[j]);
 }
 
 /** Line fights: whether an ability can be aimed at the foe at index `i` (bosses cannot be moved). */
@@ -852,7 +863,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     if (paths.burden && d.burden >= stats.burdenCap && !g.dead) unchain(g);
   };
 
-  return { rng, emit, front, heal, hit, settle, pray, strike, cast, attack, slotOf, discord, stats };
+  return { rng, emit, front, heal, hit, settle, pray, strike, cast, attack, slotOf, discord, stats, push };
 }
 
 /** Line fights: deal a fresh hand, shuffling the discard back in when the deck runs dry. */
@@ -890,8 +901,6 @@ export function startDuel(
 ): { duel: Duel; events: CombatEvent[] } {
   // line fights: the kit is the deck as it is (fewer than a hand's worth: the same few every round)
   const deck: AbilityId[] = kit.slice(0, DECK_SIZE).map((k) => k.id);
-  // two actions a round: foes are sturdier to match
-  if (opts.line) enemies = enemies.map((def) => ({ ...def, maxHp: Math.round(def.maxHp * LINE_FOE_HP) }));
   const d: Duel = {
     round: 1,
     hp: Math.min(startHp, stats.maxHp),
@@ -961,7 +970,12 @@ export function playerPhase(d: Duel, stats: Stats, paths: ActivePaths, action: D
   // 1. Aren's move
   if (d.line && d.line.actionsLeft <= 0) throw new Error('No actions left');
   if (action.kind === 'strike') e.strike(targetOf(action.target));
-  else {
+  else if (action.kind === 'shove') {
+    if (!canShove(d, action.target)) throw new Error(`Cannot shove ${action.target}`);
+    const f = d.foes[action.target];
+    d.log.push(`Aren shoves ${f.def.name} back.`);
+    e.push(f);
+  } else {
     const a = getAbility(action.id);
     if (!canUse(d, a)) throw new Error(`Cannot use ${a.id} now`);
     if (d.line && !canTarget(d, a.id, action.target)) throw new Error(`${a.id} cannot target ${action.target}`);
@@ -1208,6 +1222,7 @@ export function autoAction(d: Duel, stats: Stats, kit: Ability[], paths?: Active
 function lineAutoAction(d: Duel, stats: Stats, kit: Ability[], paths: ActivePaths): DuelAction {
   const alive = ranks(d);
   const moves: DuelAction[] = alive.map((i) => ({ kind: 'strike', target: i }));
+  for (const i of alive) if (canShove(d, i)) moves.push({ kind: 'shove', target: i });
   for (const id of new Set(d.line!.hand)) {
     const a = kit.find((k) => k.id === id);
     if (!a || !canUse(d, a)) continue;

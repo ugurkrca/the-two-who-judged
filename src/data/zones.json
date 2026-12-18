@@ -35,7 +35,34 @@
       "vael": 0.93,
       "gods": 0.95,
       "wall": 1.07
-    }
+    },
+    "lineStages": [
+      [
+        "hollowed-pilgrim",
+        "silence-hound"
+      ],
+      [
+        "silence-hound",
+        "hollowed-pilgrim",
+        "silence-hound"
+      ],
+      [
+        "hollowed-pilgrim",
+        "hollowed-pilgrim",
+        "whisper-cultist"
+      ],
+      [
+        "silence-hound",
+        "whisper-cultist",
+        "hollowed-pilgrim",
+        "silence-hound"
+      ],
+      [
+        "temple-husk",
+        "silence-hound",
+        "whisper-cultist"
+      ]
+    ]
   },
   {
     "id": "road-east",
@@ -78,7 +105,41 @@
       "vael": 0.73,
       "gods": 0.9,
       "wall": 1.01
-    }
+    },
+    "lineStages": [
+      [
+        "dune-stalker",
+        "silence-hound",
+        "dune-stalker"
+      ],
+      [
+        "dune-stalker",
+        "whisper-warden",
+        "silence-hound"
+      ],
+      [
+        "dune-stalker",
+        "dune-stalker",
+        "whisper-warden"
+      ],
+      [
+        "silence-hound",
+        "whisper-warden",
+        "dune-stalker",
+        "silence-hound"
+      ],
+      [
+        "dune-stalker",
+        "silence-hound",
+        "whisper-warden",
+        "dune-stalker"
+      ],
+      [
+        "salt-colossus",
+        "whisper-warden",
+        "silence-hound"
+      ]
+    ]
   },
   {
     "id": "ur-sakkar",
@@ -168,7 +229,8 @@
         "keeper-of-the-steps",
         "whisper-warden"
       ]
-    ]
+    ],
+    "lineHp": 2.2
   },
   {
     "id": "ashes",

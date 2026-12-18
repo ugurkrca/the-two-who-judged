@@ -226,6 +226,8 @@ export interface Zone {
   stages: string[][];
   /** Line fights (the playtest switch): bigger packs for the same stages, so the ranks matter. Same length as `stages`. */
   lineStages?: string[][];
+  /** Line fights: this zone's foe HP multiplier, in place of the default. */
+  lineHp?: number;
   essenceReward: number;
   perkSources: PerkSource[];
   /** Zone id that must be cleared first. */

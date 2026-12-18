@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ABILITIES } from './abilities';
 import { fightStage, type ActivePaths } from './combat';
-import { DECK_SIZE, HAND_SIZE, LINE_ACTIONS, canTarget, canUse, enemyPhase, pendingAttacks, playerPhase, startDuel, turnedBlows, type Duel } from './duel';
+import { DECK_SIZE, HAND_SIZE, LINE_ACTIONS, canShove, canTarget, canUse, enemyPhase, pendingAttacks, playerPhase, startDuel, turnedBlows, type Duel } from './duel';
 import { getAbility } from './abilities';
 import { getEnemy, getZone } from './content';
 import { Rng } from './rng';
@@ -117,6 +117,17 @@ describe('line fights', () => {
     playerPhase(d, st, NONE, { kind: 'ability', id: 'shield-bash', target: 0 });
     expect(order(d)).toEqual(['b', 'a']);
     expect(d.foes[0].hp).toBe(d.foes[0].def.maxHp - 10);
+  });
+
+  it('Shove: anyone can push a foe back one rank, with the bump; not a boss, not the last in line', () => {
+    const st = stats({ power: 10 });
+    const d = lineDuel([foe('a', []), foe('b', []), foe('boss', ['boss'])], st);
+    expect(canShove(d, 1)).toBe(false); // a boss behind it
+    expect(canShove(d, 2)).toBe(false); // a boss, and nobody behind
+    playerPhase(d, st, NONE, { kind: 'shove', target: 0 });
+    expect(order(d)).toEqual(['b', 'a', 'boss']);
+    expect(d.foes[0].hp).toBe(d.foes[0].def.maxHp - 10);
+    expect(d.line!.actionsLeft).toBe(1);
   });
 
   it('bosses cannot be moved', () => {
