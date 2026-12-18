@@ -155,13 +155,13 @@ export const STRIKE_RESOLVE = 2;
 /** A round limit so an unbreakable fight ends as a loss. */
 export const MAX_ROUNDS = 300;
 
-const ABILITY_JUDGMENT = 2;
-const ABILITY_UNCHAIN = 2;
+const ABILITY_JUDGMENT = 1.6;
+const ABILITY_UNCHAIN = 1.5;
 const ABILITY_PRAYER = 2;
 /** Desperate Plea's answer from the sky, through armor. */
 const PLEA_SMITE = 2;
 const STEADY_STRIKE = 2.2;
-const SHIELD_BASH = 1.5;
+const SHIELD_BASH = 2;
 const SHIELD_BASH_MOMENTUM = 3;
 const SUNLANCE = 1;
 const SUNLANCE_MARKS = 1;
@@ -174,9 +174,9 @@ const HYMN_HEAL = 0.04;
 const LAST_RITES_BELOW = 0.25;
 const LAST_RITES_SMITE = 2;
 const COUNTER_BLOCK = 0.5;
-const SUNDER = 1.5;
+const SUNDER = 2.5;
 const BRENNOS_STRIKES = 3;
-const BRENNOS_EACH = 0.8;
+const BRENNOS_EACH = 1.2;
 /** Judgment adds this share of the target's Max HP. */
 const JUDGMENT_HP_SHARE = 0.05;
 const HOLLOW_JUDGMENT_BONUS = 1.25;

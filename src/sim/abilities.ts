@@ -26,7 +26,7 @@ export interface Ability {
 
 /** An ability as carried into a fight, with the branch's mastery folded in. */
 export interface KitAbility extends Ability {
-  /** Multiplier on its damage and healing: +6% per star lit in its branch. */
+  /** Multiplier on its damage and healing: +10% per star lit in its branch. */
   mastery: number;
 }
 
@@ -50,8 +50,8 @@ export const ABILITIES: Ability[] = [
     tier: 1,
     cost: 6,
     cooldown: 2,
-    short: "Marks it, Judgment at 2x",
-    description: "A spear of the Envoy's light fills the target with marks and calls down Judgment at once, 2x stronger. Ignores armor.",
+    short: "Marks it, Judgment at 1.6x",
+    description: "A spear of the Envoy's light fills the target with marks and calls down Judgment at once, 1.6x stronger. Ignores armor.",
     flavor: '"Why wait for the sun?" he said, and handed Aren a piece of it.',
   },
   {
@@ -95,8 +95,8 @@ export const ABILITIES: Ability[] = [
     tier: 1,
     cost: 7,
     cooldown: 3,
-    short: "Full chains, 2x Unchain, holds it",
-    description: 'Aren takes up every chain at once, filling his Burden, then breaks them over the enemy: an Unchain 2x stronger, and the chains hold it: it loses its next action.',
+    short: "Full chains, 1.5x Unchain, holds it",
+    description: 'Aren takes up every chain at once, filling his Burden, then breaks them over the enemy: an Unchain 1.5x stronger, and the chains hold it: it loses its next action.',
     flavor: 'Some weights are lighter when you choose to lift them.',
   },
   {
@@ -194,9 +194,9 @@ export const ABILITIES: Ability[] = [
     tier: 1,
     cost: 3,
     cooldown: 2,
-    short: "1.5x and it loses its move",
-    lineShort: "1.5x, stuns, pushes it back",
-    description: 'Aren drives the shield into the enemy: 1.5x Power, the enemy loses its next action, and Aren gains 3 momentum.',
+    short: "2x and it loses its move",
+    lineShort: "2x, stuns, pushes it back",
+    description: 'Aren drives the shield into the enemy: 2x Power, the enemy loses its next action, and Aren gains 3 momentum.',
     flavor: 'Brennos built the shield heavy on purpose. "It\'s a door," he said. "Slam it."',
   },
   {
@@ -217,8 +217,8 @@ export const ABILITIES: Ability[] = [
     tier: 3,
     cost: 5,
     cooldown: 3,
-    short: "1.5x, strips its armor",
-    description: "A crushing blow for 1.5x Power that strips all of the target's armor for the rest of the stage.",
+    short: "2.5x, strips its armor",
+    description: "A crushing blow for 2.5x Power that strips all of the target's armor for the rest of the stage.",
     flavor: 'Every armor has a seam. The smith taught him where.',
   },
   {
@@ -226,10 +226,10 @@ export const ABILITIES: Ability[] = [
     name: "Brennos's Lesson",
     branch: 'steel',
     tier: 4,
-    cost: 9,
+    cost: 7,
     cooldown: 4,
-    short: "Three quick strikes",
-    description: 'Three strikes in one turn at 0.8x Power each, every one building momentum.',
+    short: "Three 1.2x strikes",
+    description: 'Three strikes in one turn at 1.2x Power each, every one building momentum.',
     flavor: 'One for the arm, one for the guard, one for the man.',
   },
 ];
@@ -244,7 +244,7 @@ export const LOADOUT_SLOTS = 4;
 /** The tree's own armor counts as this many more stars of mastery. */
 export const ARMOR_MASTERY_STARS = 2;
 /** Mastery: each star lit in a branch makes its abilities this much stronger. */
-export const MASTERY_PER_STAR = 0.06;
+export const MASTERY_PER_STAR = 0.1;
 /** Each of Ilias's lessons in an ability: +10% mastery, three at most. */
 export const LESSON_STEP = 0.1;
 export const MAX_LESSONS = 3;
