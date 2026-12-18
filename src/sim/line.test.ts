@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import { ABILITIES } from './abilities';
+import { fightStage, type ActivePaths } from './combat';
+import { DECK_SIZE, HAND_SIZE, LINE_ACTIONS, canTarget, canUse, enemyPhase, pendingAttacks, playerPhase, startDuel, type Duel } from './duel';
+import { getAbility } from './abilities';
+import { getEnemy, getZone } from './content';
+import { Rng } from './rng';
+import { BASE_STATS, applyEffects } from './stats';
+import type { AbilityId, Enemy, Stats } from './types';
+
+const NONE: ActivePaths = { radiance: false, burden: false, prayer: false };
+const ALL = ABILITIES.map((a) => ({ ...a, mastery: 1 }));
+const foe = (id: string, tags: string[], over: Partial<Enemy> = {}): Enemy => ({ id, name: id, maxHp: 100, damage: 5, tags, ...over });
+const stats = (over: Partial<Stats> = {}): Stats => applyEffects({ ...BASE_STATS, maxHp: 1000, ...over }, []);
+
+function lineDuel(enemies: Enemy[], st = stats()): Duel {
+  return startDuel(st, st.maxHp, enemies, 1, NONE, ALL, { line: true }).duel;
+}
+/** Put these cards in hand, with Resolve to spend. */
+function give(d: Duel, ...ids: AbilityId[]): void {
+  d.line!.hand = ids;
+  d.resolve = 10;
+}
+const order = (d: Duel) => d.foes.filter((f) => !f.dead).map((f) => f.def.id);
+
+describe('line fights', () => {
+  it('deal a hand of 3 from a deck of 8, and two actions a round', () => {
+    const d = lineDuel([foe('a', [])]);
+    const l = d.line!;
+    expect(l.hand).toHaveLength(HAND_SIZE);
+    expect(l.hand.length + l.deck.length).toBe(DECK_SIZE);
+    expect(l.actionsLeft).toBe(LINE_ACTIONS);
+  });
+
+  it('the foes answer only after the second action; then a fresh hand', () => {
+    const st = stats();
+    const d = lineDuel([foe('a', [])], st);
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+    expect(d.phase).toBe('player');
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+    expect(d.phase).toBe('enemy');
+    enemyPhase(d, st, NONE);
+    expect(d.line!.hand).toHaveLength(HAND_SIZE);
+    expect(d.line!.actionsLeft).toBe(LINE_ACTIONS);
+  });
+
+  it('a card must be in hand; cooldowns do not apply', () => {
+    const st = stats();
+    const d = lineDuel([foe('a', [])], st);
+    give(d, 'shield-bash', 'shield-bash');
+    expect(canUse(d, getAbility('sunder'))).toBe(false);
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'shield-bash', target: 0 });
+    expect(canUse(d, getAbility('shield-bash'))).toBe(true);
+  });
+
+  it('a brute behind the front slams the foe ahead of it, not Aren', () => {
+    const st = stats();
+    const d = lineDuel([foe('cultist', ['cult'], { damage: 0 }), foe('brute', ['brute'], { damage: 10 })], st);
+    d.foes[1].turn = 1; // its heavy round
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+    expect(d.foes[1].intent).toMatchObject({ kind: 'heavy', into: 0 });
+    expect(pendingAttacks(d).map((b) => b.foe.id)).toEqual(['cultist']);
+    const before = d.foes[0].hp;
+    const events = enemyPhase(d, st, NONE);
+    expect(before - d.foes[0].hp).toBe(20);
+    expect(events.some((e) => e.type === 'collide' && e.by === 'slam')).toBe(true);
+  });
+
+  it('a cultist shoots Aren from rank 3; dragged forward, it cannot', () => {
+    const st = stats();
+    const d = lineDuel([foe('a', []), foe('b', []), foe('cultist', ['cult'])], st);
+    expect(d.foes[2].intent).toMatchObject({ kind: 'strike', ranged: true });
+    give(d, 'drag-forward');
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'drag-forward', target: 2 });
+    expect(order(d)).toEqual(['cultist', 'a', 'b']);
+    // dragged and displaced do nothing this round
+    expect(d.foes.find((f) => f.def.id === 'cultist')!.intent.kind).toBe('wait');
+    expect(d.foes.find((f) => f.def.id === 'a')!.intent.kind).toBe('wait');
+  });
+
+  it('Shield Bash pushes its target back one rank and both foes take the bump', () => {
+    const st = stats({ power: 10 });
+    const d = lineDuel([foe('a', []), foe('b', [])], st);
+    give(d, 'shield-bash');
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'shield-bash', target: 0 });
+    expect(order(d)).toEqual(['b', 'a']);
+    expect(d.foes[0].hp).toBe(d.foes[0].def.maxHp - 10);
+  });
+
+  it('bosses cannot be moved', () => {
+    const st = stats();
+    const d = lineDuel([foe('boss', ['boss']), foe('b', [])], st);
+    expect(canTarget(d, 'drag-forward', 1)).toBe(false);
+    give(d, 'shield-bash');
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'shield-bash', target: 0 });
+    expect(order(d)).toEqual(['boss', 'b']);
+  });
+
+  it('a swarm behind the front runs one rank forward', () => {
+    const st = stats();
+    const d = lineDuel([foe('a', [], { damage: 0 }), foe('hound', ['swarm'])], st);
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+    enemyPhase(d, st, NONE);
+    expect(order(d)).toEqual(['hound', 'a']);
+  });
+
+  it('the old fights are untouched: no hand, one action a round', () => {
+    const st = stats();
+    const d = startDuel(st, st.maxHp, [foe('a', [])], 1, NONE, ALL).duel;
+    expect(d.line).toBeUndefined();
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+    expect(d.phase).toBe('enemy');
+  });
+
+  it('the automatic player finishes every stage of a real zone', () => {
+    const zone = getZone('ur-sakkar');
+    const st = applyEffects({ ...BASE_STATS }, []);
+    for (const stage of zone.stages) {
+      const enemies = stage.map((id) => getEnemy(id));
+      const r = fightStage(st, st.maxHp, enemies, new Rng(3), NONE, ALL, { line: true });
+      expect(r.events.length).toBeGreaterThan(0);
+    }
+  });
+});

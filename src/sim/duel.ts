@@ -17,7 +17,7 @@ import type { AbilityId, CombatEvent, Enemy, StatKey, Stats } from './types';
 
 type Beat = CombatEvent extends infer E ? (E extends unknown ? Omit<E, 'round' | 'hp' | 'ward'> : never) : never;
 
-export type IntentKind = 'strike' | 'heavy' | 'gather' | 'heal' | 'chant' | 'wait' | 'stunned';
+export type IntentKind = 'strike' | 'heavy' | 'gather' | 'heal' | 'chant' | 'wait' | 'stunned' | 'advance';
 export interface Intent {
   kind: IntentKind;
   /** Damage before armor and ward, for strikes. */
@@ -28,6 +28,10 @@ export interface Intent {
   unblockable?: boolean;
   /** A grab: the player breaks free by mashing; held, it lands harder. */
   grab?: boolean;
+  /** Line fights: a brute's blow lands on the foe at this index (the one ahead of it), not on Aren. */
+  into?: number;
+  /** Line fights: a shot from the back ranks at Aren. */
+  ranged?: boolean;
 }
 
 /**
@@ -55,7 +59,20 @@ export interface DuelFoe {
   exposed: number;
   /** A boss shrugs off stuns for this many of its turns after one lands. */
   stunGuard?: number;
+  /** Line fights: dragged or displaced this round, it does nothing until the round ends. */
+  held?: boolean;
   intent: Intent;
+}
+
+/**
+ * Line fights: abilities come as a drawn hand, Aren has two actions a round, and where a
+ * foe stands decides what it does. Absent in the old fights.
+ */
+export interface LineState {
+  deck: AbilityId[];
+  hand: AbilityId[];
+  discard: AbilityId[];
+  actionsLeft: number;
 }
 
 export interface Duel {
@@ -90,6 +107,7 @@ export interface Duel {
   /** The enemy that may strike this round (the front one when the round began); null if none. */
   attacker: number | null;
   foes: DuelFoe[];
+  line?: LineState;
   rngState: number;
   over: null | 'won' | 'lost';
   log: string[];
@@ -100,6 +118,16 @@ export type DuelAction =
   | { kind: 'ability'; id: AbilityId; target: number };
 
 export const RESOLVE_MAX = 10;
+/** Line fights: cards drawn each round, actions each round, and the deck's size. */
+export const HAND_SIZE = 3;
+export const LINE_ACTIONS = 2;
+export const DECK_SIZE = 8;
+/** Line fights: a cultist shoots from this rank back (0 is the front). */
+const CULT_SHOOTS_FROM = 2;
+/** Line fights: Shield Bash's collision, in Power, on both foes. Never chains. */
+const BUMP = 1;
+/** Line fights: foes' HP multiplier, since Aren acts twice a round. Tuned with scripts/balance.ts (LINE=1). */
+export const LINE_FOE_HP = 2.2;
 export const RESOLVE_START = 3;
 /** Resolve gained by a plain strike. */
 export const STRIKE_RESOLVE = 2;
@@ -155,13 +183,38 @@ const GRAB_DAMAGE = 1.3;
 const BOSS_STUN_GUARD = 3;
 
 const frontIndex = (d: Duel) => d.foes.findIndex((f) => !f.dead);
+/** Indices of the living foes, front first. */
+const ranks = (d: Duel) => d.foes.flatMap((f, i) => (f.dead ? [] : [i]));
+const isBoss = (f: DuelFoe) => f.def.tags.includes('boss');
+
+/** Line fights: what a foe behind the front does, given its rank. */
+function lineIntentBehind(d: Duel, i: number): Intent | null {
+  const f = d.foes[i];
+  const tags = f.def.tags;
+  const order = ranks(d);
+  const rank = order.indexOf(i);
+  if (tags.includes('brute')) {
+    // a brute keeps its rhythm wherever it stands, and slams whatever is directly ahead
+    if (f.turn % 2 === 0) return { kind: 'gather' };
+    return { kind: 'heavy', damage: Math.round(f.def.damage * BRUTE_HEAVY), into: order[rank - 1] };
+  }
+  if (tags.includes('cult') && rank >= CULT_SHOOTS_FROM) return { kind: 'strike', damage: f.def.damage, ranged: true };
+  // a swarm runs one rank forward (never past a boss)
+  if (tags.includes('swarm') && !isBoss(d.foes[order[rank - 1]])) return { kind: 'advance' };
+  return null;
+}
 
 /** What a foe will do this round, given where it stands. */
 function planIntent(d: Duel, i: number): Intent {
   const f = d.foes[i];
   if (f.stunned) return { kind: 'stunned' };
+  if (f.held) return { kind: 'wait' };
   const front = frontIndex(d);
   const tags = f.def.tags;
+  if (i !== front && d.line) {
+    const behind = lineIntentBehind(d, i);
+    if (behind) return behind;
+  }
   if (i !== front) {
     if (!tags.includes('zealot')) return { kind: 'wait' };
     const g = d.foes[front];
@@ -209,7 +262,18 @@ export function costOf(d: Duel, id: AbilityId): number {
 
 export function canUse(d: Duel, a: Ability): boolean {
   const k = d.kit.find((x) => x.id === a.id);
+  if (d.line) return !d.over && d.phase === 'player' && !!k && d.line.actionsLeft > 0 && d.line.hand.includes(a.id) && d.resolve >= k.cost;
   return !d.over && d.phase === 'player' && !!k && d.resolve >= k.cost && cooldownOf(d, a.id) <= 0;
+}
+
+/** Line fights: whether an ability can be aimed at the foe at index `i` (bosses cannot be moved). */
+export function canTarget(d: Duel, id: AbilityId | 'strike', i: number): boolean {
+  const f = d.foes[i];
+  if (!f || f.dead) return false;
+  if (!d.line) return true;
+  const front = d.foes[frontIndex(d)];
+  if (id === 'drag-forward') return i !== frontIndex(d) && !isBoss(f) && !isBoss(front);
+  return true;
 }
 
 /** Gifts that change what an ability costs or how long it rests. */
@@ -227,13 +291,38 @@ export const PARRY_RIPOSTE = 1;
 /** Resolve a parry gives (on top of gifts). */
 export const PARRY_RESOLVE = 2;
 
+export interface PendingBlow {
+  slot: number;
+  heavy: boolean;
+  unblockable: boolean;
+  grab: boolean;
+  foe: Enemy;
+}
+
 /** The blow about to land this round, if any (for the parry window). */
-export function pendingAttack(d: Duel): { slot: number; heavy: boolean; unblockable: boolean; grab: boolean; foe: Enemy } | null {
-  if (d.over || d.phase !== 'enemy' || d.attacker === null) return null;
+export function pendingAttack(d: Duel): PendingBlow | null {
+  return pendingAttacks(d)[0] ?? null;
+}
+
+/**
+ * Every blow about to land on Aren this round, in the order they come (one parry each).
+ * Old fights: only the front foe's. Line fights: the front's, and shots from the back.
+ */
+export function pendingAttacks(d: Duel): PendingBlow[] {
+  if (d.over || d.phase !== 'enemy') return [];
+  const blow = (i: number): PendingBlow => {
+    const f = d.foes[i];
+    return { slot: i, heavy: f.intent.kind === 'heavy', unblockable: !!f.intent.unblockable, grab: !!f.intent.grab, foe: f.def };
+  };
+  const strikes = (f: DuelFoe) => (f.intent.kind === 'strike' || f.intent.kind === 'heavy') && f.intent.into === undefined;
+  if (d.line) {
+    const front = frontIndex(d);
+    return ranks(d).filter((i) => strikes(d.foes[i]) && (i === front || d.foes[i].intent.ranged)).map(blow);
+  }
+  if (d.attacker === null) return [];
   const f = d.foes[d.attacker];
-  if (!f || f.dead || frontIndex(d) !== d.attacker) return null;
-  if (f.intent.kind !== 'strike' && f.intent.kind !== 'heavy') return null;
-  return { slot: d.attacker, heavy: f.intent.kind === 'heavy', unblockable: !!f.intent.unblockable, grab: !!f.intent.grab, foe: f.def };
+  if (!f || f.dead || frontIndex(d) !== d.attacker || !strikes(f)) return [];
+  return [blow(d.attacker)];
 }
 
 /** Everything a round needs, bound to one duel (mutated in place). */
@@ -401,6 +490,26 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     omenCheck();
   };
 
+  /** Line fights: the foe trades places with the one behind it; both take the bump. Bosses do not move. */
+  const push = (f: DuelFoe) => {
+    if (f.dead || isBoss(f)) return;
+    const order = ranks(d);
+    const at = order.indexOf(slotOf(f));
+    const j = order[at + 1];
+    if (j === undefined || isBoss(d.foes[j])) return;
+    const i = slotOf(f);
+    const g = d.foes[j];
+    [d.foes[i], d.foes[j]] = [g, f];
+    emit({ type: 'move', from: i, to: j });
+    d.log.push(`${f.def.name} is driven back into ${g.def.name}.`);
+    for (const x of [g, f]) {
+      const dmg = hit(x, stats.power * BUMP, true);
+      emit({ type: 'collide', enemyId: x.def.id, damage: dmg, by: 'bump' }, slotOf(x));
+    }
+    settle(g);
+    settle(f);
+  };
+
   const cast = (a: Ability, f: DuelFoe) => {
     const k = d.kit.find((x) => x.id === a.id);
     d.resolve -= k?.cost ?? a.cost;
@@ -461,12 +570,14 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         const front = frontIndex(d);
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         if (slot !== front) {
+          const displaced = d.foes[front];
           // the wave's order changes: the dragged one is now first
           d.foes.splice(slot, 1);
           d.foes.splice(front, 0, f);
           emit({ type: 'drag', from: slot }, front);
           f.intent = { kind: 'wait' };
           d.log.push(`A chain drags ${f.def.name} to the front.`);
+          if (d.line) f.held = displaced.held = true;
         }
         // Hooked Chain: it arrives dazed
         if (stats.dragStun) stun(f);
@@ -539,6 +650,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         d.momentum = Math.min(stats.momentumMax, d.momentum + SHIELD_BASH_MOMENTUM);
         strike(f, (SHIELD_BASH + stats.bashDelta) * m, a.id);
         stun(f);
+        if (d.line) push(f);
         // Shield Wall
         if (stats.bashWard) d.ward += Math.round(stats.bashWard);
         break;
@@ -665,6 +777,26 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
   return { rng, emit, front, heal, hit, settle, pray, strike, cast, attack, slotOf };
 }
 
+/** Line fights: deal a fresh hand, shuffling the discard back in when the deck runs dry. */
+function drawHand(d: Duel, rng: Rng): void {
+  const l = d.line!;
+  l.discard.push(...l.hand);
+  l.hand = [];
+  for (let n = 0; n < HAND_SIZE; n++) {
+    if (!l.deck.length) {
+      l.deck = l.discard;
+      l.discard = [];
+      for (let i = l.deck.length - 1; i > 0; i--) {
+        const j = Math.floor(rng.next() * (i + 1));
+        [l.deck[i], l.deck[j]] = [l.deck[j], l.deck[i]];
+      }
+    }
+    const c = l.deck.pop();
+    if (c) l.hand.push(c);
+  }
+  l.actionsLeft = LINE_ACTIONS;
+}
+
 /** Sets up a stage's fight. The returned events are what happens before the first move. */
 export function startDuel(
   stats: Stats,
@@ -673,7 +805,14 @@ export function startDuel(
   rngState: number,
   paths: ActivePaths,
   kit: KitAbility[] = [],
+  opts: { line?: boolean } = {},
 ): { duel: Duel; events: CombatEvent[] } {
+  // line fights: the kit is a deck, topped up with Steady Strikes (Aren's own) to its size
+  if (opts.line && !kit.some((k) => k.id === 'steady-strike')) kit = [...kit, { ...getAbility('steady-strike'), mastery: 1 }];
+  const deck: AbilityId[] = kit.slice(0, DECK_SIZE).map((k) => k.id);
+  // two actions a round: foes are sturdier to match
+  if (opts.line) enemies = enemies.map((def) => ({ ...def, maxHp: Math.round(def.maxHp * LINE_FOE_HP) }));
+  while (opts.line && deck.length < DECK_SIZE) deck.push('steady-strike');
   const d: Duel = {
     round: 1,
     hp: Math.min(startHp, stats.maxHp),
@@ -690,7 +829,11 @@ export function startDuel(
     kit: kit.map((k) => ({
       id: k.id,
       mastery: k.mastery,
-      cost: Math.max(0, k.cost + Math.round(COST_MOD[k.id] ? stats[COST_MOD[k.id]!] : 0)),
+      // line fights have no cooldowns: a gift's longer rest becomes a dearer cost
+      cost: Math.max(
+        0,
+        k.cost + Math.round(COST_MOD[k.id] ? stats[COST_MOD[k.id]!] : 0) + (opts.line && COOLDOWN_MOD[k.id] ? Math.round(stats[COOLDOWN_MOD[k.id]!]) : 0),
+      ),
       cooldown: Math.max(0, k.cooldown + Math.round(COOLDOWN_MOD[k.id] ? stats[COOLDOWN_MOD[k.id]!] : 0)),
     })),
     noon: 0,
@@ -709,6 +852,14 @@ export function startDuel(
   const events: CombatEvent[] = [];
   const e = engine(d, stats, paths, events);
   if (paths.prayer && stats.firstPrayerInstant) e.pray();
+  if (opts.line) {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(e.rng.next() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    d.line = { deck, hand: [], discard: [], actionsLeft: LINE_ACTIONS };
+    drawHand(d, e.rng);
+  }
   d.rngState = e.rng.state;
   if (!e.front()) d.over = 'won';
   planAll(d);
@@ -733,11 +884,27 @@ export function playerPhase(d: Duel, stats: Stats, paths: ActivePaths, action: D
   d.attacker = frontIndex(d);
 
   // 1. Aren's move
+  if (d.line && d.line.actionsLeft <= 0) throw new Error('No actions left');
   if (action.kind === 'strike') e.strike(targetOf(action.target));
   else {
     const a = getAbility(action.id);
     if (!canUse(d, a)) throw new Error(`Cannot use ${a.id} now`);
+    if (d.line && !canTarget(d, a.id, action.target)) throw new Error(`${a.id} cannot target ${action.target}`);
     e.cast(a, targetOf(action.target));
+    if (d.line) {
+      const l = d.line;
+      l.hand.splice(l.hand.indexOf(a.id), 1);
+      l.discard.push(a.id);
+    }
+  }
+  if (d.line) {
+    d.line.actionsLeft--;
+    // the board changed: every intent is worked out again from where the foes now stand
+    if (e.front()) planAll(d);
+    if (!d.over && e.front() && d.line.actionsLeft > 0) {
+      d.rngState = e.rng.state;
+      return events;
+    }
   }
 
   // 2. the field answers: prayers, the companion, the defenses, embers
@@ -783,13 +950,16 @@ export function playerPhase(d: Duel, stats: Stats, paths: ActivePaths, action: D
 }
 
 /** The enemies' half of a round, in place; `parried` = the player timed a parry on the blow. */
-export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: ParryResult = 'none'): CombatEvent[] {
+export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: ParryResult | ParryResult[] = 'none'): CombatEvent[] {
   if (d.over || d.phase !== 'enemy') return [];
   const events: CombatEvent[] = [];
   const e = engine(d, stats, paths, events);
   const attacker = d.attacker;
+  const parries = Array.isArray(parry) ? [...parry] : [parry];
   // 3. the enemies act on what they showed
-  if (e.front()) {
+  if (d.line) lineEnemies(d, e, parries);
+  else if (e.front()) {
+    const parryOne = parries[0] ?? 'none';
     d.foes.forEach((f, i) => {
       if (f.dead || d.over) return;
       const intent = f.intent;
@@ -805,7 +975,7 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: Par
         e.emit({ type: 'zealotHeal', enemyId: g.def.id, amount }, e.slotOf(g));
         return;
       }
-      if ((intent.kind === 'strike' || intent.kind === 'heavy') && i === attacker && frontIndex(d) === i) e.attack(f, intent.damage ?? f.def.damage, parry);
+      if ((intent.kind === 'strike' || intent.kind === 'heavy') && i === attacker && frontIndex(d) === i) e.attack(f, intent.damage ?? f.def.damage, parryOne);
     });
   }
 
@@ -817,6 +987,8 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: Par
   }
   if (d.noon > 0) d.noon--;
   if (d.counter > 0) d.counter--;
+  for (const f of d.foes) f.held = false;
+  if (d.line && !d.over) drawHand(d, e.rng);
   d.phase = 'player';
   d.attacker = null;
   for (const id of Object.keys(d.cooldowns) as AbilityId[]) d.cooldowns[id] = Math.max(0, (d.cooldowns[id] ?? 0) - 1);
@@ -843,6 +1015,52 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: Par
   return events;
 }
 
+type Engine = ReturnType<typeof engine>;
+
+/**
+ * Line fights: the foes act front to back, each worked out again from where it stands
+ * when its moment comes (a foe ahead may have fallen meanwhile). Blows on Aren take the
+ * parries in order.
+ */
+function lineEnemies(d: Duel, e: Engine, parries: ParryResult[]): void {
+  for (const f of ranks(d).map((i) => d.foes[i])) {
+    if (f.dead || d.over) continue;
+    const i = d.foes.indexOf(f);
+    f.intent = planIntent(d, i);
+    const intent = f.intent;
+    if (intent.kind === 'stunned') {
+      f.stunned = false;
+      continue;
+    }
+    if (intent.kind === 'heal') {
+      const g = e.front();
+      if (!g || g.hp >= g.def.maxHp) continue;
+      const amount = Math.min(g.def.maxHp - g.hp, intent.amount ?? 0);
+      g.hp += amount;
+      e.emit({ type: 'zealotHeal', enemyId: g.def.id, amount }, e.slotOf(g));
+      continue;
+    }
+    if (intent.kind === 'strike' || intent.kind === 'heavy') {
+      const raw = intent.damage ?? f.def.damage;
+      if (intent.into !== undefined) {
+        const g = d.foes[intent.into];
+        if (!g || g.dead) continue;
+        const dmg = e.hit(g, raw, true);
+        e.emit({ type: 'collide', enemyId: g.def.id, damage: dmg, by: 'slam' }, intent.into);
+        d.log.push(`${f.def.name} slams into ${g.def.name} (${dmg}).`);
+        e.settle(g);
+      } else if (i === frontIndex(d) || intent.ranged) e.attack(f, raw, parries.shift() ?? 'none');
+      continue;
+    }
+    if (intent.kind === 'advance') {
+      const order = ranks(d);
+      const j = order[order.indexOf(i) - 1];
+      [d.foes[i], d.foes[j]] = [d.foes[j], f];
+      e.emit({ type: 'move', from: i, to: j });
+    }
+  }
+}
+
 /** A whole round in place, with no parry (the automatic player, tests). */
 export function stepDuel(d: Duel, stats: Stats, paths: ActivePaths, action: DuelAction): CombatEvent[] {
   const events = playerPhase(d, stats, paths, action);
@@ -861,7 +1079,7 @@ export function takePlayerPhase(d: Duel, stats: Stats, paths: ActivePaths, actio
   const copy = structuredClone(d);
   return { duel: copy, events: playerPhase(copy, stats, paths, action) };
 }
-export function takeEnemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: ParryResult): { duel: Duel; events: CombatEvent[] } {
+export function takeEnemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: ParryResult | ParryResult[]): { duel: Duel; events: CombatEvent[] } {
   const copy = structuredClone(d);
   return { duel: copy, events: enemyPhase(copy, stats, paths, parry) };
 }
@@ -871,7 +1089,48 @@ export function takeEnemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry:
  * a heavy blow (stun or ward), pull a healer forward, spend Resolve on the
  * strongest ready ability, otherwise strike the front. It never parries.
  */
-export function autoAction(d: Duel, stats: Stats, kit: Ability[]): DuelAction {
+export function autoAction(d: Duel, stats: Stats, kit: Ability[], paths?: ActivePaths): DuelAction {
+  if (d.line && paths) return lineAutoAction(d, stats, kit, paths);
+  return ruleAction(d, stats, kit);
+}
+
+/**
+ * Line fights: try every move (each card and the strike, at each foe it may aim at),
+ * finish the round with the rule-based player, let the foes answer, and keep the move
+ * that leaves Aren best off. It reads one round ahead, never parries.
+ */
+function lineAutoAction(d: Duel, stats: Stats, kit: Ability[], paths: ActivePaths): DuelAction {
+  const alive = ranks(d);
+  const moves: DuelAction[] = alive.map((i) => ({ kind: 'strike', target: i }));
+  for (const id of new Set(d.line!.hand)) {
+    const a = kit.find((k) => k.id === id);
+    if (!a || !canUse(d, a)) continue;
+    for (const i of alive) if (canTarget(d, id, i)) moves.push({ kind: 'ability', id, target: i });
+  }
+  const worth = (x: Duel) =>
+    x.over === 'lost' ? -1e9 : x.over === 'won' ? 1e6 + x.hp : 2 * x.hp + x.ward - x.foes.reduce((sum, f) => sum + (f.dead ? 0 : f.hp), 0);
+  let best = moves[0];
+  let bestWorth = -Infinity;
+  for (const move of moves) {
+    const x = structuredClone(d);
+    try {
+      playerPhase(x, stats, paths, move);
+      if (!x.over && x.phase === 'player') playerPhase(x, stats, paths, ruleAction(x, stats, kit));
+    } catch {
+      continue;
+    }
+    enemyPhase(x, stats, paths, 'none');
+    const w = worth(x);
+    if (w > bestWorth) {
+      bestWorth = w;
+      best = move;
+    }
+  }
+  return best;
+}
+
+/** The rule-based player (old fights, and the second move of a line round). */
+function ruleAction(d: Duel, stats: Stats, kit: Ability[]): DuelAction {
   const alive = d.foes.map((f, i) => ({ f, i })).filter(({ f }) => !f.dead);
   const front = alive[0];
   const ready = (id: AbilityId) => kit.find((a) => a.id === id && canUse(d, a));
@@ -887,7 +1146,7 @@ export function autoAction(d: Duel, stats: Stats, kit: Ability[]): DuelAction {
   }
   // a healer behind the line: drag it forward
   const healer = alive.find(({ f, i }) => i !== front.i && f.def.tags.includes('zealot'));
-  if (healer && ready('drag-forward')) return use('drag-forward', healer.i);
+  if (healer && ready('drag-forward') && canTarget(d, 'drag-forward', healer.i)) return use('drag-forward', healer.i);
   // finish off with Last Rites
   const dying = alive.find(({ f }) => f.hp < f.def.maxHp * LAST_RITES_BELOW);
   if (dying && ready('last-rites')) return use('last-rites', dying.i);

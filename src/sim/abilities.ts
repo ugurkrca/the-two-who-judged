@@ -242,7 +242,7 @@ export function isAbilityUnlocked(state: GameState, id: AbilityId): boolean {
  * sensible default: the deepest branch's capstone if he has one, Steady Strike, each
  * trained branch's first ability, then the next ones in his deepest branch.
  */
-export function abilityKit(state: GameState): KitAbility[] {
+export function abilityKit(state: GameState, slots = LOADOUT_SLOTS): KitAbility[] {
   const open = ABILITIES.filter((a) => isAbilityUnlocked(state, a.id));
   const chosen = (state.loadout ?? []).filter((id) => open.some((a) => a.id === id));
   const depth = (a: Ability) => (a.branch === 'core' ? 0 : branchStars(state, a.branch).length);
@@ -252,9 +252,10 @@ export function abilityKit(state: GameState): KitAbility[] {
     ...open.filter((a) => a.tier === 1 && a.branch !== 'core').sort((a, b) => depth(b) - depth(a)),
     ...open.filter((a) => a.tier === 2 || a.tier === 3).sort((a, b) => depth(b) - depth(a) || a.tier - b.tier),
   ].map((a) => a.id);
-  const ids = chosen.length ? chosen : [...new Set(fallback)];
+  // a deck bigger than the bar takes the chosen ones first, then the rest in the default order
+  const ids = slots > LOADOUT_SLOTS ? [...new Set([...chosen, ...fallback])] : chosen.length ? chosen : [...new Set(fallback)];
   const armorTree = equippedArmor(state)?.armor.tree;
-  return ids.slice(0, LOADOUT_SLOTS).map((id) => {
+  return ids.slice(0, slots).map((id) => {
     const a = getAbility(id);
     // wearing the tree's own armor: its abilities cost 1 less, and mastery counts two more stars
     const own = a.branch !== 'core' && a.branch === armorTree;

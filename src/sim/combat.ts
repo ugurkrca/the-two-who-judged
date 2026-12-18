@@ -1,5 +1,5 @@
 import type { KitAbility } from './abilities';
-import { autoAction, enemyPhase, pendingAttack, playerPhase, startDuel } from './duel';
+import { autoAction, enemyPhase, pendingAttacks, playerPhase, startDuel } from './duel';
 import { Rng } from './rng';
 import type { CombatEvent, Enemy, Stats } from './types';
 
@@ -31,20 +31,29 @@ export function setAutoParry(rate: number): void {
   autoParry = Math.max(0, Math.min(1, rate));
 }
 
-export function fightStage(stats: Stats, startHp: number, enemies: Enemy[], rng: Rng, paths: ActivePaths, kit: KitAbility[] = []): CombatResult {
-  const { duel, events } = startDuel(stats, startHp, enemies, rng.state, paths, kit);
+export function fightStage(
+  stats: Stats,
+  startHp: number,
+  enemies: Enemy[],
+  rng: Rng,
+  paths: ActivePaths,
+  kit: KitAbility[] = [],
+  opts: { line?: boolean } = {},
+): CombatResult {
+  const { duel, events } = startDuel(stats, startHp, enemies, rng.state, paths, kit, opts);
   // the parry roll uses its own stream so that a rate of 0 changes nothing else
   const hands = new Rng(rng.state ^ 0x5bd1e995);
   while (!duel.over) {
-    events.push(...playerPhase(duel, stats, paths, autoAction(duel, stats, kit)));
+    events.push(...playerPhase(duel, stats, paths, autoAction(duel, stats, kit, paths)));
+    // a line round has two moves: the foes answer after the second
+    if (duel.over || duel.phase === 'player') continue;
     // a player's hands: some blows perfectly parried, some guarded; never a violet one
-    const blow = autoParry > 0 ? pendingAttack(duel) : null;
-    let parry: 'none' | 'good' | 'perfect' = 'none';
-    if (blow && !blow.unblockable) {
+    const parries = (autoParry > 0 ? pendingAttacks(duel) : []).map((blow): 'none' | 'good' | 'perfect' => {
+      if (blow.unblockable) return 'none';
       const r = hands.next() / (autoParry * (blow.heavy ? 0.7 : 1) * stats.parryWindow ** 0.5);
-      parry = r < 0.55 ? 'perfect' : r < 1 ? 'good' : 'none';
-    }
-    events.push(...enemyPhase(duel, stats, paths, parry));
+      return r < 0.55 ? 'perfect' : r < 1 ? 'good' : 'none';
+    });
+    events.push(...enemyPhase(duel, stats, paths, parries.length ? parries : 'none'));
   }
   rng.state = duel.rngState;
   return { won: duel.over === 'won', heroHp: duel.over === 'won' ? duel.hp : 0, log: duel.log, events };

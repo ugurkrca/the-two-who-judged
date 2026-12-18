@@ -384,6 +384,8 @@ function playStage(
       t += BEAT_MS;
       continue;
     }
+    // shortcut: line fights' slides are not animated yet; the stage redraws the new order
+    if (e.type === 'move') continue;
     const enemy = getEnemy(e.enemyId);
     const cult = enemy.tags.includes('cult');
     const boss = enemy.tags.includes('boss');
@@ -2424,6 +2426,7 @@ const TELL: Record<Intent['kind'], 'heavy' | 'heal' | 'stunned' | null> = {
   chant: null,
   wait: null,
   stunned: 'stunned',
+  advance: null,
 };
 
 type ParryMech = 'tap' | 'hold' | 'double' | 'combo' | 'mash';

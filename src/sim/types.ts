@@ -284,6 +284,8 @@ export interface GameState {
   lessons?: Partial<Record<AbilityId, number>>;
   /** An ability Brennos has tempered at the forge for the next road (bought in the hub). */
   forgeTemper?: AbilityId | null;
+  /** Playtest switch: fight the line zones with a drawn hand on a board of ranks (see LINE_ZONES). */
+  lineCombat?: boolean;
   /** Steps of the Silence carried (0-5; 5 is Hollow). */
   silence: number;
   /** Steps of it ever cleansed (each makes the next dearer). */
@@ -398,6 +400,10 @@ export type CombatEvent = { round: number; hp: number; ward: number; slot?: numb
   | { type: 'mend'; heal: number }
   /** A boss shrugs off a stun. */
   | { type: 'resist'; enemyId: string }
+  /** Line fights: the foes at `from` and `to` traded places. */
+  | { type: 'move'; from: number; to: number }
+  /** Line fights: a foe hurt by another: a brute's slam, or a Shield Bash collision. */
+  | { type: 'collide'; enemyId: string; damage: number; by: 'slam' | 'bump' }
 );
 
 /** Active abilities, one per Constellation branch. */

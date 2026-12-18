@@ -1,6 +1,6 @@
 import { OATH_ESSENCE, sworn, type OathId } from './oaths';
-import { abilityKit, getAbility } from './abilities';
-import { startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction, type ParryResult } from './duel';
+import { LOADOUT_SLOTS, abilityKit, getAbility } from './abilities';
+import { DECK_SIZE, startDuel, takeEnemyPhase, takePlayerPhase, type Duel, type DuelAction, type ParryResult } from './duel';
 import { chose, storyEffects, storyWhen } from './story';
 import { HOLLOW_SOURCES, SILENCE_ESSENCE, deepen, isHollow, silenceEffects, silenceOf, silenceOfferSize } from './silence';
 const deepenFields = (state: GameState) => {
@@ -412,16 +412,22 @@ function concludeStage(
   };
 }
 
-/** The kit for this expedition: Brennos's tempering on top of mastery. */
+/** Zones fought as line fights when the playtest switch is on. */
+export const LINE_ZONES = ['myrrhane-outskirts'];
+export const isLineFight = (state: GameState, zoneId: string) => !!state.lineCombat && LINE_ZONES.includes(zoneId);
+
+/** The kit for this expedition: Brennos's tempering on top of mastery (a whole deck in line fights). */
 export function temperedKit(state: GameState, exp: Expedition) {
-  return abilityKit(state).map((a) => ({ ...a, mastery: a.mastery * (1 + TEMPER_STEP * (exp.tempers?.[a.id] ?? 0)) }));
+  return abilityKit(state, isLineFight(state, exp.zoneId) ? DECK_SIZE : LOADOUT_SLOTS).map((a) => ({ ...a, mastery: a.mastery * (1 + TEMPER_STEP * (exp.tempers?.[a.id] ?? 0)) }));
 }
 
 /** Fights the next stage to the end with the automatic player (the Long Night, tests, balance tools). */
 export function fightNextStage(state: GameState, exp: Expedition): Expedition {
   if (exp.status !== 'ready') throw new Error(`Cannot fight while ${exp.status}`);
   const setup = setupStage(state, exp);
-  const result = fightStage(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng, setup.hero.paths, temperedKit(state, exp));
+  const result = fightStage(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng, setup.hero.paths, temperedKit(state, exp), {
+    line: isLineFight(state, exp.zoneId),
+  });
   return concludeStage(state, { ...exp, lastWave: setup.wave }, setup, result, setup.rng, result.events);
 }
 
@@ -429,7 +435,9 @@ export function fightNextStage(state: GameState, exp: Expedition): Expedition {
 export function beginStage(state: GameState, exp: Expedition): Expedition {
   if (exp.status !== 'ready') throw new Error(`Cannot fight while ${exp.status}`);
   const setup = setupStage(state, exp);
-  const { duel, events } = startDuel(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng.state, setup.hero.paths, temperedKit(state, exp));
+  const { duel, events } = startDuel(setup.hero.stats, exp.heroHp, setup.enemies, setup.rng.state, setup.hero.paths, temperedKit(state, exp), {
+    line: isLineFight(state, exp.zoneId),
+  });
   return { ...exp, status: 'fighting', duel, lastEvents: events, lastWave: setup.wave };
 }
 
@@ -459,8 +467,8 @@ export function actInStage(state: GameState, exp: Expedition, action: DuelAction
   return afterHalf(state, exp, duel, events);
 }
 
-/** The enemies' half of the round; `parry`: how the player met the blow. */
-export function enemyTurn(state: GameState, exp: Expedition, parry: ParryResult): Expedition {
+/** The enemies' half of the round; `parry`: how the player met the blow (each blow, in line fights). */
+export function enemyTurn(state: GameState, exp: Expedition, parry: ParryResult | ParryResult[]): Expedition {
   if (exp.status !== 'fighting' || !exp.duel) throw new Error(`Cannot act while ${exp.status}`);
   const hero = buildHero(state, exp.perkIds, getZone(exp.zoneId));
   const { duel, events } = takeEnemyPhase(exp.duel, hero.stats, hero.paths, parry);

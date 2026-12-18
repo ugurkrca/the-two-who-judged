@@ -6,7 +6,7 @@
 
 import { readFileSync } from 'node:fs';
 import { getPerk } from '../src/sim/content';
-import { choosePerk, fightNextStage, startExpedition } from '../src/sim/expedition';
+import { LINE_ZONES, choosePerk, fightNextStage, startExpedition } from '../src/sim/expedition';
 import { Rng } from '../src/sim/rng';
 import { newGame } from '../src/sim/state';
 import type { Expedition, GameState, PathSource } from '../src/sim/types';
@@ -64,6 +64,7 @@ function stateFor(zoneId: string, policy: Policy): GameState {
   const armor = ARMOR[zoneId][policy];
   return {
     ...newGame(0),
+    lineCombat: !!process.env.LINE,
     stars,
     clearedZones: ['myrrhane-outskirts', 'road-east'],
     seenScenes: ['a2-haros', 'smith-meet'],
@@ -117,6 +118,8 @@ function run(zoneId: string, policy: Policy, runs: number) {
 }
 
 const runs = Number(process.argv[2] ?? 1000);
+// LINE=1: every zone here is fought as a line fight (the playtest rework)
+if (process.env.LINE) LINE_ZONES.splice(0, LINE_ZONES.length, ...Object.keys(PROGRESS));
 const policies: Policy[] = ['radiance', 'prayer', 'burden', 'steel', 'mixed', 'random'];
 console.log(`zone                 ${policies.map((p) => p.padStart(9)).join('')}   (win %, ${runs} runs)`);
 for (const zone of Object.keys(PROGRESS)) {
