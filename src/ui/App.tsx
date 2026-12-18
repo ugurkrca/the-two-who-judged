@@ -2321,6 +2321,8 @@ function ExpeditionView({
         </div>
       )}
 
+      {duel?.line && !over && <LineFoeCards duel={duel} target={liveTarget} enabled={yourTurn} onTarget={setTarget} />}
+
       {/* bottom centre: the few controls */}
       <div className="hud hud-bottom">
         {over && !busy ? (
@@ -2332,7 +2334,11 @@ function ExpeditionView({
           </>
         ) : duel ? (
           <div className={`action-bar ${yourTurn ? '' : 'waiting'}`} data-tut="ability">
-            {duel.line && <LineIntents duel={duel} actionsLeft={duel.line.actionsLeft} />}
+            {duel.line && (
+              <small className="actions-left">
+                {duel.line.actionsLeft} action{duel.line.actionsLeft === 1 ? '' : 's'} left
+              </small>
+            )}
             {actions.map((a, i) => (
               <button
                 key={a.key}
@@ -2462,53 +2468,71 @@ function ExpeditionView({
 }
 
 /** Which intents give themselves away on the stage; the rest are left to guess. */
+/** Line fights: a foe's next move in a few words, and whom it hurts. */
+function lineIntent(duel: NonNullable<Expedition['duel']>, i: number): { text: string; who: 'aren' | 'foe' | 'none' } {
+  const f = duel.foes[i];
+  const it = f.intent;
+  const n = it.damage ?? f.def.damage;
+  switch (it.kind) {
+    case 'stunned':
+      return { text: 'Stunned', who: 'none' };
+    case 'wait':
+      return { text: 'Does nothing', who: 'none' };
+    case 'gather':
+      return { text: 'Gathers for a heavy blow', who: 'none' };
+    case 'chant':
+      return { text: 'Chants', who: 'none' };
+    case 'advance':
+      return { text: 'Runs forward', who: 'none' };
+    case 'heal':
+      return { text: `Heals the front ${it.amount ?? 0}`, who: 'none' };
+    case 'strike':
+    case 'heavy':
+      if (it.into !== undefined) return { text: `Slams ${duel.foes[it.into]?.def.name ?? 'the foe ahead'} ${n}`, who: 'foe' };
+      return {
+        text: `${it.ranged ? 'Shoots' : it.grab ? 'Grabs' : it.kind === 'heavy' ? 'Heavy blow' : 'Strikes'} ${n}${it.unblockable ? ' · no parry' : ''}`,
+        who: 'aren',
+      };
+  }
+}
+
 /**
- * Line fights: what every foe will do, front first, worked out from where it stands now.
- * Words and numbers, unlike the old fights' silent tells: the board is a puzzle, and a
- * puzzle has to be readable.
+ * Line fights: one card per foe, front first: its HP, its next move (red if it reaches
+ * Aren, amber if it hits another foe) and what is coming at it. Tap a card to aim.
+ * Words and numbers, unlike the old fights' silent tells: a board has to be readable.
  */
-function LineIntents({ duel, actionsLeft }: { duel: NonNullable<Expedition['duel']>; actionsLeft: number }) {
+function LineFoeCards({
+  duel,
+  target,
+  enabled,
+  onTarget,
+}: {
+  duel: NonNullable<Expedition['duel']>;
+  target: number;
+  enabled: boolean;
+  onTarget: (slot: number) => void;
+}) {
   const alive = duel.foes.map((f, i) => ({ f, i })).filter(({ f }) => !f.dead);
-  const say = (f: (typeof duel.foes)[number]): { text: string; danger: boolean } => {
-    const it = f.intent;
-    const n = it.damage ?? f.def.damage;
-    switch (it.kind) {
-      case 'stunned':
-        return { text: 'stunned', danger: false };
-      case 'wait':
-        return { text: 'does nothing', danger: false };
-      case 'gather':
-        return { text: 'gathers for a heavy blow', danger: false };
-      case 'chant':
-        return { text: 'chants', danger: false };
-      case 'advance':
-        return { text: 'runs one rank forward', danger: false };
-      case 'heal':
-        return { text: `heals the front foe ${it.amount ?? 0}`, danger: false };
-      case 'strike':
-      case 'heavy':
-        if (it.into !== undefined) return { text: `slams into ${duel.foes[it.into]?.def.name ?? 'the foe ahead'} (${n})`, danger: false };
-        return {
-          text: `${it.ranged ? 'shoots' : it.grab ? 'grabs' : it.kind === 'heavy' ? 'heavy blow at' : 'strikes'} Aren (${n})${it.unblockable ? ', cannot be parried' : ''}`,
-          danger: true,
-        };
-    }
-  };
+  // slams landing on each foe this round
+  const incoming = new Map<number, number>();
+  for (const { f } of alive) if (f.intent.into !== undefined) incoming.set(f.intent.into, (incoming.get(f.intent.into) ?? 0) + (f.intent.damage ?? 0));
   return (
-    <div className="line-intents" aria-live="polite">
-      <small>
-        {actionsLeft} action{actionsLeft === 1 ? '' : 's'} left
-      </small>
-      <ol>
-        {alive.map(({ f, i }, rank) => {
-          const { text, danger } = say(f);
-          return (
-            <li key={i} className={danger ? 'danger' : undefined}>
-              <span>{rank === 0 ? 'Front' : `Rank ${rank + 1}`}</span> {f.def.name}: {text}
-            </li>
-          );
-        })}
-      </ol>
+    <div className={`line-cards ${enabled ? '' : 'waiting'}`} data-tut="foes">
+      {alive.map(({ f, i }, rank) => {
+        const { text, who } = lineIntent(duel, i);
+        const hurt = incoming.get(i);
+        return (
+          <button key={`${f.def.id}-${i}`} className={`line-card ${i === target ? 'selected' : ''}`} disabled={!enabled} onClick={() => onTarget(i)}>
+            <small>{rank === 0 ? 'Front' : `Rank ${rank + 1}`}</small>
+            <strong>{f.def.name}</strong>
+            <span className="foe-hp" title={`${Math.max(0, f.hp)} / ${f.def.maxHp}`}>
+              <span style={{ width: `${Math.max(0, (100 * f.hp) / f.def.maxHp)}%` }} />
+            </span>
+            <span className={`line-intent ${who}`}>{text}</span>
+            {hurt !== undefined && <span className="line-incoming">Will be slammed {hurt}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

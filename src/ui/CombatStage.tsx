@@ -1015,9 +1015,14 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         c.eventMode = 'static';
         c.cursor = 'pointer';
         c.hitArea = { contains: (x: number, y: number) => x > -PLATE_W / 2 - 4 && x < PLATE_W / 2 + 4 && y > -22 && y < 10 };
-        c.on('pointertap', () => onTargetRef.current?.(slot));
+        const plate: Plate = { c, name, bar, frame, hp: 0, shownHp: 0, maxHp: 1, tell: null, aura: null, auraKind: null };
+        // the plate's place now, not at spawn: drags and swaps reorder the wave
+        c.on('pointertap', () => {
+          const now = [...plateFor].find(([, p]) => p === plate)?.[0] ?? slot;
+          onTargetRef.current?.(now);
+        });
         plateLayer.addChild(c);
-        return { c, name, bar, frame, hp: 0, shownHp: 0, maxHp: 1, tell: null, aura: null, auraKind: null };
+        return plate;
       };
       const drawPlate = (p: Plate, selected: boolean) => {
         p.frame.clear();
@@ -1551,7 +1556,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             // click an enemy to target it
             c.eventMode = 'static';
             c.cursor = 'pointer';
-            c.on('pointertap', () => actor.alive && onTargetRef.current?.(i));
+            // its place now, not at spawn: drags and swaps reorder the wave
+            c.on('pointertap', () => actor.alive && onTargetRef.current?.(enemies.indexOf(actor)));
             // the drawn figure stands in until the animated one loads (the two final bosses stay light)
             if (id !== 'vael-unbound' && id !== 'hesper') {
               const look = FOE_LOOK[kind];

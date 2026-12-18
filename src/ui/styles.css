@@ -3183,28 +3183,88 @@ label.file-button:focus-within {
   color: #a89880;
 }
 
-/* line fights (playtest): what each foe will do, above the hand */
-.line-intents {
-  flex-basis: 100%;
-  font-size: 13px;
-  text-align: left;
-  color: var(--muted, #b8ab98);
-}
-.line-intents ol {
-  margin: 2px 0 6px;
-  padding: 0;
-  list-style: none;
+/* line fights (playtest): a card per foe, front first; tap to aim */
+.line-cards {
+  position: absolute;
+  z-index: 4;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-}
-.line-intents span {
-  opacity: 0.7;
-}
-.line-intents .danger {
-  color: #e07a5f;
-}
-.action-bar:has(.line-intents) {
-  flex-wrap: wrap;
   justify-content: center;
+  gap: 6px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  transition: opacity 0.2s;
+}
+.line-cards.waiting {
+  opacity: 0.55;
+}
+.line-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 138px;
+  min-height: 44px;
+  padding: 6px 8px 7px;
+  text-align: left;
+  font: inherit;
+  background: rgba(14, 10, 7, 0.82);
+  border: 1px solid #4a3a26;
+  border-radius: 6px;
+  color: #eadcc2;
+  cursor: pointer;
+}
+.line-card:disabled {
+  cursor: default;
+}
+.line-card.selected {
+  border-color: #ffd98a;
+  box-shadow: 0 0 0 1px #ffd98a, 0 0 14px rgba(255, 210, 120, 0.35);
+}
+.line-card:not(:disabled):hover {
+  border-color: #b89656;
+}
+.line-card:focus-visible {
+  outline: 2px solid #ffd98a;
+}
+.line-card small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.line-card strong {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.line-intent {
+  font-size: 12px;
+  font-weight: bold;
+  color: #a99d8a;
+}
+.line-intent.aren {
+  color: #ff7a5a;
+}
+.line-intent.foe {
+  color: #e8b04a;
+}
+.line-incoming {
+  font-size: 11px;
+  color: #e8b04a;
+}
+.actions-left {
+  align-self: center;
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .line-cards {
+    top: 64px;
+  }
+  .line-card {
+    width: calc(50vw - 24px);
+  }
 }
