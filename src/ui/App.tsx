@@ -43,7 +43,7 @@ import {
   CURSE_ID,
   isLineFight,
 } from '../sim/expedition';
-import { RESOLVE_MAX, STRIKE_RESOLVE, canShove, canTarget, canUse, cooldownOf, costOf, pendingAttacks, turnedBlows, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
+import { DECK_SIZE, RESOLVE_MAX, STRIKE_RESOLVE, canShove, canTarget, canUse, cooldownOf, costOf, pendingAttacks, turnedBlows, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, PathSource, Perk, Zone } from '../sim/types';
@@ -2358,7 +2358,7 @@ function ExpeditionView({
           <div className={`action-bar ${yourTurn ? '' : 'waiting'}`} data-tut="ability">
             {duel.line && (
               <small className="actions-left">
-                {duel.line.actionsLeft} action{duel.line.actionsLeft === 1 ? '' : 's'} left
+                {duel.line.actionsLeft} action{duel.line.actionsLeft === 1 ? '' : 's'} left · {duel.line.deck.length} in deck
               </small>
             )}
             {actions.map((a, i) => (
@@ -3305,13 +3305,16 @@ function CompanionCard({ state, news, onOpen }: { state: GameState; news: boolea
   );
 }
 
-/** In the hub: the four carried abilities on one line, and a button to change them. */
+/** Line fights carry a deck of up to eight; the classic fights a bar of four. */
+const slotsFor = (state: GameState) => (isLineFight(state) ? DECK_SIZE : LOADOUT_SLOTS);
+
+/** In the hub: the carried abilities on one line, and a button to change them. */
 function AbilityPicker({ state, onChange, open, setOpen }: { state: GameState; onChange: (s: GameState) => void; open: boolean; setOpen: (o: boolean) => void }) {
-  const kit = abilityKit(state);
+  const kit = abilityKit(state, slotsFor(state));
   return (
     <div className="ability-picker">
       <div className="ability-picker-row">
-        <span className="muted">In battle</span>
+        <span className="muted">{isLineFight(state) ? 'Your deck' : 'In battle'}</span>
         {kit.map((a) => (
           <span key={a.id} className="loadout-chip" title={`${a.name}: ${a.description}`}>
             <GameIcon id={a.id} className="ability-icon" />
@@ -3326,7 +3329,7 @@ function AbilityPicker({ state, onChange, open, setOpen }: { state: GameState; o
         <div className="codex-backdrop" onClick={() => setOpen(false)}>
           <div className="codex armory loadout-panel" onClick={(e) => e.stopPropagation()}>
             <div className="codex-head">
-              <h2>Abilities</h2>
+              <h2>{isLineFight(state) ? 'Your deck' : 'Abilities'}</h2>
               <button className="link" onClick={() => setOpen(false)}>
                 Close
               </button>
@@ -3353,7 +3356,8 @@ const TIER_LABEL = ['', '2 stars', '3 stars', '4 stars', 'Keystone'];
  * sigils joined like the stars. Click a sigil to carry it; click a socket to set it down.
  */
 function LoadoutGrid({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {
-  const kit = abilityKit(state);
+  const slots = slotsFor(state);
+  const kit = abilityKit(state, slots);
   const carried = kit.map((a) => a.id);
   const [shown, setShown] = useState<AbilityId>(kit[0]?.id ?? 'steady-strike');
   const current = getAbility(shown);
@@ -3362,14 +3366,20 @@ function LoadoutGrid({ state, onChange }: { state: GameState; onChange: (s: Game
     setShown(id);
     if (!isAbilityUnlocked(state, id)) return;
     if (carried.includes(id)) setLoadout(carried.filter((x) => x !== id));
-    else if (carried.length < LOADOUT_SLOTS) setLoadout([...carried, id]);
+    else if (carried.length < slots) setLoadout([...carried, id]);
   };
   const reason = lockReason(state, current.id);
   const masteryOf = (br: string) => 1 + MASTERY_PER_STAR * STARS.filter((x) => x.branch === br && state.stars.includes(x.id)).length;
   return (
     <div className="loadout">
+      {isLineFight(state) && (
+        <p className="muted deck-note">
+          Only these come into a fight; each round you draw 3 of them. A small deck brings your favourites back often; a big one has more answers but
+          less certainty. Strike and Shove are always there.
+        </p>
+      )}
       <div className="sockets">
-        {Array.from({ length: LOADOUT_SLOTS }, (_, i) => {
+        {Array.from({ length: slots }, (_, i) => {
           const a = kit[i];
           return a ? (
             <button key={i} className={`socket filled tree-${a.branch}`} onClick={() => setLoadout(carried.filter((x) => x !== a.id))} onMouseEnter={() => setShown(a.id)} title="Set it down">

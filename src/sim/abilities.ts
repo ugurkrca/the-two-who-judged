@@ -285,8 +285,8 @@ export function abilityKit(state: GameState, slots = LOADOUT_SLOTS): KitAbility[
     ...open.filter((a) => a.tier === 1 && a.branch !== 'core').sort((a, b) => depth(b) - depth(a)),
     ...open.filter((a) => a.tier === 2 || a.tier === 3).sort((a, b) => depth(b) - depth(a) || a.tier - b.tier),
   ].map((a) => a.id);
-  // a deck bigger than the bar takes the chosen ones first, then the rest in the default order
-  const ids = slots > LOADOUT_SLOTS ? [...new Set([...chosen, ...fallback])] : chosen.length ? chosen : [...new Set(fallback)];
+  // the chosen ones exactly (a line fight's deck is what you put in it); until he chooses, the default order
+  const ids = chosen.length ? chosen : [...new Set(fallback)];
   const armorTree = equippedArmor(state)?.armor.tree;
   return ids.slice(0, slots).map((id) => {
     const a = getAbility(id);

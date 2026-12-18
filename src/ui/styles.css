@@ -3302,3 +3302,10 @@ label.file-button:focus-within {
     min-width: 0;
   }
 }
+.deck-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+.sockets:has(> :nth-child(5)) {
+  flex-wrap: wrap;
+}

@@ -265,3 +265,12 @@ describe('line fights everywhere', () => {
     }
   }, 60000);
 });
+
+describe('the deck', () => {
+  it('is exactly what was chosen, not topped up with the rest', async () => {
+    const { newGame } = await import('./state');
+    const { abilityKit } = await import('./abilities');
+    const s = { ...newGame(0), loadout: ['steady-strike'] as AbilityId[] };
+    expect(abilityKit(s, DECK_SIZE).map((a) => a.id)).toEqual(['steady-strike']);
+  });
+});
