@@ -1349,14 +1349,15 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           const a = from !== undefined ? enemies[from] : undefined;
           const lunge = a && !a.c.destroyed ? 240 : 0;
           if (a) {
-            // the brute swings into the one ahead of it (toward Aren), then steps back
+            // the attacker swings into its victim (a slam: the one ahead; a turned blow: often the one behind), then steps back
             a.anim?.play('attack', { ms: 340 });
             const ax = a.homeX;
+            const dir = Math.sign(v.homeX - ax) || -1;
             const reach = Math.max(10, Math.abs(ax - v.homeX) - 12);
             tween(lunge + 160, (k) => {
               if (a.c.destroyed) return;
               const p = k < 0.6 ? easeOut(k / 0.6) : 1 - easeInOut((k - 0.6) / 0.4);
-              a.c.x = ax - reach * p;
+              a.c.x = ax + dir * reach * p;
             });
           }
           setTimeout(() => {
@@ -1365,8 +1366,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             const hy = v.footY - (v.boss ? 70 : 38);
             burst(hx, hy, 12, 0xe8b04a, 0.24, 0.0006, 2);
             floatText(hx, hy - 16, `${damage}`, 0xe8b04a, 16);
-            // hit from behind: it lurches forward, toward Aren
-            tween(200, (k) => (v.c.x = hx - 10 * Math.sin(k * Math.PI)), () => !v.c.destroyed && (v.c.x = hx));
+            // knocked away from whoever hit it
+            const away = a ? Math.sign(hx - a.homeX) || -1 : -1;
+            tween(200, (k) => (v.c.x = hx + away * 10 * Math.sin(k * Math.PI)), () => !v.c.destroyed && (v.c.x = hx));
             squash(v.c, 0.88, 1.08, 200);
             v.anim?.play('hit', { ms: 260 });
             shake = Math.max(shake, a ? 5 : 2);

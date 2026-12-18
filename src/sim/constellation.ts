@@ -101,11 +101,11 @@ export function setActiveKeystone(state: GameState, starId: string | null): Game
 }
 
 /** Effects of lit stars; only the active keystone counts. */
-export function constellationEffects(state: GameState): StatEffect[] {
+export function constellationEffects(state: GameState, line = false): StatEffect[] {
   return state.stars
     .map(getStar)
     .filter((s) => s.kind !== 'keystone' || s.id === state.activeKeystone)
-    .flatMap((s) => s.effects);
+    .flatMap((s) => (line && s.lineEffects ? s.lineEffects : s.effects));
 }
 
 /** Paths whose branch is lit enough to grant a starting gift. */

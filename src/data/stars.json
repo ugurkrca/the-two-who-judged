@@ -465,7 +465,15 @@
     "requires": [
       "pra-candle"
     ],
-    "group": "pra-f1"
+    "group": "pra-f1",
+    "lineEffects": [
+      {
+        "stat": "turnedBonus",
+        "op": "add",
+        "value": 0.5
+      }
+    ],
+    "lineDescription": "Turned blows land 50% harder."
   },
   {
     "id": "pra-veil",

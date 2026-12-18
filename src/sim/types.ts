@@ -113,6 +113,8 @@ export const STAT_KEYS = [
   'pleaCancels',
   'pleaCooldown',
   'sanctuaryBlows',
+  /** Line fights: a blow the gods turn onto another foe lands this much harder. */
+  'turnedBonus',
   'sanctuaryWardDelta',
   'hymnTurns',
   'hymnDelta',
@@ -181,6 +183,8 @@ export interface Perk {
   /** Positive pushes toward the fallen path, negative toward the hero path. */
   corruption: number;
   description: string;
+  /** In line fights (the Playtest switch) the same effects do this instead. */
+  lineDescription?: string;
   flavor: string;
   /** Vael's gifts carry a small warning most players skip. */
   warning?: string;
@@ -264,6 +268,9 @@ export interface Star {
   /** Stars in the same group exclude each other (forks, and the single keystone). */
   group?: string;
   effects: StatEffect[];
+  /** In line fights (the Playtest switch), these replace `effects` and `description`. */
+  lineEffects?: StatEffect[];
+  lineDescription?: string;
 }
 
 export interface GameState {
@@ -405,7 +412,7 @@ export type CombatEvent = { round: number; hp: number; ward: number; slot?: numb
   /** Line fights: the foes at `from` and `to` traded places. */
   | { type: 'move'; from: number; to: number }
   /** Line fights: a foe hurt by another: a brute's slam, or a Shield Bash collision. */
-  | { type: 'collide'; enemyId: string; damage: number; by: 'slam' | 'bump'; /** The slamming foe's place. */ from?: number }
+  | { type: 'collide'; enemyId: string; damage: number; by: 'slam' | 'bump' | 'turned'; /** The slamming foe's place. */ from?: number }
 );
 
 /** Active abilities, one per Constellation branch. */

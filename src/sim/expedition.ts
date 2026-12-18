@@ -137,7 +137,7 @@ export function buildHero(state: GameState, perkIds: string[], zone?: Zone): Her
     ...storyEffects(state),
     ...silenceEffects(state),
     ...mercEffects(state),
-    ...constellationEffects(state),
+    ...constellationEffects(state, !!zone && isLineFight(state, zone.id)),
     ...armorEffects(state),
     ...giftEffects(perkIds),
     ...pathBonusEffects(counts),

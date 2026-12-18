@@ -1598,7 +1598,8 @@
     "corruption": 0,
     "description": "Desperate Plea also undoes every heavy blow and heal the enemies were winding up.",
     "flavor": "Shout loud enough and even the Silence flinches.",
-    "drawback": "Desperate Plea rests 1 turn longer."
+    "drawback": "Desperate Plea rests 1 turn longer.",
+    "lineDescription": "Desperate Plea turns every blow aimed at Aren this round, not only the next."
   },
   {
     "id": "holy-ground",
@@ -1621,7 +1622,8 @@
     "corruption": 0,
     "description": "Sanctuary turns aside the next two blows, not one.",
     "flavor": "Older than the temple. Older than the gods who blessed it.",
-    "drawback": "Its Ward is halved."
+    "drawback": "Its Ward is halved.",
+    "lineDescription": "Not Yet also puts off the foe behind the target (or ahead of it)."
   },
   {
     "id": "hymn-without-end",
@@ -1644,7 +1646,8 @@
     "corruption": 0,
     "description": "Hymn of Mending lasts 5 turns.",
     "flavor": "Nobody remembers how it ends. So it doesn't.",
-    "drawback": "It heals 3% a turn instead of 4%."
+    "drawback": "It heals 3% a turn instead of 4%.",
+    "lineDescription": "Hymn of Discord lasts 5 rounds, but heals a little less."
   },
   {
     "id": "punctual-gods",

@@ -14,6 +14,8 @@ export interface Ability {
   /** Rounds before it can be used again. */
   cooldown: number;
   description: string;
+  /** In line fights (the Playtest switch) the ability does this instead. */
+  lineDescription?: string;
   /** In-world line shown under the description. */
   flavor: string;
 }
@@ -126,6 +128,8 @@ export const ABILITIES: Ability[] = [
     cost: 6,
     cooldown: 3,
     description: 'A prayer without ceremony, shouted at a silent sky: an immediate prayer at double strength, with all its heals, wards and smites; the next blow glances off, and the sky strikes the target for 2x Power, ignoring armor.',
+    lineDescription:
+      "Turned Blow: the next blow aimed at Aren this round lands on the foe behind its attacker (or ahead of it), at full strength, through armor. With nobody there, it glances off. Also an immediate prayer at double strength.",
     flavor: 'Nan says the gods hear the loud ones first. Nan says a lot of things.',
   },
   {
@@ -136,6 +140,8 @@ export const ABILITIES: Ability[] = [
     cost: 4,
     cooldown: 3,
     description: 'Ward equal to 12% of Max HP, and the next blow this stage glances off entirely.',
+    lineDescription:
+      "Not Yet: the target's move is put off one round. It does it next round instead, from wherever it stands then, at half strength.",
     flavor: 'An old circle in the dirt. It still remembers what it was for.',
   },
   {
@@ -146,6 +152,8 @@ export const ABILITIES: Ability[] = [
     cost: 4,
     cooldown: 4,
     description: 'A low hymn that keeps going: heals 4% of Max HP at the end of each of the next 3 turns.',
+    lineDescription:
+      "Hymn of Discord: for the next 3 rounds, whenever a foe is hurt by another foe (a slam, a bump, a turned blow), Aren heals half of it; and a little at the end of each round.",
     flavor: 'Nobody remembers the words. The tune is enough.',
   },
   {

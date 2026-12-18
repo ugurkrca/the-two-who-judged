@@ -32,6 +32,7 @@ export const BASE_STATS: Stats = {
   prayerPotency: 1,
   firstPrayerInstant: 0,
   prayerWardBonus: 0,
+  turnedBonus: 0,
 
   burningChains: 0,
   sanctifiedJudgment: 0,

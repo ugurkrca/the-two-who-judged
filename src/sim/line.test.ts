@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ABILITIES } from './abilities';
 import { fightStage, type ActivePaths } from './combat';
-import { DECK_SIZE, HAND_SIZE, LINE_ACTIONS, canTarget, canUse, enemyPhase, pendingAttacks, playerPhase, startDuel, type Duel } from './duel';
+import { DECK_SIZE, HAND_SIZE, LINE_ACTIONS, canTarget, canUse, enemyPhase, pendingAttacks, playerPhase, startDuel, turnedBlows, type Duel } from './duel';
 import { getAbility } from './abilities';
 import { getEnemy, getZone } from './content';
 import { Rng } from './rng';
@@ -153,5 +153,62 @@ describe('line fights', () => {
       const r = fightStage(st, st.maxHp, enemies, new Rng(3), NONE, ALL, { line: true });
       expect(r.events.length).toBeGreaterThan(0);
     }
+  });
+
+  describe('Prayer: the gods turn blows', () => {
+    it('Desperate Plea turns the front blow onto the foe behind it; no parry is asked for it', () => {
+      const st = stats();
+      const d = lineDuel([foe('a', [], { damage: 30 }), foe('b', [], { damage: 0 })], st);
+      give(d, 'desperate-plea');
+      playerPhase(d, st, NONE, { kind: 'ability', id: 'desperate-plea', target: 0 });
+      playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+      expect(turnedBlows(d).get(0)).toBe(1);
+      expect(pendingAttacks(d)).toHaveLength(0);
+      const hp = d.hp;
+      const bHp = d.foes[1].hp;
+      const events = enemyPhase(d, st, NONE);
+      expect(d.hp).toBe(hp);
+      expect(bHp - d.foes[1].hp).toBe(30);
+      expect(events.some((e) => e.type === 'collide' && e.by === 'turned')).toBe(true);
+    });
+
+    it('with nobody to turn it onto, the blow glances off', () => {
+      const st = stats();
+      const d = lineDuel([foe('a', [], { damage: 30 })], st);
+      give(d, 'desperate-plea');
+      playerPhase(d, st, NONE, { kind: 'ability', id: 'desperate-plea', target: 0 });
+      playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+      const hp = d.hp;
+      enemyPhase(d, st, NONE);
+      expect(d.hp).toBe(hp);
+    });
+
+    it('Not Yet puts a brute off a round; it still slams the round after', () => {
+      const st = stats();
+      const d = lineDuel([foe('a', [], { damage: 0 }), foe('brute', ['brute'], { damage: 10 })], st);
+      d.foes[1].turn = 1; // its heavy round
+      give(d, 'sanctuary');
+      playerPhase(d, st, NONE, { kind: 'ability', id: 'sanctuary', target: 1 });
+      expect(d.foes[1].intent).toMatchObject({ kind: 'wait', postponed: true });
+      playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+      const before = d.foes[0].hp;
+      enemyPhase(d, st, NONE);
+      expect(d.foes[0].hp).toBe(before);
+      // the moment has passed: it lands at half strength
+      expect(d.foes[1].intent).toMatchObject({ kind: 'heavy', into: 0, damage: 10 });
+    });
+
+    it('Hymn of Discord heals Aren when foes hurt each other', () => {
+      const st = stats();
+      const d = lineDuel([foe('a', [], { damage: 0 }), foe('brute', ['brute'], { damage: 10 })], st);
+      d.hp = 500;
+      d.foes[1].turn = 1;
+      give(d, 'hymn-of-mending');
+      playerPhase(d, st, NONE, { kind: 'ability', id: 'hymn-of-mending', target: 0 });
+      playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+      enemyPhase(d, st, NONE);
+      // half of the 20 slam, the hum (2% of 1000), less the front foe's 1-damage poke
+      expect(d.hp).toBe(500 + 10 + 20 - 1);
+    });
   });
 });

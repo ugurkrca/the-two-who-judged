@@ -32,6 +32,8 @@ export interface Intent {
   into?: number;
   /** Line fights: a shot from the back ranks at Aren. */
   ranged?: boolean;
+  /** Line fights: put off a round by Not Yet (Sanctuary). */
+  postponed?: boolean;
 }
 
 /**
@@ -61,6 +63,10 @@ export interface DuelFoe {
   stunGuard?: number;
   /** Line fights: dragged or displaced this round, it does nothing until the round ends. */
   held?: boolean;
+  /** Line fights: Not Yet put its move off; it does nothing this round and keeps its rhythm for the next. */
+  postponed?: boolean;
+  /** Line fights: the round after Not Yet, its blow lands at half strength (the moment has passed). */
+  faded?: boolean;
   intent: Intent;
 }
 
@@ -75,6 +81,8 @@ export interface LineState {
   /** Played cards sitting out their cooldown; each rejoins the discard when it is ready. */
   resting: AbilityId[];
   actionsLeft: number;
+  /** Blows aimed at Aren this round that the gods turn onto another foe (Desperate Plea). */
+  turning: number;
 }
 
 export interface Duel {
@@ -128,6 +136,14 @@ export const DECK_SIZE = 8;
 const CULT_SHOOTS_FROM = 2;
 /** Line fights: Shield Bash's collision, in Power, on both foes. Never chains. */
 const BUMP = 1;
+/** Hymn of Discord: Aren heals this share of what foes do to each other. */
+const DISCORD = 0.5;
+/** Loud Prayer: the Plea turns every blow this round. */
+const TURN_ALL = 99;
+/** Not Yet: the put-off blow lands at this strength. */
+const FADED = 0.5;
+/** Hymn of Discord: it still hums a little each round, at this share of the old Hymn. */
+const DISCORD_HUM = 0.5;
 /** Line fights: foes' HP multiplier, since Aren acts twice a round. Tuned with scripts/balance.ts (LINE=1). */
 export const LINE_FOE_HP = 2.2;
 export const RESOLVE_START = 3;
@@ -206,10 +222,17 @@ function lineIntentBehind(d: Duel, i: number): Intent | null {
   return null;
 }
 
-/** What a foe will do this round, given where it stands. */
+/** What a foe will do this round, given where it stands (a faded blow at half strength). */
 function planIntent(d: Duel, i: number): Intent {
+  const it = planIntentRaw(d, i);
+  if (d.foes[i].faded && it.damage !== undefined) return { ...it, damage: Math.round(it.damage * FADED) };
+  return it;
+}
+
+function planIntentRaw(d: Duel, i: number): Intent {
   const f = d.foes[i];
   if (f.stunned) return { kind: 'stunned' };
+  if (f.postponed) return { kind: 'wait', postponed: true };
   if (f.held) return { kind: 'wait' };
   const front = frontIndex(d);
   const tags = f.def.tags;
@@ -293,6 +316,29 @@ export const PARRY_RIPOSTE = 1;
 /** Resolve a parry gives (on top of gifts). */
 export const PARRY_RESOLVE = 2;
 
+/** Line fights: whom a blow from the foe at `i` is turned onto: the foe behind it, else the one ahead; null if none. */
+function turnOnto(d: Duel, i: number): number | null {
+  const order = ranks(d);
+  const at = order.indexOf(i);
+  return order[at + 1] ?? order[at - 1] ?? null;
+}
+
+/**
+ * Line fights: the blows aimed at Aren this round, front to back, that the gods will
+ * turn (attacker index → the foe it lands on, or null: it glances off).
+ */
+export function turnedBlows(d: Duel): Map<number, number | null> {
+  const out = new Map<number, number | null>();
+  if (!d.line?.turning) return out;
+  const front = frontIndex(d);
+  for (const i of ranks(d)) {
+    if (out.size >= d.line.turning) break;
+    const it = d.foes[i].intent;
+    if ((it.kind === 'strike' || it.kind === 'heavy') && it.into === undefined && (i === front || it.ranged)) out.set(i, turnOnto(d, i));
+  }
+  return out;
+}
+
 export interface PendingBlow {
   slot: number;
   heavy: boolean;
@@ -319,7 +365,10 @@ export function pendingAttacks(d: Duel): PendingBlow[] {
   const strikes = (f: DuelFoe) => (f.intent.kind === 'strike' || f.intent.kind === 'heavy') && f.intent.into === undefined;
   if (d.line) {
     const front = frontIndex(d);
-    return ranks(d).filter((i) => strikes(d.foes[i]) && (i === front || d.foes[i].intent.ranged)).map(blow);
+    const turned = turnedBlows(d);
+    return ranks(d)
+      .filter((i) => strikes(d.foes[i]) && (i === front || d.foes[i].intent.ranged) && !turned.has(i))
+      .map(blow);
   }
   if (d.attacker === null) return [];
   const f = d.foes[d.attacker];
@@ -492,6 +541,14 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     omenCheck();
   };
 
+  /** Line fights: a foe hurt another; Hymn of Discord turns some of it into Aren's healing. */
+  const discord = (dmg: number) => {
+    if (!d.line || d.hymn <= 0 || dmg <= 0) return;
+    const share = DISCORD * Math.max(0.25, (HYMN_HEAL + stats.hymnDelta) / HYMN_HEAL);
+    const healed = heal(dmg * share);
+    if (healed > 0) emit({ type: 'mend', heal: healed });
+  };
+
   /** Line fights: the foe trades places with the one behind it; both take the bump. Bosses do not move. */
   const push = (f: DuelFoe) => {
     if (f.dead || isBoss(f)) return;
@@ -507,6 +564,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     for (const x of [g, f]) {
       const dmg = hit(x, stats.power * BUMP, true);
       emit({ type: 'collide', enemyId: x.def.id, damage: dmg, by: 'bump' }, slotOf(x));
+      discord(dmg);
     }
     settle(g);
     settle(f);
@@ -613,6 +671,13 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       }
       case 'desperate-plea':
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
+        if (d.line) {
+          // Turned Blow: the gods turn the next blow (Loud Prayer: every blow) onto another foe
+          pray(ABILITY_PRAYER * m);
+          d.line.turning = stats.pleaCancels ? TURN_ALL : 1;
+          d.log.push('Aren shouts at the sky. The next blow will find someone else.');
+          break;
+        }
         pray(ABILITY_PRAYER * m);
         // the shout is heard: the next blow glances off, and the sky strikes through any armor
         d.glance = Math.max(d.glance, 1);
@@ -625,6 +690,17 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         if (stats.pleaCancels) for (const x of d.foes) if (!x.dead && (x.intent.kind === 'heavy' || x.intent.kind === 'heal')) x.intent = { kind: 'wait' };
         break;
       case 'sanctuary': {
+        if (d.line) {
+          // Not Yet: the target's move is put off a round (Holy Ground: the foe beside it too)
+          const order = ranks(d);
+          const at = order.indexOf(slot);
+          const near = [order[at + 1], order[at - 1]].filter((x) => x !== undefined);
+          const off = [slot, ...near].slice(0, 1 + Math.round(stats.sanctuaryBlows));
+          for (const x of off) d.foes[x].postponed = true;
+          mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
+          d.log.push(`Not yet: ${off.map((x) => d.foes[x].def.name).join(' and ')} must wait.`);
+          break;
+        }
         const warded = Math.round(stats.maxHp * SANCTUARY_WARD * m * Math.max(0, 1 + stats.sanctuaryWardDelta));
         d.ward += warded;
         // Holy Ground: two blows instead of one
@@ -776,7 +852,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     if (paths.burden && d.burden >= stats.burdenCap && !g.dead) unchain(g);
   };
 
-  return { rng, emit, front, heal, hit, settle, pray, strike, cast, attack, slotOf };
+  return { rng, emit, front, heal, hit, settle, pray, strike, cast, attack, slotOf, discord, stats };
 }
 
 /** Line fights: deal a fresh hand, shuffling the discard back in when the deck runs dry. */
@@ -856,7 +932,7 @@ export function startDuel(
       const j = Math.floor(e.rng.next() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
-    d.line = { deck, hand: [], discard: [], resting: [], actionsLeft: LINE_ACTIONS };
+    d.line = { deck, hand: [], discard: [], resting: [], actionsLeft: LINE_ACTIONS, turning: 0 };
     drawHand(d, e.rng);
   }
   d.rngState = e.rng.state;
@@ -979,7 +1055,12 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: Par
   }
 
   // 4. the round closes: the hymn, and what lasts only a turn
-  if (!d.over && d.hymn > 0) {
+  if (!d.over && d.hymn > 0 && d.line) {
+    // Hymn of Discord: mostly it heals as foes hurt each other; it still hums a little
+    d.hymn--;
+    const healed = e.heal(stats.maxHp * Math.max(0.01, HYMN_HEAL + stats.hymnDelta) * DISCORD_HUM * (d.kit.find((k) => k.id === 'hymn-of-mending')?.mastery ?? 1));
+    e.emit({ type: 'mend', heal: healed });
+  } else if (!d.over && d.hymn > 0) {
     d.hymn--;
     const healed = e.heal(stats.maxHp * Math.max(0.01, HYMN_HEAL + stats.hymnDelta) * (d.kit.find((k) => k.id === 'hymn-of-mending')?.mastery ?? 1));
     e.emit({ type: 'mend', heal: healed });
@@ -987,6 +1068,7 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: Par
   if (d.noon > 0) d.noon--;
   if (d.counter > 0) d.counter--;
   for (const f of d.foes) f.held = false;
+  if (d.line) d.line.turning = 0;
   d.phase = 'player';
   d.attacker = null;
   for (const id of Object.keys(d.cooldowns) as AbilityId[]) d.cooldowns[id] = Math.max(0, (d.cooldowns[id] ?? 0) - 1);
@@ -999,7 +1081,14 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: Par
   if (!d.over) {
     for (const f of d.foes) {
       if (f.dead) continue;
-      f.turn++;
+      // a foe put off by Not Yet keeps its place in its rhythm: next round it does what it meant to
+      if (f.postponed) {
+        f.postponed = false;
+        f.faded = true;
+      } else {
+        f.faded = false;
+        f.turn++;
+      }
       if (f.stunGuard) f.stunGuard--;
     }
     d.round++;
@@ -1047,8 +1136,26 @@ function lineEnemies(d: Duel, e: Engine, parries: ParryResult[]): void {
         const dmg = e.hit(g, raw, true);
         e.emit({ type: 'collide', enemyId: g.def.id, damage: dmg, by: 'slam', from: i }, intent.into);
         d.log.push(`${f.def.name} slams into ${g.def.name} (${dmg}).`);
+        e.discord(dmg);
         e.settle(g);
-      } else if (i === frontIndex(d) || intent.ranged) e.attack(f, raw, parries.shift() ?? 'none');
+      } else if (i === frontIndex(d) || intent.ranged) {
+        if (d.line!.turning > 0) {
+          // Turned Blow: the gods send it into the foe behind (or ahead); with nobody there, it glances off
+          d.line!.turning--;
+          const onto = turnOnto(d, i);
+          if (onto === null) {
+            d.glance = Math.max(d.glance, 1);
+            e.attack(f, raw, 'none');
+          } else {
+            const g = d.foes[onto];
+            const dmg = e.hit(g, raw * (1 + e.stats.turnedBonus), true);
+            e.emit({ type: 'collide', enemyId: g.def.id, damage: dmg, by: 'turned', from: i }, onto);
+            d.log.push(`The gods turn ${f.def.name}'s blow into ${g.def.name} (${dmg}).`);
+            e.discord(dmg);
+            e.settle(g);
+          }
+        } else e.attack(f, raw, parries.shift() ?? 'none');
+      }
       continue;
     }
     if (intent.kind === 'advance') {

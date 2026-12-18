@@ -42,8 +42,9 @@ import {
   MAX_GIFT_LEVEL,
   CURSE_ID,
   LINE_ZONES,
+  isLineFight,
 } from '../sim/expedition';
-import { RESOLVE_MAX, STRIKE_RESOLVE, canTarget, canUse, cooldownOf, costOf, pendingAttacks, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
+import { RESOLVE_MAX, STRIKE_RESOLVE, canTarget, canUse, cooldownOf, costOf, pendingAttacks, turnedBlows, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, PathSource, Perk, Zone } from '../sim/types';
@@ -439,7 +440,8 @@ function playStage(
         // a foe hurts a foe: the brute lunges into the one ahead (a slam), or two foes knock together (a bump); Aren does not swing
         const { slot: victim, damage: hurt, from } = e;
         if (victim !== undefined) show(t, (s) => s.foeHit(victim, hurt, from));
-        sfx(e.by === 'slam' ? pick('clash-1', 'clash-3') : 'chains-break', 0.5, t + (from !== undefined ? 240 : 0));
+        sfx(e.by === 'bump' ? 'chains-break' : pick('clash-1', 'clash-3'), 0.5, t + (from !== undefined ? 240 : 0));
+        if (e.by === 'turned') sfx('perk-gods', 0.3, t);
         t += from !== undefined ? 520 : 260;
         break;
       }
@@ -2166,7 +2168,7 @@ function ExpeditionView({
                 icon: a.id,
                 sub: aimable ? `${costOf(duel, id)} Resolve` : 'not at this foe',
                 ok: canUse(duel, a) && aimable,
-                title: `${a.name} (${costOf(duel, id)} Resolve): ${a.description}`,
+                title: `${a.name} (${costOf(duel, id)} Resolve): ${a.lineDescription ?? a.description}`,
                 run: () => onAct({ kind: 'ability', id, target: liveTarget }),
               };
             })
@@ -2276,7 +2278,7 @@ function ExpeditionView({
               {lv > 1 && <span className="gift-pip-level">{lv}</span>}
               <span className="gift-tip">
                 <strong>{p.name}</strong>
-                <span>{p.description}</span>
+                <span>{isLineFight(state, exp.zoneId) && p.lineDescription ? p.lineDescription : p.description}</span>
                 {p.drawback && <span className="perk-drawback">Cost: {p.drawback}</span>}
               </span>
             </span>
@@ -2419,6 +2421,7 @@ function ExpeditionView({
                     level={giftLevel(exp.perkIds, id)}
                     kind={exp.cursed === id ? 'cursed' : exp.blessed?.includes(id) ? 'blessed' : undefined}
                     state={picked ? (picked === id ? 'picked' : 'dimmed') : undefined}
+                    line={isLineFight(state, exp.zoneId)}
                     onPick={() => pick(id)}
                   />
                 ))}
@@ -2471,7 +2474,7 @@ function ExpeditionView({
 
 /** Which intents give themselves away on the stage; the rest are left to guess. */
 /** Line fights: a foe's next move in a few words, and whom it hurts. */
-function lineIntent(duel: NonNullable<Expedition['duel']>, i: number): { text: string; who: 'aren' | 'foe' | 'none' } {
+function lineIntent(duel: NonNullable<Expedition['duel']>, i: number, turned: Map<number, number | null>): { text: string; who: 'aren' | 'foe' | 'none' } {
   const f = duel.foes[i];
   const it = f.intent;
   const n = it.damage ?? f.def.damage;
@@ -2479,7 +2482,7 @@ function lineIntent(duel: NonNullable<Expedition['duel']>, i: number): { text: s
     case 'stunned':
       return { text: 'Stunned', who: 'none' };
     case 'wait':
-      return { text: 'Does nothing', who: 'none' };
+      return { text: it.postponed ? 'Put off a round' : 'Does nothing', who: 'none' };
     case 'gather':
       return { text: 'Gathers for a heavy blow', who: 'none' };
     case 'chant':
@@ -2491,6 +2494,11 @@ function lineIntent(duel: NonNullable<Expedition['duel']>, i: number): { text: s
     case 'strike':
     case 'heavy':
       if (it.into !== undefined) return { text: `Slams ${duel.foes[it.into]?.def.name ?? 'the foe ahead'} ${n}`, who: 'foe' };
+      // Desperate Plea: the gods turn this blow
+      if (turned.has(i)) {
+        const onto = turned.get(i);
+        return { text: onto === null || onto === undefined ? `Strikes ${n} · glances off` : `Turned into ${duel.foes[onto].def.name} ${n}`, who: onto == null ? 'none' : 'foe' };
+      }
       return {
         text: `${it.ranged ? 'Shoots' : it.grab ? 'Grabs' : it.kind === 'heavy' ? 'Heavy blow' : 'Strikes'} ${n}${it.unblockable ? ' · no parry' : ''}`,
         who: 'aren',
@@ -2515,13 +2523,19 @@ function LineFoeCards({
   onTarget: (slot: number) => void;
 }) {
   const alive = duel.foes.map((f, i) => ({ f, i })).filter(({ f }) => !f.dead);
-  // slams landing on each foe this round
+  // blows from other foes landing on each foe this round: slams, and blows the gods turn
+  const turned = turnedBlows(duel);
   const incoming = new Map<number, number>();
-  for (const { f } of alive) if (f.intent.into !== undefined) incoming.set(f.intent.into, (incoming.get(f.intent.into) ?? 0) + (f.intent.damage ?? 0));
+  const add = (at: number, n: number) => incoming.set(at, (incoming.get(at) ?? 0) + n);
+  for (const { f, i } of alive) {
+    if (f.intent.into !== undefined) add(f.intent.into, f.intent.damage ?? 0);
+    const onto = turned.get(i);
+    if (onto !== undefined && onto !== null) add(onto, f.intent.damage ?? f.def.damage);
+  }
   return (
     <div className={`line-cards ${enabled ? '' : 'waiting'}`} data-tut="foes">
       {alive.map(({ f, i }, rank) => {
-        const { text, who } = lineIntent(duel, i);
+        const { text, who } = lineIntent(duel, i, turned);
         const hurt = incoming.get(i);
         return (
           <button key={`${f.def.id}-${i}`} className={`line-card ${i === target ? 'selected' : ''}`} disabled={!enabled} onClick={() => onTarget(i)}>
@@ -2534,7 +2548,7 @@ function LineFoeCards({
               {Math.max(0, f.hp)} / {f.def.maxHp}
             </span>
             <span className={`line-intent ${who}`}>{text}</span>
-            {hurt !== undefined && <span className="line-incoming">Will be slammed {hurt}</span>}
+            {hurt !== undefined && <span className="line-incoming">Hit by a foe: {hurt}</span>}
           </button>
         );
       })}
@@ -3210,7 +3224,10 @@ function GiftCard({
   onPick,
   level = 0,
   kind,
+  line = false,
 }: {
+  /** In a line fight: show what the gift does there. */
+  line?: boolean;
   perk: Perk;
   index: number;
   state?: 'picked' | 'dimmed';
@@ -3234,7 +3251,7 @@ function GiftCard({
       {level > 0 && <span className="gift-level-note">Already carried: its effect grows by half.</span>}
       {kind === 'blessed' && <span className="gift-level-note">Comes at two levels at once.</span>}
       {kind === 'cursed' && <span className="perk-drawback">Comes at three levels, and Aren loses 15% Max HP for the rest of the road.</span>}
-      <span className="gift-card-desc">{perk.description}</span>
+      <span className="gift-card-desc">{line && perk.lineDescription ? perk.lineDescription : perk.description}</span>
       {perk.drawback && <span className="perk-drawback">Cost: {perk.drawback}</span>}
       <em className="gift-card-flavor">"{perk.flavor}"</em>
       {perk.warning && <span className="warning">{perk.warning}</span>}
