@@ -435,12 +435,14 @@ function playStage(
         sfx('hit-crit', 0.6, t + 120);
         t += 300;
         break;
-      case 'collide':
-        // shortcut: a slam or a bump borrows an ability's hit look; its own look can come with the art pass
-        show(t, (s) => s.ability(e.by === 'slam' ? 'sunder' : 'shield-bash', e.damage));
-        sfx(pick('clash-1', 'clash-3'), 0.5, t);
-        t += 320;
+      case 'collide': {
+        // a foe hurts a foe: the brute lunges into the one ahead (a slam), or two foes knock together (a bump); Aren does not swing
+        const { slot: victim, damage: hurt, from } = e;
+        if (victim !== undefined) show(t, (s) => s.foeHit(victim, hurt, from));
+        sfx(e.by === 'slam' ? pick('clash-1', 'clash-3') : 'chains-break', 0.5, t + (from !== undefined ? 240 : 0));
+        t += from !== undefined ? 520 : 260;
         break;
+      }
       case 'zealotHeal':
         show(t, (s) => s.zealotHeal(e.amount));
         break;

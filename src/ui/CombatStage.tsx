@@ -67,6 +67,8 @@ export interface CombatStageApi {
   drag(from: number, to: number): void;
   /** Line fights: the foes at `i` and `j` trade places. */
   swap(i: number, j: number): void;
+  /** Line fights: a foe hurt by another: the one at `from` lunges into it (a slam), or it is jolted (a bump). */
+  foeHit(slot: number, damage: number, from?: number): void;
   /** An enemy winds up a blow over `ms`; a glint opens the parry window. */
   windup(slot: number, heavy: boolean, ms: number, glintAt?: number, opts?: { pauseAt?: number; pause?: number; unblockable?: boolean }): void;
   /** A parry landed. */
@@ -503,6 +505,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     select: (sl) => api.current?.select(sl),
     drag: (f, t) => api.current?.drag(f, t),
     swap: (i, j) => api.current?.swap(i, j),
+    foeHit: (sl, d, f) => api.current?.foeHit(sl, d, f),
     windup: (sl, h, ms, g, o) => api.current?.windup(sl, h, ms, g, o),
     parried: () => api.current?.parried(),
     parryFeedback: (t) => api.current?.parryFeedback(t),
@@ -1339,6 +1342,36 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             () => chain.destroy(),
           );
           regroup(moved);
+        },
+        foeHit(slot, damage, from) {
+          const v = enemies[slot];
+          if (!v || v.c.destroyed) return;
+          const a = from !== undefined ? enemies[from] : undefined;
+          const lunge = a && !a.c.destroyed ? 240 : 0;
+          if (a) {
+            // the brute swings into the one ahead of it (toward Aren), then steps back
+            a.anim?.play('attack', { ms: 340 });
+            const ax = a.homeX;
+            const reach = Math.max(10, Math.abs(ax - v.homeX) - 12);
+            tween(lunge + 160, (k) => {
+              if (a.c.destroyed) return;
+              const p = k < 0.6 ? easeOut(k / 0.6) : 1 - easeInOut((k - 0.6) / 0.4);
+              a.c.x = ax - reach * p;
+            });
+          }
+          setTimeout(() => {
+            if (v.c.destroyed) return;
+            const hx = v.homeX;
+            const hy = v.footY - (v.boss ? 70 : 38);
+            burst(hx, hy, 12, 0xe8b04a, 0.24, 0.0006, 2);
+            floatText(hx, hy - 16, `${damage}`, 0xe8b04a, 16);
+            // hit from behind: it lurches forward, toward Aren
+            tween(200, (k) => (v.c.x = hx - 10 * Math.sin(k * Math.PI)), () => !v.c.destroyed && (v.c.x = hx));
+            squash(v.c, 0.88, 1.08, 200);
+            v.anim?.play('hit', { ms: 260 });
+            shake = Math.max(shake, a ? 5 : 2);
+            if (a && damage > 25) hitStop(50);
+          }, lunge);
         },
         swap(i, j) {
           // line fights: two foes trade places (a push, or a hound running forward)

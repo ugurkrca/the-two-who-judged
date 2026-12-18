@@ -405,7 +405,7 @@ export type CombatEvent = { round: number; hp: number; ward: number; slot?: numb
   /** Line fights: the foes at `from` and `to` traded places. */
   | { type: 'move'; from: number; to: number }
   /** Line fights: a foe hurt by another: a brute's slam, or a Shield Bash collision. */
-  | { type: 'collide'; enemyId: string; damage: number; by: 'slam' | 'bump' }
+  | { type: 'collide'; enemyId: string; damage: number; by: 'slam' | 'bump'; /** The slamming foe's place. */ from?: number }
 );
 
 /** Active abilities, one per Constellation branch. */

@@ -1045,7 +1045,7 @@ function lineEnemies(d: Duel, e: Engine, parries: ParryResult[]): void {
         const g = d.foes[intent.into];
         if (!g || g.dead) continue;
         const dmg = e.hit(g, raw, true);
-        e.emit({ type: 'collide', enemyId: g.def.id, damage: dmg, by: 'slam' }, intent.into);
+        e.emit({ type: 'collide', enemyId: g.def.id, damage: dmg, by: 'slam', from: i }, intent.into);
         d.log.push(`${f.def.name} slams into ${g.def.name} (${dmg}).`);
         e.settle(g);
       } else if (i === frontIndex(d) || intent.ranged) e.attack(f, raw, parries.shift() ?? 'none');
