@@ -3268,3 +3268,13 @@ label.file-button:focus-within {
     width: calc(50vw - 24px);
   }
 }
+.line-hp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.line-hp .foe-hp {
+  flex: 1;
+}

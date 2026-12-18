@@ -1001,6 +1001,9 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         hp: number;
         shownHp: number;
         maxHp: number;
+        /** The HP in numbers, on the bar; `hpShown` is what it last said (Text redraws are not free). */
+        hpText: Text;
+        hpShown: string;
       }
       const plateFor = new Map<number, Plate>();
       const PLATE_W = 84;
@@ -1011,11 +1014,14 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         const name = new Text({ text: '', style: { fill: 0xeadcc2, fontSize: 11, fontFamily: 'Georgia, serif', fontWeight: 'bold', stroke: { color: 0x000000, width: 3 } } });
         name.anchor.set(0.5, 1);
         name.position.set(0, -4);
-        c.addChild(frame, bar, name);
+        const hpText = new Text({ text: '', style: { fill: 0xffffff, fontSize: 9, fontFamily: 'Georgia, serif', fontWeight: 'bold', stroke: { color: 0x000000, width: 2 } } });
+        hpText.anchor.set(0.5, 0.5);
+        hpText.position.set(0, 3);
+        c.addChild(frame, bar, name, hpText);
         c.eventMode = 'static';
         c.cursor = 'pointer';
         c.hitArea = { contains: (x: number, y: number) => x > -PLATE_W / 2 - 4 && x < PLATE_W / 2 + 4 && y > -22 && y < 10 };
-        const plate: Plate = { c, name, bar, frame, hp: 0, shownHp: 0, maxHp: 1, tell: null, aura: null, auraKind: null };
+        const plate: Plate = { c, name, bar, frame, hp: 0, shownHp: 0, maxHp: 1, tell: null, aura: null, auraKind: null, hpText, hpShown: '' };
         // the plate's place now, not at spawn: drags and swaps reorder the wave
         c.on('pointertap', () => {
           const now = [...plateFor].find(([, p]) => p === plate)?.[0] ?? slot;
@@ -2476,6 +2482,8 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
           const k = Math.max(0, Math.min(1, pl.shownHp / pl.maxHp));
           pl.bar.clear();
           pl.bar.rect(-PLATE_W / 2, 0, PLATE_W * k, 6).fill(k > 0.35 ? 0xc8402a : 0xe0602a);
+          const said = `${Math.max(0, Math.ceil(pl.shownHp))} / ${pl.maxHp}`;
+          if (said !== pl.hpShown) pl.hpText.text = pl.hpShown = said;
         }
         // the target chevron bobs, and follows its enemy until it falls
         if (markerOn !== null) {

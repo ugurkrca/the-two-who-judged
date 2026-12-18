@@ -2525,8 +2525,11 @@ function LineFoeCards({
           <button key={`${f.def.id}-${i}`} className={`line-card ${i === target ? 'selected' : ''}`} disabled={!enabled} onClick={() => onTarget(i)}>
             <small>{rank === 0 ? 'Front' : `Rank ${rank + 1}`}</small>
             <strong>{f.def.name}</strong>
-            <span className="foe-hp" title={`${Math.max(0, f.hp)} / ${f.def.maxHp}`}>
-              <span style={{ width: `${Math.max(0, (100 * f.hp) / f.def.maxHp)}%` }} />
+            <span className="line-hp">
+              <span className="foe-hp">
+                <span style={{ width: `${Math.max(0, (100 * f.hp) / f.def.maxHp)}%` }} />
+              </span>
+              {Math.max(0, f.hp)} / {f.def.maxHp}
             </span>
             <span className={`line-intent ${who}`}>{text}</span>
             {hurt !== undefined && <span className="line-incoming">Will be slammed {hurt}</span>}
