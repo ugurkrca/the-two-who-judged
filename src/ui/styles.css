@@ -3278,3 +3278,27 @@ label.file-button:focus-within {
 .line-hp .foe-hp {
   flex: 1;
 }
+/* what an ability does, on its button (touch has no tooltips) */
+.action:has(.action-short) {
+  height: auto;
+  min-height: 64px;
+  width: 112px;
+}
+.action-short {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: #d8c8a8;
+  text-align: center;
+  white-space: normal;
+}
+@media (max-width: 600px) {
+  .action-bar:has(.action-short) {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(100vw - 32px);
+  }
+  .action:has(.action-short) {
+    width: calc(33vw - 20px);
+    min-width: 0;
+  }
+}

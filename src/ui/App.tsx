@@ -2154,16 +2154,17 @@ function ExpeditionView({
       })),
     );
   });
-  const actions: { key: string; label: string; sub: string; icon?: string; ok: boolean; title: string; run: () => void }[] = duel
+  const actions: { key: string; label: string; sub: string; short?: string; icon?: string; ok: boolean; title: string; run: () => void }[] = duel
     ? [
-        { key: 'strike', label: 'Strike', sub: `+${STRIKE_RESOLVE} Resolve`, ok: true, title: 'A blow of the blade. Gathers Resolve.', run: () => onAct({ kind: 'strike', target: liveTarget }) },
+        { key: 'strike', label: 'Strike', sub: `+${STRIKE_RESOLVE} Resolve`, short: duel.line ? 'A blow; gathers Resolve' : undefined, ok: true, title: 'A blow of the blade. Gathers Resolve.', run: () => onAct({ kind: 'strike', target: liveTarget }) },
         // line fights: Aren's own way to move the board, always at hand
         ...(duel.line
           ? [
               {
                 key: 'shove',
                 label: 'Shove',
-                sub: canShove(duel, liveTarget) ? 'back one rank' : 'no room',
+                sub: canShove(duel, liveTarget) ? 'Free' : 'no room',
+                short: 'Push it back one rank',
                 ok: canShove(duel, liveTarget),
                 title: 'Push the chosen foe back one rank. It and the foe it hits both take a bump. Bosses cannot be moved.',
                 run: () => onAct({ kind: 'shove', target: liveTarget }),
@@ -2180,6 +2181,7 @@ function ExpeditionView({
                 label: a.name,
                 icon: a.id,
                 sub: aimable ? `${costOf(duel, id)} Resolve` : 'not at this foe',
+                short: a.lineShort ?? a.short,
                 ok: canUse(duel, a) && aimable,
                 title: `${a.name} (${costOf(duel, id)} Resolve): ${a.lineDescription ?? a.description}`,
                 run: () => onAct({ kind: 'ability', id, target: liveTarget }),
@@ -2193,6 +2195,7 @@ function ExpeditionView({
             label: a.name,
             icon: a.id,
             sub: cd > 0 ? `ready in ${cd}` : `${costOf(duel, a.id)} Resolve`,
+            short: a.short,
             ok: canUse(duel, a),
             title: `${a.name} (${costOf(duel, a.id)} Resolve): ${a.description}`,
             run: () => onAct({ kind: 'ability', id: a.id, target: liveTarget }),
@@ -2370,6 +2373,7 @@ function ExpeditionView({
                 <kbd>{i + 1}</kbd>
                 {a.icon && <GameIcon id={a.icon} />}
                 <strong>{a.label}</strong>
+                {a.short && <span className="action-short">{a.short}</span>}
                 <small>{a.sub}</small>
               </button>
             ))}

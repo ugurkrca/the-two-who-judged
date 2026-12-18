@@ -14,7 +14,11 @@ export interface Ability {
   /** Rounds before it can be used again. */
   cooldown: number;
   description: string;
-  /** In line fights (the Playtest switch) the ability does this instead. */
+  /** What it does in a few words, printed on its button (touch has no tooltips). */
+  short: string;
+  /** In line fights: the same, when it works differently there. */
+  lineShort?: string;
+  /** In line fights the ability does this instead. */
   lineDescription?: string;
   /** In-world line shown under the description. */
   flavor: string;
@@ -34,6 +38,7 @@ export const ABILITIES: Ability[] = [
     tier: 1,
     cost: 4,
     cooldown: 0,
+    short: "A heavy 2.2x blow",
     description: 'Aren plants his feet and brings the blade down with everything he has: one blow for 2.2x Power. Armor still applies.',
     flavor: 'The first thing the wall taught him: breathe, then hit.',
   },
@@ -45,6 +50,7 @@ export const ABILITIES: Ability[] = [
     tier: 1,
     cost: 6,
     cooldown: 2,
+    short: "Marks it, Judgment at 2x",
     description: "A spear of the Envoy's light fills the target with marks and calls down Judgment at once, 2x stronger. Ignores armor.",
     flavor: '"Why wait for the sun?" he said, and handed Aren a piece of it.',
   },
@@ -55,6 +61,7 @@ export const ABILITIES: Ability[] = [
     tier: 2,
     cost: 4,
     cooldown: 1,
+    short: "Pierces it and the one behind",
     description: 'A lance of light through the target and the enemy behind it: 1x Power each, ignoring armor, and a mark on both.',
     flavor: 'Light does not stop at the first thing it touches.',
   },
@@ -65,6 +72,7 @@ export const ABILITIES: Ability[] = [
     tier: 3,
     cost: 7,
     cooldown: 4,
+    short: "Every foe loses its move",
     description: 'Aren opens his hand and the field goes white: every enemy loses its next action.',
     flavor: 'For a moment the whole road remembers what noon was.',
   },
@@ -75,6 +83,7 @@ export const ABILITIES: Ability[] = [
     tier: 4,
     cost: 10,
     cooldown: 6,
+    short: "3 rounds: strikes call Judgment",
     description: 'For 3 turns every strike also calls down a Judgment at half strength.',
     flavor: 'The Envoy stands behind him and does not cast a shadow.',
   },
@@ -86,6 +95,7 @@ export const ABILITIES: Ability[] = [
     tier: 1,
     cost: 7,
     cooldown: 3,
+    short: "Full chains, 2x Unchain, holds it",
     description: 'Aren takes up every chain at once, filling his Burden, then breaks them over the enemy: an Unchain 2x stronger, and the chains hold it: it loses its next action.',
     flavor: 'Some weights are lighter when you choose to lift them.',
   },
@@ -96,6 +106,7 @@ export const ABILITIES: Ability[] = [
     tier: 2,
     cost: 3,
     cooldown: 1,
+    short: "Pull a foe to the front",
     description: 'A chain hooks an enemy from the back and drags it to the front. Dragged, it does nothing this turn, and neither does the one it displaced.',
     flavor: 'Whatever hides behind the line still has a neck.',
   },
@@ -106,6 +117,7 @@ export const ABILITIES: Ability[] = [
     tier: 3,
     cost: 0,
     cooldown: 4,
+    short: "-10% HP, Resolve full",
     description: 'Aren draws the chains tight across himself: he loses 10% of his Max HP and his Resolve fills completely.',
     flavor: 'Haros paid this way for a thousand years. It is cheap, for a night.',
   },
@@ -116,6 +128,7 @@ export const ABILITIES: Ability[] = [
     tier: 4,
     cost: 9,
     cooldown: 5,
+    short: "Chains lash every foe",
     description: 'The chains lash out at every enemy for Burden x 0.5x Power each (at least 1x), and Aren keeps his Burden.',
     flavor: 'The Well had one prisoner. It had a great many chains.',
   },
@@ -127,6 +140,8 @@ export const ABILITIES: Ability[] = [
     tier: 1,
     cost: 6,
     cooldown: 3,
+    short: "Big prayer; next blow glances",
+    lineShort: "Turn the next blow onto a foe",
     description: 'A prayer without ceremony, shouted at a silent sky: an immediate prayer at double strength, with all its heals, wards and smites; the next blow glances off, and the sky strikes the target for 2x Power, ignoring armor.',
     lineDescription:
       "Turned Blow: the next blow aimed at Aren this round lands on the foe behind its attacker (or ahead of it), at full strength, through armor. With nobody there, it glances off. Also an immediate prayer at double strength.",
@@ -139,6 +154,8 @@ export const ABILITIES: Ability[] = [
     tier: 2,
     cost: 4,
     cooldown: 3,
+    short: "Ward; next blow glances",
+    lineShort: "Put its move off a round",
     description: 'Ward equal to 12% of Max HP, and the next blow this stage glances off entirely.',
     lineDescription:
       "Not Yet: the target's move is put off one round. It does it next round instead, from wherever it stands then, at half strength.",
@@ -151,6 +168,8 @@ export const ABILITIES: Ability[] = [
     tier: 3,
     cost: 4,
     cooldown: 4,
+    short: "Heals 4% for 3 rounds",
+    lineShort: "Heal when foes hurt foes",
     description: 'A low hymn that keeps going: heals 4% of Max HP at the end of each of the next 3 turns.',
     lineDescription:
       "Hymn of Discord: for the next 3 rounds, whenever a foe is hurt by another foe (a slam, a bump, a turned blow), Aren heals half of it; and a little at the end of each round.",
@@ -163,6 +182,7 @@ export const ABILITIES: Ability[] = [
     tier: 4,
     cost: 8,
     cooldown: 4,
+    short: "Kills it if under 25%",
     description: 'An enemy below 25% of its HP dies outright. Any other is smitten for 2x Power, ignoring armor.',
     flavor: 'The forgotten gods are not merciful. They are punctual.',
   },
@@ -174,6 +194,8 @@ export const ABILITIES: Ability[] = [
     tier: 1,
     cost: 3,
     cooldown: 2,
+    short: "1.5x and it loses its move",
+    lineShort: "1.5x, stuns, pushes it back",
     description: 'Aren drives the shield into the enemy: 1.5x Power, the enemy loses its next action, and Aren gains 3 momentum.',
     flavor: 'Brennos built the shield heavy on purpose. "It\'s a door," he said. "Slam it."',
   },
@@ -184,6 +206,7 @@ export const ABILITIES: Ability[] = [
     tier: 2,
     cost: 3,
     cooldown: 2,
+    short: "Block and riposte till your turn",
     description: "Until Aren's next turn, every blow has at least a 50% chance to be blocked, and every block is answered with a riposte.",
     flavor: '"Let them come," Brennos said. "Then be somewhere else, with a sword."',
   },
@@ -194,6 +217,7 @@ export const ABILITIES: Ability[] = [
     tier: 3,
     cost: 5,
     cooldown: 3,
+    short: "1.5x, strips its armor",
     description: "A crushing blow for 1.5x Power that strips all of the target's armor for the rest of the stage.",
     flavor: 'Every armor has a seam. The smith taught him where.',
   },
@@ -204,6 +228,7 @@ export const ABILITIES: Ability[] = [
     tier: 4,
     cost: 9,
     cooldown: 4,
+    short: "Three quick strikes",
     description: 'Three strikes in one turn at 0.8x Power each, every one building momentum.',
     flavor: 'One for the arm, one for the guard, one for the man.',
   },
