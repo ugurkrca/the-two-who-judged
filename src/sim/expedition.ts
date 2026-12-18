@@ -335,7 +335,7 @@ function setupStage(state: GameState, exp: Expedition): StageSetup {
             const pool = poolFor();
             return { id: pool[rng.int(pool.length)], mult: 0.85 + rng.next() * 0.3 };
           })
-        : zone.stages[exp.stageIndex].map((id) => ({ id, mult: 1 }));
+        : ((isLineFight(state, zone.id) && zone.lineStages) || zone.stages)[exp.stageIndex].map((id) => ({ id, mult: 1 }));
   const enemies = wave.map(({ id, mult }) => {
     const e = getEnemy(id);
     const m = d * mult;
@@ -413,7 +413,7 @@ function concludeStage(
 }
 
 /** Zones fought as line fights when the playtest switch is on. */
-export const LINE_ZONES = ['myrrhane-outskirts'];
+export const LINE_ZONES = ['ur-sakkar'];
 export const isLineFight = (state: GameState, zoneId: string) => !!state.lineCombat && LINE_ZONES.includes(zoneId);
 
 /** The kit for this expedition: Brennos's tempering on top of mastery (a whole deck in line fights). */

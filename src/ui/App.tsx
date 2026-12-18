@@ -41,8 +41,9 @@ import {
   giftLevel,
   MAX_GIFT_LEVEL,
   CURSE_ID,
+  LINE_ZONES,
 } from '../sim/expedition';
-import { RESOLVE_MAX, STRIKE_RESOLVE, canUse, cooldownOf, costOf, pendingAttack, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
+import { RESOLVE_MAX, STRIKE_RESOLVE, canTarget, canUse, cooldownOf, costOf, pendingAttacks, type DuelAction, type Intent, type ParryResult } from '../sim/duel';
 import { newGame, startNewGamePlus } from '../sim/state';
 import { starLevel } from '../sim/star';
 import type { AbilityId, CombatEvent, Expedition, GameState, PathSource, Perk, Zone } from '../sim/types';
@@ -384,8 +385,13 @@ function playStage(
       t += BEAT_MS;
       continue;
     }
-    // shortcut: line fights' slides are not animated yet; the stage redraws the new order
-    if (e.type === 'move') continue;
+    if (e.type === 'move') {
+      const { from, to } = e;
+      show(t, (s) => s.swap(from, to));
+      sfx('chains-break', 0.2, t);
+      t += 520;
+      continue;
+    }
     const enemy = getEnemy(e.enemyId);
     const cult = enemy.tags.includes('cult');
     const boss = enemy.tags.includes('boss');
@@ -428,6 +434,12 @@ function playStage(
         sfx('perk-haros', 0.5, t);
         sfx('hit-crit', 0.6, t + 120);
         t += 300;
+        break;
+      case 'collide':
+        // shortcut: a slam or a bump borrows an ability's hit look; its own look can come with the art pass
+        show(t, (s) => s.ability(e.by === 'slam' ? 'sunder' : 'shield-bash', e.damage));
+        sfx(pick('clash-1', 'clash-3'), 0.5, t);
+        t += 320;
         break;
       case 'zealotHeal':
         show(t, (s) => s.zealotHeal(e.amount));
@@ -797,8 +809,9 @@ export function App() {
     setReveal({ shown: e.log.length, hp: e.heroHp });
     const enemies = (from: Expedition) => {
       if (gen !== generation.current || mine !== actAt.current) return;
-      const attack = from.duel ? pendingAttack(from.duel) : null;
-      const finish = (parry: ParryResult) => {
+      // every blow that will reach Aren, one parry window each, in order (line fights can bring more than one)
+      const blows = from.duel ? pendingAttacks(from.duel) : [];
+      const finish = (parry: ParryResult | ParryResult[]) => {
         if (gen !== generation.current) return;
         const next = enemyTurn(stateRef.current, from, parry);
         setExpedition(next);
@@ -810,25 +823,38 @@ export function App() {
           if (feats.length) later(() => grant(feats), 1500 + next.lastEvents.length * BEAT_MS);
         }
       };
-      if (!attack) return finish('none');
-      void parryWindow(attack, from.duel?.parryWindow ?? 1).then((r) => {
-        if (r === 'perfect') countParry();
-        const tally = runTally.current;
-        if (r === 'perfect') tally.perfect++;
-        else if (r === 'good') tally.guard++;
-        else if (r === 'misread') tally.misread++;
-        else if (!attack.unblockable) tally.missed++; // letting a violet blow land is the right play
-        const t = attack.foe.tags;
-        if (!attack.unblockable)
-          countMech(attack.grab ? 'mash' : attack.heavy && t.includes('boss') ? 'combo' : t.includes('brute') ? 'hold' : t.includes('swarm') || t.includes('hound') ? 'double' : 'tap');
-        finish(r);
-      });
+      if (!blows.length) return finish('none');
+      const results: ParryResult[] = [];
+      const meet = (n: number): void => {
+        if (gen !== generation.current) return;
+        if (n >= blows.length) return finish(results);
+        const attack = blows[n];
+        void parryWindow(attack, from.duel?.parryWindow ?? 1).then((r) => {
+          if (r === 'perfect') countParry();
+          const tally = runTally.current;
+          if (r === 'perfect') tally.perfect++;
+          else if (r === 'good') tally.guard++;
+          else if (r === 'misread') tally.misread++;
+          else if (!attack.unblockable) tally.missed++; // letting a violet blow land is the right play
+          const t = attack.foe.tags;
+          if (!attack.unblockable)
+            countMech(attack.grab ? 'mash' : attack.heavy && t.includes('boss') ? 'combo' : t.includes('brute') ? 'hold' : t.includes('swarm') || t.includes('hound') ? 'double' : 'tap');
+          results.push(r);
+          meet(n + 1);
+        });
+      };
+      meet(0);
     };
     if (half.status !== 'fighting') {
       // the fight ended on Aren's move
       playback(e, half, 0, e.log.length, true);
       const feats = earnedFromStage(stageLog.current.events, stageLog.current.startHp, half.heroHp, half.status !== 'lost');
       if (feats.length) later(() => grant(feats), 1500 + half.lastEvents.length * BEAT_MS);
+      return;
+    }
+    // a line round has two moves: after the first, Aren moves again before the enemies answer
+    if (half.duel?.phase === 'player') {
+      playback(e, half, 0, e.log.length, true);
       return;
     }
     playback(e, half, 0, e.log.length, true, () => enemies(half));
@@ -1759,6 +1785,7 @@ export function App() {
           }}
           keyHints={keyHints}
           onKeyHints={setKeyHints}
+          onLineCombat={(on) => setState((s) => ({ ...s, lineCombat: on }))}
           onImport={(next) => {
             cancelVoices();
             setExpedition(null);
@@ -2126,7 +2153,23 @@ function ExpeditionView({
   const actions: { key: string; label: string; sub: string; icon?: string; ok: boolean; title: string; run: () => void }[] = duel
     ? [
         { key: 'strike', label: 'Strike', sub: `+${STRIKE_RESOLVE} Resolve`, ok: true, title: 'A blow of the blade. Gathers Resolve.', run: () => onAct({ kind: 'strike', target: liveTarget }) },
-        ...kit.map((a) => {
+        // line fights: the cards in hand (a card may come twice), each aimed at the chosen foe
+        ...(duel.line
+          ? duel.line.hand.map((id, n) => {
+              const a = getAbility(id);
+              const aimable = canTarget(duel, id, liveTarget);
+              return {
+                key: `${id}-${n}`,
+                label: a.name,
+                icon: a.id,
+                sub: aimable ? `${costOf(duel, id)} Resolve` : 'not at this foe',
+                ok: canUse(duel, a) && aimable,
+                title: `${a.name} (${costOf(duel, id)} Resolve): ${a.description}`,
+                run: () => onAct({ kind: 'ability', id, target: liveTarget }),
+              };
+            })
+          : []),
+        ...(duel.line ? [] : kit).map((a) => {
           const cd = cooldownOf(duel, a.id);
           return {
             key: a.id,
@@ -2289,6 +2332,7 @@ function ExpeditionView({
           </>
         ) : duel ? (
           <div className={`action-bar ${yourTurn ? '' : 'waiting'}`} data-tut="ability">
+            {duel.line && <LineIntents duel={duel} actionsLeft={duel.line.actionsLeft} />}
             {actions.map((a, i) => (
               <button
                 key={a.key}
@@ -2418,6 +2462,57 @@ function ExpeditionView({
 }
 
 /** Which intents give themselves away on the stage; the rest are left to guess. */
+/**
+ * Line fights: what every foe will do, front first, worked out from where it stands now.
+ * Words and numbers, unlike the old fights' silent tells: the board is a puzzle, and a
+ * puzzle has to be readable.
+ */
+function LineIntents({ duel, actionsLeft }: { duel: NonNullable<Expedition['duel']>; actionsLeft: number }) {
+  const alive = duel.foes.map((f, i) => ({ f, i })).filter(({ f }) => !f.dead);
+  const say = (f: (typeof duel.foes)[number]): { text: string; danger: boolean } => {
+    const it = f.intent;
+    const n = it.damage ?? f.def.damage;
+    switch (it.kind) {
+      case 'stunned':
+        return { text: 'stunned', danger: false };
+      case 'wait':
+        return { text: 'does nothing', danger: false };
+      case 'gather':
+        return { text: 'gathers for a heavy blow', danger: false };
+      case 'chant':
+        return { text: 'chants', danger: false };
+      case 'advance':
+        return { text: 'runs one rank forward', danger: false };
+      case 'heal':
+        return { text: `heals the front foe ${it.amount ?? 0}`, danger: false };
+      case 'strike':
+      case 'heavy':
+        if (it.into !== undefined) return { text: `slams into ${duel.foes[it.into]?.def.name ?? 'the foe ahead'} (${n})`, danger: false };
+        return {
+          text: `${it.ranged ? 'shoots' : it.grab ? 'grabs' : it.kind === 'heavy' ? 'heavy blow at' : 'strikes'} Aren (${n})${it.unblockable ? ', cannot be parried' : ''}`,
+          danger: true,
+        };
+    }
+  };
+  return (
+    <div className="line-intents" aria-live="polite">
+      <small>
+        {actionsLeft} action{actionsLeft === 1 ? '' : 's'} left
+      </small>
+      <ol>
+        {alive.map(({ f, i }, rank) => {
+          const { text, danger } = say(f);
+          return (
+            <li key={i} className={danger ? 'danger' : undefined}>
+              <span>{rank === 0 ? 'Front' : `Rank ${rank + 1}`}</span> {f.def.name}: {text}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
 const TELL: Record<Intent['kind'], 'heavy' | 'heal' | 'stunned' | null> = {
   strike: null,
   heavy: 'heavy',
@@ -2682,6 +2777,7 @@ function SettingsPanel({
   onMuted,
   keyHints,
   onKeyHints,
+  onLineCombat,
   onImport,
   onReplayPrologue,
   onReset,
@@ -2692,6 +2788,7 @@ function SettingsPanel({
   onMuted: (m: boolean) => void;
   keyHints: boolean;
   onKeyHints: (on: boolean) => void;
+  onLineCombat: (on: boolean) => void;
   onImport: (s: GameState) => void;
   onReplayPrologue: () => void;
   onReset: () => void;
@@ -2780,6 +2877,11 @@ function SettingsPanel({
         <label className="settings-row">
           <span>Key hints on buttons</span>
           <input type="checkbox" checked={keyHints} onChange={(e) => onKeyHints(e.target.checked)} />
+        </label>
+        <h3>Playtest</h3>
+        <label className="settings-row">
+          <span>Line combat in {LINE_ZONES.map((id) => getZone(id).name).join(', ')}: a hand of cards, two actions a round, foes that act by rank</span>
+          <input type="checkbox" checked={!!state.lineCombat} onChange={(e) => onLineCombat(e.target.checked)} />
         </label>
         <h3>Your save</h3>
         <p className="muted">Progress lives in this browser. Clearing its data erases it: keep a copy.</p>

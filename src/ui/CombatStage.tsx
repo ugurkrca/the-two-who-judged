@@ -65,6 +65,8 @@ export interface CombatStageApi {
   select(slot: number | null): void;
   /** Drag Forward: the enemy at `from` moves to place `to` in the line. */
   drag(from: number, to: number): void;
+  /** Line fights: the foes at `i` and `j` trade places. */
+  swap(i: number, j: number): void;
   /** An enemy winds up a blow over `ms`; a glint opens the parry window. */
   windup(slot: number, heavy: boolean, ms: number, glintAt?: number, opts?: { pauseAt?: number; pause?: number; unblockable?: boolean }): void;
   /** A parry landed. */
@@ -500,6 +502,7 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
     focus: (sl) => api.current?.focus(sl),
     select: (sl) => api.current?.select(sl),
     drag: (f, t) => api.current?.drag(f, t),
+    swap: (i, j) => api.current?.swap(i, j),
     windup: (sl, h, ms, g, o) => api.current?.windup(sl, h, ms, g, o),
     parried: () => api.current?.parried(),
     parryFeedback: (t) => api.current?.parryFeedback(t),
@@ -1235,6 +1238,24 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
         marker.scale.set(1 / Math.max(0.01, t.c.scale.x), 1 / sy);
       };
 
+      /** Every foe walks to the place its rank now gives it. */
+      const regroup = (moved: (typeof enemies)[number] | null) => {
+        enemies.forEach((e, i) => {
+          const r = rank(i, e.boss);
+          const [x0, y0, s0] = [e.c.x, e.c.y, e.c.scale.y];
+          e.homeX = r.x;
+          e.footY = r.y;
+          e.c.zIndex = r.z;
+          restScale.set(e.c, { x: Math.sign(e.c.scale.x || 1) * r.scale, y: r.scale });
+          tween(e === moved ? 420 : 520, (k) => {
+            const q = easeInOut(k);
+            e.c.x = x0 + (r.x - x0) * q;
+            e.c.y = y0 + (r.y - y0) * q;
+            const sc = s0 + (r.scale - s0) * q;
+            e.c.scale.set(Math.sign(e.c.scale.x || 1) * sc, sc);
+          });
+        });
+      };
       api.current = {
         focus(slot) {
           focusSlot = slot;
@@ -1306,21 +1327,21 @@ export const CombatStage = forwardRef<CombatStageApi, Props>(function CombatStag
             },
             () => chain.destroy(),
           );
-          enemies.forEach((e, i) => {
-            const r = rank(i, e.boss);
-            const [x0, y0, s0] = [e.c.x, e.c.y, e.c.scale.y];
-            e.homeX = r.x;
-            e.footY = r.y;
-            e.c.zIndex = r.z;
-            restScale.set(e.c, { x: Math.sign(e.c.scale.x || 1) * r.scale, y: r.scale });
-            tween(e === moved ? 420 : 520, (k) => {
-              const q = easeInOut(k);
-              e.c.x = x0 + (r.x - x0) * q;
-              e.c.y = y0 + (r.y - y0) * q;
-              const sc = s0 + (r.scale - s0) * q;
-              e.c.scale.set(Math.sign(e.c.scale.x || 1) * sc, sc);
-            });
-          });
+          regroup(moved);
+        },
+        swap(i, j) {
+          // line fights: two foes trade places (a push, or a hound running forward)
+          const a = enemies[i];
+          const b = enemies[j];
+          if (!a || !b) return;
+          [enemies[i], enemies[j]] = [b, a];
+          const pa = plateFor.get(i);
+          const pb = plateFor.get(j);
+          plateFor.delete(i);
+          plateFor.delete(j);
+          if (pa) plateFor.set(j, pa);
+          if (pb) plateFor.set(i, pb);
+          regroup(null);
         },
         windup(slot, heavy, ms, glintMs, opts = {}) {
           // a hesitation: the ring stops part-way, waits, then closes

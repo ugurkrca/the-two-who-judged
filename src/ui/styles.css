@@ -3182,3 +3182,29 @@ label.file-button:focus-within {
   font-size: 13px;
   color: #a89880;
 }
+
+/* line fights (playtest): what each foe will do, above the hand */
+.line-intents {
+  flex-basis: 100%;
+  font-size: 13px;
+  text-align: left;
+  color: var(--muted, #b8ab98);
+}
+.line-intents ol {
+  margin: 2px 0 6px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.line-intents span {
+  opacity: 0.7;
+}
+.line-intents .danger {
+  color: #e07a5f;
+}
+.action-bar:has(.line-intents) {
+  flex-wrap: wrap;
+  justify-content: center;
+}

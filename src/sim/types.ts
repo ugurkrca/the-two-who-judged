@@ -220,6 +220,8 @@ export interface Zone {
   lean?: Partial<Record<PathSource, number>>;
   /** Enemy ids per stage. The last stage is the boss stage. */
   stages: string[][];
+  /** Line fights (the playtest switch): bigger packs for the same stages, so the ranks matter. Same length as `stages`. */
+  lineStages?: string[][];
   essenceReward: number;
   perkSources: PerkSource[];
   /** Zone id that must be cleared first. */

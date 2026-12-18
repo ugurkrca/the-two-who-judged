@@ -875,6 +875,10 @@ describe('content integrity', () => {
     for (const zone of ZONES) {
       expect(zone.stages.length).toBeGreaterThan(1);
       for (const stage of zone.stages) for (const id of stage) expect(() => getEnemy(id)).not.toThrow();
+      if (zone.lineStages) {
+        expect(zone.lineStages.length).toBe(zone.stages.length);
+        for (const stage of zone.lineStages) for (const id of stage) expect(() => getEnemy(id)).not.toThrow();
+      }
       if (zone.requires) expect(() => getZone(zone.requires!)).not.toThrow();
     }
     expect(pathCounts(['radiant-edge', 'penance', 'burning-chains'])).toEqual({ vael: 1, haros: 1, gods: 0, wall: 0 });
