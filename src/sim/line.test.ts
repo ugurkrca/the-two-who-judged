@@ -429,8 +429,13 @@ describe('the screen can follow the line', () => {
         follow(ev);
         expect(shown).toEqual(d.foes.map((f) => f.def.id));
         if (d.phase === 'enemy') {
-          follow(enemyPhase(d, st, ALLP, 'none'));
+          const windows = pendingAttacks(d).length;
+          const ev2 = enemyPhase(d, st, ALLP, 'none');
+          follow(ev2);
           expect(shown).toEqual(d.foes.map((f) => f.def.id));
+          // every blow that hurt Aren had its own parry window
+          const hurt = ev2.filter((x) => x.type === 'enemyStrike' && (x.damage > 0 || x.absorbed > 0)).length;
+          expect(hurt).toBeLessThanOrEqual(windows);
         }
       }
     }
