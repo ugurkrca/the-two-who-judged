@@ -43,6 +43,26 @@ describe('line fights', () => {
     expect([...d.line!.hand].sort()).toEqual(['sunder', 'sunlance']);
   });
 
+  it('a card played sits out its cooldown, then comes back', () => {
+    const st = stats();
+    const two = ALL.filter((a) => a.id === 'sunder' || a.id === 'sunlance');
+    const d = startDuel(st, st.maxHp, [foe('a', [], { maxHp: 10000 })], 1, NONE, two, { line: true }).duel;
+    d.resolve = 10;
+    const rest = getAbility('sunder').cooldown;
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'sunder', target: 0 });
+    const round = () => {
+      playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+      if (d.phase === 'player') playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+      enemyPhase(d, st, NONE);
+    };
+    round();
+    for (let r = 1; r < rest; r++) {
+      expect(d.line!.hand).not.toContain('sunder');
+      round();
+    }
+    expect(d.line!.hand).toContain('sunder');
+  });
+
   it('the foes answer only after the second action; then a fresh hand', () => {
     const st = stats();
     const d = lineDuel([foe('a', [])], st);
@@ -55,7 +75,7 @@ describe('line fights', () => {
     expect(d.line!.actionsLeft).toBe(LINE_ACTIONS);
   });
 
-  it('a card must be in hand; cooldowns do not apply', () => {
+  it('a card must be in hand', () => {
     const st = stats();
     const d = lineDuel([foe('a', [])], st);
     give(d, 'shield-bash', 'shield-bash');

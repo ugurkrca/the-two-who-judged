@@ -72,6 +72,8 @@ export interface LineState {
   deck: AbilityId[];
   hand: AbilityId[];
   discard: AbilityId[];
+  /** Played cards sitting out their cooldown; each rejoins the discard when it is ready. */
+  resting: AbilityId[];
   actionsLeft: number;
 }
 
@@ -782,6 +784,9 @@ function drawHand(d: Duel, rng: Rng): void {
   const l = d.line!;
   l.discard.push(...l.hand);
   l.hand = [];
+  // a played card sits out its cooldown, then rejoins the discard
+  l.discard.push(...l.resting.filter((id) => cooldownOf(d, id) <= 0));
+  l.resting = l.resting.filter((id) => cooldownOf(d, id) > 0);
   for (let n = 0; n < HAND_SIZE; n++) {
     if (!l.deck.length) {
       l.deck = l.discard;
@@ -827,11 +832,7 @@ export function startDuel(
     kit: kit.map((k) => ({
       id: k.id,
       mastery: k.mastery,
-      // line fights have no cooldowns: a gift's longer rest becomes a dearer cost
-      cost: Math.max(
-        0,
-        k.cost + Math.round(COST_MOD[k.id] ? stats[COST_MOD[k.id]!] : 0) + (opts.line && COOLDOWN_MOD[k.id] ? Math.round(stats[COOLDOWN_MOD[k.id]!]) : 0),
-      ),
+      cost: Math.max(0, k.cost + Math.round(COST_MOD[k.id] ? stats[COST_MOD[k.id]!] : 0)),
       cooldown: Math.max(0, k.cooldown + Math.round(COOLDOWN_MOD[k.id] ? stats[COOLDOWN_MOD[k.id]!] : 0)),
     })),
     noon: 0,
@@ -855,7 +856,7 @@ export function startDuel(
       const j = Math.floor(e.rng.next() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
-    d.line = { deck, hand: [], discard: [], actionsLeft: LINE_ACTIONS };
+    d.line = { deck, hand: [], discard: [], resting: [], actionsLeft: LINE_ACTIONS };
     drawHand(d, e.rng);
   }
   d.rngState = e.rng.state;
@@ -892,7 +893,7 @@ export function playerPhase(d: Duel, stats: Stats, paths: ActivePaths, action: D
     if (d.line) {
       const l = d.line;
       l.hand.splice(l.hand.indexOf(a.id), 1);
-      l.discard.push(a.id);
+      l.resting.push(a.id);
     }
   }
   if (d.line) {
@@ -986,10 +987,10 @@ export function enemyPhase(d: Duel, stats: Stats, paths: ActivePaths, parry: Par
   if (d.noon > 0) d.noon--;
   if (d.counter > 0) d.counter--;
   for (const f of d.foes) f.held = false;
-  if (d.line && !d.over) drawHand(d, e.rng);
   d.phase = 'player';
   d.attacker = null;
   for (const id of Object.keys(d.cooldowns) as AbilityId[]) d.cooldowns[id] = Math.max(0, (d.cooldowns[id] ?? 0) - 1);
+  if (d.line && !d.over) drawHand(d, e.rng);
   d.rngState = e.rng.state;
   if (!d.over && !e.front()) {
     d.over = 'won';
