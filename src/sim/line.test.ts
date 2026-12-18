@@ -28,8 +28,19 @@ describe('line fights', () => {
     const d = lineDuel([foe('a', [])]);
     const l = d.line!;
     expect(l.hand).toHaveLength(HAND_SIZE);
-    expect(l.hand.length + l.deck.length).toBe(DECK_SIZE);
+    expect(l.hand.length + l.deck.length).toBe(Math.min(DECK_SIZE, ALL.length));
     expect(l.actionsLeft).toBe(LINE_ACTIONS);
+  });
+
+  it('a small kit is not padded: two abilities make a hand of two, every round', () => {
+    const st = stats();
+    const two = ALL.filter((a) => a.id === 'sunder' || a.id === 'sunlance');
+    const d = startDuel(st, st.maxHp, [foe('a', [])], 1, NONE, two, { line: true }).duel;
+    expect([...d.line!.hand].sort()).toEqual(['sunder', 'sunlance']);
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+    enemyPhase(d, st, NONE);
+    expect([...d.line!.hand].sort()).toEqual(['sunder', 'sunlance']);
   });
 
   it('the foes answer only after the second action; then a fresh hand', () => {

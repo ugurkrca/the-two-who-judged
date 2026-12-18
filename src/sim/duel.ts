@@ -807,12 +807,10 @@ export function startDuel(
   kit: KitAbility[] = [],
   opts: { line?: boolean } = {},
 ): { duel: Duel; events: CombatEvent[] } {
-  // line fights: the kit is a deck, topped up with Steady Strikes (Aren's own) to its size
-  if (opts.line && !kit.some((k) => k.id === 'steady-strike')) kit = [...kit, { ...getAbility('steady-strike'), mastery: 1 }];
+  // line fights: the kit is the deck as it is (fewer than a hand's worth: the same few every round)
   const deck: AbilityId[] = kit.slice(0, DECK_SIZE).map((k) => k.id);
   // two actions a round: foes are sturdier to match
   if (opts.line) enemies = enemies.map((def) => ({ ...def, maxHp: Math.round(def.maxHp * LINE_FOE_HP) }));
-  while (opts.line && deck.length < DECK_SIZE) deck.push('steady-strike');
   const d: Duel = {
     round: 1,
     hp: Math.min(startHp, stats.maxHp),
