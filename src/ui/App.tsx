@@ -2156,7 +2156,7 @@ function ExpeditionView({
       })),
     );
   });
-  const actions: { key: string; label: string; sub: string; short?: string; icon?: string; ok: boolean; title: string; run: () => void }[] = duel
+  const actions: { key: string; label: string; sub: string; short?: string; mastered?: boolean; icon?: string; ok: boolean; title: string; run: () => void }[] = duel
     ? [
         { key: 'strike', label: 'Strike', sub: `+${STRIKE_RESOLVE} Resolve`, short: duel.line ? 'A blow; gathers Resolve' : undefined, ok: true, title: 'A blow of the blade. Gathers Resolve.', run: () => onAct({ kind: 'strike', target: liveTarget }) },
         // line fights: Aren's own way to move the board, always at hand
@@ -2178,14 +2178,16 @@ function ExpeditionView({
           ? duel.line.hand.map((id, n) => {
               const a = getAbility(id);
               const aimable = canTarget(duel, id, liveTarget);
+              const mastered = !!duel.kit.find((k) => k.id === id)?.mastered;
               return {
                 key: `${id}-${n}`,
-                label: a.name,
+                label: mastered ? `★ ${a.name}` : a.name,
+                mastered,
                 icon: a.id,
                 sub: aimable ? `${costOf(duel, id)} Resolve` : 'not at this foe',
-                short: a.lineShort ?? a.short,
+                short: mastered ? (a.masteredShort ?? a.lineShort ?? a.short) : (a.lineShort ?? a.short),
                 ok: canUse(duel, a) && aimable,
-                title: `${a.name} (${costOf(duel, id)} Resolve): ${a.lineDescription ?? a.description}`,
+                title: `${a.name} (${costOf(duel, id)} Resolve): ${a.lineDescription ?? a.description}${mastered && a.masteredText ? ` ${a.masteredText}` : ''}`,
                 run: () => onAct({ kind: 'ability', id, target: liveTarget }),
               };
             })
@@ -2364,7 +2366,7 @@ function ExpeditionView({
             {actions.map((a, i) => (
               <button
                 key={a.key}
-                className={`action action-${a.key}`}
+                className={`action action-${a.key} ${a.mastered ? 'mastered' : ''}`}
                 disabled={!yourTurn || !a.ok}
                 onClick={(ev) => {
                   ev.currentTarget.blur();
@@ -3370,6 +3372,7 @@ function LoadoutGrid({ state, onChange }: { state: GameState; onChange: (s: Game
   };
   const reason = lockReason(state, current.id);
   const masteryOf = (br: string) => 1 + MASTERY_PER_STAR * STARS.filter((x) => x.branch === br && state.stars.includes(x.id)).length;
+  const treeMastered = (br: string) => br !== 'core' && STARS.filter((x) => x.branch === br).every((x) => state.stars.includes(x.id));
   return (
     <div className="loadout">
       {isLineFight(state) && (
@@ -3407,7 +3410,9 @@ function LoadoutGrid({ state, onChange }: { state: GameState; onChange: (s: Game
             <div key={br} className={`tree tree-${br} ${hidden ? 'hidden' : ''}`}>
               <div className="tree-head">
                 <strong>{hidden ? '???' : TREE_LOOK[br].name}</strong>
-                <small>{hidden ? 'not yet' : br === 'core' ? TREE_LOOK[br].who : `mastery +${Math.round((masteryOf(br) - 1) * 100)}%`}</small>
+                <small>
+                  {hidden ? 'not yet' : br === 'core' ? TREE_LOOK[br].who : treeMastered(br) ? `★ mastered · +${Math.round((masteryOf(br) - 1) * 100)}%` : `mastery +${Math.round((masteryOf(br) - 1) * 100)}%`}
+                </small>
               </div>
               <div className="tree-path">
                 {list.map((a) => {
@@ -3434,7 +3439,12 @@ function LoadoutGrid({ state, onChange }: { state: GameState; onChange: (s: Game
             {current.cost} Resolve{current.cooldown ? ` · then ${current.cooldown} rounds` : ''}
           </span>
         </div>
-        <div>{current.description}</div>
+        <div>{isLineFight(state) && current.lineDescription ? current.lineDescription : current.description}</div>
+        {current.masteredText && (
+          <div className={treeMastered(current.branch) ? 'ability-mastered' : 'ability-hint muted'}>
+            {treeMastered(current.branch) ? current.masteredText : `Light every star of this tree: ${current.masteredText.replace(/^Mastered: /, '')}`}
+          </div>
+        )}
         <div className="flavor">{current.flavor}</div>
         {reason && <div className="ability-hint muted">Locked: {reason}</div>}
       </div>

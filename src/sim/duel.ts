@@ -67,6 +67,8 @@ export interface DuelFoe {
   postponed?: boolean;
   /** Line fights: the round after Not Yet, its blow lands at half strength (the moment has passed). */
   faded?: boolean;
+  /** Mastered Blinding Flash: it takes 25% more from everything until this round ends. */
+  dazzledUntil?: number;
   intent: Intent;
 }
 
@@ -101,7 +103,7 @@ export interface Duel {
   /** Rounds until each ability can be used again. */
   cooldowns: Partial<Record<AbilityId, number>>;
   /** The abilities carried, with their mastery and their cost and cooldown after gifts. */
-  kit: { id: AbilityId; mastery: number; cost: number; cooldown: number }[];
+  kit: { id: AbilityId; mastery: number; cost: number; cooldown: number; mastered?: boolean }[];
   /** Turns left of High Noon, the Hymn of Mending and Counter Stance. */
   noon: number;
   hymn: number;
@@ -146,6 +148,10 @@ const TURN_ALL = 99;
 const FADED = 0.5;
 /** Hymn of Discord: it still hums a little each round, at this share of the old Hymn. */
 const DISCORD_HUM = 0.5;
+/** Mastered Blinding Flash: extra damage taken by the blinded. */
+const DAZZLE = 0.25;
+/** Mastered Penance: Burden taken up. */
+const PENANCE_BURDEN = 3;
 /** Line fights: foes' HP multiplier, since Aren acts twice a round (a zone's `lineHp` overrides it). Tuned with scripts/balance.ts (CLASSIC=1 for the old fights). */
 export const LINE_FOE_HP = 1.4;
 export const RESOLVE_START = 3;
@@ -327,6 +333,9 @@ export const PARRY_RIPOSTE = 1;
 /** Resolve a parry gives (on top of gifts). */
 export const PARRY_RESOLVE = 2;
 
+/** Whether this ability's whole tree is lit (it works its mastered way). */
+const masteredIn = (d: Duel, id: AbilityId) => !!d.kit.find((k) => k.id === id)?.mastered;
+
 /** Line fights: whom a blow from the foe at `i` is turned onto: the foe behind it, else the one ahead; null if none. */
 function turnOnto(d: Duel, i: number): number | null {
   const order = ranks(d);
@@ -340,14 +349,28 @@ function turnOnto(d: Duel, i: number): number | null {
  */
 export function turnedBlows(d: Duel): Map<number, number | null> {
   const out = new Map<number, number | null>();
-  if (!d.line?.turning) return out;
+  if (!d.line) return out;
   const front = frontIndex(d);
+  let turning = d.line.turning;
   for (const i of ranks(d)) {
-    if (out.size >= d.line.turning) break;
     const it = d.foes[i].intent;
-    if ((it.kind === 'strike' || it.kind === 'heavy') && it.into === undefined && (i === front || it.ranged)) out.set(i, turnOnto(d, i));
+    if (!((it.kind === 'strike' || it.kind === 'heavy') && it.into === undefined && (i === front || it.ranged))) continue;
+    const redirect = fadedOnto(d, i);
+    if (redirect !== null) out.set(i, redirect);
+    else if (turning > 0) {
+      turning--;
+      out.set(i, turnOnto(d, i));
+    }
   }
   return out;
+}
+
+/** Mastered Not Yet: a put-off blow, when it comes, lands on the foe ahead of it (or behind, at the front); null if not. */
+function fadedOnto(d: Duel, i: number): number | null {
+  if (!d.foes[i].faded || !masteredIn(d, 'sanctuary')) return null;
+  const order = ranks(d);
+  const at = order.indexOf(i);
+  return order[at - 1] ?? order[at + 1] ?? null;
 }
 
 export interface PendingBlow {
@@ -409,7 +432,8 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
   /** `armorShare`: how much of the armor counts (the chains slip half of it). */
   const hit = (f: DuelFoe, raw: number, pierce = false, armorShare = 1) => {
     const armor = Math.max(0, (f.def.armor ?? 0) - stats.armorShred - f.sundered) * armorShare;
-    const dmg = Math.max(1, Math.round((raw - (pierce ? 0 : armor)) * (1 + f.exposed)));
+    const dazzled = (f.dazzledUntil ?? 0) >= d.round ? DAZZLE : 0;
+    const dmg = Math.max(1, Math.round((raw - (pierce ? 0 : armor)) * (1 + f.exposed + dazzled)));
     f.hp -= dmg;
     return dmg;
   };
@@ -469,7 +493,8 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     if (f) settle(f);
   };
 
-  const judgment = (f: DuelFoe, boost = 1) => {
+  /** `through`: a share of it goes on into the foe behind (mastered High Noon), besides Light Through the Line. */
+  const judgment = (f: DuelFoe, boost = 1, through = 0) => {
     if (stats.emberOnJudgment) f.embers += stats.emberOnJudgment;
     // Judgment keeps up with big enemies: a share of the target's Max HP on top
     const raw =
@@ -481,12 +506,13 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     emit({ type: 'judgment', enemyId: f.def.id, damage: dmg }, slotOf(f));
     d.log.push(`Judgment falls on ${f.def.name} (${dmg}).`);
     // Light Through the Line: it goes on into the foe behind
-    if (d.line && stats.judgmentBehind > 0) {
+    const behindShare = Math.max(stats.judgmentBehind, through);
+    if (d.line && behindShare > 0) {
       const order = ranks(d);
       const b = d.foes[order[order.indexOf(slotOf(f)) + 1]];
       if (b) {
-        const through = hit(b, raw * stats.judgmentBehind, true);
-        emit({ type: 'judgment', enemyId: b.def.id, damage: through }, slotOf(b));
+        const passed = hit(b, raw * behindShare, true);
+        emit({ type: 'judgment', enemyId: b.def.id, damage: passed }, slotOf(b));
         settle(b);
       }
     }
@@ -557,7 +583,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     if (ability) emit({ type: 'ability', ability, enemyId: f.def.id, damage: dmg }, slotOf(f));
     else emit({ type: 'heroStrike', enemyId: f.def.id, crit, damage: dmg, marks: paths.radiance ? f.marks : 0 }, slotOf(f));
     if (paths.radiance && f.hp > 0 && f.marks >= stats.radianceThreshold) judgment(f);
-    else if (d.noon > 0 && f.hp > 0) judgment(f, 0.5);
+    else if (d.noon > 0 && f.hp > 0) judgment(f, 0.5, masteredIn(d, 'high-noon') ? 1 : 0);
     settle(f);
     omenCheck();
   };
@@ -567,9 +593,21 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
     if (!d.line || dmg <= 0) return;
     if (paths.burden && stats.collideBurden) d.burden = Math.min(stats.burdenCap, d.burden + Math.round(stats.collideBurden));
     if (d.hymn <= 0) return;
-    const share = DISCORD * Math.max(0.25, (HYMN_HEAL + stats.hymnDelta) / HYMN_HEAL);
+    const share = (masteredIn(d, 'hymn-of-mending') ? 1 : DISCORD) * Math.max(0.25, (HYMN_HEAL + stats.hymnDelta) / HYMN_HEAL);
     const healed = heal(dmg * share);
     if (healed > 0) emit({ type: 'mend', heal: healed });
+  };
+
+  /** Pull a foe to the front; the line shifts back behind it. Returns the foe that was in front (null if none moved). */
+  const pullToFront = (f: DuelFoe): DuelFoe | null => {
+    const front = frontIndex(d);
+    const slot = slotOf(f);
+    if (slot === front || f.dead) return null;
+    const displaced = d.foes[front];
+    d.foes.splice(slot, 1);
+    d.foes.splice(front, 0, f);
+    emit({ type: 'drag', from: slot }, front);
+    return displaced;
   };
 
   /** Line fights: the foe trades places with the one behind it; both take the bump. Bosses do not move. */
@@ -608,6 +646,12 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       case 'dawn-spear':
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         judgment(f, ABILITY_JUDGMENT * m);
+        // mastered: the light spills onto the foe behind, one hit short of its own Judgment
+        if (k?.mastered && d.line) {
+          const order = ranks(d);
+          const b = d.foes[order[order.indexOf(slot) + 1]];
+          if (b && paths.radiance) b.marks = Math.max(b.marks, stats.radianceThreshold - 1);
+        }
         // Spear of the Morning: the light spills onto everyone else
         if (stats.dawnSpearSpread) for (const x of d.foes) if (!x.dead && x !== f) x.marks += Math.round(stats.dawnSpearSpread);
         break;
@@ -620,7 +664,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         for (const x of line) {
           if (!x) continue;
           const dmg = hit(x, stats.power * (SUNLANCE + stats.sunlanceDelta) * m, true);
-          x.marks += SUNLANCE_MARKS;
+          x.marks += SUNLANCE_MARKS * (k?.mastered ? 2 : 1);
           mark({ type: 'ability', ability: a.id, enemyId: x.def.id, damage: dmg }, slotOf(x));
           if (paths.radiance && x.hp > 0 && x.marks >= stats.radianceThreshold) judgment(x);
           settle(x);
@@ -633,6 +677,8 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         for (const x of d.foes) {
           stun(x);
           if (stats.flashMarks && !x.dead) x.marks += Math.round(stats.flashMarks);
+          // mastered: the blinded take more from everything until the next round ends
+          if (k?.mastered && !x.dead) x.dazzledUntil = d.round + 1;
         }
         d.log.push('The field goes white. Nothing moves.');
         break;
@@ -648,16 +694,30 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         unchain(f, ABILITY_UNCHAIN * m, stats.chainsLash ? 1 : UNCHAIN_LASH);
         // the chains wrap what they struck: it loses its next action
         stun(f);
+        // mastered: and haul it to the front (never a boss, never past one)
+        if (k?.mastered && d.line && !f.dead && !isBoss(f) && !isBoss(d.foes[frontIndex(d)])) pullToFront(f);
         break;
       case 'drag-forward': {
         const front = frontIndex(d);
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
-        if (slot !== front) {
+        if (slot !== front && k?.mastered && d.line) {
+          // mastered: a swap: the front one is thrown back into the dragged one's place, and both take the bump
           const displaced = d.foes[front];
+          [d.foes[front], d.foes[slot]] = [f, displaced];
+          emit({ type: 'move', from: slot, to: front });
+          f.intent = { kind: 'wait' };
+          d.log.push(`A chain hauls ${f.def.name} forward and throws ${displaced.def.name} back.`);
+          f.held = displaced.held = true;
+          for (const x of [f, displaced]) {
+            const dmg = hit(x, stats.power * (BUMP + stats.bumpBonus), true);
+            emit({ type: 'collide', enemyId: x.def.id, damage: dmg, by: 'bump' }, slotOf(x));
+            discord(dmg);
+          }
+          settle(displaced);
+          settle(f);
+        } else if (slot !== front) {
           // the wave's order changes: the dragged one is now first
-          d.foes.splice(slot, 1);
-          d.foes.splice(front, 0, f);
-          emit({ type: 'drag', from: slot }, front);
+          const displaced = pullToFront(f)!;
           f.intent = { kind: 'wait' };
           d.log.push(`A chain drags ${f.def.name} to the front.`);
           if (d.line) f.held = displaced.held = true;
@@ -672,6 +732,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         const cost = Math.min(d.hp - 1, Math.round(stats.maxHp * Math.max(0.02, PENANCE_HP + stats.penanceDelta)));
         d.hp -= cost;
         d.resolve = d.resolveMax;
+        if (k?.mastered && paths.burden) d.burden = Math.min(stats.burdenCap, d.burden + PENANCE_BURDEN);
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: 0 });
         d.log.push(`Aren pulls the chains tight (-${cost} HP).`);
         break;
@@ -690,6 +751,12 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         }
         if (stats.stormBurdenLoss) d.burden = Math.floor(d.burden * (1 - Math.min(1, stats.stormBurdenLoss)));
         d.log.push('The chains lash out at everything.');
+        // mastered: and drag the rearmost to the front (never a boss, never past one)
+        if (k?.mastered && d.line) {
+          const order = ranks(d);
+          const last = d.foes[order[order.length - 1]];
+          if (last && order.length > 1 && !isBoss(last) && !isBoss(d.foes[order[0]])) pullToFront(last);
+        }
         break;
       }
       case 'desperate-plea':
@@ -697,7 +764,7 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         if (d.line) {
           // Turned Blow: the gods turn the next blow (Loud Prayer: every blow) onto another foe
           pray(ABILITY_PRAYER * m);
-          d.line.turning = stats.pleaCancels ? TURN_ALL : 1;
+          d.line.turning = stats.pleaCancels ? TURN_ALL : k?.mastered ? 2 : 1;
           d.log.push('Aren shouts at the sky. The next blow will find someone else.');
           break;
         }
@@ -741,6 +808,8 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         const execute = f.hp < f.def.maxHp * (LAST_RITES_BELOW + stats.ritesDelta);
         const dmg = execute ? f.hp : hit(f, stats.power * (LAST_RITES_SMITE + stats.ritesSmiteDelta) * m, true);
         if (execute) f.hp = 0;
+        // mastered: a kill gives the Resolve back
+        if (k?.mastered && f.hp <= 0) gain(k.cost);
         mark({ type: 'ability', ability: a.id, enemyId: f.def.id, damage: dmg });
         d.log.push(execute ? `Last Rites: ${f.def.name} is done.` : `Last Rites smite ${f.def.name} (${dmg}).`);
         settle(f);
@@ -751,7 +820,11 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
         d.momentum = Math.min(stats.momentumMax, d.momentum + SHIELD_BASH_MOMENTUM);
         strike(f, (SHIELD_BASH + stats.bashDelta) * m, a.id);
         stun(f);
-        if (d.line) push(f);
+        if (d.line) {
+          push(f);
+          // mastered: two ranks
+          if (k?.mastered) push(f);
+        }
         // Shield Wall
         if (stats.bashWard) d.ward += Math.round(stats.bashWard);
         break;
@@ -763,13 +836,19 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       case 'sunder':
         strike(f, SUNDER * m, a.id);
         f.sundered = f.def.armor ?? 0;
+        // mastered: the foe behind loses its armor too
+        if (k?.mastered && d.line) {
+          const order = ranks(d);
+          const b = d.foes[order[order.indexOf(slot) + 1]];
+          if (b) b.sundered = b.def.armor ?? 0;
+        }
         // Open Seam: it takes more from everything now
         if (stats.sunderExpose) f.exposed = Math.max(f.exposed, stats.sunderExpose);
         d.log.push(`Sunder: ${f.def.name}'s armor gives way.`);
         break;
       case 'brennos-lesson':
         d.log.push("Brennos's Lesson: arm, guard, man.");
-        for (let i = 0; i < BRENNOS_STRIKES + Math.round(stats.lessonStrikes); i++) {
+        for (let i = 0; i < BRENNOS_STRIKES + Math.round(stats.lessonStrikes) + (k?.mastered ? 1 : 0); i++) {
           const t = f.dead ? front() : f;
           if (!t) break;
           strike(t, (BRENNOS_EACH + stats.lessonDelta) * m, a.id);
@@ -871,11 +950,13 @@ function engine(d: Duel, stats: Stats, paths: ActivePaths, events: CombatEvent[]
       if (!parried) gain(1);
       emit({ type: 'riposte', enemyId: g.def.id, damage: back }, slot);
       settle(g);
+      // mastered Counter Stance: the riposte shoves the attacker back a rank
+      if (d.line && d.counter > 0 && masteredIn(d, 'counter-guard') && !g.dead) push(g);
     }
     if (paths.burden && d.burden >= stats.burdenCap && !g.dead) unchain(g);
   };
 
-  return { rng, emit, front, heal, hit, settle, pray, strike, cast, attack, slotOf, discord, stats, push };
+  return { rng, emit, front, heal, hit, settle, pray, strike, cast, attack, slotOf, discord, stats, push, pullToFront };
 }
 
 /** Line fights: deal a fresh hand, shuffling the discard back in when the deck runs dry. */
@@ -931,6 +1012,7 @@ export function startDuel(
       mastery: k.mastery,
       cost: Math.max(0, k.cost + Math.round(COST_MOD[k.id] ? stats[COST_MOD[k.id]!] : 0)),
       cooldown: Math.max(0, k.cooldown + Math.round(COOLDOWN_MOD[k.id] ? stats[COOLDOWN_MOD[k.id]!] : 0)),
+      ...(k.mastered ? { mastered: true } : {}),
     })),
     noon: 0,
     hymn: 0,
@@ -1137,6 +1219,8 @@ type Engine = ReturnType<typeof engine>;
  * parries in order.
  */
 function lineEnemies(d: Duel, e: Engine, parries: ParryResult[]): void {
+  // only the foe in front when the round began strikes in melee: one that steps up mid-round only takes its place
+  const opener = d.foes[frontIndex(d)];
   for (const f of ranks(d).map((i) => d.foes[i])) {
     if (f.dead || d.over) continue;
     const i = d.foes.indexOf(f);
@@ -1164,8 +1248,17 @@ function lineEnemies(d: Duel, e: Engine, parries: ParryResult[]): void {
         d.log.push(`${f.def.name} slams into ${g.def.name} (${dmg}).`);
         e.discord(dmg);
         e.settle(g);
-      } else if (i === frontIndex(d) || intent.ranged) {
-        if (d.line!.turning > 0) {
+      } else if ((f === opener && i === frontIndex(d)) || intent.ranged) {
+        const faded = fadedOnto(d, i);
+        if (faded !== null) {
+          // mastered Not Yet: the moment has passed, and the blow finds its own
+          const g = d.foes[faded];
+          const dmg = e.hit(g, raw, true);
+          e.emit({ type: 'collide', enemyId: g.def.id, damage: dmg, by: 'turned', from: i }, faded);
+          d.log.push(`${f.def.name}'s blow, put off, lands on ${g.def.name} (${dmg}).`);
+          e.discord(dmg);
+          e.settle(g);
+        } else if (d.line!.turning > 0) {
           // Turned Blow: the gods send it into the foe behind (or ahead); with nobody there, it glances off
           d.line!.turning--;
           const onto = turnOnto(d, i);

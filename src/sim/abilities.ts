@@ -18,6 +18,9 @@ export interface Ability {
   short: string;
   /** In line fights: the same, when it works differently there. */
   lineShort?: string;
+  /** What changes once its whole tree is lit, in a sentence; and in a few words, for its button. */
+  masteredText?: string;
+  masteredShort?: string;
   /** In line fights the ability does this instead. */
   lineDescription?: string;
   /** In-world line shown under the description. */
@@ -28,6 +31,8 @@ export interface Ability {
 export interface KitAbility extends Ability {
   /** Multiplier on its damage and healing: +10% per star lit in its branch. */
   mastery: number;
+  /** Every star of its tree is lit: the ability works its mastered way (see `masteredText`). */
+  mastered?: boolean;
 }
 
 export const ABILITIES: Ability[] = [
@@ -52,6 +57,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 2,
     short: "Marks it, Judgment at 1.6x",
     description: "A spear of the Envoy's light fills the target with marks and calls down Judgment at once, 1.6x stronger. Ignores armor.",
+    masteredText: "Mastered: the marks spill onto the foe behind, one hit short of its own Judgment.",
+    masteredShort: "Judgment 1.6x; marks spill behind",
     flavor: '"Why wait for the sun?" he said, and handed Aren a piece of it.',
   },
   {
@@ -63,6 +70,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 1,
     short: "Pierces it and the one behind",
     description: 'A lance of light through the target and the enemy behind it: 1x Power each, ignoring armor, and a mark on both.',
+    masteredText: "Mastered: two marks on each foe it pierces.",
+    masteredShort: "Pierces two; two marks each",
     flavor: 'Light does not stop at the first thing it touches.',
   },
   {
@@ -74,6 +83,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 4,
     short: "Every foe loses its move",
     description: 'Aren opens his hand and the field goes white: every enemy loses its next action.',
+    masteredText: "Mastered: the blinded take 25% more from everything until the next round ends.",
+    masteredShort: "All lose their move; +25% taken",
     flavor: 'For a moment the whole road remembers what noon was.',
   },
   {
@@ -85,6 +96,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 6,
     short: "3 rounds: strikes call Judgment",
     description: 'For 3 turns every strike also calls down a Judgment at half strength.',
+    masteredText: "Mastered: its Judgments go on into the foe behind.",
+    masteredShort: "3 rounds of Judgment, through the line",
     flavor: 'The Envoy stands behind him and does not cast a shadow.',
   },
   // ---- Burden: blows taken, Burden, Unchain
@@ -97,6 +110,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 3,
     short: "Full chains, 1.5x Unchain, holds it",
     description: 'Aren takes up every chain at once, filling his Burden, then breaks them over the enemy: an Unchain 1.5x stronger, and the chains hold it: it loses its next action.',
+    masteredText: "Mastered: the chains also drag the target to the front.",
+    masteredShort: "1.5x Unchain, drags it to the front",
     flavor: 'Some weights are lighter when you choose to lift them.',
   },
   {
@@ -108,6 +123,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 1,
     short: "Pull a foe to the front",
     description: 'A chain hooks an enemy from the back and drags it to the front. Dragged, it does nothing this turn, and neither does the one it displaced.',
+    masteredText: "Mastered: the foe in front is thrown back into the dragged one's place, and both take the bump.",
+    masteredShort: "Swap a foe with the front",
     flavor: 'Whatever hides behind the line still has a neck.',
   },
   {
@@ -119,6 +136,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 4,
     short: "-10% HP, Resolve full",
     description: 'Aren draws the chains tight across himself: he loses 10% of his Max HP and his Resolve fills completely.',
+    masteredText: "Mastered: also takes up 3 Burden.",
+    masteredShort: "Resolve full, +3 Burden",
     flavor: 'Haros paid this way for a thousand years. It is cheap, for a night.',
   },
   {
@@ -130,6 +149,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 5,
     short: "Chains lash every foe",
     description: 'The chains lash out at every enemy for Burden x 0.5x Power each (at least 1x), and Aren keeps his Burden.',
+    masteredText: "Mastered: the lash drags the rearmost foe to the front.",
+    masteredShort: "Lash all; drag the last to the front",
     flavor: 'The Well had one prisoner. It had a great many chains.',
   },
   // ---- Prayer: healing, Ward, the last word
@@ -145,6 +166,8 @@ export const ABILITIES: Ability[] = [
     description: 'A prayer without ceremony, shouted at a silent sky: an immediate prayer at double strength, with all its heals, wards and smites; the next blow glances off, and the sky strikes the target for 2x Power, ignoring armor.',
     lineDescription:
       "Turned Blow: the next blow aimed at Aren this round lands on the foe behind its attacker (or ahead of it), at full strength, through armor. With nobody there, it glances off. Also an immediate prayer at double strength.",
+    masteredText: "Mastered: turns two blows.",
+    masteredShort: "Turn the next two blows",
     flavor: 'Nan says the gods hear the loud ones first. Nan says a lot of things.',
   },
   {
@@ -159,6 +182,8 @@ export const ABILITIES: Ability[] = [
     description: 'Ward equal to 12% of Max HP, and the next blow this stage glances off entirely.',
     lineDescription:
       "Not Yet: the target's move is put off one round. It does it next round instead, from wherever it stands then, at half strength.",
+    masteredText: "Mastered: when the put-off blow comes, it lands on the foe ahead of it, not on Aren.",
+    masteredShort: "Put it off; then it hits its own",
     flavor: 'An old circle in the dirt. It still remembers what it was for.',
   },
   {
@@ -173,6 +198,8 @@ export const ABILITIES: Ability[] = [
     description: 'A low hymn that keeps going: heals 4% of Max HP at the end of each of the next 3 turns.',
     lineDescription:
       "Hymn of Discord: for the next 3 rounds, whenever a foe is hurt by another foe (a slam, a bump, a turned blow), Aren heals half of it; and a little at the end of each round.",
+    masteredText: "Mastered: Aren heals all of what foes do to each other.",
+    masteredShort: "Heal all foes do to foes",
     flavor: 'Nobody remembers the words. The tune is enough.',
   },
   {
@@ -184,6 +211,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 4,
     short: "Kills it if under 25%",
     description: 'An enemy below 25% of its HP dies outright. Any other is smitten for 2x Power, ignoring armor.',
+    masteredText: "Mastered: a kill gives the Resolve back.",
+    masteredShort: "Kill under 25%; refunds on a kill",
     flavor: 'The forgotten gods are not merciful. They are punctual.',
   },
   // ---- Steel: blocks, momentum, armor
@@ -197,6 +226,8 @@ export const ABILITIES: Ability[] = [
     short: "2x and it loses its move",
     lineShort: "2x, stuns, pushes it back",
     description: 'Aren drives the shield into the enemy: 2x Power, the enemy loses its next action, and Aren gains 3 momentum.',
+    masteredText: "Mastered: it pushes two ranks, and every foe it passes takes the bump.",
+    masteredShort: "2x, stuns, pushes two ranks",
     flavor: 'Brennos built the shield heavy on purpose. "It\'s a door," he said. "Slam it."',
   },
   {
@@ -208,6 +239,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 2,
     short: "Block and riposte till your turn",
     description: "Until Aren's next turn, every blow has at least a 50% chance to be blocked, and every block is answered with a riposte.",
+    masteredText: "Mastered: every riposte also shoves the attacker back a rank.",
+    masteredShort: "Riposte shoves them back",
     flavor: '"Let them come," Brennos said. "Then be somewhere else, with a sword."',
   },
   {
@@ -219,6 +252,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 3,
     short: "2.5x, strips its armor",
     description: "A crushing blow for 2.5x Power that strips all of the target's armor for the rest of the stage.",
+    masteredText: "Mastered: it strips the foe behind as well.",
+    masteredShort: "2.5x, strips it and the one behind",
     flavor: 'Every armor has a seam. The smith taught him where.',
   },
   {
@@ -230,6 +265,8 @@ export const ABILITIES: Ability[] = [
     cooldown: 4,
     short: "Three 1.2x strikes",
     description: 'Three strikes in one turn at 1.2x Power each, every one building momentum.',
+    masteredText: "Mastered: four strikes.",
+    masteredShort: "Four 1.2x strikes",
     flavor: 'One for the arm, one for the guard, one for the man.',
   },
 ];
@@ -294,6 +331,7 @@ export function abilityKit(state: GameState, slots = LOADOUT_SLOTS): KitAbility[
     const own = a.branch !== 'core' && a.branch === armorTree;
     const stars = (a.branch === 'core' ? 0 : branchStars(state, a.branch).length) + (own ? ARMOR_MASTERY_STARS : 0);
     const lessons = Math.min(MAX_LESSONS, state.lessons?.[a.id] ?? 0);
-    return { ...a, cost: own ? Math.max(1, a.cost - 1) : a.cost, mastery: (1 + MASTERY_PER_STAR * stars) * (1 + LESSON_STEP * lessons) };
+    const mastered = a.branch !== 'core' && STARS.filter((s) => s.branch === a.branch).every((s) => state.stars.includes(s.id));
+    return { ...a, cost: own ? Math.max(1, a.cost - 1) : a.cost, mastery: (1 + MASTERY_PER_STAR * stars) * (1 + LESSON_STEP * lessons), mastered };
   });
 }

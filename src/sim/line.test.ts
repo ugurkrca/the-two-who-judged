@@ -274,3 +274,123 @@ describe('the deck', () => {
     expect(abilityKit(s, DECK_SIZE).map((a) => a.id)).toEqual(['steady-strike']);
   });
 });
+
+describe('mastered trees', () => {
+  const MASTERED = ABILITIES.map((a) => ({ ...a, mastery: 1, mastered: true }));
+  const RAD = { ...NONE, radiance: true };
+  const BUR = { ...NONE, burden: true };
+  const mduel = (enemies: Enemy[], st = stats(), paths = NONE) => startDuel(st, st.maxHp, enemies, 1, paths, MASTERED, { line: true }).duel;
+  const round = (d: Duel, st: Stats, paths = NONE, parry: 'none' | 'perfect' = 'none') => {
+    while (d.phase === 'player' && !d.over) playerPhase(d, st, paths, { kind: 'strike', target: d.foes.findIndex((f) => !f.dead) });
+    enemyPhase(d, st, paths, parry);
+  };
+
+  it('Shield Bash pushes two ranks', () => {
+    const st = stats();
+    const d = mduel([foe('a', [], { maxHp: 999 }), foe('b', [], { maxHp: 999 }), foe('c', [], { maxHp: 999 })], st);
+    give(d, 'shield-bash');
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'shield-bash', target: 0 });
+    expect(order(d)).toEqual(['b', 'c', 'a']);
+  });
+
+  it('Counter Stance: the riposte shoves the attacker back', () => {
+    const st = stats();
+    const d = mduel([foe('a', [], { maxHp: 999 }), foe('b', [], { maxHp: 999, damage: 0 })], st);
+    give(d, 'counter-guard');
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'counter-guard', target: 0 });
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+    const ev = enemyPhase(d, st, NONE, 'perfect');
+    expect(order(d)).toEqual(['b', 'a']);
+    // b stepped up mid-round: it only takes its place, it does not strike
+    expect(ev.filter((e) => e.type === 'enemyStrike')).toHaveLength(1);
+  });
+
+  it('Sunder strips the foe behind too; the Lesson strikes four times', () => {
+    const st = stats();
+    const d = mduel([foe('a', [], { maxHp: 999, armor: 4 }), foe('b', [], { maxHp: 999, armor: 4 })], st);
+    give(d, 'sunder', 'brennos-lesson');
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'sunder', target: 0 });
+    expect(d.foes[1].sundered).toBe(4);
+    d.resolve = 10;
+    const ev = playerPhase(d, st, NONE, { kind: 'ability', id: 'brennos-lesson', target: 0 });
+    expect(ev.filter((e) => e.type === 'ability' && e.ability === 'brennos-lesson')).toHaveLength(4);
+  });
+
+  it('Dawn Spear spills marks behind; Sunlance leaves two marks each', () => {
+    const st = stats();
+    const d = mduel([foe('a', [], { maxHp: 9999 }), foe('b', [], { maxHp: 9999 }), foe('c', [], { maxHp: 9999 })], st, RAD);
+    give(d, 'dawn-spear', 'sunlance');
+    playerPhase(d, st, RAD, { kind: 'ability', id: 'dawn-spear', target: 0 });
+    expect(d.foes[1].marks).toBe(st.radianceThreshold - 1);
+    playerPhase(d, st, RAD, { kind: 'ability', id: 'sunlance', target: 1 });
+    expect(d.foes[2].marks).toBe(2);
+  });
+
+  it('Blinding Flash: the blinded take more until the next round ends', () => {
+    const st = stats();
+    const d = mduel([foe('a', [], { maxHp: 999 })], st);
+    give(d, 'blinding-flash');
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'blinding-flash', target: 0 });
+    expect(d.foes[0].dazzledUntil).toBe(d.round + 1);
+  });
+
+  it('Shoulder the Chains drags its target to the front; Chain Storm drags the last', () => {
+    const st = stats();
+    const d = mduel([foe('a', [], { maxHp: 9999 }), foe('b', [], { maxHp: 9999 }), foe('c', [], { maxHp: 9999 })], st, BUR);
+    give(d, 'shoulder-chains', 'chain-storm');
+    playerPhase(d, st, BUR, { kind: 'ability', id: 'shoulder-chains', target: 1 });
+    expect(order(d)).toEqual(['b', 'a', 'c']);
+    d.resolve = 10;
+    playerPhase(d, st, BUR, { kind: 'ability', id: 'chain-storm', target: 0 });
+    expect(order(d)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('Drag Forward swaps: the front is thrown back into the dragged one’s place', () => {
+    const st = stats();
+    const d = mduel([foe('a', [], { maxHp: 999 }), foe('b', [], { maxHp: 999 }), foe('c', [], { maxHp: 999 })], st);
+    give(d, 'drag-forward');
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'drag-forward', target: 2 });
+    expect(order(d)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('Penance takes up 3 Burden', () => {
+    const st = stats();
+    const d = mduel([foe('a', [])], st, BUR);
+    give(d, 'take-penance');
+    const before = d.burden;
+    playerPhase(d, st, BUR, { kind: 'ability', id: 'take-penance', target: 0 });
+    expect(d.burden).toBe(before + 3);
+  });
+
+  it('Turned Blow turns two; Not Yet sends the put-off blow into its own', () => {
+    const st = stats();
+    const d = mduel([foe('a', [], { maxHp: 999, damage: 30 }), foe('b', [], { maxHp: 999, damage: 0 })], st);
+    give(d, 'desperate-plea', 'sanctuary');
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'desperate-plea', target: 0 });
+    expect(d.line!.turning).toBe(2);
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'sanctuary', target: 0 });
+    enemyPhase(d, st, NONE);
+    const hp = d.hp;
+    const bHp = d.foes[1].hp;
+    round(d, st);
+    expect(d.hp).toBe(hp);
+    expect(bHp - d.foes[1].hp).toBeGreaterThanOrEqual(15); // half of 30, into the foe behind (it is at the front)
+  });
+
+  it('Hymn of Discord heals all; Last Rites refunds on a kill', () => {
+    const st = stats();
+    const d = mduel([foe('a', [], { damage: 0 }), foe('brute', ['brute'], { damage: 10 })], st);
+    d.hp = 500;
+    d.foes[1].turn = 1;
+    give(d, 'hymn-of-mending');
+    playerPhase(d, st, NONE, { kind: 'ability', id: 'hymn-of-mending', target: 0 });
+    playerPhase(d, st, NONE, { kind: 'strike', target: 0 });
+    enemyPhase(d, st, NONE);
+    expect(d.hp).toBe(500 + 20 + 20 - 1); // all of the 20 slam, the hum, less a 1-damage poke
+    const e = mduel([foe('x', [], { maxHp: 100 })], st);
+    e.foes[0].hp = 10;
+    give(e, 'last-rites');
+    playerPhase(e, st, NONE, { kind: 'ability', id: 'last-rites', target: 0 });
+    expect(e.resolve).toBe(10);
+  });
+});

@@ -3309,3 +3309,11 @@ label.file-button:focus-within {
 .sockets:has(> :nth-child(5)) {
   flex-wrap: wrap;
 }
+.action.mastered {
+  border-color: #d8b45a;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 10px rgba(216, 180, 90, 0.35);
+}
+.ability-mastered {
+  margin-top: 4px;
+  color: #e8c878;
+}
